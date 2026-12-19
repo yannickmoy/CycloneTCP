@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Built-in WP tactics only: no axioms or admitted goals.
+ * Tactic children go directly to SMT, avoiding recursive tactic searches. */
+/*@ \wp::strategy SMT: \prover("alt-ergo", "z3", 5);
+    \wp::strategy Memory:
+      \tactic("Wp.valid", \children(SMT)),
+      \tactic("Wp.filter", \children(SMT)),
+      SMT;
+    \wp::strategy HexBounds:
+      \tactic("Wp.modmask", \ingoal(x: (_ & 15)), \select(x), \children(SMT)),
+      \tactic("Wp.bitrange", \children(SMT)),
+      SMT;
+*/

@@ -1,0 +1,5 @@
+#ifndef PROOF_OS_PORT_CONFIG_H
+#define PROOF_OS_PORT_CONFIG_H
+#define GPL_LICENSE_TERMS_ACCEPTED
+#define USE_NO_RTOS
+#endif

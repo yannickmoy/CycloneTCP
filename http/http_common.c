@@ -56,6 +56,12 @@ error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset)
    error = NO_ERROR;
 
    //Parse string
+   /*@
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant status: error == NO_ERROR || error == ERROR_INVALID_SYNTAX;
+      loop assigns i, c, m, error;
+      loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //Get current character
@@ -162,13 +168,48 @@ error_t httpParseParam(const char_t **pos, HttpParam *param)
    //Point to the first character
    i = 0;
    p = *pos;
+   /*@ assert input_unchanged: p == \at(*pos, Pre); */
 
    //Loop through the list of parameters
+   /*@
+      loop invariant bounds: 0 <= i <= strlen{Pre}(\at(*pos, Pre));
+      loop invariant initialized_state: \initialized(&i) &&
+         \initialized(&error) && \initialized(&escapeFlag) &&
+         \initialized(&separatorFound) &&
+         \initialized(&param->name) && \initialized(&param->nameLen) &&
+         \initialized(&param->value) && \initialized(&param->valueLen);
+      loop invariant string_valid:
+         \valid_read(p + (0 .. strlen{Pre}(\at(*pos, Pre))));
+      loop invariant string_initialized: \initialized(p + (0 .. strlen{Pre}(\at(*pos, Pre))));
+      loop invariant text: strlen{Pre}(\at(*pos, Pre)) == strlen(p);
+      loop invariant name_base: param->name != \null ==>
+         \base_addr(param->name) == \base_addr(p);
+      loop invariant value_base: param->value != \null ==>
+         \base_addr(param->value) == \base_addr(p);
+      loop invariant name_position: param->name == \null ||
+         (p <= param->name <= p + i && param->name < p + strlen{Pre}(\at(*pos, Pre)));
+      loop invariant name_length: param->name != \null ==>
+         0 <= param->nameLen <= p + i - param->name;
+      loop invariant value_position: param->value == \null ||
+         (p <= param->value <= p + i && param->value < p + strlen{Pre}(\at(*pos, Pre)));
+      loop invariant value_null: param->value == \null ==> param->valueLen == 0;
+      loop invariant no_name: param->name == \null ==> param->nameLen == 0;
+      loop invariant value_state: param->value != \null ==>
+         separatorFound != FALSE && param->name != \null && param->nameLen > 0;
+      loop invariant value_initialized: param->value != \null ==>
+         \initialized(param->value);
+      loop assigns i, c, escapeFlag, separatorFound, error,
+         param->name, param->nameLen, param->value, param->valueLen;
+      loop variant error == ERROR_IN_PROGRESS ?
+         strlen{Pre}(\at(*pos, Pre)) - i + 1 : 0;
+   */
    while(error == ERROR_IN_PROGRESS)
    {
       //Get current character
       c = (uint8_t) p[i];
 
+      /*@ assert character_end:
+         c == 0 || i < strlen{Pre}(\at(*pos, Pre)); */
       //Check current state
       if(param->name == NULL)
       {
@@ -505,10 +546,18 @@ void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output)
    };
 
    //Process byte array
+   /*@
+      loop invariant bounds: -1 <= i < inputLen;
+      loop invariant initialized: \initialized(input + (0 .. inputLen - 1));
+      loop assigns i, output[0 .. 2 * inputLen - 1];
+      loop variant i + 1;
+   */
    for(i = inputLen - 1; i >= 0; i--)
    {
+      /*@ assert lower_nibble: 0 <= (input[i] & 0x0F) <= 15; */
       //Convert lower nibble
       output[i * 2 + 1] = hexDigit[input[i] & 0x0F];
+      /*@ assert upper_nibble: 0 <= ((input[i] >> 4) & 0x0F) <= 15; */
       //Then convert upper nibble
       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
    }

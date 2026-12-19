@@ -605,6 +605,22 @@ error_t tcpRejectSegment(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   requires header: \valid(segment) &&
+      \initialized((const uint8_t *)segment + (0 .. sizeof(TcpHeader) - 1));
+   requires options: \valid(segment->options + (0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1));
+   requires offset: sizeof(TcpHeader) / 4 <= segment->dataOffset;
+   requires length_range: length <= UINT8_MAX - sizeof(TcpOption);
+   requires source: segment->dataOffset * 4 + length + sizeof(TcpOption) <= TCP_MAX_HEADER_LENGTH && length > 0 ==>
+      \valid_read((const uint8_t *)value + (0 .. length - 1)) &&
+      \initialized((const uint8_t *)value + (0 .. length - 1)) &&
+      \separated((const uint8_t *)value + (0 .. length - 1), segment,
+         segment->options + (0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1));
+   assigns segment->dataOffset,
+      segment->options[0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1];
+   ensures status: \result == NO_ERROR || \result == ERROR_FAILURE;
+   ensures offset: sizeof(TcpHeader) / 4 <= segment->dataOffset <= TCP_MAX_HEADER_LENGTH / 4;
+*/
 error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
    uint8_t length)
 {
@@ -627,6 +643,14 @@ error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
       paddingSize = (length % 4) ? 4 - (length % 4) : 0;
 
       //Write padding bytes
+      /*@
+         loop invariant padding: paddingSize <= 3;
+         loop invariant bounds: i + paddingSize + length <=
+            TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader);
+         loop assigns i, paddingSize,
+            segment->options[0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1];
+         loop variant paddingSize;
+      */
       while(paddingSize--)
       {
          segment->options[i++] = TCP_OPTION_NOP;
@@ -673,6 +697,15 @@ error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
  *   option is returned. Otherwise NULL pointer is returned
  **/
 
+/*@
+   requires header: \valid_read(segment) &&
+      \initialized((const uint8_t *)segment + (0 .. sizeof(TcpHeader) - 1));
+   requires options: segment->dataOffset >= sizeof(TcpHeader) / 4 ==>
+      \valid_read(segment->options + (0 .. segment->dataOffset * 4 - sizeof(TcpHeader) - 1)) &&
+      \initialized(segment->options + (0 .. segment->dataOffset * 4 - sizeof(TcpHeader) - 1));
+   assigns \nothing;
+   ensures result: \result == \null || \valid_read(\result);
+*/
 const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
 {
    size_t i;
@@ -689,8 +722,16 @@ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
       i = 0;
 
       //Loop through the list of options
+      /*@
+         loop invariant bounds: 0 <= i <= length;
+         loop invariant size: length <= TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader);
+         loop invariant initialized: \initialized(&i);
+         loop assigns i, option;
+         loop variant length - i;
+      */
       while(i < length)
       {
+         /*@ split i; */
          //Point to the current option
          option = (TcpOption *) (segment->options + i);
 
@@ -1205,6 +1246,20 @@ bool_t tcpIsDuplicateSyn(Socket *socket, const IpPseudoHeader *pseudoHeader,
  * @return TRUE if the ACK is duplicate, else FALSE
  **/
 
+/*@
+   requires socket: \valid_read(socket);
+   requires initialized: \initialized(&socket->sndWndShift) &&
+      \initialized(&socket->retransmitQueue) && \initialized(&socket->sndUna) &&
+      \initialized(&socket->sndWnd);
+   requires queue_pointer: socket->retransmitQueue == \null ||
+      \object_pointer(socket->retransmitQueue);
+   requires shift: socket->sndWndShift <= 14;
+   requires header: \valid_read(&segment->window) && \valid_read(&segment->flags) &&
+      \valid_read(&segment->ackNum) && \initialized(&segment->window) &&
+      \initialized(&segment->flags) && \initialized(&segment->ackNum);
+   assigns \nothing;
+   ensures boolean: \result == FALSE || \result == TRUE;
+*/
 bool_t tcpIsDuplicateAck(Socket *socket, const TcpHeader *segment,
    size_t length)
 {
@@ -1615,6 +1670,11 @@ void tcpFlushSynQueue(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires initialized: \initialized(&socket->rxBufferSize);
+   assigns socket->rcvWndShift;
+*/
 void tcpComputeWindowScaleFactor(Socket *socket)
 {
 #if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
@@ -1627,6 +1687,11 @@ void tcpComputeWindowScaleFactor(Socket *socket)
    window = socket->rxBufferSize;
 
    //The scale factor is determined by the maximum receive buffer space
+   /*@
+      loop invariant initialized: \initialized(&n) && \initialized(&window);
+      loop assigns n, window;
+      loop variant window;
+   */
    for(n = 0; window > UINT16_MAX; n++)
    {
       window >>= 1;
@@ -1645,11 +1710,34 @@ void tcpComputeWindowScaleFactor(Socket *socket)
  * @param[in,out] rightEdge Sequence number immediately following the incoming data
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires edges: \valid(leftEdge) && \valid(rightEdge) &&
+      \initialized(leftEdge) && \initialized(rightEdge);
+   requires initialized: \initialized(&socket->sackBlockCount) &&
+      \initialized(&socket->rcvNxt) &&
+      \initialized(socket->sackBlock + (0 .. TCP_MAX_SACK_BLOCKS - 1));
+   requires count: socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
+   requires separation: \separated(socket, leftEdge, rightEdge);
+   assigns *leftEdge, *rightEdge, socket->sackBlockCount,
+      socket->sackBlock[0 .. TCP_MAX_SACK_BLOCKS - 1];
+   ensures count: socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
+*/
 void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge)
 {
    uint_t i = 0;
 
    //Loop through the blocks
+   /*@
+      loop invariant bounds: 0 <= i <= socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
+      loop invariant initialized: \initialized(&i) &&
+         \initialized(&socket->sackBlockCount) && \initialized(leftEdge) &&
+         \initialized(rightEdge) &&
+         \initialized(socket->sackBlock + (0 .. TCP_MAX_SACK_BLOCKS - 1));
+      loop assigns i, *leftEdge, *rightEdge, socket->sackBlockCount,
+         socket->sackBlock[0 .. TCP_MAX_SACK_BLOCKS - 1];
+      loop variant socket->sackBlockCount - i;
+   */
    while(i < socket->sackBlockCount)
    {
       //Find each block that overlaps the specified one

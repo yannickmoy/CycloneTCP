@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Replay the HTTP utility proof; reject missing or unproved obligations."""
+import argparse
+import collections
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = '28b61194d167b9abc157fdcb62e0adb4c5b36db5'
+COMMON_BASE = '83ff49c7ae34bc1a55aaec05e77e764015a0ace9'
+FUNCTIONS = ('httpCheckCharset', 'httpParseParam', 'httpCompareParamName',
+             'httpCompareParamValue', 'httpCopyParamValue', 'httpEncodeHexString')
+
+
+def run(cmd, **kwargs):
+    return subprocess.run(cmd, check=True, text=True, **kwargs)
+
+
+def output(cmd, **kwargs):
+    return run(cmd, stdout=subprocess.PIPE, **kwargs).stdout.strip()
+
+
+def tokens(text):
+    # Recognize literals before comments, so comment-like text inside a C
+    # string remains significant. Includes multi-character C punctuators.
+    pattern = r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*[\s\S]*?\*/|//[^\n]*|\s+|[A-Za-z_][A-Za-z_0-9]*|(?:\d[\w.]*|\.\d[\w.]*)(?:[+-]\d+)?|>>=|<<=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|/=|%=|\+=|-=|&=|\^=|\|=|\#\#|.'''
+    return [t for t in re.findall(pattern, text)
+            if not t.isspace() and not t.startswith(('/*', '//'))]
+
+
+def check_source(common):
+    if output(['git', '-C', str(common), 'rev-parse', 'HEAD']) != COMMON_BASE:
+        raise RuntimeError('Common revision differs from the pinned proof dependency')
+    if output(['git', '-C', str(common), 'status', '--porcelain', '--untracked-files=no']):
+        raise RuntimeError('Common has modified tracked files')
+    changed = output(['git', 'diff', '--name-only', BASE, '--', '*.c', '*.h', ':(exclude)proof/**'], cwd=ROOT)
+    # Further proof batches may annotate other production files. Every changed
+    # C/header file must still have exactly the upstream executable tokens.
+    checked = {'http/http_common.c', 'http/http_common.h'} | set(changed.splitlines())
+    for name in sorted(checked):
+        original = output(['git', 'show', f'{BASE}:{name}'], cwd=ROOT)
+        current = (ROOT / name).read_text()
+        if tokens(original) != tokens(current):
+            raise RuntimeError(f'Executable tokens changed in {name}')
+    print('PASS: production C tokens match the pinned upstream revision', flush=True)
+
+
+def check_report(path, expected):
+    goals = json.loads(path.read_text())
+    if not isinstance(goals, list) or not goals:
+        raise RuntimeError(f'Empty or invalid WP report: {path}')
+    proved = collections.Counter()
+    rte = collections.Counter()
+    failures = []
+    for goal in goals:
+        if goal.get('smoke'):
+            if goal.get('passed') is not True:
+                failures.append(goal.get('goal', '<unnamed smoke failure>'))
+            continue
+        fn = goal.get('function')
+        if fn not in expected:
+            raise RuntimeError(f'Unexpected function in report: {fn}')
+        if goal.get('passed') is not True or goal.get('verdict') != 'valid':
+            failures.append(goal.get('goal', '<unnamed>'))
+        proved[fn] += 1
+        if '_assert_rte_' in goal.get('goal', ''):
+            rte[fn] += 1
+    for fn in expected:
+        if not proved[fn] or not rte[fn]:
+            raise RuntimeError(f'Missing function or RTE coverage: {fn}')
+    if failures:
+        raise RuntimeError(f'{len(failures)} unproved obligations in {path.name}:\n' +
+                           '\n'.join(failures))
+    return dict(proved), dict(rte)
+
+
+
+def merge_retry(initial, retry):
+    """Combine proofs of the same obligations; never drop unrelated failures."""
+    if not isinstance(initial, list) or not initial or not isinstance(retry, list) or not retry:
+        raise RuntimeError('Empty or invalid retry report')
+    keys = ('goal', 'property', 'function', 'file', 'line')
+    originals = {}
+    for goal in initial:
+        if 'goal' not in goal or goal['goal'] in originals:
+            raise RuntimeError('Missing or duplicate initial goal ID')
+        originals[goal['goal']] = goal
+    replacements = {}
+    for goal in retry:
+        name = goal.get('goal')
+        if name not in originals or name in replacements:
+            raise RuntimeError('Unexpected or duplicate retry goal ID')
+        old = originals[name]
+        if any(key not in goal or key not in old or goal[key] != old[key] for key in keys):
+            raise RuntimeError('Retry obligation metadata differs')
+        if old.get('smoke') or goal.get('smoke'):
+            raise RuntimeError('Cannot replace smoke-test results')
+        if goal.get('passed') is not True or goal.get('verdict') != 'valid':
+            raise RuntimeError('Retry did not prove its obligation')
+        replacements[name] = goal
+    return [replacements.get(goal['goal'], goal) for goal in initial]
+
+
+
+def retry_parser(cmd, report, out, env, timeout, smoke=False):
+    """Retry only standard string preconditions, retaining the complete report."""
+    fn = 'httpParseParam'
+    initial = json.loads(report.read_text())
+    if not any(not g.get('smoke') and g.get('verdict') != 'valid' for g in initial):
+        return False
+    # Select the same library preconditions with a longer prover budget.
+    # This changes proof scheduling only, not the C program or assumptions.
+    retry_report = out / f'{fn}.retry.json'
+    if retry_report.exists():
+        retry_report.unlink()
+    retry_cmd = list(cmd)
+    retry_cmd[retry_cmd.index('-wp-prover') + 1] = 'z3'
+    retry_cmd[retry_cmd.index('-wp-timeout') + 1] = str(max(30, timeout))
+    retry_cmd[retry_cmd.index('-wp-report-json') + 1] = str(retry_report)
+    if smoke:
+        retry_cmd.remove('-wp-smoke-tests')
+        at = retry_cmd.index('-wp-smoke-timeout')
+        del retry_cmd[at:at + 2]
+    retry_cmd += ['-wp-prop', 'valid_string_s', '-wp-no-strategy-engine']
+    (out / f'{fn}.retry.command.txt').write_text(shlex.join(retry_cmd) + '\n')
+    print('Retrying parser string preconditions with Z3 (at least 30 seconds)', flush=True)
+    with (out / f'{fn}.retry.log').open('w') as log:
+        run(retry_cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    merged = merge_retry(initial, json.loads(retry_report.read_text()))
+    shutil.copyfile(report, out / f'{fn}.initial.json')
+    report.write_text(json.dumps(merged, indent=2) + '\n')
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--common', type=Path, default=ROOT.parent / 'Common')
+    ap.add_argument('--out', type=Path, default=ROOT / 'proof/frama-c/out')
+    ap.add_argument('--functions', nargs='+', choices=FUNCTIONS, default=list(FUNCTIONS))
+    ap.add_argument('--timeout', type=int, default=10)
+    ap.add_argument('--machdep', choices=('x86_64', 'x86_32'), default='x86_64')
+    ap.add_argument('--smoke', action='store_true', help='also run diagnostic smoke tests')
+    args = ap.parse_args()
+    common, out = args.common.resolve(), args.out.resolve()
+    check_source(common)
+    out.mkdir(parents=True, exist_ok=True)
+    summary_path = out / 'summary.json'
+    if summary_path.exists():
+        summary_path.unlink()
+    env = os.environ.copy()
+    extra = [ROOT.parent / '.proof-tools/bin', Path.home() / '.opam/default/bin']
+    env['PATH'] = os.pathsep.join(str(p) for p in extra if p.is_dir()) + os.pathsep + env['PATH']
+    for tool in ('frama-c', 'why3', 'alt-ergo', 'z3', 'gcc'):
+        if not shutil.which(tool, path=env['PATH']):
+            raise RuntimeError(f'Missing tool: {tool}')
+    version = output(['frama-c', '-version'], env=env)
+    if version != '33.0 (Arsenic)':
+        raise RuntimeError(f'Expected Frama-C 33.0 (Arsenic), got {version}')
+    config = out / 'why3.conf'
+    config.write_text('[main]\nmagic = 14\n')
+    with (out / 'prover-detection.log').open('w') as log:
+        run(['why3', 'config', 'detect', '-C', str(config)], env=env, stdout=log)
+    gcc_major = output(['gcc', '-dumpversion'], env=env).split('.')[0]
+    cpp = shlex.join([f'-D__GNUC__={gcc_major}', '-I' + str(common), '-I.',
+                      '-Iproof/frama-c/config', '-include', str(common / 'error.h'),
+                      '-include', 'strings.h'])
+    source_paths = [ROOT / 'http/http_common.c', ROOT / 'http/http_common.h',
+                    ROOT / 'proof/frama-c/strategies.c', ROOT / 'proof/frama-c/strlen.c',
+                    ROOT / 'proof/frama-c/config/net_config.h',
+                    ROOT / 'proof/frama-c/config/os_port_config.h']
+    sources = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+               for p in source_paths}
+    results = {}
+    for fn in args.functions:
+        targets = [fn]
+        if fn in ('httpCompareParamName', 'httpCompareParamValue'):
+            targets.append('strlen')
+        report = out / f'{fn}.json'
+        # Avoid accepting a stale successful report after a failed run.
+        if report.exists():
+            report.unlink()
+        cmd = ['frama-c', '-wp-why3-config', str(config), '-machdep', args.machdep,
+               '-cpp-extra-args=' + cpp, 'proof/frama-c/strategies.c',
+               'proof/frama-c/strlen.c', 'http/http_common.c', '-inline-calls', 'strlen', '-inline-stmt-contracts',
+               '-then', '-wp', '-wp-rte', '-wp-fct', ','.join(targets),
+               '-warn-invalid-pointer', '-rte-initialized', ','.join(targets),
+               '-wp-literals',
+               '-wp-no-init-summarize-array',
+               '-wp-split',
+               '-wp-prover', 'tip,alt-ergo,z3', '-wp-strategy',
+               'HexBounds' if fn == 'httpEncodeHexString' else 'Memory',
+               '-wp-script', 'dry', '-wp-session', str(out / 'session'), '-wp-cache', 'none', '-wp-par', '4',
+               '-wp-timeout', str(args.timeout), '-wp-report-json', str(report)]
+        if fn == 'httpParseParam':
+            cmd += ['-wp-no-pruning']
+        if args.smoke:
+            cmd += ['-wp-smoke-tests', '-wp-smoke-timeout', '2']
+        (out / f'{fn}.command.txt').write_text(shlex.join(cmd) + '\n')
+        print(f'Proving {fn}; log: {out / (fn + ".log")}', flush=True)
+        with (out / f'{fn}.log').open('w') as log:
+            run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        retried = (fn == 'httpParseParam' and
+                   retry_parser(cmd, report, out, env, args.timeout, args.smoke))
+        counts, rte = check_report(report, set(targets))
+        results[fn] = {'goals': counts, 'rte_goals': rte, 'retried': retried}
+        print(f'PASS {fn}: {sum(counts.values())} obligations', flush=True)
+    for p in source_paths:
+        if hashlib.sha256(p.read_bytes()).hexdigest() != sources[str(p.relative_to(ROOT))]:
+            raise RuntimeError(f'Source changed during proof: {p}')
+    summary = {'frama_c': version, 'cyclonetcp_base': BASE, 'common_base': COMMON_BASE,
+               'machdep': args.machdep, 'functions': results, 'sha256': sources,
+               'complete_module': set(args.functions) == set(FUNCTIONS)}
+    summary_path.write_text(json.dumps(summary, indent=2) + '\n')
+    print(f'PASS: {len(args.functions)}/{len(FUNCTIONS)} selected utility functions verified')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, subprocess.CalledProcessError, OSError, ValueError) as exc:
+        print(f'FAIL: {exc}', file=sys.stderr)
+        sys.exit(1)

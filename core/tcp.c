@@ -138,6 +138,20 @@ uint16_t tcpGetDynamicPort(NetContext *context)
  * @return TRUE if the port number is used by a TCP socket, else FALSE
  **/
 
+/*@
+   requires context: \valid_read(context);
+   requires types_initialized: \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==>
+      \initialized(&context->socketTable[j].type);
+   requires ports_initialized: \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==>
+      (context->socketTable[j].type == SOCKET_TYPE_STREAM ==>
+       \initialized(&context->socketTable[j].localPort));
+   assigns \nothing;
+   ensures boolean: \result == FALSE || \result == TRUE;
+   ensures used: (\result != FALSE) <==>
+      (\exists integer j; 0 <= j < SOCKET_MAX_COUNT &&
+       context->socketTable[j].type == SOCKET_TYPE_STREAM &&
+       context->socketTable[j].localPort == port);
+*/
 bool_t tcpIsPortInUse(NetContext *context, uint16_t port)
 {
    uint_t i;
@@ -148,6 +162,17 @@ bool_t tcpIsPortInUse(NetContext *context, uint16_t port)
    used = FALSE;
 
    //Loop through opened sockets
+   /*@
+      loop invariant bounds: 0 <= i <= SOCKET_MAX_COUNT;
+      loop invariant initialized: \initialized(&i) && \initialized(&used);
+      loop invariant boolean: used == FALSE || used == TRUE;
+      loop invariant prefix: (used != FALSE) <==>
+         (\exists integer j; 0 <= j < i &&
+          context->socketTable[j].type == SOCKET_TYPE_STREAM &&
+          context->socketTable[j].localPort == port);
+      loop assigns i, used, socket;
+      loop variant SOCKET_MAX_COUNT - i;
+   */
    for(i = 0; i < SOCKET_MAX_COUNT && !used; i++)
    {
       //Point to the current socket
