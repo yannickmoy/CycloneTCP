@@ -52,6 +52,10 @@
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures success: \result == NO_ERROR;
+*/
 error_t tcpInit(NetContext *context)
 {
    //Successful initialization
@@ -1121,6 +1125,12 @@ error_t tcpAbort(Socket *socket)
  * @return TCP FSM state
  **/
 
+/*@
+   requires socket: \valid_read(socket) && \initialized(&socket->netContext) && \initialized(&socket->state);
+   requires context: \valid(socket->netContext);
+   assigns \nothing;
+   ensures state: \result == socket->state;
+*/
 TcpState tcpGetState(Socket *socket)
 {
    TcpState state;

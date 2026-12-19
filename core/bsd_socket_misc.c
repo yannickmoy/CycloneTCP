@@ -47,6 +47,14 @@
  * @return Pointer to the first ancillary data header
  **/
 
+/*@
+
+   requires control: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==>
+      msg->msg_control == \null || \valid_read((CMSGHDR *)msg->msg_control);
+   requires valid: msg == \null || \valid_read(msg);
+   requires initialized: msg != \null ==> \initialized(&msg->msg_controllen) && \initialized(&msg->msg_control);
+   assigns \nothing;
+*/
 struct cmsghdr *socketCmsgFirstHdr(struct msghdr *msg)
 {
    CMSGHDR *first;
@@ -115,6 +123,11 @@ struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg)
  * @param[in] fds Pointer to a descriptor set
  **/
 
+/*@
+   requires valid: \valid(fds);
+   assigns fds->fd_count;
+   ensures empty: fds->fd_count == 0;
+*/
 void socketFdZero(fd_set *fds)
 {
    //Reset the descriptor count
@@ -128,11 +141,24 @@ void socketFdZero(fd_set *fds)
  * @param[in] s Descriptor that identifies the socket to add
  **/
 
+/*@
+   requires valid: \valid(fds) && \initialized(&fds->fd_count);
+   requires count: 0 <= fds->fd_count <= FD_SETSIZE;
+   requires entries: \initialized(fds->fd_array + (0 .. fds->fd_count - 1));
+   assigns fds->fd_count, fds->fd_array[0 .. FD_SETSIZE - 1];
+   ensures count: 0 <= fds->fd_count <= FD_SETSIZE;
+*/
 void socketFdSet(fd_set *fds, int_t s)
 {
    int_t i;
 
    //Loop through descriptors
+   /*@
+      loop invariant bounds: 0 <= i <= fds->fd_count <= FD_SETSIZE;
+      loop invariant initialized: \initialized(&i);
+      loop assigns i;
+      loop variant fds->fd_count - i;
+   */
    for(i = 0; i < fds->fd_count; i++)
    {
       //The specified descriptor is already set?
@@ -159,12 +185,25 @@ void socketFdSet(fd_set *fds, int_t s)
  * @param[in] s Descriptor that identifies the socket to remove
  **/
 
+/*@
+   requires valid: \valid(fds) && \initialized(&fds->fd_count);
+   requires count: 0 <= fds->fd_count <= FD_SETSIZE;
+   requires entries: \initialized(fds->fd_array + (0 .. fds->fd_count - 1));
+   assigns fds->fd_count, fds->fd_array[0 .. FD_SETSIZE - 1];
+   ensures count: 0 <= fds->fd_count <= FD_SETSIZE;
+*/
 void socketFdClr(fd_set *fds, int_t s)
 {
    int_t i;
    int_t j;
 
    //Loop through descriptors
+   /*@
+      loop invariant bounds: 0 <= i <= fds->fd_count <= FD_SETSIZE;
+      loop invariant initialized: \initialized(&i);
+      loop assigns i;
+      loop variant fds->fd_count - i;
+   */
    for(i = 0; i < fds->fd_count; i++)
    {
       //Specified descriptor found?
@@ -174,6 +213,13 @@ void socketFdClr(fd_set *fds, int_t s)
          fds->fd_count--;
 
          //Remove the entry from the descriptor set
+         /*@
+            loop invariant bounds: 0 <= i <= j <= fds->fd_count < FD_SETSIZE;
+            loop invariant initialized: \initialized(&j) &&
+               \initialized(fds->fd_array + (0 .. fds->fd_count));
+            loop assigns j, fds->fd_array[0 .. FD_SETSIZE - 1];
+            loop variant fds->fd_count - j;
+         */
          for(j = i; j < fds->fd_count; j++)
          {
             fds->fd_array[j] = fds->fd_array[j + 1];
@@ -193,11 +239,24 @@ void socketFdClr(fd_set *fds, int_t s)
  * @return Nonzero if s is a member of the set. Otherwise, zero
  **/
 
+/*@
+   requires valid: \valid(fds) && \initialized(&fds->fd_count);
+   requires count: 0 <= fds->fd_count <= FD_SETSIZE;
+   requires entries: \initialized(fds->fd_array + (0 .. fds->fd_count - 1));
+   assigns \nothing;
+   ensures boolean: \result == FALSE || \result == TRUE;
+*/
 int_t socketFdIsSet(fd_set *fds, int_t s)
 {
    int_t i;
 
    //Loop through descriptors
+   /*@
+      loop invariant bounds: 0 <= i <= fds->fd_count <= FD_SETSIZE;
+      loop invariant initialized: \initialized(&i);
+      loop assigns i;
+      loop variant fds->fd_count - i;
+   */
    for(i = 0; i < fds->fd_count; i++)
    {
       //Check whether the specified descriptor is set
@@ -218,6 +277,10 @@ int_t socketFdIsSet(fd_set *fds, int_t s)
  * @param[in] errnoCode BSD error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   assigns socket->errnoCode;
+*/
 void socketSetErrnoCode(Socket *socket, uint_t errnoCode)
 {
    //Valid socket handle?
@@ -238,6 +301,10 @@ void socketSetErrnoCode(Socket *socket, uint_t errnoCode)
  * @param[in] errorCode Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   assigns socket->errnoCode;
+*/
 void socketTranslateErrorCode(Socket *socket, error_t errorCode)
 {
    uint_t errnoCode;

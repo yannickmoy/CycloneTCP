@@ -803,6 +803,11 @@ void netTick(NetContext *context)
  * @param[in] interval Time interval
  **/
 
+/*@
+
+   requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
+   assigns timer->startTime, timer->interval, timer->running;
+*/
 void netStartTimer(NetTimer *timer, systime_t interval)
 {
    //Start timer
@@ -817,6 +822,11 @@ void netStartTimer(NetTimer *timer, systime_t interval)
  * @param[in] timer Pointer to the timer structure
  **/
 
+/*@
+   requires valid: \valid(timer);
+   assigns timer->running;
+   ensures stopped: timer->running == FALSE;
+*/
 void netStopTimer(NetTimer *timer)
 {
    //Stop timer
@@ -830,6 +840,11 @@ void netStopTimer(NetTimer *timer)
  * @return TRUE if the timer is running, else FALSE
  **/
 
+/*@
+   requires valid: \valid_read(timer) && \initialized(&timer->running);
+   assigns \nothing;
+   ensures value: \result == timer->running;
+*/
 bool_t netTimerRunning(NetTimer *timer)
 {
    //Return TRUE if the timer is running
@@ -843,6 +858,12 @@ bool_t netTimerRunning(NetTimer *timer)
  * @return TRUE if the timer has expired, else FALSE
  **/
 
+/*@
+
+   requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
+   requires initialized: \initialized(timer);
+   assigns \nothing;
+*/
 bool_t netTimerExpired(NetTimer *timer)
 {
    bool_t expired;
@@ -874,6 +895,12 @@ bool_t netTimerExpired(NetTimer *timer)
  * @return Remaining time
  **/
 
+/*@
+
+   requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
+   requires initialized: \initialized(timer);
+   assigns \nothing;
+*/
 systime_t netGetRemainingTime(NetTimer *timer)
 {
    systime_t time;

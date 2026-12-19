@@ -163,6 +163,13 @@ Socket *socketOpenEx(NetContext *context, uint_t type, uint_t protocol)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->timeout;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
 error_t socketSetTimeout(Socket *socket, systime_t timeout)
 {
    //Make sure the socket handle is valid
@@ -190,6 +197,13 @@ error_t socketSetTimeout(Socket *socket, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->ttl;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
 error_t socketSetTtl(Socket *socket, uint8_t ttl)
 {
    //Make sure the socket handle is valid
@@ -217,6 +231,13 @@ error_t socketSetTtl(Socket *socket, uint8_t ttl)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->multicastTtl;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
 error_t socketSetMulticastTtl(Socket *socket, uint8_t ttl)
 {
    //Make sure the socket handle is valid
@@ -244,6 +265,13 @@ error_t socketSetMulticastTtl(Socket *socket, uint8_t ttl)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->tos;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
 error_t socketSetDscp(Socket *socket, uint8_t dscp)
 {
    //Make sure the socket handle is valid
@@ -277,6 +305,13 @@ error_t socketSetDscp(Socket *socket, uint8_t dscp)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->vlanPcp;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetVlanPcp(Socket *socket, uint8_t pcp)
 {
 #if (ETH_VLAN_SUPPORT == ENABLED)
@@ -318,6 +353,13 @@ error_t socketSetVlanPcp(Socket *socket, uint8_t pcp)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->vlanDei;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetVlanDei(Socket *socket, bool_t dei)
 {
 #if (ETH_VLAN_SUPPORT == ENABLED)
@@ -353,6 +395,13 @@ error_t socketSetVlanDei(Socket *socket, bool_t dei)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->vmanPcp;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetVmanPcp(Socket *socket, uint8_t pcp)
 {
 #if (ETH_VMAN_SUPPORT == ENABLED)
@@ -394,6 +443,13 @@ error_t socketSetVmanPcp(Socket *socket, uint8_t pcp)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->vmanDei;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetVmanDei(Socket *socket, bool_t dei)
 {
 #if (ETH_VMAN_SUPPORT == ENABLED)
@@ -429,6 +485,14 @@ error_t socketSetVmanDei(Socket *socket, bool_t dei)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->options;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
 error_t socketEnableBroadcast(Socket *socket, bool_t enable)
 {
    //Make sure the socket handle is valid
@@ -1150,6 +1214,14 @@ error_t socketUnblockMulticastSource(Socket *socket, const IpAddr *groupAddr,
  * @return Error code
  **/
 
+/*@
+
+   requires clock_separation: \separated(socket, &systemTicks);   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->keepAliveEnabled, socket->keepAliveProbeCount, socket->keepAliveTimestamp;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketEnableKeepAlive(Socket *socket, bool_t enable)
 {
 #if (TCP_SUPPORT == ENABLED && TCP_KEEP_ALIVE_SUPPORT == ENABLED)
@@ -1201,6 +1273,13 @@ error_t socketEnableKeepAlive(Socket *socket, bool_t enable)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->keepAliveIdle, socket->keepAliveInterval, socket->keepAliveMaxProbes;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetKeepAliveParams(Socket *socket, systime_t idle,
    systime_t interval, uint_t maxProbes)
 {
@@ -1243,6 +1322,13 @@ error_t socketSetKeepAliveParams(Socket *socket, systime_t idle,
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->mss;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetMaxSegmentSize(Socket *socket, size_t mss)
 {
 #if (TCP_SUPPORT == ENABLED)
@@ -1282,6 +1368,15 @@ error_t socketSetMaxSegmentSize(Socket *socket, size_t mss)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->txBufferSize;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetTxBufferSize(Socket *socket, size_t size)
 {
 #if (TCP_SUPPORT == ENABLED)
@@ -1327,6 +1422,15 @@ error_t socketSetTxBufferSize(Socket *socket, size_t size)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->rcvWndShift, socket->rxBufferSize;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+*/
 error_t socketSetRxBufferSize(Socket *socket, size_t size)
 {
 #if (TCP_SUPPORT == ENABLED)
@@ -1375,6 +1479,12 @@ error_t socketSetRxBufferSize(Socket *socket, size_t size)
  * @return Error code
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires interface_pointer: interface == \null || \object_pointer(interface);
+   assigns socket->interface;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
 error_t socketSetInterface(Socket *socket, NetInterface *interface)
 {
    //Make sure the socket handle is valid
@@ -1397,6 +1507,12 @@ error_t socketSetInterface(Socket *socket, NetInterface *interface)
  * @return Pointer to the underlying network interface
  **/
 
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->interface);
+   requires pointer: socket != \null ==> socket->interface == \null || \object_pointer(socket->interface);
+   assigns \nothing;
+*/
 NetInterface *socketGetInterface(Socket *socket)
 {
    NetInterface *interface = NULL;
@@ -2049,6 +2165,15 @@ error_t socketReceiveMsg(Socket *socket, SocketMsg *message, uint_t flags)
  * @return Error code
  **/
 
+/*@
+   requires socket == \null || \valid_read(socket);
+   requires localIpAddr == \null || \valid(localIpAddr);
+   requires localPort == \null || \valid(localPort);
+   requires socket != \null && localIpAddr != \null ==> \initialized(&socket->localIpAddr);
+   requires socket != \null && localPort != \null ==> \initialized(&socket->localPort);
+   requires \separated(socket, localIpAddr, localPort);
+   assigns *localIpAddr, *localPort;
+*/
 error_t socketGetLocalAddr(Socket *socket, IpAddr *localIpAddr,
    uint16_t *localPort)
 {
@@ -2083,6 +2208,15 @@ error_t socketGetLocalAddr(Socket *socket, IpAddr *localIpAddr,
  * @return Error code
  **/
 
+/*@
+   requires socket == \null || \valid_read(socket);
+   requires remoteIpAddr == \null || \valid(remoteIpAddr);
+   requires remotePort == \null || \valid(remotePort);
+   requires socket != \null && remoteIpAddr != \null ==> \initialized(&socket->remoteIpAddr);
+   requires socket != \null && remotePort != \null ==> \initialized(&socket->remotePort);
+   requires \separated(socket, remoteIpAddr, remotePort);
+   assigns *remoteIpAddr, *remotePort;
+*/
 error_t socketGetRemoteAddr(Socket *socket, IpAddr *remoteIpAddr,
    uint16_t *remotePort)
 {

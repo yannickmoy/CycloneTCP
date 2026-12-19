@@ -252,6 +252,11 @@ void socketRegisterEvents(Socket *socket, OsEvent *event, uint_t eventMask)
  * @param[in] socket Handle that identifies a socket
  **/
 
+/*@
+   requires socket == \null || \valid(socket);
+   requires socket != \null ==> \initialized(&socket->netContext) && \valid(socket->netContext);
+   assigns socket->userEvent;
+*/
 void socketUnregisterEvents(Socket *socket)
 {
    //Valid socket handle?
@@ -275,6 +280,12 @@ void socketUnregisterEvents(Socket *socket)
  * @return Logic OR of events in the signaled state
  **/
 
+/*@
+   requires socket == \null || \valid(socket);
+   requires socket != \null ==> \initialized(&socket->netContext) && \valid(socket->netContext);
+   requires socket != \null ==> \initialized(&socket->eventFlags);
+   assigns \nothing;
+*/
 uint_t socketGetEvents(Socket *socket)
 {
    uint_t eventFlags;

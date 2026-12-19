@@ -67,6 +67,11 @@ uint_t memPoolMaxUsage;
  * @return Error code
  **/
 
+/*@
+   requires NET_MEM_POOL_SUPPORT == DISABLED;
+   assigns \nothing;
+   ensures \result == NO_ERROR;
+*/
 error_t memPoolInit(void)
 {
 //Use fixed-size blocks allocation?
@@ -204,6 +209,13 @@ void memPoolFree(void *p)
  * @param[out] size Total number of buffers in the memory pool
  **/
 
+/*@
+   requires NET_MEM_POOL_SUPPORT == DISABLED;
+   requires currentUsage == \null || \valid(currentUsage);
+   requires maxUsage == \null || \valid(maxUsage);
+   requires size == \null || \valid(size);
+   assigns *currentUsage, *maxUsage, *size;
+*/
 void memPoolGetStats(uint_t *currentUsage, uint_t *maxUsage, uint_t *size)
 {
 //Use fixed-size blocks allocation?
@@ -308,6 +320,13 @@ void netBufferFree(NetBuffer *buffer)
  * @return Actual length in bytes
  **/
 
+/*@
+   requires header: \valid_read(&buffer->chunkCount) && \initialized(&buffer->chunkCount);
+   requires chunks: \valid_read(buffer->chunk + (0 .. buffer->chunkCount - 1));
+   requires initialized: \forall integer k; 0 <= k < buffer->chunkCount ==>
+      \initialized(&buffer->chunk[k].length);
+   assigns \nothing;
+*/
 size_t netBufferGetLength(const NetBuffer *buffer)
 {
    uint_t i;
@@ -316,6 +335,12 @@ size_t netBufferGetLength(const NetBuffer *buffer)
    size_t length = 0;
 
    //Loop through data chunks
+   /*@
+      loop invariant bounds: 0 <= i <= buffer->chunkCount;
+      loop invariant initialized: \initialized(&i) && \initialized(&length);
+      loop assigns i, length;
+      loop variant buffer->chunkCount - i;
+   */
    for(i = 0; i < buffer->chunkCount; i++)
    {
       length += buffer->chunk[i].length;

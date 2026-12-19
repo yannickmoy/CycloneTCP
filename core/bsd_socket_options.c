@@ -54,6 +54,16 @@
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetSoReuseAddrOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -104,6 +114,16 @@ int_t socketSetSoReuseAddrOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetSoBroadcastOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -141,6 +161,15 @@ int_t socketSetSoBroadcastOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->timeout;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetSoSndTimeoOption(Socket *socket, const struct timeval *optval,
    socklen_t optlen)
 {
@@ -149,6 +178,15 @@ int_t socketSetSoSndTimeoOption(Socket *socket, const struct timeval *optval,
    //Check the length of the option
    if(optlen >= (socklen_t) sizeof(struct timeval))
    {
+      //Validate the interval before converting it to milliseconds
+      if(optval->tv_sec < 0 || optval->tv_usec < 0 ||
+         optval->tv_usec >= 1000000 ||
+         optval->tv_sec > (INT32_MAX - optval->tv_usec / 1000) / 1000)
+      {
+         socketSetErrnoCode(socket, EINVAL);
+         return SOCKET_ERROR;
+      }
+
       //If the specified value is of zero, I/O operations shall not time out
       if(optval->tv_sec == 0 && optval->tv_usec == 0)
       {
@@ -184,6 +222,15 @@ int_t socketSetSoSndTimeoOption(Socket *socket, const struct timeval *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->timeout;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetSoRcvTimeoOption(Socket *socket, const struct timeval *optval,
    socklen_t optlen)
 {
@@ -192,6 +239,15 @@ int_t socketSetSoRcvTimeoOption(Socket *socket, const struct timeval *optval,
    //Check the length of the option
    if(optlen >= (socklen_t) sizeof(struct timeval))
    {
+      //Validate the interval before converting it to milliseconds
+      if(optval->tv_sec < 0 || optval->tv_usec < 0 ||
+         optval->tv_usec >= 1000000 ||
+         optval->tv_sec > (INT32_MAX - optval->tv_usec / 1000) / 1000)
+      {
+         socketSetErrnoCode(socket, EINVAL);
+         return SOCKET_ERROR;
+      }
+
       //If the specified value is of zero, I/O operations shall not time out
       if(optval->tv_sec == 0 && optval->tv_usec == 0)
       {
@@ -227,6 +283,17 @@ int_t socketSetSoRcvTimeoOption(Socket *socket, const struct timeval *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->txBufferSize;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetSoSndBufOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -268,6 +335,18 @@ int_t socketSetSoSndBufOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->rxBufferSize) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->rcvWndShift, socket->rxBufferSize;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetSoRcvBufOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -350,6 +429,16 @@ int_t socketSetSoKeepAliveOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetSoNoCheckOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -475,6 +564,13 @@ int_t socketSetSoBindToDeviceOption(Socket *socket, const char_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->tos;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpTosOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -516,6 +612,13 @@ int_t socketSetIpTosOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->ttl;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpTtlOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -598,6 +701,13 @@ int_t socketSetIpMulticastIfOption(Socket *socket,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->multicastTtl;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpMulticastTtlOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -641,6 +751,16 @@ int_t socketSetIpMulticastTtlOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpMulticastLoopOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1549,6 +1669,16 @@ int_t socketSetMcastLeaveSourceGroupOption(Socket *socket,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpDontFragOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1604,6 +1734,16 @@ int_t socketSetIpDontFragOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpPktInfoOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1660,6 +1800,16 @@ int_t socketSetIpPktInfoOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpRecvTosOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1716,6 +1866,16 @@ int_t socketSetIpRecvTosOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpRecvTtlOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1772,6 +1932,13 @@ int_t socketSetIpRecvTtlOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->tos;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6TrafficClassOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1813,6 +1980,13 @@ int_t socketSetIpv6TrafficClassOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->ttl;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6UnicastHopsOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1895,6 +2069,13 @@ int_t socketSetIpv6MulticastIfOption(Socket *socket,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->multicastTtl;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6MulticastHopsOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -1938,6 +2119,16 @@ int_t socketSetIpv6MulticastHopsOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6MulticastLoopOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2102,6 +2293,16 @@ int_t socketSetIpv6DropMembershipOption(Socket *socket,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6OnlyOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2158,6 +2359,14 @@ int_t socketSetIpv6OnlyOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->options);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6DontFragOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2178,6 +2387,9 @@ int_t socketSetIpv6DontFragOption(Socket *socket, const int_t *optval,
       {
          socket->options &= ~SOCKET_OPTION_IPV6_DONT_FRAG;
       }
+
+      //Successful processing
+      ret = SOCKET_SUCCESS;
    }
    else
    {
@@ -2206,6 +2418,16 @@ int_t socketSetIpv6DontFragOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6PktInfoOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2262,6 +2484,16 @@ int_t socketSetIpv6PktInfoOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6RecvTrafficClassOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2318,6 +2550,16 @@ int_t socketSetIpv6RecvTrafficClassOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetIpv6RecvHopLimitOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2374,6 +2616,16 @@ int_t socketSetIpv6RecvHopLimitOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext) &&
+      \initialized(&socket->options);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->options;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetTcpNoDelayOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2429,6 +2681,15 @@ int_t socketSetTcpNoDelayOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   requires initialized: \initialized(&socket->netContext);
+   requires context: \valid(socket->netContext);
+   assigns socket->errnoCode, socket->mss;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetTcpMaxSegOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2473,6 +2734,13 @@ int_t socketSetTcpMaxSegOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->keepAliveIdle;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetTcpKeepIdleOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2482,6 +2750,13 @@ int_t socketSetTcpKeepIdleOption(Socket *socket, const int_t *optval,
    //Check the length of the option
    if(optlen >= (socklen_t) sizeof(int_t))
    {
+      //Validate the interval before converting it to milliseconds
+      if(*optval < 0 || *optval > INT32_MAX / 1000)
+      {
+         socketSetErrnoCode(socket, EINVAL);
+         return SOCKET_ERROR;
+      }
+
       //Convert the time interval to milliseconds
       socket->keepAliveIdle = *optval * 1000;
       //Successful processing
@@ -2514,6 +2789,13 @@ int_t socketSetTcpKeepIdleOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->keepAliveInterval;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetTcpKeepIntvlOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2523,6 +2805,13 @@ int_t socketSetTcpKeepIntvlOption(Socket *socket, const int_t *optval,
    //Check the length of the option
    if(optlen >= (socklen_t) sizeof(int_t))
    {
+      //Validate the interval before converting it to milliseconds
+      if(*optval < 0 || *optval > INT32_MAX / 1000)
+      {
+         socketSetErrnoCode(socket, EINVAL);
+         return SOCKET_ERROR;
+      }
+
       //Convert the time interval to milliseconds
       socket->keepAliveInterval = *optval * 1000;
       //Successful processing
@@ -2555,6 +2844,13 @@ int_t socketSetTcpKeepIntvlOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires value: \valid_read(optval) && \initialized(optval);
+   requires separated: \separated(socket, optval);
+   assigns socket->errnoCode, socket->keepAliveMaxProbes;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketSetTcpKeepCntOption(Socket *socket, const int_t *optval,
    socklen_t optlen)
 {
@@ -2596,6 +2892,14 @@ int_t socketSetTcpKeepCntOption(Socket *socket, const int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoReuseAddrOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -2643,6 +2947,14 @@ int_t socketGetSoReuseAddrOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->type);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoTypeOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -2693,6 +3005,14 @@ int_t socketGetSoTypeOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->errnoCode);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoErrorOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -2734,6 +3054,14 @@ int_t socketGetSoErrorOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoBroadcastOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -2781,6 +3109,14 @@ int_t socketGetSoBroadcastOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->timeout);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoSndTimeoOption(Socket *socket, struct timeval *optval,
    socklen_t *optlen)
 {
@@ -2828,6 +3164,14 @@ int_t socketGetSoSndTimeoOption(Socket *socket, struct timeval *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->timeout);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoRcvTimeoOption(Socket *socket, struct timeval *optval,
    socklen_t *optlen)
 {
@@ -2875,6 +3219,14 @@ int_t socketGetSoRcvTimeoOption(Socket *socket, struct timeval *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->txBufferSize);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoSndBufOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -2918,6 +3270,14 @@ int_t socketGetSoSndBufOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->rxBufferSize);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoRcvBufOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -2961,6 +3321,14 @@ int_t socketGetSoRcvBufOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->keepAliveEnabled);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoKeepAliveOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3002,6 +3370,14 @@ int_t socketGetSoKeepAliveOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetSoNoCheckOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3054,6 +3430,14 @@ int_t socketGetSoNoCheckOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->tos);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpTosOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3098,6 +3482,14 @@ int_t socketGetIpTosOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->ttl);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpTtlOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3142,6 +3534,14 @@ int_t socketGetIpTtlOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->multicastTtl);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpMulticastTtlOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3186,6 +3586,14 @@ int_t socketGetIpMulticastTtlOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpMulticastLoopOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3240,6 +3648,14 @@ int_t socketGetIpMulticastLoopOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpDontFragOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3292,6 +3708,14 @@ int_t socketGetIpDontFragOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpPktInfoOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3345,6 +3769,14 @@ int_t socketGetIpPktInfoOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpRecvTosOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3398,6 +3830,14 @@ int_t socketGetIpRecvTosOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpRecvTtlOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3451,6 +3891,14 @@ int_t socketGetIpRecvTtlOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->tos);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6TrafficClassOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3495,6 +3943,14 @@ int_t socketGetIpv6TrafficClassOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->ttl);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6UnicastHopsOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3541,6 +3997,14 @@ int_t socketGetIpv6UnicastHopsOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->multicastTtl);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6MulticastHopsOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3587,6 +4051,14 @@ int_t socketGetIpv6MulticastHopsOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6MulticastLoopOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3640,6 +4112,14 @@ int_t socketGetIpv6MulticastLoopOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6OnlyOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3693,6 +4173,14 @@ int_t socketGetIpv6OnlyOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6DontFragOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3747,6 +4235,14 @@ int_t socketGetIpv6DontFragOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6PktInfoOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3800,6 +4296,14 @@ int_t socketGetIpv6PktInfoOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6RecvTrafficClassOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3853,6 +4357,14 @@ int_t socketGetIpv6RecvTrafficClassOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetIpv6RecvHopLimitOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3906,6 +4418,14 @@ int_t socketGetIpv6RecvHopLimitOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->options);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetTcpNoDelayOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -3958,6 +4478,18 @@ int_t socketGetTcpNoDelayOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->mss) &&
+      \initialized(&socket->netContext) &&
+      \initialized(&socket->smss) &&
+      \initialized(&socket->state);
+   requires context: \initialized(&socket->netContext) && \valid(socket->netContext) && \initialized(&socket->state);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetTcpMaxSegOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -4014,6 +4546,14 @@ int_t socketGetTcpMaxSegOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->keepAliveIdle);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetTcpKeepIdleOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -4055,6 +4595,14 @@ int_t socketGetTcpKeepIdleOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->keepAliveInterval);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetTcpKeepIntvlOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {
@@ -4097,6 +4645,14 @@ int_t socketGetTcpKeepIntvlOption(Socket *socket, int_t *optval,
  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
  **/
 
+/*@
+   requires socket: \valid(socket);
+   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+   requires separated: \separated(socket, optval, optlen);
+   requires initialized: \initialized(&socket->keepAliveMaxProbes);
+   assigns *optval, *optlen, socket->errnoCode;
+   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+*/
 int_t socketGetTcpKeepCntOption(Socket *socket, int_t *optval,
    socklen_t *optlen)
 {

@@ -610,7 +610,6 @@ error_t tcpRejectSegment(NetInterface *interface,
       \initialized((const uint8_t *)segment + (0 .. sizeof(TcpHeader) - 1));
    requires options: \valid(segment->options + (0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1));
    requires offset: sizeof(TcpHeader) / 4 <= segment->dataOffset;
-   requires length_range: length <= UINT8_MAX - sizeof(TcpOption);
    requires source: segment->dataOffset * 4 + length + sizeof(TcpOption) <= TCP_MAX_HEADER_LENGTH && length > 0 ==>
       \valid_read((const uint8_t *)value + (0 .. length - 1)) &&
       \initialized((const uint8_t *)value + (0 .. length - 1)) &&
@@ -628,6 +627,10 @@ error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
    size_t i;
    size_t paddingSize;
    TcpOption *option;
+
+   //The option-length field must include the two-byte option prefix
+   if(length > (UINT8_MAX - sizeof(TcpOption)))
+      return ERROR_FAILURE;
 
    //The option-length counts the two octets of option-kind and option-length
    //as well as the option-data octets (refer to RFC 793, section 3.1)
@@ -1897,6 +1900,11 @@ void tcpUpdateReceiveWindow(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   requires \valid(socket);
+   requires \separated(socket, &systemTicks);
+   assigns socket->wndProbeCount, socket->wndProbeInterval, socket->persistTimer.startTime, socket->persistTimer.interval, socket->persistTimer.running;
+*/
 void tcpStartPersistTimer(Socket *socket)
 {
    //Start the persist timer
@@ -2652,6 +2660,9 @@ void tcpReadRxBuffer(Socket *socket, uint32_t seqNum, uint8_t *data,
  * @param[in] irs Initial receive sequence number (needed to compute relative ACK number)
  **/
 
+/*@
+   assigns \nothing;
+*/
 void tcpDumpHeader(const TcpHeader *segment, size_t length, uint32_t iss,
    uint32_t irs)
 {

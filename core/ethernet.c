@@ -59,6 +59,11 @@ const MacAddr MAC_BROADCAST_ADDR = {{{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}};
  * @return Error code
  **/
 
+/*@
+   requires \valid(interface);
+   assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   ensures \result == NO_ERROR;
+*/
 error_t ethInit(NetInterface *interface)
 {
    //Clear the MAC filter table contents
@@ -986,6 +991,18 @@ char_t *macAddrToString(const MacAddr *macAddr, char_t *str)
  * @param[out] interfaceId IPv6 modified EUI-64 identifier
  **/
 
+/*@
+   requires \valid_read(macAddr);
+   requires \initialized(&macAddr->b[0]) &&
+      \initialized(&macAddr->b[1]) &&
+      \initialized(&macAddr->b[2]) &&
+      \initialized(&macAddr->b[3]) &&
+      \initialized(&macAddr->b[4]) &&
+      \initialized(&macAddr->b[5]);
+   requires \valid(interfaceId);
+   requires \separated(macAddr, interfaceId);
+   assigns interfaceId->b[0 .. 7];
+*/
 void macAddrToEui64(const MacAddr *macAddr, Eui64 *interfaceId)
 {
    //Copy the Organization Unique Identifier (OUI)
@@ -1013,6 +1030,9 @@ void macAddrToEui64(const MacAddr *macAddr, Eui64 *interfaceId)
  * @param[in] ethHeader Pointer to the Ethernet header
  **/
 
+/*@
+   assigns \nothing;
+*/
 void ethDumpHeader(const EthHeader *ethHeader)
 {
    //Dump Ethernet header contents

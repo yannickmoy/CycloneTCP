@@ -156,6 +156,10 @@ void pingInit(PingContext *context)
  * @return Error code
  **/
 
+/*@
+   requires context == \null || \valid(context);
+   assigns context->timeout;
+*/
 error_t pingSetTimeout(PingContext *context, systime_t timeout)
 {
    //Invalid context?
@@ -179,6 +183,13 @@ error_t pingSetTimeout(PingContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires context == \null || \valid(context);
+   requires interface == \null || (\valid_read(interface) && \initialized(&interface->netContext));
+   requires interface != \null ==> interface->netContext == \null || \valid_read(interface->netContext);
+   requires \separated(context, interface);
+   assigns context->interface, context->netContext;
+*/
 error_t pingBindToInterface(PingContext *context, NetInterface *interface)
 {
    //Invalid context?

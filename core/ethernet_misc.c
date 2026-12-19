@@ -485,6 +485,12 @@ void ethUpdateErrorStats(NetInterface *interface, error_t error)
  * @return Resulting CRC value
  **/
 
+/*@
+   requires length_bound: length <= UINT_MAX;
+   requires input: \valid_read((const uint8_t *)data + (0 .. length - 1)) &&
+      \initialized((const uint8_t *)data + (0 .. length - 1));
+   assigns \nothing;
+*/
 uint32_t ethCalcCrc(const void *data, size_t length)
 {
 //A lookup table can be used to speed up CRC calculation
@@ -497,6 +503,12 @@ uint32_t ethCalcCrc(const void *data, size_t length)
    uint32_t crc = 0xFFFFFFFF;
 
    //Loop through data
+   /*@
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized: \initialized(&i) && \initialized(&crc);
+      loop assigns i, crc;
+      loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //The message is processed byte by byte
@@ -517,12 +529,24 @@ uint32_t ethCalcCrc(const void *data, size_t length)
    uint32_t crc = 0xFFFFFFFF;
 
    //Loop through data
+   /*@
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized: \initialized(&i) && \initialized(&crc);
+      loop assigns i, j, crc;
+      loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //Update CRC value
       crc ^= p[i];
 
       //The message is processed bit by bit
+      /*@
+         loop invariant bounds: 0 <= j <= 8;
+         loop invariant initialized: \initialized(&j) && \initialized(&crc);
+         loop assigns j, crc;
+         loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          if((crc & 0x01) != 0)

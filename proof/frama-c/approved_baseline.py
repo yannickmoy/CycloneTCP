@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Pinned upstream plus exactly the six user-authorized runtime fixes."""
+from functools import lru_cache
+import hashlib
+from pathlib import Path
+import subprocess
+import tempfile
+
+BASE = '28b61194d167b9abc157fdcb62e0adb4c5b36db5'
+PATCH = 'proof/frama-c/core/implementation-fixes.patch'
+PATCH_SHA256 = 'b968db5cd02b643c51fc87c307f1bd0a23cca8bf2d243cdd8b63207396d6c7cc'
+FILES = ('core/bsd_socket_options.c', 'core/tcp_misc.c')
+INPUTS = ['proof/frama-c/approved_baseline.py', PATCH]
+
+@lru_cache(maxsize=2)
+def corrected_sources(root, patch_bytes):
+    with tempfile.TemporaryDirectory(prefix='cyclonetcp-approved-fixes-') as td:
+        folder = Path(td)
+        for name in FILES:
+            path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root))
+        subprocess.run(['git', 'apply', '--check', '-'], input=patch_bytes, cwd=folder, check=True, capture_output=True)
+        subprocess.run(['git', 'apply', '-'], input=patch_bytes, cwd=folder, check=True, capture_output=True)
+        return {name: (folder / name).read_text() for name in FILES}
+
+def expected_source(root, name):
+    patch_bytes = (root / PATCH).read_bytes()
+    if hashlib.sha256(patch_bytes).hexdigest() != PATCH_SHA256:
+        raise RuntimeError('Authorized implementation patch differs from its reviewed digest')
+    if name in FILES:
+        return corrected_sources(root, patch_bytes)[name]
+    return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root, text=True)

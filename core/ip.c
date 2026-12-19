@@ -210,6 +210,13 @@ bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr)
  * @return TRUE if the IP address is a link-local address, else FALSE
  **/
 
+/*@
+   requires \valid_read(ipAddr);
+   requires \initialized(&ipAddr->length);
+   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
+   requires ipAddr->length == sizeof(Ipv6Addr) ==> \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
+   assigns \nothing;
+*/
 bool_t ipIsLinkLocalAddr(const IpAddr *ipAddr)
 {
    bool_t result;
@@ -248,6 +255,13 @@ bool_t ipIsLinkLocalAddr(const IpAddr *ipAddr)
  * @return TRUE if the IP address is a multicast address, else FALSE
  **/
 
+/*@
+   requires \valid_read(ipAddr);
+   requires \initialized(&ipAddr->length);
+   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
+   requires ipAddr->length == sizeof(Ipv6Addr) ==> \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
+   assigns \nothing;
+*/
 bool_t ipIsMulticastAddr(const IpAddr *ipAddr)
 {
    bool_t result;

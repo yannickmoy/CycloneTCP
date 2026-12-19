@@ -12,6 +12,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import approved_baseline
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = '28b61194d167b9abc157fdcb62e0adb4c5b36db5'
@@ -43,14 +44,27 @@ def check_source(common):
         raise RuntimeError('Common has modified tracked files')
     changed = output(['git', 'diff', '--name-only', BASE, '--', '*.c', '*.h', ':(exclude)proof/**'], cwd=ROOT)
     # Further proof batches may annotate other production files. Every changed
-    # C/header file must still have exactly the upstream executable tokens.
+    # C/header file must still have exactly the upstream tokens plus the six pinned, authorized fixes.
     checked = {'http/http_common.c', 'http/http_common.h'} | set(changed.splitlines())
     for name in sorted(checked):
-        original = output(['git', 'show', f'{BASE}:{name}'], cwd=ROOT)
+        original = approved_baseline.expected_source(ROOT, name)
         current = (ROOT / name).read_text()
         if tokens(original) != tokens(current):
             raise RuntimeError(f'Executable tokens changed in {name}')
-    print('PASS: production C tokens match the pinned upstream revision', flush=True)
+    print('PASS: production C tokens match upstream plus the pinned authorized fixes', flush=True)
+
+
+def common_snapshot(common):
+    names = output(['git', '-C', str(common), 'ls-files', '--cached', '--others',
+                    '-z', '--', '*.c', '*.h']).split('\0')
+    return {name: hashlib.sha256((common / name).read_bytes()).hexdigest()
+            for name in sorted(set(names)) if name}
+
+
+def check_common_snapshot(common, expected):
+    if common_snapshot(common) != expected:
+        raise RuntimeError('Common source inputs changed during proof')
+    check_source(common)
 
 
 def check_report(path, expected):
@@ -176,6 +190,7 @@ def main():
                     ROOT / 'proof/frama-c/strategies.c', ROOT / 'proof/frama-c/strlen.c',
                     ROOT / 'proof/frama-c/config/net_config.h',
                     ROOT / 'proof/frama-c/config/os_port_config.h']
+    source_paths += [ROOT / name for name in approved_baseline.INPUTS]
     sources = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                for p in source_paths}
     results = {}

@@ -55,6 +55,11 @@
  * @return Error code
  **/
 
+/*@
+   requires \valid(context);
+   assigns context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE - 1];
+   ensures \result == NO_ERROR;
+*/
 error_t udpInit(NetContext *context)
 {
    //Initialize callback table
@@ -1304,6 +1309,9 @@ error_t udpInvokeRxCallback(NetInterface *interface,
  * @param[in] datagram Pointer to the UDP header
  **/
 
+/*@
+   assigns \nothing;
+*/
 void udpDumpHeader(const UdpHeader *datagram)
 {
    //Dump UDP header contents

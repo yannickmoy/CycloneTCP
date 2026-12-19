@@ -1,9 +1,15 @@
 # HTTP utility runtime-error proof
 
+The [core continuation](core/README.md) inventories all 395 core functions under
+a feature-enabled profile and records conditional proofs and unresolved results.
+The complete core proof remains unfinished; confirmed defects and suggested
+implementation changes are documented there.
+
 The [TCP continuation](tcp/README.md) covers six additional core helpers using
 WP and Eva. Its configuration and records are separate. The shared runner's
-source-integrity check now permits annotation-only changes in other production
-files while still rejecting any executable-token change. The historical HTTP
+source-integrity check permits annotation-only changes and the six explicitly
+authorized core fixes pinned in `core/implementation-fixes.patch`, while rejecting
+unrelated executable changes. HTTP implementations are unchanged. The historical HTTP
 record retains the hash of the runner used for that run; HTTP source/configuration
 and proof commands are unchanged by this continuation.
 
