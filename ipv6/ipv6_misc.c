@@ -1422,6 +1422,17 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
       for(j = 0; j < 8; j++)
       {
          //Calculate the mask to be applied
+         //@ assert 0 <= 7 - j < 8;
+         //Expose each possible shift count to the prover.
+         //@ assert shift_case_0: j == 0 ==> (1 << (7 - j)) == 128;
+         //@ assert shift_case_1: j == 1 ==> (1 << (7 - j)) == 64;
+         //@ assert shift_case_2: j == 2 ==> (1 << (7 - j)) == 32;
+         //@ assert shift_case_3: j == 3 ==> (1 << (7 - j)) == 16;
+         //@ assert shift_case_4: j == 4 ==> (1 << (7 - j)) == 8;
+         //@ assert shift_case_5: j == 5 ==> (1 << (7 - j)) == 4;
+         //@ assert shift_case_6: j == 6 ==> (1 << (7 - j)) == 2;
+         //@ assert shift_case_7: j == 7 ==> (1 << (7 - j)) == 1;
+         //@ assert 0 <= 1 << (7 - j) < 256;
          mask = 1 << (7 - j);
 
          //Loop as long as prefixes match
@@ -1497,7 +1508,9 @@ void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr)
    ipAddr->w[2] = HTONS(0x0000);
    ipAddr->w[3] = HTONS(0x0000);
    ipAddr->w[4] = interfaceId->w[0];
+   //@ assert \initialized(interfaceId->w + (0 .. 3));
    ipAddr->w[5] = interfaceId->w[1];
+   //@ assert \initialized(interfaceId->w + (0 .. 3));
    ipAddr->w[6] = interfaceId->w[2];
    ipAddr->w[7] = interfaceId->w[3];
 }

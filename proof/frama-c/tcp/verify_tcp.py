@@ -114,7 +114,7 @@ def main():
     env = os.environ.copy()
     extra = [ROOT.parent / '.proof-tools/bin', Path.home() / '.opam/default/bin']
     env['PATH'] = os.pathsep.join(map(str, extra)) + os.pathsep + env['PATH']
-    for tool in ('frama-c', 'why3', 'alt-ergo', 'z3', 'gcc'):
+    for tool in ('frama-c', 'why3', 'alt-ergo', 'z3', 'cvc5', 'gcc'):
         if not shutil.which(tool, path=env['PATH']):
             raise RuntimeError('Missing tool: ' + tool)
     version = verify.output(['frama-c', '-version'], env=env)
@@ -147,7 +147,7 @@ def main():
                UNITS[0] if fn == 'tcpIsPortInUse' else UNITS[1],
                '-then', '-wp', '-wp-rte', '-wp-fct', fn, '-warn-invalid-pointer',
                '-rte-initialized', fn, '-wp-literals', '-wp-no-init-summarize-array',
-               '-wp-split', '-wp-no-pruning', '-wp-prover', 'tip,alt-ergo,z3',
+               '-wp-split', '-wp-no-pruning', '-wp-prover', verify.WP_PROVERS,
                '-wp-strategy', 'Memory', '-wp-script', 'dry',
                '-wp-session', str(out / 'session'), '-wp-cache', 'none',
                '-wp-par', '4', '-wp-timeout', str(args.timeout),
@@ -188,7 +188,7 @@ def main():
         'machdep': 'x86_64', 'functions': results, 'sha256': hashes,
         'native_validation': native,
         'tools': {tool: verify.output([tool, '--version'], env=env).splitlines()[0]
-                  for tool in ('gcc', 'why3', 'alt-ergo', 'z3')},
+                  for tool in ('gcc', 'why3', 'alt-ergo', 'z3', 'cvc5')},
         'complete_batch': set(args.functions) == set(FUNCTIONS),
         'complete_tcp_core': False,
         'configuration': {'TCP_SUPPORT': 'ENABLED', 'IPV4_SUPPORT': 'ENABLED',

@@ -1,21 +1,24 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
-Latest update: the authorized `ipv4CompPrefix` unsigned-shift fix is applied.
-Its [targeted proof and replay instructions](PREFIX_FIX.md) supersede that function's
-earlier unresolved outcome. The full-codebase records below retain their original
-pre-fix source hashes; the whole codebase was not replayed for this targeted update.
+Latest update: the [full CVC5/assertion replay](REPLAY_ASSERTIONS.md) covers the
+complete inventory and retries every core function individually. Its source-bound
+results, extended-budget retries, and CLI/GUI commands supersede the counts below.
+The earlier full-codebase records and targeted [IPv4 prefix fix](PREFIX_FIX.md)
+remain available under their original hashes.
 
 The inventory contains 6,613 production function definitions in 479 C files
 and inventories 968 C/header files. There are 282 definitions in `ipv4`/`ipv6`
 (110/172 respectively). This is an incomplete verification effort, not a
-whole-codebase theorem. See [COVERAGE.md](COVERAGE.md) for final recorded results.
+whole-codebase theorem. See [COVERAGE.md](COVERAGE.md) for the earlier recorded results.
 
 ## Replay
 
 Use CycloneTCP base `28b61194d167b9abc157fdcb62e0adb4c5b36db5` plus the combined
 codebase patch and a clean sibling Common checkout at
 `83ff49c7ae34bc1a55aaec05e77e764015a0ace9`. Tools are Frama-C 33.0 (Arsenic),
-GCC 14.2.0, Why3 1.8.2, Alt-Ergo 2.4.3, Z3 4.13.3 and Python 3.
+GCC 14.2.0, Why3 1.8.2, Alt-Ergo 2.4.3, Z3 4.13.3, CVC5 1.2.1 and Python 3.
+The [CVC5 update](../CVC5.md) describes the additional prover and how to regenerate
+GUI commands. Older full-codebase results predate that update.
 The [parent instructions](../README.md) describe the installed prover setup.
 
 From CycloneTCP:
@@ -60,6 +63,10 @@ python3 proof/frama-c/gui.py \
 ```
 
 Outputs are regenerated locally and are excluded from the patch.
+
+The [eight recorded unproved IPv4/IPv6 functions](GUI_UNPROVED.md) have a shared
+preparation command and individual copyable GUI commands, with the specific goals
+or model diagnostics to inspect. The later `ipv4CompPrefix` fix is identified there.
 
 ## Configuration and assumptions
 

@@ -17,6 +17,7 @@ import approved_baseline
 ROOT = Path(__file__).resolve().parents[2]
 BASE = '28b61194d167b9abc157fdcb62e0adb4c5b36db5'
 COMMON_BASE = '83ff49c7ae34bc1a55aaec05e77e764015a0ace9'
+WP_PROVERS = 'tip,alt-ergo,z3,cvc5'
 FUNCTIONS = ('httpCheckCharset', 'httpParseParam', 'httpCompareParamName',
              'httpCompareParamValue', 'httpCopyParamValue', 'httpEncodeHexString')
 
@@ -147,7 +148,7 @@ def retry_parser(cmd, report, out, env, timeout, smoke=False):
     if retry_report.exists():
         retry_report.unlink()
     retry_cmd = list(cmd)
-    retry_cmd[retry_cmd.index('-wp-prover') + 1] = 'z3'
+    retry_cmd[retry_cmd.index('-wp-prover') + 1] = 'z3,cvc5'
     retry_cmd[retry_cmd.index('-wp-timeout') + 1] = str(max(30, timeout))
     retry_cmd[retry_cmd.index('-wp-report-json') + 1] = str(retry_report)
     if smoke:
@@ -156,7 +157,7 @@ def retry_parser(cmd, report, out, env, timeout, smoke=False):
         del retry_cmd[at:at + 2]
     retry_cmd += ['-wp-prop', 'valid_string_s', '-wp-no-strategy-engine']
     (out / f'{fn}.retry.command.txt').write_text(shlex.join(retry_cmd) + '\n')
-    print('Retrying parser string preconditions with Z3 (at least 30 seconds)', flush=True)
+    print('Retrying parser string preconditions with Z3/CVC5 (at least 30 seconds)', flush=True)
     with (out / f'{fn}.retry.log').open('w') as log:
         run(retry_cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     merged = merge_retry(initial, json.loads(retry_report.read_text()))
@@ -183,7 +184,7 @@ def main():
     env = os.environ.copy()
     extra = [ROOT.parent / '.proof-tools/bin', Path.home() / '.opam/default/bin']
     env['PATH'] = os.pathsep.join(str(p) for p in extra if p.is_dir()) + os.pathsep + env['PATH']
-    for tool in ('frama-c', 'why3', 'alt-ergo', 'z3', 'gcc'):
+    for tool in ('frama-c', 'why3', 'alt-ergo', 'z3', 'cvc5', 'gcc'):
         if not shutil.which(tool, path=env['PATH']):
             raise RuntimeError(f'Missing tool: {tool}')
     version = output(['frama-c', '-version'], env=env)
@@ -221,7 +222,7 @@ def main():
                '-wp-literals',
                '-wp-no-init-summarize-array',
                '-wp-split',
-               '-wp-prover', 'tip,alt-ergo,z3', '-wp-strategy',
+               '-wp-prover', WP_PROVERS, '-wp-strategy',
                'HexBounds' if fn == 'httpEncodeHexString' else 'Memory',
                '-wp-script', 'dry', '-wp-session', str(out / 'session'), '-wp-cache', 'none', '-wp-par', '4',
                '-wp-timeout', str(args.timeout), '-wp-report-json', str(report)]
@@ -243,6 +244,8 @@ def main():
             raise RuntimeError(f'Source changed during proof: {p}')
     summary = {'frama_c': version, 'cyclonetcp_base': BASE, 'common_base': COMMON_BASE,
                'machdep': args.machdep, 'functions': results, 'sha256': sources,
+               'provers': WP_PROVERS,
+               'cvc5': output(['cvc5', '--version'], env=env).splitlines()[0],
                'complete_module': set(args.functions) == set(FUNCTIONS)}
     summary_path.write_text(json.dumps(summary, indent=2) + '\n')
     print(f'PASS: {len(args.functions)}/{len(FUNCTIONS)} selected utility functions verified')

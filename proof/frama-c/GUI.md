@@ -1,5 +1,12 @@
 # Investigate a proof attempt in frama-c-gui
 
+The runners now include [CVC5](CVC5.md). Regenerate a saved command with an updated
+runner to include it; old saved commands retain their original prover selection.
+
+For all eight functions marked `unproved` in the IPv4/IPv6 coverage, use the
+[preparation command and eight GUI commands](codebase/GUI_UNPROVED.md).
+That list includes `ipv4CompPrefix`, which has since been fixed and proved.
+
 Run the following from the CycloneTCP directory to inspect `ipv4CompPrefix`
 using the settings from its recorded proof:
 

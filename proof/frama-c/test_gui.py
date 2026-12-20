@@ -12,7 +12,7 @@ class GuiArgumentsTests(unittest.TestCase):
                 'source file.c', '-inline-calls', 'helper', '-then', '-wp',
                 '-wp-rte', '-wp-fct', 'target', '-wp-model', 'Bytes',
                 '-wp-why3-config', '/proof run/why3.conf', '-wp-timeout', '5',
-                '-wp-strategy', 'CoreShift', '-wp-prover', 'tip,alt-ergo,z3',
+                '-wp-strategy', 'CoreShift', '-wp-prover', 'tip,alt-ergo,z3,cvc5',
                 '-wp-report-json', '/proof run/report.json',
                 '-wp-session', '/proof run/session', '-wp-script', 'dry']
         actual = gui.analysis_arguments(shlex.join(args), Path('/new gui run'))

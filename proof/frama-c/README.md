@@ -1,5 +1,12 @@
 # HTTP utility runtime-error proof
 
+The latest [full replay with CVC5 and intermediate assertions](codebase/REPLAY_ASSERTIONS.md)
+records current coverage, remaining blockers, and CLI/GUI replay commands.
+
+Current runners also use [CVC5 1.2.1](CVC5.md), including in tactic fallback
+strategies. Follow that page to install it or regenerate GUI commands. Older
+recorded results retain their original prover configurations.
+
 To investigate a selected proof attempt interactively, use the
 [frama-c-gui launcher and examples](GUI.md). It reuses the saved analysis settings
 and writes GUI results separately from recorded proof evidence.
@@ -33,7 +40,7 @@ implementation is unchanged: only ACSL comments are added to the existing
 - CycloneTCP: `28b61194d167b9abc157fdcb62e0adb4c5b36db5` (version 2.6.8).
 - Oryx Common: `83ff49c7ae34bc1a55aaec05e77e764015a0ace9`.
 - Frama-C: 33.0 (Arsenic), including WP and RTE.
-- Alt-Ergo: 2.4.3; Z3: 4.13.3; Why3: 1.8.2.
+- Alt-Ergo: 2.4.3; Z3: 4.13.3; CVC5: 1.2.1; Why3: 1.8.2.
 - Target: Frama-C `x86_64`, GCC configuration, C11, 8-bit bytes, 32-bit `int`.
 - The OS configuration uses `USE_NO_RTOS`; networking features are disabled
   in the proof configuration. All six HTTP utility bodies are unconditional

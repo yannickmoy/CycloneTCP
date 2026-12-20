@@ -98,6 +98,7 @@ def main():
     declared={(t['file'],t['name']):t for t in json.loads((HERE/'targets.json').read_text())}
     env=os.environ.copy();env['PATH']=str(ROOT.parent/'.proof-tools/bin')+os.pathsep+str(Path.home()/'.opam/default/bin')+os.pathsep+env['PATH']
     if verify.output(['frama-c','-version'],env=env)!='33.0 (Arsenic)':raise ValueError('Frama-C 33 required')
+    cvc5_version=verify.output(['cvc5','--version'],env=env).splitlines()[0]
     why3=out/'why3.conf';why3.write_text('[main]\nmagic = 14\n')
     with (out/'prover-detection.log').open('w') as stream:verify.run(['why3','config','detect','-C',str(why3)],env=env,stdout=stream)
     gccversion=verify.output(['gcc','-dumpversion'],env=env).split('.')[0]
@@ -169,7 +170,7 @@ def main():
                               '-warn-invalid-pointer','-wp-no-init-const','-wp-no-init-summarize-array','-wp-literals',
                               '-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','2','-wp-timeout',str(args.timeout),
                               '-wp-report-json',str(report),'-wp-session',str(bdir/'session'),'-wp-script','dry',
-                              '-wp-prover','tip,alt-ergo,z3','-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
+                              '-wp-prover',verify.WP_PROVERS,'-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
                         if item and item.get('model'):cmd+=['-wp-model',item['model']]
                         (bdir/'command.txt').write_text(shlex.join(cmd)+'\n')
                         code,blocked,timedout=gates.run_proof_process(cmd,ROOT,env,log,args.wall_timeout if item else args.diagnostic_wall_timeout,not bool(item))
@@ -202,7 +203,7 @@ def main():
 
     profiles={};results={}
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures=[pool.submit(run_unit,file,functions) for file,functions in sorted(units.items())]
+        futures=[pool.submit(run_unit,file,functions) for file,functions in sorted(units.items(), key=lambda item: (not item[0].startswith(('ipv4/', 'ipv6/')), item[0]))]
         for future in futures:
             profile,local=future.result();profiles[profile['file']]=profile;results.update(local)
     current=invmod.source_inventory()
@@ -216,7 +217,8 @@ def main():
     record={'selected_count':len(selected),'codebase_function_count':whole['function_count'],'complete_selected':complete_scope(ids,results),
             'complete_codebase':complete_scope([f['id'] for f in whole['functions']],results),
             'configuration':'IPv4/IPv6 feature profile plus recorded per-unit entry overrides elsewhere',
-            'tools':{n:verify.output([n,flag],env=env) for n,flag in [('frama-c','-version'),('gcc','-dumpfullversion'),('why3','--version'),('alt-ergo','--version'),('z3','-version')]},
+            'tools':dict({n:verify.output([n,flag],env=env) for n,flag in [('frama-c','-version'),('gcc','-dumpfullversion'),('why3','--version'),('alt-ergo','--version'),('z3','-version')]},cvc5=cvc5_version),
+            'provers':verify.WP_PROVERS,
             'base':verify.BASE,'common_base':verify.COMMON_BASE,'common_sha256':common_hashes,'sha256':hashes,
             'selected':selected,'profiles':profiles,'results':results,'status_counts':dict(collections.Counter(r['status'] for r in results.values()))}
     summary.write_text(json.dumps(record,indent=2)+'\n')

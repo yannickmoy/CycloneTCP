@@ -1007,20 +1007,31 @@ void macAddrToEui64(const MacAddr *macAddr, Eui64 *interfaceId)
 {
    //Copy the Organization Unique Identifier (OUI)
    interfaceId->b[0] = macAddr->b[0];
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[1] = macAddr->b[1];
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[2] = macAddr->b[2];
+   //@ assert \initialized(macAddr->b + (0 .. 5));
 
    //The middle 16 bits are given the value 0xFFFE
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[3] = 0xFF;
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[4] = 0xFE;
 
    //Copy the right-most 24 bits of the MAC address
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[5] = macAddr->b[3];
+   //@ assert \initialized(macAddr->b + (0 .. 5));
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[6] = macAddr->b[4];
+   //@ assert \initialized(macAddr->b + (0 .. 5));
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[7] = macAddr->b[5];
 
    //Modified EUI-64 format interface identifiers are
    //formed by inverting the Universal/Local bit
+   //@ assert \initialized(&interfaceId->b[0]);
    interfaceId->b[0] ^= MAC_ADDR_FLAG_LOCAL;
 }
 

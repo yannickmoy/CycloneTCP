@@ -685,7 +685,11 @@ void *ndpGetOption(uint8_t *options, size_t length, uint8_t type)
    while((i + sizeof(NdpOption)) <= length)
    {
       //Point to the current option
+      //@ assert i + sizeof(NdpOption) <= length;
+      //@ assert \initialized(options + i);
+      //@ assert \initialized(options + i + 1);
       option = (NdpOption *) (options + i);
+      //@ assert &option->length == options + i + 1;
 
       //Nodes must silently discard an NDP message that contains an option with
       //length zero
@@ -744,7 +748,11 @@ error_t ndpCheckOptions(const uint8_t *options, size_t length)
    while((i + sizeof(NdpOption)) <= length)
    {
       //Point to the current option
+      //@ assert i + sizeof(NdpOption) <= length;
+      //@ assert \initialized(options + i);
+      //@ assert \initialized(options + i + 1);
       option = (NdpOption *) (options + i);
+      //@ assert &option->length == options + i + 1;
 
       //Nodes must silently discard an NDP message that contains an option with
       //length zero

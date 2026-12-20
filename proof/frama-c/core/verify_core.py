@@ -113,6 +113,7 @@ def main():
     env['PATH'] = os.pathsep.join(map(str, [ROOT.parent / '.proof-tools/bin', Path.home() / '.opam/default/bin'])) + os.pathsep + env['PATH']
     if verify.output(['frama-c', '-version'], env=env) != '33.0 (Arsenic)':
         raise ValueError('Expected Frama-C 33.0 (Arsenic)')
+    cvc5_version = verify.output(['cvc5', '--version'], env=env).splitlines()[0]
     inv = source_inventory()
     declared = {t['name']: t for t in json.loads((HERE / 'targets.json').read_text())}
     all_names = {f['name']: f for f in inv['functions']}
@@ -158,7 +159,7 @@ def main():
                 '-wp-split', '-wp-no-pruning', '-wp-cache', 'none', '-wp-par', '2',
                 '-wp-timeout', str(args.timeout), '-wp-report-json', str(report),
                 '-wp-session', str(folder / 'session'), '-wp-script', 'dry',
-                '-wp-prover', 'qed' if args.audit_all else 'tip,alt-ergo,z3',
+                '-wp-prover', 'qed' if args.audit_all else verify.WP_PROVERS,
                 '-wp-strategy', item.get('strategy', 'Memory')]
         if item.get('model'): cmd += ['-wp-model', item['model']]
         if eva:
@@ -214,6 +215,7 @@ def main():
     verify.check_common_snapshot(common, common_hashes)
     complete = coverage_complete(inv, results)
     result = {'frama_c': '33.0 (Arsenic)', 'common_base': verify.COMMON_BASE,
+              'provers': 'qed' if args.audit_all else verify.WP_PROVERS, 'cvc5': cvc5_version,
               'common_sha256': common_hashes, 'configuration': 'feature-enabled x86_64/no-RTOS bare-metal clock',
               'function_count': inv['function_count'], 'selected_count': len(selected),
               'complete_core': complete, 'sha256': hashes, 'results': results,

@@ -1,18 +1,18 @@
 # Core runtime-safety verification
 
 The records in this directory describe the earlier six-fix continuation. The
-latest [codebase coverage](../codebase/COVERAGE.md) includes a fresh annotated-core
-replay after adding configuration guards to profile-dependent contracts. Its
+latest [CVC5/assertion replay](../codebase/REPLAY_ASSERTIONS.md) includes a fresh
+individual attempt for every core function. Its
 source hashes supersede these historical hashes; the original profiles and
 replay commands below remain available.
 
 This work covers every core function in one documented feature-enabled
 configuration. The full core proof remains incomplete; see [COVERAGE.md](COVERAGE.md)
-for current counts and [coverage.json](coverage.json) for every function.
+for historical counts and [coverage.json](coverage.json) for every function.
 There are 395 definitions in 19 C files, plus 20 inventoried headers. Every
 function is present in the selected compiled profile.
 
-The fresh retry accepts 137 conditional function proofs (134 WP and three
+That earlier retry accepted 137 conditional function proofs (134 WP and three
 Eva harness results), up from 98, with no regressions. All 297 previously
 unresolved functions were retried; 258 remain unresolved. All six fixed
 functions pass. The 59 acceptance/integrity/native regression tests also pass.
