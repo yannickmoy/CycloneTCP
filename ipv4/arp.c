@@ -55,6 +55,11 @@
  * @return Error code
  **/
 
+/*@
+   requires \valid(interface);
+   assigns interface->enableArp, interface->arpReachableTime, interface->arpProbeTimeout, interface->arpCache[0 .. ARP_CACHE_SIZE - 1];
+   ensures \result == NO_ERROR;
+*/
 error_t arpInit(NetInterface *interface)
 {
    //Enable ARP protocol
@@ -118,6 +123,14 @@ error_t arpEnable(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state) && \initialized(&interface->arpCache[k].timeout));
+   assigns interface->arpReachableTime, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
+*/
+#endif
 error_t arpSetReachableTime(NetInterface *interface, systime_t reachableTime)
 {
    uint_t i;
@@ -136,6 +149,11 @@ error_t arpSetReachableTime(NetInterface *interface, systime_t reachableTime)
    interface->arpReachableTime = reachableTime;
 
    //Go through ARP cache
+   /*@ loop invariant 0 <= i <= ARP_CACHE_SIZE;
+       loop invariant \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].timeout);
+       loop assigns i, entry, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
+       loop variant ARP_CACHE_SIZE - i;
+   */
    for(i = 0; i < ARP_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -168,6 +186,14 @@ error_t arpSetReachableTime(NetInterface *interface, systime_t reachableTime)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state) && \initialized(&interface->arpCache[k].timeout));
+   assigns interface->arpProbeTimeout, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
+*/
+#endif
 error_t arpSetProbeTimout(NetInterface *interface, systime_t probeTimeout)
 {
    uint_t i;
@@ -186,6 +212,11 @@ error_t arpSetProbeTimout(NetInterface *interface, systime_t probeTimeout)
    interface->arpProbeTimeout = probeTimeout;
 
    //Go through ARP cache
+   /*@ loop invariant 0 <= i <= ARP_CACHE_SIZE;
+       loop invariant \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].timeout);
+       loop assigns i, entry, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
+       loop variant ARP_CACHE_SIZE - i;
+   */
    for(i = 0; i < ARP_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -1134,6 +1165,11 @@ error_t arpSendReply(NetInterface *interface, Ipv4Addr senderIpAddr,
  * @param[in] arpPacket ARP header
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void arpDumpPacket(const ArpPacket *arpPacket)
 {
    //Dump ARP packet contents

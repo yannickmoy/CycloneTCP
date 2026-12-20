@@ -326,10 +326,12 @@ error_t netInit(NetContext *context, const NetSettings *settings)
  * @param[in] context Pointer to the TCP/IP stack context
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires \valid(context);
    assigns \nothing;
 */
+#endif
 void netLock(NetContext *context)
 {
    //Get exclusive access
@@ -342,10 +344,12 @@ void netLock(NetContext *context)
  * @param[in] context Pointer to the TCP/IP stack context
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires \valid(context);
    assigns \nothing;
 */
+#endif
 void netUnlock(NetContext *context)
 {
    //Release exclusive access
@@ -689,6 +693,7 @@ error_t netGetMacAddr(NetInterface *interface, MacAddr *macAddr)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
@@ -696,6 +701,7 @@ error_t netGetMacAddr(NetInterface *interface, MacAddr *macAddr)
    requires \separated(interface, eui64);
    assigns interface->eui64;
 */
+#endif
 error_t netSetEui64(NetInterface *interface, const Eui64 *eui64)
 {
    //Check parameters
@@ -757,11 +763,13 @@ error_t netGetEui64(NetInterface *interface, Eui64 *eui64)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    assigns interface->id;
 */
+#endif
 error_t netSetInterfaceId(NetInterface *interface, uint32_t id)
 {
    //Check parameters
@@ -855,11 +863,13 @@ error_t netSetHostname(NetInterface *interface, const char_t *name)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    assigns interface->vlanId;
 */
+#endif
 error_t netSetVlanId(NetInterface *interface, uint16_t vlanId)
 {
 #if (ETH_VLAN_SUPPORT == ENABLED)
@@ -898,11 +908,13 @@ error_t netSetVlanId(NetInterface *interface, uint16_t vlanId)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    assigns interface->vmanId;
 */
+#endif
 error_t netSetVmanId(NetInterface *interface, uint16_t vmanId)
 {
 #if (ETH_VMAN_SUPPORT == ENABLED)
@@ -976,12 +988,14 @@ error_t netSetParentInterface(NetInterface *interface,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires driver == \null || \valid_read(driver);
    assigns interface->nicDriver;
 */
+#endif
 error_t netSetDriver(NetInterface *interface, const NicDriver *driver)
 {
    //Check parameters
@@ -1009,12 +1023,14 @@ error_t netSetDriver(NetInterface *interface, const NicDriver *driver)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires driver == \null || \valid_read(driver);
    assigns interface->phyDriver;
 */
+#endif
 error_t netSetPhyDriver(NetInterface *interface, const PhyDriver *driver)
 {
 #if (ETH_SUPPORT == ENABLED)
@@ -1047,11 +1063,13 @@ error_t netSetPhyDriver(NetInterface *interface, const PhyDriver *driver)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    assigns interface->phyAddr;
 */
+#endif
 error_t netSetPhyAddr(NetInterface *interface, uint8_t phyAddr)
 {
 #if (ETH_SUPPORT == ENABLED)
@@ -1090,12 +1108,14 @@ error_t netSetPhyAddr(NetInterface *interface, uint8_t phyAddr)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires driver == \null || \valid_read(driver);
    assigns interface->switchDriver;
 */
+#endif
 error_t netSetSwitchDriver(NetInterface *interface, const SwitchDriver *driver)
 {
 #if (ETH_SUPPORT == ENABLED)
@@ -1128,11 +1148,13 @@ error_t netSetSwitchDriver(NetInterface *interface, const SwitchDriver *driver)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    assigns interface->port;
 */
+#endif
 error_t netSetSwitchPort(NetInterface *interface, uint8_t port)
 {
 #if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
@@ -1165,12 +1187,14 @@ error_t netSetSwitchPort(NetInterface *interface, uint8_t port)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires driver == \null || \valid_read(driver);
    assigns interface->smiDriver;
 */
+#endif
 error_t netSetSmiDriver(NetInterface *interface, const SmiDriver *driver)
 {
 #if (ETH_SUPPORT == ENABLED)
@@ -1203,12 +1227,14 @@ error_t netSetSmiDriver(NetInterface *interface, const SmiDriver *driver)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires driver == \null || \valid_read(driver);
    assigns interface->spiDriver;
 */
+#endif
 error_t netSetSpiDriver(NetInterface *interface, const SpiDriver *driver)
 {
    //Check parameters
@@ -1236,12 +1262,14 @@ error_t netSetSpiDriver(NetInterface *interface, const SpiDriver *driver)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires driver == \null || \valid_read(driver);
    assigns interface->uartDriver;
 */
+#endif
 error_t netSetUartDriver(NetInterface *interface, const UartDriver *driver)
 {
    //Check parameters
@@ -1269,12 +1297,14 @@ error_t netSetUartDriver(NetInterface *interface, const UartDriver *driver)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires driver == \null || \valid_read(driver);
    assigns interface->extIntDriver;
 */
+#endif
 error_t netSetExtIntDriver(NetInterface *interface, const ExtIntDriver *driver)
 {
    //Check parameters
@@ -1336,12 +1366,14 @@ error_t netSetLinkState(NetInterface *interface, bool_t linkState)
  * @return Link state
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires interface != \null ==> \initialized(&interface->linkState);
    assigns \nothing;
 */
+#endif
 bool_t netGetLinkState(NetInterface *interface)
 {
    bool_t linkState;
@@ -1373,12 +1405,14 @@ bool_t netGetLinkState(NetInterface *interface)
  * @return Link speed
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires interface != \null ==> \initialized(&interface->linkSpeed);
    assigns \nothing;
 */
+#endif
 uint_t netGetLinkSpeed(NetInterface *interface)
 {
    uint_t linkSpeed;
@@ -1410,12 +1444,14 @@ uint_t netGetLinkSpeed(NetInterface *interface)
  * @return Duplex mode
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    requires interface != \null ==> \initialized(&interface->duplexMode);
    assigns \nothing;
 */
+#endif
 NicDuplexMode netGetDuplexMode(NetInterface *interface)
 {
    NicDuplexMode duplexMode;
@@ -1448,11 +1484,13 @@ NicDuplexMode netGetDuplexMode(NetInterface *interface)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires interface == \null || \valid(interface);
    requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
    assigns interface->promiscuous;
 */
+#endif
 error_t netEnablePromiscuousMode(NetInterface *interface, bool_t enable)
 {
    //Make sure the network interface is valid

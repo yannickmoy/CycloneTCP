@@ -663,6 +663,12 @@ void ndpAddOption(void *message, size_t *messageLen, uint8_t type,
  *   option is returned. Otherwise NULL pointer is returned
  **/
 
+/*@
+   requires length <= SIZE_MAX - 2048;
+   requires \valid_read(options + (0 .. length - 1));
+   requires \initialized(options + (0 .. length - 1));
+   assigns \nothing;
+*/
 void *ndpGetOption(uint8_t *options, size_t length, uint8_t type)
 {
    size_t i;
@@ -672,6 +678,10 @@ void *ndpGetOption(uint8_t *options, size_t length, uint8_t type)
    i = 0;
 
    //Parse options
+   /*@ loop invariant 0 <= i <= length;
+       loop assigns i, option;
+       loop variant length - i;
+   */
    while((i + sizeof(NdpOption)) <= length)
    {
       //Point to the current option
@@ -712,6 +722,12 @@ void *ndpGetOption(uint8_t *options, size_t length, uint8_t type)
  * @return Error code
  **/
 
+/*@
+   requires length <= SIZE_MAX - 2048;
+   requires \valid_read(options + (0 .. length - 1));
+   requires \initialized(options + (0 .. length - 1));
+   assigns \nothing;
+*/
 error_t ndpCheckOptions(const uint8_t *options, size_t length)
 {
    size_t i;
@@ -721,6 +737,10 @@ error_t ndpCheckOptions(const uint8_t *options, size_t length)
    i = 0;
 
    //Parse options
+   /*@ loop invariant 0 <= i <= length + 2040;
+       loop assigns i, option;
+       loop variant length + 2040 - i;
+   */
    while((i + sizeof(NdpOption)) <= length)
    {
       //Point to the current option

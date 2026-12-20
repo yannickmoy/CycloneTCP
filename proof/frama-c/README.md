@@ -1,5 +1,10 @@
 # HTTP utility runtime-error proof
 
+The latest [codebase continuation](codebase/README.md) inventories the complete
+repository, adds IPv4/IPv6 contracts and records codebase-wide attempts. It also
+replays prior targets under their recorded profiles. Coverage remains incomplete;
+see its current report before interpreting the historical records below.
+
 The [core continuation](core/README.md) inventories all 395 core functions under
 a feature-enabled profile and records conditional proofs and unresolved results.
 The complete core proof remains unfinished; confirmed defects and suggested

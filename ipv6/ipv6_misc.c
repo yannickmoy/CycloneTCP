@@ -51,6 +51,13 @@
  * @param[in] newState New state to switch to
  **/
 
+#if !defined(IPV6_CHANGE_ADDR_STATE_HOOK)
+/*@
+   requires \valid(entry);
+   requires \initialized(&entry->state);
+   assigns entry->state;
+*/
+#endif
 void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
 {
    //Any state change?
@@ -787,6 +794,10 @@ void ipv6FlushDefaultRouterList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   requires \valid(interface);
+   assigns interface->ipv6Context.dnsServerList[0 .. IPV6_DNS_SERVER_LIST_SIZE - 1];
+*/
 void ipv6FlushDnsServerList(NetInterface *interface)
 {
    //Clear the list of DNS servers
@@ -802,6 +813,13 @@ void ipv6FlushDnsServerList(NetInterface *interface)
  * @return Error code
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_WARNING
+/*@
+   requires \valid_read(ipAddr);
+   requires \initialized(&ipAddr->b[0]);
+   assigns \nothing;
+*/
+#endif
 error_t ipv6CheckSourceAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    //Multicast addresses cannot be used as source address
@@ -1236,6 +1254,11 @@ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
  * @return TRUE if the prefixes match each other, else FALSE
  **/
 
+/*@
+   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires \initialized(ipAddr1->b + (0 .. 15)) && \initialized(ipAddr2->b + (0 .. 15));
+   assigns \nothing;
+*/
 bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
    size_t length)
 {
@@ -1361,6 +1384,12 @@ uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr)
  * @return The length of the longest common prefix, in bits
  **/
 
+/*@
+   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires \initialized(ipAddr1->b + (0 .. 15)) && \initialized(ipAddr2->b + (0 .. 15));
+   assigns \nothing;
+   ensures \result <= 128;
+*/
 uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    const Ipv6Addr *ipAddr2)
 {
@@ -1372,6 +1401,10 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    j = 0;
 
    //Perform a byte-for-byte comparison
+   /*@ loop invariant 0 <= i <= 16;
+       loop assigns i;
+       loop variant 16 - i;
+   */
    for(i = 0; i < sizeof(Ipv6Addr); i++)
    {
       //Loop as long as prefixes match
@@ -1385,6 +1418,7 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    if(i < sizeof(Ipv6Addr))
    {
       //Perform a bit-for-bit comparison
+      /*@ loop invariant 0 <= j <= 8; loop assigns j, mask; loop variant 8 - j; */
       for(j = 0; j < 8; j++)
       {
          //Calculate the mask to be applied
@@ -1448,6 +1482,12 @@ error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
  * @param[out] ipAddr Corresponding IPv6 link-local address
  **/
 
+/*@
+   requires \valid_read(interfaceId) && \valid(ipAddr);
+   requires \initialized(interfaceId->w + (0 .. 3));
+   requires \separated(interfaceId, ipAddr);
+   assigns ipAddr->w[0 .. 7];
+*/
 void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr)
 {
    //A link-local address is formed by combining the well-known link-local

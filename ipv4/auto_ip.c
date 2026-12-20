@@ -56,6 +56,10 @@
  * @param[out] settings Structure that contains Auto-IP settings
  **/
 
+/*@
+   requires \valid(settings);
+   assigns *settings;
+*/
 void autoIpGetDefaultSettings(AutoIpSettings *settings)
 {
    //Network interface to configure
@@ -212,6 +216,14 @@ error_t autoIpStop(AutoIpContext *context)
  * @return Current Auto-IP state
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid_read(context);
+   requires \initialized(&context->netContext) && \valid(context->netContext);
+   requires \initialized(&context->state);
+   assigns \nothing;
+*/
+#endif
 AutoIpState autoIpGetState(AutoIpContext *context)
 {
    AutoIpState state;

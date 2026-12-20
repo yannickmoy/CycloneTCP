@@ -193,6 +193,16 @@ error_t ipv6SetMtu(NetInterface *interface, size_t mtu)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> \initialized(&interface->ipv6Context.linkMtu);
+   requires mtu == \null || \valid(mtu);
+   requires interface != \null && mtu != \null ==> \separated(interface, mtu);
+   assigns *mtu;
+*/
+#endif
 error_t ipv6GetMtu(NetInterface *interface, size_t *mtu)
 {
    //Check parameters
@@ -220,6 +230,13 @@ error_t ipv6GetMtu(NetInterface *interface, size_t *mtu)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv6Context.defaultHopLimit, interface->ipv6Context.curHopLimit;
+*/
+#endif
 error_t ipv6SetDefaultHopLimit(NetInterface *interface, uint8_t hopLimit)
 {
    //Check parameters
@@ -337,6 +354,11 @@ error_t ipv6GetLinkLocalAddr(NetInterface *interface, Ipv6Addr *addr)
  * @return Address state
  **/
 
+/*@
+   requires interface == \null || \valid_read(interface);
+   requires interface != \null ==> \initialized(&interface->ipv6Context.addrList[0].state);
+   assigns \nothing;
+*/
 Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface)
 {
    Ipv6AddrState state;
@@ -464,6 +486,11 @@ error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
  * @return Address state
  **/
 
+/*@
+   requires interface == \null || \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state));
+   assigns \nothing;
+*/
 Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index)
 {
    Ipv6AddrState state;
@@ -576,6 +603,17 @@ error_t ipv6SetAnycastAddr(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> \initialized(interface->ipv6Context.anycastAddrList + (0 .. IPV6_ANYCAST_ADDR_LIST_SIZE - 1));
+   requires \initialized(&IPV6_UNSPECIFIED_ADDR);
+   assigns *addr;
+*/
+#endif
 error_t ipv6GetAnycastAddr(NetInterface *interface, uint_t index,
    Ipv6Addr *addr)
 {
@@ -614,6 +652,16 @@ error_t ipv6GetAnycastAddr(NetInterface *interface, uint_t index,
  * @param[in] length The number of leading bits in the prefix that are valid
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires prefix == \null || \valid_read(prefix);
+   requires prefix != \null ==> \initialized(prefix);
+   requires interface != \null && prefix != \null ==> \separated(interface, prefix);
+   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1];
+*/
+#endif
 error_t ipv6SetPrefix(NetInterface *interface, uint_t index,
    const Ipv6Addr *prefix, uint_t length)
 {
@@ -859,6 +907,16 @@ error_t ipv6GetDefaultRouter(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid_read(addr);
+   requires addr != \null ==> \initialized(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   assigns interface->ipv6Context.dnsServerList[0 .. IPV6_DNS_SERVER_LIST_SIZE - 1];
+*/
+#endif
 error_t ipv6SetDnsServer(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr)
 {
@@ -900,6 +958,17 @@ error_t ipv6SetDnsServer(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> \initialized(interface->ipv6Context.dnsServerList + (0 .. IPV6_DNS_SERVER_LIST_SIZE - 1));
+   requires \initialized(&IPV6_UNSPECIFIED_ADDR);
+   assigns *addr;
+*/
+#endif
 error_t ipv6GetDnsServer(NetInterface *interface, uint_t index, Ipv6Addr *addr)
 {
    //Check parameters
@@ -2633,6 +2702,11 @@ char_t *ipv6AddrToString(const Ipv6Addr *ipAddr, char_t *str)
  * @param[in] ipHeader IPv6 header
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ipv6DumpHeader(const Ipv6Header *ipHeader)
 {
    //Dump IPv6 header contents

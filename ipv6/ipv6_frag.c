@@ -1292,6 +1292,11 @@ Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset)
  * @param[in] frag IPv6 fragment descriptor
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ipv6DumpHoleList(Ipv6FragDesc *frag)
 {
 //Check debugging level

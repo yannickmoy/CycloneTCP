@@ -510,6 +510,11 @@ error_t slaacGenerateLinkLocalAddr(SlaacContext *context)
  * @param[in] context Pointer to the SLAAC context
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_INFO
+/*@
+   assigns \nothing;
+*/
+#endif
 void slaacDumpConfig(SlaacContext *context)
 {
 #if (SLAAC_TRACE_LEVEL >= TRACE_LEVEL_INFO)

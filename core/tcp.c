@@ -1125,12 +1125,14 @@ error_t tcpAbort(Socket *socket)
  * @return TCP FSM state
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires socket: \valid_read(socket) && \initialized(&socket->netContext) && \initialized(&socket->state);
    requires context: \valid(socket->netContext);
    assigns \nothing;
    ensures state: \result == socket->state;
 */
+#endif
 TcpState tcpGetState(Socket *socket)
 {
    TcpState state;

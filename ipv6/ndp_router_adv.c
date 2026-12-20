@@ -47,6 +47,10 @@
  * @param[out] settings Structure that contains the RA service configuration variables
  **/
 
+/*@
+   requires \valid(settings);
+   assigns *settings;
+*/
 void ndpRouterAdvGetDefaultSettings(NdpRouterAdvSettings *settings)
 {
    //Underlying network interface

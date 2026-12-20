@@ -1030,9 +1030,11 @@ void macAddrToEui64(const MacAddr *macAddr, Eui64 *interfaceId)
  * @param[in] ethHeader Pointer to the Ethernet header
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
 /*@
    assigns \nothing;
 */
+#endif
 void ethDumpHeader(const EthHeader *ethHeader)
 {
    //Dump Ethernet header contents

@@ -50,6 +50,13 @@
  * @param[in] newState New state to switch to
  **/
 
+#if defined(_OS_PORT_NONE_H) && !defined(NDP_CHANGE_STATE_HOOK)
+/*@
+   requires \valid(entry);
+   requires \separated(entry, &systemTicks);
+   assigns entry->timestamp, entry->state;
+*/
+#endif
 void ndpChangeState(NdpNeighborCacheEntry *entry, NdpState newState)
 {
 #if defined(NDP_CHANGE_STATE_HOOK)
@@ -529,6 +536,10 @@ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   requires \valid(interface);
+   assigns interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1];
+*/
 void ndpFlushDestCache(NetInterface *interface)
 {
    //Clear the Destination Cache

@@ -560,6 +560,10 @@ void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
  * @return Error code
  **/
 
+/*@
+   requires macAddr == \null || \valid(macAddr);
+   assigns macAddr->b[0 .. 5];
+*/
 error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr)
 {
    error_t error;
@@ -654,6 +658,11 @@ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
  *   is returned if the specified group address cannot be found
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr));
+   assigns \nothing;
+*/
 Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
    Ipv4Addr multicastAddr)
 {
@@ -664,6 +673,10 @@ Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
    entry = NULL;
 
    //Go through the multicast filter table
+   /*@ loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+       loop assigns i, entry;
+       loop variant IPV4_MULTICAST_FILTER_SIZE - i;
+   */
    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE; i++)
    {
       //Compare multicast addresses
@@ -685,6 +698,10 @@ Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
  * @param[in] entry Pointer to the multicast filter entry
  **/
 
+/*@
+   requires \valid(entry);
+   assigns entry->addr;
+*/
 void ipv4DeleteMulticastFilterEntry(Ipv4FilterEntry *entry)
 {
    //Delete the specified entry
@@ -698,6 +715,13 @@ void ipv4DeleteMulticastFilterEntry(Ipv4FilterEntry *entry)
  * @param[in] srcAddr Source IP address to be added
  **/
 
+/*@
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \initialized(list->sources + (0 .. list->numSources - 1));
+   assigns list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1], list->numSources;
+*/
 error_t ipv4AddSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
 {
 #if (IPV4_MAX_MULTICAST_SOURCES > 0)
@@ -775,6 +799,13 @@ void ipv4RemoveSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
  *   returned if the specified IP address cannot be found
  **/
 
+/*@
+   requires \valid_read(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \initialized(list->sources + (0 .. list->numSources - 1));
+   assigns \nothing;
+*/
 int_t ipv4FindSrcAddr(const Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
 {
 #if (IPV4_MAX_MULTICAST_SOURCES > 0)
@@ -785,6 +816,10 @@ int_t ipv4FindSrcAddr(const Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
    index = -1;
 
    //Loop through the list of source addresses
+   /*@ loop invariant 0 <= i <= list->numSources;
+       loop assigns i, index;
+       loop variant list->numSources - i;
+   */
    for(i = 0; i < list->numSources; i++)
    {
       //Matching IP address?
@@ -811,6 +846,17 @@ int_t ipv4FindSrcAddr(const Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
  * @return TRUE if the lists contain the same set of addresses, else FALSE
  **/
 
+/*@
+   requires \valid_read(list1);
+   requires \initialized(&list1->numSources);
+   requires list1->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \initialized(list1->sources + (0 .. list1->numSources - 1));
+   requires \valid_read(list2);
+   requires \initialized(&list2->numSources);
+   requires list2->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \initialized(list2->sources + (0 .. list2->numSources - 1));
+   assigns \nothing;
+*/
 bool_t ipv4CompareSrcAddrLists(const Ipv4SrcAddrList *list1,
    const Ipv4SrcAddrList *list2)
 {
@@ -825,6 +871,10 @@ bool_t ipv4CompareSrcAddrLists(const Ipv4SrcAddrList *list1,
       res = TRUE;
 
       //Loop through the first list of source addresses
+      /*@ loop invariant 0 <= i <= list1->numSources;
+       loop assigns i, res;
+       loop variant list1->numSources - i;
+   */
       for(i = 0; i < list1->numSources && res; i++)
       {
          //Check whether the current address is present in the second list

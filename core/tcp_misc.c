@@ -1900,11 +1900,13 @@ void tcpUpdateReceiveWindow(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
    requires \valid(socket);
    requires \separated(socket, &systemTicks);
    assigns socket->wndProbeCount, socket->wndProbeInterval, socket->persistTimer.startTime, socket->persistTimer.interval, socket->persistTimer.running;
 */
+#endif
 void tcpStartPersistTimer(Socket *socket)
 {
    //Start the persist timer
@@ -2660,9 +2662,11 @@ void tcpReadRxBuffer(Socket *socket, uint32_t seqNum, uint8_t *data,
  * @param[in] irs Initial receive sequence number (needed to compute relative ACK number)
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
 /*@
    assigns \nothing;
 */
+#endif
 void tcpDumpHeader(const TcpHeader *segment, size_t length, uint32_t iss,
    uint32_t irs)
 {

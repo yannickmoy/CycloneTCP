@@ -53,11 +53,19 @@
  * @return Error code
  **/
 
+/*@
+   requires \valid(context);
+   assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+*/
 error_t ipv6InitRouting(NetContext *context)
 {
    uint_t i;
 
    //Clear the routing table
+   /*@ loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
+       loop assigns i, context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+       loop variant IPV6_ROUTING_TABLE_SIZE - i;
+   */
    for(i = 0; i < IPV6_ROUTING_TABLE_SIZE; i++)
    {
       osMemset(&context->ipv6RoutingTable[i], 0, sizeof(Ipv6RoutingTableEntry));
@@ -76,6 +84,13 @@ error_t ipv6InitRouting(NetContext *context)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv6Context.isRouter;
+*/
+#endif
 error_t ipv6EnableRouting(NetInterface *interface, bool_t enable)
 {
    //Check parameters

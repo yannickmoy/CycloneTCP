@@ -52,6 +52,13 @@
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.enableEchoReq;
+*/
+#endif
 error_t icmpEnableEchoRequests(NetInterface *interface, bool_t enable)
 {
    //Check parameters
@@ -81,6 +88,13 @@ error_t icmpEnableEchoRequests(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.enableBroadcastEchoReq;
+*/
+#endif
 error_t icmpEnableBroadcastEchoRequests(NetInterface *interface,
    bool_t enable)
 {
@@ -508,6 +522,11 @@ error_t icmpSendErrorMessage(NetInterface *interface, uint8_t type,
  * @param[in] message Pointer to the ICMP message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpDumpMessage(const IcmpHeader *message)
 {
    //Dump ICMP message
@@ -522,6 +541,11 @@ void icmpDumpMessage(const IcmpHeader *message)
  * @param[in] message Pointer to the ICMP message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpDumpEchoMessage(const IcmpEchoMessage *message)
 {
    //Dump ICMP message
@@ -538,6 +562,11 @@ void icmpDumpEchoMessage(const IcmpEchoMessage *message)
  * @param[in] message Pointer to the ICMP message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpDumpErrorMessage(const IcmpErrorMessage *message)
 {
    //Dump ICMP message

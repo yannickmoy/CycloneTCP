@@ -57,6 +57,10 @@
  * @param[out] settings Structure that contains SLAAC settings
  **/
 
+/*@
+   requires \valid(settings);
+   assigns *settings;
+*/
 void slaacGetDefaultSettings(SlaacSettings *settings)
 {
    //Network interface to configure

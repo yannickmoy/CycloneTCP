@@ -128,6 +128,13 @@ error_t ipv4Init(NetInterface *interface)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.defaultTtl;
+*/
+#endif
 error_t ipv4SetDefaultTtl(NetInterface *interface, uint8_t ttl)
 {
    //Check parameters
@@ -235,6 +242,17 @@ error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   assigns *addr;
+*/
+#endif
 error_t ipv4GetHostAddr(NetInterface *interface, Ipv4Addr *addr)
 {
    //Get IPv4 host address
@@ -250,6 +268,17 @@ error_t ipv4GetHostAddr(NetInterface *interface, Ipv4Addr *addr)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   assigns *addr;
+*/
+#endif
 error_t ipv4GetHostAddrEx(NetInterface *interface, uint_t index,
    Ipv4Addr *addr)
 {
@@ -303,6 +332,13 @@ error_t ipv4GetHostAddrEx(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE - 1].subnetMask;
+*/
+#endif
 error_t ipv4SetSubnetMask(NetInterface *interface, Ipv4Addr mask)
 {
    //Set subnet mask
@@ -318,6 +354,13 @@ error_t ipv4SetSubnetMask(NetInterface *interface, Ipv4Addr mask)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE - 1].subnetMask;
+*/
+#endif
 error_t ipv4SetSubnetMaskEx(NetInterface *interface, uint_t index,
    Ipv4Addr mask)
 {
@@ -352,6 +395,16 @@ error_t ipv4SetSubnetMaskEx(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires mask == \null || \valid(mask);
+   requires interface != \null && mask != \null ==> \separated(interface, mask);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   assigns *mask;
+*/
+#endif
 error_t ipv4GetSubnetMask(NetInterface *interface, Ipv4Addr *mask)
 {
    //Get subnet mask
@@ -367,6 +420,16 @@ error_t ipv4GetSubnetMask(NetInterface *interface, Ipv4Addr *mask)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires mask == \null || \valid(mask);
+   requires interface != \null && mask != \null ==> \separated(interface, mask);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   assigns *mask;
+*/
+#endif
 error_t ipv4GetSubnetMaskEx(NetInterface *interface, uint_t index,
    Ipv4Addr *mask)
 {
@@ -404,6 +467,13 @@ error_t ipv4GetSubnetMaskEx(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE - 1].defaultGateway;
+*/
+#endif
 error_t ipv4SetDefaultGateway(NetInterface *interface, Ipv4Addr addr)
 {
    //Set default gateway
@@ -419,6 +489,13 @@ error_t ipv4SetDefaultGateway(NetInterface *interface, Ipv4Addr addr)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE - 1].defaultGateway;
+*/
+#endif
 error_t ipv4SetDefaultGatewayEx(NetInterface *interface, uint_t index,
    Ipv4Addr addr)
 {
@@ -459,6 +536,16 @@ error_t ipv4SetDefaultGatewayEx(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].defaultGateway));
+   assigns *addr;
+*/
+#endif
 error_t ipv4GetDefaultGateway(NetInterface *interface, Ipv4Addr *addr)
 {
    //Get default gateway
@@ -474,6 +561,16 @@ error_t ipv4GetDefaultGateway(NetInterface *interface, Ipv4Addr *addr)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].defaultGateway));
+   assigns *addr;
+*/
+#endif
 error_t ipv4GetDefaultGatewayEx(NetInterface *interface, uint_t index,
    Ipv4Addr *addr)
 {
@@ -512,6 +609,13 @@ error_t ipv4GetDefaultGatewayEx(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE - 1];
+*/
+#endif
 error_t ipv4SetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr addr)
 {
    //Check parameters
@@ -552,6 +656,16 @@ error_t ipv4SetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr addr)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE ==> \initialized(&interface->ipv4Context.dnsServerList[k]));
+   assigns *addr;
+*/
+#endif
 error_t ipv4GetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr *addr)
 {
    //Check parameters
@@ -1586,6 +1700,11 @@ char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
  * @param[in] ipHeader Pointer to the IPv4 header
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ipv4DumpHeader(const Ipv4Header *ipHeader)
 {
    //Dump IP header contents

@@ -407,6 +407,11 @@ error_t ipv4SelectDefaultGateway(NetInterface *interface, Ipv4Addr srcAddr,
  * @return TRUE if a valid IPv4 address has been assigned, else FALSE
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   assigns \nothing;
+*/
 bool_t ipv4IsHostAddrValid(NetInterface *interface)
 {
    uint_t i;
@@ -417,6 +422,10 @@ bool_t ipv4IsHostAddrValid(NetInterface *interface)
    flag = FALSE;
 
    //Loop through the list of IPv4 addresses assigned to the interface
+   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+       loop assigns i, flag, entry;
+       loop variant IPV4_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -441,6 +450,13 @@ bool_t ipv4IsHostAddrValid(NetInterface *interface)
  * @return TRUE if the IPv4 address is on-link, else FALSE
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   assigns \nothing;
+*/
 bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr)
 {
    uint_t i;
@@ -451,6 +467,10 @@ bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr)
    flag = FALSE;
 
    //Loop through the list of IPv4 addresses assigned to the interface
+   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+       loop assigns i, flag, entry;
+       loop variant IPV4_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV4_ADDR_LIST_SIZE && !flag; i++)
    {
       //Point to the current entry
@@ -479,6 +499,13 @@ bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr)
  * @return TRUE if the IPv4 address is a broadcast address, else FALSE
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   assigns \nothing;
+*/
 bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr)
 {
    uint_t i;
@@ -496,6 +523,10 @@ bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr)
    else
    {
       //Loop through the list of IPv4 addresses assigned to the interface
+      /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+       loop assigns i, flag, entry;
+       loop variant IPV4_ADDR_LIST_SIZE - i;
+   */
       for(i = 0; i < IPV4_ADDR_LIST_SIZE && !flag; i++)
       {
          //Point to the current entry
@@ -533,6 +564,12 @@ bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr)
  * @return TRUE if the IPv4 address is a tentative address, else FALSE
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   assigns \nothing;
+*/
 bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr)
 {
    uint_t i;
@@ -543,6 +580,10 @@ bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr)
    flag = FALSE;
 
    //Loop through the list of IPv4 addresses assigned to the interface
+   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+       loop assigns i, flag, entry;
+       loop variant IPV4_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV4_ADDR_LIST_SIZE && !flag; i++)
    {
       //Point to the current entry
@@ -630,6 +671,9 @@ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
  * @return TRUE if the prefixes match each other, else FALSE
  **/
 
+/*@
+   assigns \nothing;
+*/
 bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length)
 {
    uint32_t mask;
@@ -666,6 +710,9 @@ bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length)
  * @return IPv4 address scope
  **/
 
+/*@
+   assigns \nothing;
+*/
 uint_t ipv4GetAddrScope(Ipv4Addr ipAddr)
 {
    uint_t scope;
@@ -730,6 +777,10 @@ uint_t ipv4GetAddrScope(Ipv4Addr ipAddr)
  * @return Prefix length
  **/
 
+/*@
+   assigns \nothing;
+   ensures 0 <= \result <= 32;
+*/
 uint_t ipv4GetPrefixLength(Ipv4Addr mask)
 {
    uint_t i;
@@ -738,6 +789,10 @@ uint_t ipv4GetPrefixLength(Ipv4Addr mask)
    mask = ntohl(mask);
 
    //Count of the number of leading 1 bits in the network mask
+   /*@ loop invariant 0 <= i <= 32;
+       loop assigns i;
+       loop variant 32 - i;
+   */
    for(i = 0; i < 32; i++)
    {
       //Check the value of the current bit

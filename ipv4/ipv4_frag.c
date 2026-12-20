@@ -860,6 +860,11 @@ Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset)
  * @param[in] frag IPv4 fragment descriptor
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ipv4DumpHoleList(Ipv4FragDesc *frag)
 {
 //Check debugging level

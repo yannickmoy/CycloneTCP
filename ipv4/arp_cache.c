@@ -52,6 +52,13 @@
  * @param[in] newState New state to switch to
  **/
 
+#if defined(_OS_PORT_NONE_H) && !defined(ARP_CHANGE_STATE_HOOK)
+/*@
+   requires \valid(entry);
+   requires \separated(entry, &systemTicks);
+   assigns entry->timestamp, entry->state;
+*/
+#endif
 void arpChangeState(ArpCacheEntry *entry, ArpState newState)
 {
 #if defined(ARP_CHANGE_STATE_HOOK)
@@ -153,12 +160,22 @@ ArpCacheEntry *arpCreateEntry(NetInterface *interface)
  *   if the specified IPv4 address could not be found in ARP cache
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].ipAddr));
+   assigns \nothing;
+*/
 ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
 {
    uint_t i;
    ArpCacheEntry *entry;
 
    //Loop through ARP cache entries
+   /*@ loop invariant 0 <= i <= ARP_CACHE_SIZE;
+       loop assigns i, entry;
+       loop variant ARP_CACHE_SIZE - i;
+   */
    for(i = 0; i < ARP_CACHE_SIZE; i++)
    {
       //Point to the current entry

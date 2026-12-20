@@ -1309,9 +1309,11 @@ error_t udpInvokeRxCallback(NetInterface *interface,
  * @param[in] datagram Pointer to the UDP header
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
 /*@
    assigns \nothing;
 */
+#endif
 void udpDumpHeader(const UdpHeader *datagram)
 {
    //Dump UDP header contents

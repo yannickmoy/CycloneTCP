@@ -393,6 +393,11 @@ void autoIpResetConfig(AutoIpContext *context)
  * @param[in] context Pointer to the Auto-IP context
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_INFO
+/*@
+   assigns \nothing;
+*/
+#endif
 void autoIpDumpConfig(AutoIpContext *context)
 {
 #if (AUTO_IP_TRACE_LEVEL >= TRACE_LEVEL_INFO)

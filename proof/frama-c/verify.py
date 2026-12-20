@@ -30,6 +30,17 @@ def output(cmd, **kwargs):
 
 
 def tokens(text):
+    # These narrowly recognized directives wrap only an ACSL comment. Removing
+    # them cannot discard a declaration, statement, or executable conditional.
+    hook = (r'!defined\((?:ARP_CHANGE_STATE_HOOK|NDP_CHANGE_STATE_HOOK|'
+            r'IPV6_CHANGE_ADDR_STATE_HOOK)\)')
+    port = r'defined\(_OS_PORT_NONE_H\)'
+    trace = r'TRACE_LEVEL[ \t]*<[ \t]*TRACE_LEVEL_(?:DEBUG|INFO|WARNING)'
+    condition = r'(?:' + trace + '|' + hook + '|' + port + r'(?:[ \t]+&&[ \t]+' + hook + r')?)'
+    guard = (r'^[ \t]*#if[ \t]+' + condition + r'[ \t]*\r?\n'
+             r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
+             r'[ \t]*#endif[ \t]*(?=\r?$)')
+    text = re.sub(guard, '', text, flags=re.M)
     # Recognize literals before comments, so comment-like text inside a C
     # string remains significant. Includes multi-character C punctuators.
     pattern = r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*[\s\S]*?\*/|//[^\n]*|\s+|[A-Za-z_][A-Za-z_0-9]*|(?:\d[\w.]*|\.\d[\w.]*)(?:[+-]\d+)?|>>=|<<=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|/=|%=|\+=|-=|&=|\^=|\|=|\#\#|.'''
@@ -51,7 +62,7 @@ def check_source(common):
         current = (ROOT / name).read_text()
         if tokens(original) != tokens(current):
             raise RuntimeError(f'Executable tokens changed in {name}')
-    print('PASS: production C tokens match upstream plus the pinned authorized fixes', flush=True)
+    print('PASS: production C tokens match upstream plus pinned fixes and annotation-only guards', flush=True)
 
 
 def common_snapshot(common):

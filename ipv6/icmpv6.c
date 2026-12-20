@@ -63,6 +63,13 @@
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv6Context.enableEchoReq;
+*/
+#endif
 error_t icmpv6EnableEchoRequests(NetInterface *interface, bool_t enable)
 {
    //Check parameters
@@ -93,6 +100,13 @@ error_t icmpv6EnableEchoRequests(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv6Context.enableMulticastEchoReq;
+*/
+#endif
 error_t icmpv6EnableMulticastEchoRequests(NetInterface *interface,
    bool_t enable)
 {
@@ -735,6 +749,11 @@ error_t icmpv6SendErrorMessage(NetInterface *interface, uint8_t type,
  * @param[in] message Pointer to the ICMP message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpv6DumpMessage(const Icmpv6Header *message)
 {
    //Dump ICMPv6 message
@@ -749,6 +768,11 @@ void icmpv6DumpMessage(const Icmpv6Header *message)
  * @param[in] message Pointer to the ICMPv6 message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpv6DumpDestUnreachableMessage(const Icmpv6DestUnreachableMessage *message)
 {
    //Dump ICMPv6 message
@@ -763,6 +787,11 @@ void icmpv6DumpDestUnreachableMessage(const Icmpv6DestUnreachableMessage *messag
  * @param[in] message Pointer to the ICMPv6 message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpv6DumpPacketTooBigMessage(const Icmpv6PacketTooBigMessage *message)
 {
    //Dump ICMPv6 message
@@ -778,6 +807,11 @@ void icmpv6DumpPacketTooBigMessage(const Icmpv6PacketTooBigMessage *message)
  * @param[in] message Pointer to the ICMPv6 message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpv6DumpEchoMessage(const Icmpv6EchoMessage *message)
 {
    //Dump ICMPv6 message
@@ -794,6 +828,11 @@ void icmpv6DumpEchoMessage(const Icmpv6EchoMessage *message)
  * @param[in] message Pointer to the ICMPv6 message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void icmpv6DumpErrorMessage(const Icmpv6ErrorMessage *message)
 {
    //Dump ICMP message

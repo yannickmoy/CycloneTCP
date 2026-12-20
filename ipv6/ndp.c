@@ -61,6 +61,11 @@
  * @return Error code
  **/
 
+/*@
+   requires \valid(interface);
+   assigns interface->ndpContext;
+   ensures \result == NO_ERROR;
+*/
 error_t ndpInit(NetInterface *interface)
 {
    NdpContext *context;
@@ -136,6 +141,14 @@ error_t ndpEnable(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state) && \initialized(&interface->ndpContext.neighborCache[k].timeout));
+   assigns interface->ndpContext.reachableTime, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
+*/
+#endif
 error_t ndpSetReachableTime(NetInterface *interface, systime_t reachableTime)
 {
    uint_t i;
@@ -154,6 +167,11 @@ error_t ndpSetReachableTime(NetInterface *interface, systime_t reachableTime)
    interface->ndpContext.reachableTime = reachableTime;
 
    //Loop through Neighbor cache entries
+   /*@ loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
+       loop invariant \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].timeout);
+       loop assigns i, entry, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
+       loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
+   */
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -186,6 +204,14 @@ error_t ndpSetReachableTime(NetInterface *interface, systime_t reachableTime)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state) && \initialized(&interface->ndpContext.neighborCache[k].timeout));
+   assigns interface->ndpContext.retransTimer, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
+*/
+#endif
 error_t ndpSetRetransTimer(NetInterface *interface, systime_t retransTimer)
 {
    uint_t i;
@@ -204,6 +230,11 @@ error_t ndpSetRetransTimer(NetInterface *interface, systime_t retransTimer)
    interface->ndpContext.retransTimer = retransTimer;
 
    //Loop through Neighbor cache entries
+   /*@ loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
+       loop invariant \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].timeout);
+       loop assigns i, entry, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
+       loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
+   */
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -2335,6 +2366,11 @@ error_t ndpSendRedirect(NetInterface *interface, const Ipv6Addr *targetAddr,
  * @param[in] message Router Solicitation message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ndpDumpRouterSolMessage(const NdpRouterSolMessage *message)
 {
    //Dump Router Solicitation message
@@ -2349,6 +2385,11 @@ void ndpDumpRouterSolMessage(const NdpRouterSolMessage *message)
  * @param[in] message Router Advertisement message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ndpDumpRouterAdvMessage(const NdpRouterAdvMessage *message)
 {
    //Dump Router Advertisement message
@@ -2369,6 +2410,11 @@ void ndpDumpRouterAdvMessage(const NdpRouterAdvMessage *message)
  * @param[in] message Neighbor Solicitation message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ndpDumpNeighborSolMessage(const NdpNeighborSolMessage *message)
 {
    //Dump Neighbor Solicitation message
@@ -2384,6 +2430,11 @@ void ndpDumpNeighborSolMessage(const NdpNeighborSolMessage *message)
  * @param[in] message Neighbor Advertisement message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ndpDumpNeighborAdvMessage(const NdpNeighborAdvMessage *message)
 {
    //Dump Neighbor Advertisement message
@@ -2402,6 +2453,11 @@ void ndpDumpNeighborAdvMessage(const NdpNeighborAdvMessage *message)
  * @param[in] message Redirect message
  **/
 
+#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
+/*@
+   assigns \nothing;
+*/
+#endif
 void ndpDumpRedirectMessage(const NdpRedirectMessage *message)
 {
    //Dump Neighbor Advertisement message

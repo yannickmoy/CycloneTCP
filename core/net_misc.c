@@ -803,11 +803,13 @@ void netTick(NetContext *context)
  * @param[in] interval Time interval
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
 
    requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
    assigns timer->startTime, timer->interval, timer->running;
 */
+#endif
 void netStartTimer(NetTimer *timer, systime_t interval)
 {
    //Start timer
@@ -858,12 +860,14 @@ bool_t netTimerRunning(NetTimer *timer)
  * @return TRUE if the timer has expired, else FALSE
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
 
    requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
    requires initialized: \initialized(timer);
    assigns \nothing;
 */
+#endif
 bool_t netTimerExpired(NetTimer *timer)
 {
    bool_t expired;
@@ -895,12 +899,14 @@ bool_t netTimerExpired(NetTimer *timer)
  * @return Remaining time
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
 
    requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
    requires initialized: \initialized(timer);
    assigns \nothing;
 */
+#endif
 systime_t netGetRemainingTime(NetTimer *timer)
 {
    systime_t time;
