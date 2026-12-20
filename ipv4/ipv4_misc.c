@@ -686,7 +686,7 @@ bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length)
    else if(length < 32)
    {
       //Calculate the mask to be applied
-      mask = ((1 << length) - 1) << (32 - length);
+      mask = ((1U << length) - 1U) << (32 - length);
       //Convert the mask to network byte order
       mask = htonl(mask);
    }

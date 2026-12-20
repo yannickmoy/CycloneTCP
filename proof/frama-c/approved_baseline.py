@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Pinned upstream plus exactly the six user-authorized runtime fixes."""
+"""Pinned upstream plus the six core fixes and authorized IPv4 prefix fix."""
 from functools import lru_cache
 import hashlib
 from pathlib import Path
@@ -10,8 +10,10 @@ import tempfile
 BASE = '28b61194d167b9abc157fdcb62e0adb4c5b36db5'
 PATCH = 'proof/frama-c/core/implementation-fixes.patch'
 PATCH_SHA256 = 'b968db5cd02b643c51fc87c307f1bd0a23cca8bf2d243cdd8b63207396d6c7cc'
-FILES = ('core/bsd_socket_options.c', 'core/tcp_misc.c')
-INPUTS = ['proof/frama-c/approved_baseline.py', PATCH]
+PREFIX_PATCH = 'proof/frama-c/codebase/ipv4-prefix-fix.patch'
+PREFIX_PATCH_SHA256 = '9093f497148e1c242e40f140f302f91c34f5275d2a60c4f35c5ada6bb1f2bad3'
+FILES = ('core/bsd_socket_options.c', 'core/tcp_misc.c', 'ipv4/ipv4_misc.c')
+INPUTS = ['proof/frama-c/approved_baseline.py', PATCH, PREFIX_PATCH]
 
 @lru_cache(maxsize=2)
 def corrected_sources(root, patch_bytes):
@@ -29,6 +31,9 @@ def expected_source(root, name):
     patch_bytes = (root / PATCH).read_bytes()
     if hashlib.sha256(patch_bytes).hexdigest() != PATCH_SHA256:
         raise RuntimeError('Authorized implementation patch differs from its reviewed digest')
+    prefix_bytes = (root / PREFIX_PATCH).read_bytes()
+    if hashlib.sha256(prefix_bytes).hexdigest() != PREFIX_PATCH_SHA256:
+        raise RuntimeError('Authorized IPv4 prefix patch differs from its reviewed digest')
     if name in FILES:
-        return corrected_sources(root, patch_bytes)[name]
+        return corrected_sources(root, patch_bytes + prefix_bytes)[name]
     return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root, text=True)

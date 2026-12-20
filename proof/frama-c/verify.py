@@ -55,7 +55,7 @@ def check_source(common):
         raise RuntimeError('Common has modified tracked files')
     changed = output(['git', 'diff', '--name-only', BASE, '--', '*.c', '*.h', ':(exclude)proof/**'], cwd=ROOT)
     # Further proof batches may annotate other production files. Every changed
-    # C/header file must still have exactly the upstream tokens plus the six pinned, authorized fixes.
+    # C/header file must still have exactly the upstream tokens plus the pinned, authorized fixes.
     checked = {'http/http_common.c', 'http/http_common.h'} | set(changed.splitlines())
     for name in sorted(checked):
         original = approved_baseline.expected_source(ROOT, name)
