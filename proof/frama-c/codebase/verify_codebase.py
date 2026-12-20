@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Attempt all selected production functions without hiding profile/tool blockers."""
+import argparse
+import collections
+import concurrent.futures
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'core'))
+import verify_core as gates
+verify=gates.verify
+spec=importlib.util.spec_from_file_location('codebase_inventory',HERE/'inventory.py')
+invmod=importlib.util.module_from_spec(spec);spec.loader.exec_module(invmod)
+ROOT=invmod.ROOT
+
+
+def blocking_warnings(text):
+    needles=gates.BLOCKING_WARNINGS+['not yet implemented', 'Unknown callee', "Missing 'calls'"]
+    return [n for n in needles if n in text]
+
+def check_profile_hashes(out,profiles):
+    for file,p in profiles.items():
+        if digest(out/file.replace('/','__')/'config/net_config.h')!=p['config_sha256']:
+            raise ValueError('Generated profile changed: '+file)
+
+def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def check_input_set(expected,current):
+    if set(expected)!=set(current):
+        raise ValueError("Production or proof input set changed during verification")
+
+def check_hashes(root,hashes):
+    for name,old in hashes.items():
+        if digest(root/name)!=old:raise ValueError('Input changed: '+name)
+def eligible(item):
+    return item.get('present') is True and item.get('variants_in_file')==1 and item.get('reviewed') is True
+
+def complete_scope(ids,results):
+    return bool(ids) and set(ids)==set(results) and all(r['status']=='proved' for r in results.values())
+
+def entry_overrides(file,text,first_definition):
+    if file.startswith(('ipv4/','ipv6/','core/')):return {}
+    switches=set(re.findall(r'\b(\w+_SUPPORT)\s*==\s*ENABLED',text[:first_definition]))
+    # Optional TLS callbacks otherwise disappear after the first definition.
+    switches.update(re.findall(r'\b(\w+_(?:TLS|DTLS)_SUPPORT)\s*==\s*ENABLED',text))
+    switches.discard('NET_RTOS_SUPPORT')
+    if 'DNS_SD_RESPONDER_SUPPORT' in switches:switches.add('MDNS_RESPONDER_SUPPORT')
+    if file=='http/http_client_auth.c':
+        switches.discard('HTTP_CLIENT_AUTH_SUPPORT')
+        switches.update(['HTTP_CLIENT_BASIC_AUTH_SUPPORT','HTTP_CLIENT_DIGEST_AUTH_SUPPORT'])
+    result={s:'ENABLED' for s in sorted(switches)}
+    if Path(file).stem.endswith('_debug'):
+        trace=re.search(r'^\s*#define\s+TRACE_LEVEL\s+(\w+_TRACE_LEVEL)',text,re.M)
+        if trace:result[trace[1]]='5'
+    return result
+
+
+def source_hashes(inv):
+    inputs=list(inv['sources'])
+    for directory,children,names in os.walk(HERE.parent):
+        children[:]=[c for c in children if not c.startswith('out') and c not in {'__pycache__','history'}]
+        for name in names:
+            p=Path(directory)/name
+            if p.suffix in {'.py','.c','.h'} or name=='targets.json':inputs.append(str(p.relative_to(ROOT)))
+    inputs+=verify.approved_baseline.INPUTS
+    return {name:digest(ROOT/name) for name in sorted(set(inputs))}
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--dirs',nargs='+',default=['ipv4','ipv6'])
+    ap.add_argument('--all-codebase',action='store_true')
+    ap.add_argument('--baseline',action='store_true',help='per-unit diagnostic attempt; no positive certificates')
+    ap.add_argument('--functions',nargs='+')
+    ap.add_argument('--out',type=Path,default=HERE/'out')
+    ap.add_argument('--jobs',type=int,default=3)
+    ap.add_argument('--wall-timeout',type=int,default=45)
+    ap.add_argument('--timeout',type=int,default=5)
+    ap.add_argument('--diagnostic-wall-timeout',type=int,default=15)
+    args=ap.parse_args()
+    out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
+    summary=out/'summary.json';summary.unlink(missing_ok=True)
+    common=ROOT.parent/'Common';verify.check_source(common)
+    common_hashes=verify.common_snapshot(common)
+    whole=invmod.source_inventory();hashes=source_hashes(whole)
+    selected=[f for f in whole['functions'] if (args.all_codebase or f['file'].split('/')[0] in args.dirs)
+              and (not args.functions or f['name'] in args.functions)]
+    if not selected:raise ValueError('Empty function selection')
+    if args.functions and not set(args.functions)<={f['name'] for f in selected}:raise ValueError('Unknown requested function')
+    declared={(t['file'],t['name']):t for t in json.loads((HERE/'targets.json').read_text())}
+    env=os.environ.copy();env['PATH']=str(ROOT.parent/'.proof-tools/bin')+os.pathsep+str(Path.home()/'.opam/default/bin')+os.pathsep+env['PATH']
+    if verify.output(['frama-c','-version'],env=env)!='33.0 (Arsenic)':raise ValueError('Frama-C 33 required')
+    why3=out/'why3.conf';why3.write_text('[main]\nmagic = 14\n')
+    with (out/'prover-detection.log').open('w') as stream:verify.run(['why3','config','detect','-C',str(why3)],env=env,stdout=stream)
+    gccversion=verify.output(['gcc','-dumpversion'],env=env).split('.')[0]
+    units=collections.defaultdict(list)
+    for f in selected:units[f['file']].append(f)
+
+    def run_unit(file,functions):
+        folder=out/file.replace('/','__');folder.mkdir(exist_ok=True)
+        config=folder/'config';config.mkdir(exist_ok=True)
+        # Per-unit entry feature overrides for other modules. IP profile is fixed.
+        text=invmod.read_source(ROOT/file)
+        overrides=entry_overrides(file,text,min(f['start'] for f in functions))
+        configtext='#include "'+str(HERE/'config/net_config.h')+'"\n'
+        configtext+=''.join('#undef '+s+'\n#define '+s+' '+value+'\n' for s,value in overrides.items())
+        (config/'net_config.h').write_text(configtext)
+        flags=['-U__linux__','-U__FreeBSD__','-I'+str(common),'-I.','-I'+str((ROOT/file).parent),'-I'+str(config),'-Iproof/frama-c/config']
+        cpp=shlex.join(['-D__GNUC__='+gccversion,*flags,'-include',str(common/'error.h'),'-include','strings.h'])
+        parsed=folder/'parsed.c';parsed.unlink(missing_ok=True)
+        profile={'file':file,'feature_overrides':overrides,'config_sha256':digest(config/'net_config.h')}
+        local={f['id']:{'file':file,'name':f['name'],'variant':f['variant'],'status':'not_attempted'} for f in functions}
+        if file.endswith('.h'):
+            for r in local.values():r.update(status='header_context_required',reason='Header definition requires a reviewed including translation unit')
+            profile['status']='header_context_required'
+        else:
+            cmd=['gcc','-std=c11',*flags,'-fsyntax-only',file]
+            (folder/'native-command.txt').write_text(shlex.join(cmd)+'\n')
+            code,_,timeout=gates.run_proof_process(cmd,ROOT,env,folder/'native.log',45)
+            if code or timeout:
+                profile.update(status='native_compile_error' if not timeout else 'profile_timeout',exit_code=code)
+            else:
+                cmd=['frama-c','-machdep','x86_64','-cpp-extra-args='+cpp,file,'-print','-ocode',str(parsed)]
+                (folder/'parse-command.txt').write_text(shlex.join(cmd)+'\n')
+                code,_,timeout=gates.run_proof_process(cmd,ROOT,env,folder/'parse.log',45)
+                if code or timeout:profile.update(status='frama_parse_error' if not timeout else 'profile_timeout',exit_code=code)
+                else:
+                    present={f['name'] for f in invmod.definitions(parsed.read_text())}
+                    profile.update(status='parsed',present=sorted({f['name'] for f in functions}&present))
+                    # Compare native preprocessing against the approved executable baseline.
+                    baseline=folder/('baseline-'+Path(file).name)
+                    if file in verify.approved_baseline.FILES:
+                        baseline.write_text(verify.approved_baseline.expected_source(ROOT,file))
+                    else:baseline.write_bytes(subprocess.check_output(['git','show',verify.BASE+':'+file],cwd=ROOT))
+                    with (folder/'equivalence.log').open('w') as stream:
+                        old=subprocess.check_output(['gcc','-std=c11',*flags,'-E','-P',str(baseline)],cwd=ROOT,stderr=stream)
+                        new=subprocess.check_output(['gcc','-std=c11',*flags,'-E','-P',file],cwd=ROOT,stderr=stream)
+                    if old!=new:raise ValueError('Native executable preprocessing differs: '+file)
+                    profile.update(native_byte_identical=True,native_preprocessed_sha256=hashlib.sha256(new).hexdigest())
+                    for f in functions:
+                        if f['name'] not in present:local[f['id']].update(status='configuration_excluded',reason='Definition not present in the selected compiled profile')
+                    active=[f for f in functions if f['name'] in present]
+                    batches=[]
+                    if not args.baseline:
+                        for f in active:
+                            if (file,f['name']) in declared or file.startswith(('ipv4/','ipv6/')):batches.append([f])
+                    rest=[f for f in active if args.baseline or ((file,f['name']) not in declared and not file.startswith(('ipv4/','ipv6/')))]
+                    if rest:batches.append(rest)
+                    for batch in batches:
+                        names=sorted({f['name'] for f in batch})
+                        item=declared.get((file,names[0])) if len(batch)==1 and not args.baseline else None
+                        bdir=folder/(names[0] if len(batch)==1 else 'unreviewed');bdir.mkdir(exist_ok=True)
+                        report=bdir/'report.json';report.unlink(missing_ok=True)
+                        log=bdir/'proof.log';units=[file]+(item.get('units',[]) if item else [])
+                        units=list(dict.fromkeys(str(common/Path(u).name) if u.startswith('../Common/') else u for u in units))
+                        inline=item.get('inline',[]) if item else []
+                        cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+cpp,*units,
+                             'proof/frama-c/strategies.c','proof/frama-c/core/strategies.c']
+                        if inline:cmd+=['-inline-calls',','.join(inline),'-inline-stmt-contracts']
+                        cmd+=['-then','-wp','-wp-rte','-wp-fct',','.join(names),'-rte-initialized',','.join(names+inline),
+                              '-warn-invalid-pointer','-wp-no-init-const','-wp-no-init-summarize-array','-wp-literals',
+                              '-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','2','-wp-timeout',str(args.timeout),
+                              '-wp-report-json',str(report),'-wp-session',str(bdir/'session'),'-wp-script','dry',
+                              '-wp-prover','tip,alt-ergo,z3','-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
+                        if item and item.get('model'):cmd+=['-wp-model',item['model']]
+                        (bdir/'command.txt').write_text(shlex.join(cmd)+'\n')
+                        code,blocked,timedout=gates.run_proof_process(cmd,ROOT,env,log,args.wall_timeout if item else args.diagnostic_wall_timeout,not bool(item))
+                        result={'status':'unproved','exit_code':code,'log':str(log.relative_to(out)),
+                                'command':str((bdir/'command.txt').relative_to(out)), 'attempt_scope':'function' if len(batch)==1 else 'translation_unit_batch'}
+                        warnings=blocking_warnings(log.read_text(errors='replace'))
+                        if blocked:result.update(status='blocked',warnings=warnings)
+                        elif timedout:result['status']='wall_timeout'
+                        elif code:result['status']='tool_error'
+                        elif report.exists():
+                            result.update(report=str(report.relative_to(out)),report_sha256=digest(report),warnings=warnings)
+                            try:
+                                schedule=re.findall(r'\[wp\] (\d+) goals? scheduled',log.read_text())
+                                if len(schedule)!=1:raise ValueError('Missing or repeated WP schedule')
+                                counts,rte,failures=gates.check_report(report,set(names),set(names) if item and item.get('allow_no_rte') else (),int(schedule[0]))
+                                result.update(goals=counts,rte_subgoals=rte,unproved_goals=failures)
+                                if not failures and not warnings:
+                                    cert=bool(item) and eligible({'present':True,'variants_in_file':batch[0]['variants_in_file'],'reviewed':item.get('reviewed')})
+                                    result['status']='proved' if cert else 'unreviewed_target'
+                            except (ValueError,KeyError) as e:result.update(status='invalid_report',error=str(e))
+                        else:result['status']='missing_report'
+                        (bdir/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+                        for f in batch:local[f['id']].update(result)
+                        print(file+':'+','.join(names if len(batch)==1 else ['batch '+str(len(batch))])+': '+result['status'],flush=True)
+            if profile['status']!='parsed':
+                for r in local.values():r.update(status=profile['status'],reason='Compilation/profile prerequisite failed; see unit logs')
+        (folder/'profile.json').write_text(json.dumps(profile,indent=2)+'\n')
+        print(file+': profile '+profile['status'],flush=True)
+        return profile,local
+
+    profiles={};results={}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        futures=[pool.submit(run_unit,file,functions) for file,functions in sorted(units.items())]
+        for future in futures:
+            profile,local=future.result();profiles[profile['file']]=profile;results.update(local)
+    current=invmod.source_inventory()
+    current_hashes=source_hashes(current)
+    check_input_set(hashes,current_hashes)
+    if current['functions']!=whole['functions']:
+        raise ValueError('Production function inventory changed during verification')
+    check_hashes(ROOT,hashes);check_profile_hashes(out,profiles);verify.check_common_snapshot(common,common_hashes)
+    ids=[f['id'] for f in selected]
+    assert set(ids)==set(results)
+    record={'selected_count':len(selected),'codebase_function_count':whole['function_count'],'complete_selected':complete_scope(ids,results),
+            'complete_codebase':complete_scope([f['id'] for f in whole['functions']],results),
+            'configuration':'IPv4/IPv6 feature profile plus recorded per-unit entry overrides elsewhere',
+            'tools':{n:verify.output([n,flag],env=env) for n,flag in [('frama-c','-version'),('gcc','-dumpfullversion'),('why3','--version'),('alt-ergo','--version'),('z3','-version')]},
+            'base':verify.BASE,'common_base':verify.COMMON_BASE,'common_sha256':common_hashes,'sha256':hashes,
+            'selected':selected,'profiles':profiles,'results':results,'status_counts':dict(collections.Counter(r['status'] for r in results.values()))}
+    summary.write_text(json.dumps(record,indent=2)+'\n')
+    print(json.dumps(record['status_counts'],sort_keys=True),flush=True)
+    return 0 if record['complete_selected'] else 1
+
+if __name__=='__main__':
+    try:sys.exit(main())
+    except (ValueError,RuntimeError,subprocess.CalledProcessError,OSError) as exc:
+        print('FAIL: '+str(exc),file=sys.stderr);sys.exit(1)

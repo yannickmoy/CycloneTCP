@@ -1,0 +1,85 @@
+--- a/core/bsd_socket_options.c
++++ b/core/bsd_socket_options.c
+@@ -149,6 +149,15 @@
+    //Check the length of the option
+    if(optlen >= (socklen_t) sizeof(struct timeval))
+    {
++      //Validate the interval before converting it to milliseconds
++      if(optval->tv_sec < 0 || optval->tv_usec < 0 ||
++         optval->tv_usec >= 1000000 ||
++         optval->tv_sec > (INT32_MAX - optval->tv_usec / 1000) / 1000)
++      {
++         socketSetErrnoCode(socket, EINVAL);
++         return SOCKET_ERROR;
++      }
++
+       //If the specified value is of zero, I/O operations shall not time out
+       if(optval->tv_sec == 0 && optval->tv_usec == 0)
+       {
+@@ -192,6 +201,15 @@
+    //Check the length of the option
+    if(optlen >= (socklen_t) sizeof(struct timeval))
+    {
++      //Validate the interval before converting it to milliseconds
++      if(optval->tv_sec < 0 || optval->tv_usec < 0 ||
++         optval->tv_usec >= 1000000 ||
++         optval->tv_sec > (INT32_MAX - optval->tv_usec / 1000) / 1000)
++      {
++         socketSetErrnoCode(socket, EINVAL);
++         return SOCKET_ERROR;
++      }
++
+       //If the specified value is of zero, I/O operations shall not time out
+       if(optval->tv_sec == 0 && optval->tv_usec == 0)
+       {
+@@ -2178,6 +2196,9 @@
+       {
+          socket->options &= ~SOCKET_OPTION_IPV6_DONT_FRAG;
+       }
++
++      //Successful processing
++      ret = SOCKET_SUCCESS;
+    }
+    else
+    {
+@@ -2482,6 +2503,13 @@
+    //Check the length of the option
+    if(optlen >= (socklen_t) sizeof(int_t))
+    {
++      //Validate the interval before converting it to milliseconds
++      if(*optval < 0 || *optval > INT32_MAX / 1000)
++      {
++         socketSetErrnoCode(socket, EINVAL);
++         return SOCKET_ERROR;
++      }
++
+       //Convert the time interval to milliseconds
+       socket->keepAliveIdle = *optval * 1000;
+       //Successful processing
+@@ -2523,6 +2551,13 @@
+    //Check the length of the option
+    if(optlen >= (socklen_t) sizeof(int_t))
+    {
++      //Validate the interval before converting it to milliseconds
++      if(*optval < 0 || *optval > INT32_MAX / 1000)
++      {
++         socketSetErrnoCode(socket, EINVAL);
++         return SOCKET_ERROR;
++      }
++
+       //Convert the time interval to milliseconds
+       socket->keepAliveInterval = *optval * 1000;
+       //Successful processing
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -613,6 +613,10 @@
+    size_t paddingSize;
+    TcpOption *option;
+ 
++   //The option-length field must include the two-byte option prefix
++   if(length > (UINT8_MAX - sizeof(TcpOption)))
++      return ERROR_FAILURE;
++
+    //The option-length counts the two octets of option-kind and option-length
+    //as well as the option-data octets (refer to RFC 793, section 3.1)
+    length += sizeof(TcpOption);

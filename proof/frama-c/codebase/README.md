@@ -1,0 +1,127 @@
+# Codebase runtime-safety attempts, starting with IPv4/IPv6
+
+Latest update: the authorized `ipv4CompPrefix` unsigned-shift fix is applied.
+Its [targeted proof and replay instructions](PREFIX_FIX.md) supersede that function's
+earlier unresolved outcome. The full-codebase records below retain their original
+pre-fix source hashes; the whole codebase was not replayed for this targeted update.
+
+The inventory contains 6,613 production function definitions in 479 C files
+and inventories 968 C/header files. There are 282 definitions in `ipv4`/`ipv6`
+(110/172 respectively). This is an incomplete verification effort, not a
+whole-codebase theorem. See [COVERAGE.md](COVERAGE.md) for final recorded results.
+
+## Replay
+
+Use CycloneTCP base `28b61194d167b9abc157fdcb62e0adb4c5b36db5` plus the combined
+codebase patch and a clean sibling Common checkout at
+`83ff49c7ae34bc1a55aaec05e77e764015a0ace9`. Tools are Frama-C 33.0 (Arsenic),
+GCC 14.2.0, Why3 1.8.2, Alt-Ergo 2.4.3, Z3 4.13.3 and Python 3.
+The [parent instructions](../README.md) describe the installed prover setup.
+
+From CycloneTCP:
+
+```sh
+python3 -m unittest discover -s proof/frama-c -p test_verify.py
+python3 -m unittest discover -s proof/frama-c/tcp -p test_verify_tcp.py
+python3 -m unittest discover -s proof/frama-c/core -p 'test_*.py'
+python3 -m unittest discover -s proof/frama-c/codebase -p 'test_*.py'
+python3 proof/frama-c/codebase/verify_codebase.py --all-codebase \
+  --out proof/frama-c/codebase/out-final --jobs 3 \
+  --wall-timeout 45 --diagnostic-wall-timeout 15
+python3 proof/frama-c/core/check_profile.py \
+  --out proof/frama-c/codebase/out-core-profile
+python3 proof/frama-c/core/verify_core.py \
+  --out proof/frama-c/codebase/out-core-current --jobs 3 --wall-timeout 60
+python3 proof/frama-c/verify.py --out proof/frama-c/codebase/out-http-current
+```
+
+Exit 1 is expected while selected coverage is incomplete. Exit 0 requires every
+selected function to have an accepted reviewed proof; `complete_codebase` also
+requires the entire inventory. A successful Frama-C process exit is insufficient.
+
+Without `--all-codebase`, the default scope is IPv4/IPv6. `--dirs` selects other
+directories; `--functions` selects names within that scope. Every present IPv4/IPv6
+function gets its own attempt. Unreviewed functions elsewhere are attempted in
+translation-unit batches. A batch that stops on a dependency/model warning does
+not establish that every function in that batch individually has that warning;
+its functions remain unresolved under a shared failed attempt. `--baseline`
+requests per-unit diagnostic batches throughout, with no positive certificates.
+
+Each unit directory includes native/Frama-C commands, logs, generated configuration,
+parsed function presence and baseline preprocessing comparison. Each proof
+subdirectory retains its exact command, log, result and report when generated.
+`summary.json` records every selected identity, including compilation failures
+and functions disabled by configuration. For interactive inspection with the same
+settings and separate GUI outputs, use the [GUI launcher](../GUI.md):
+
+```sh
+python3 proof/frama-c/gui.py \
+  proof/frama-c/codebase/out-prefix-fixed-proof/ipv4__ipv4_misc.c/ipv4CompPrefix/command.txt
+```
+
+Outputs are regenerated locally and are excluded from the patch.
+
+## Configuration and assumptions
+
+The fixed [IPv4/IPv6 configuration](config/net_config.h) extends the previous core
+profile. It enables Auto-IP, IPv4/IPv6 fragmentation and statistics, IPv6 routing,
+PMTU, NDP, router advertisements, SLAAC, IGMP/MLD host support, and four multicast
+source slots per address family. Other capacities retain upstream defaults.
+Tracing is disabled. User state-change hooks are undefined. The machine is x86_64,
+with Common's real no-RTOS clock/mutex bodies inlined where required.
+
+Other translation units receive recorded entry-feature overrides inferred from
+the support guards preceding their first definition. Optional TLS callbacks and
+debug translation units are explicitly enabled; HTTP authentication uses its
+underlying Basic/Digest switches. These are exploratory build
+configurations, not a claim that all optional branches or hardware targets are
+supported. Missing external components, such as CycloneCRYPTO or vendor SDKs,
+remain compilation blockers. Hardware stubs are not invented to obtain proofs.
+
+Contracts assume live, aligned typed objects, initialized read fields, buffer/list
+bounds and relevant separation. Getter contracts currently exclude aliases between
+an output and the containing interface, including some harmless self-aliases.
+That is a real coverage restriction. The callers have not been proved to establish
+these assumptions. The NDP option-parser contracts bound length by `SIZE_MAX-2048`
+and require the supplied bytes to be readable and initialized.
+
+Twenty dump/config-display targets cover trace-disabled bodies only. Their frame
+annotations are guarded by the actual trace condition. State-change annotations
+are guarded against enabled user hooks. Contracts that depend on the no-RTOS
+clock/mutex implementation are guarded by its actual header selection. INFO and
+WARNING logging use their own thresholds rather than the DEBUG threshold. No proof is claimed for arbitrary hooks,
+RTOS/concurrency behavior, every preprocessor branch, or hardware operation.
+
+The signed-shift defect in `ipv4CompPrefix` has been fixed with unsigned literals.
+The targeted replay proves the function without any prefix-length precondition.
+See [PREFIX_FIX.md](PREFIX_FIX.md) for current evidence and [FINDINGS.md](FINDINGS.md)
+for the original defect and remaining historical proof obstacles.
+
+## Acceptance and integrity
+
+Positive certificates require a reviewed manifest target, unique source variant,
+compiled presence, all scheduled obligations valid, runtime-error coverage (or an
+explicit reviewed zero-RTE reason), and no disqualifying model/dependency warning.
+Unsupported predicates and unknown indirect callees are rejected. Typed union
+warnings are not treated as proofs. Standard-library contracts, Frama-C models,
+SMT solvers and their implementations remain in the trusted boundary. Frama-C
+does not support the general alignment and indirect-call RTE guards used here:
+object alignment is an explicit assumption, and unknown indirect calls prevent
+acceptance.
+
+Source snapshots cover every production C/header and proof input. Finalization
+compares the input sets as well as hashes, generated configurations, and the clean
+pinned Common dependency. Production executable tokens must match upstream plus
+the six previously authorized core fixes plus the authorized IPv4 prefix fix; the checker also permits a narrowly
+recognized preprocessor wrapper containing only an ACSL comment. Native
+preprocessing is compared byte-for-byte with that same approved baseline.
+
+Earlier HTTP/TCP/core records and patches remain historical, under their original
+profiles and input hashes. The annotated core targets and HTTP utilities receive separate fresh replays
+in their original profiles; those source-bound results are listed separately in the new
+coverage record. Earlier results are not silently reused. The new combined patch retains their artifacts. The older HTTP runner reports all six
+utilities valid, but the additional codebase warning gate rejects `httpEncodeHexString`
+for memory-model hypotheses; only five are accepted in the combined coverage.
+A pass from that older runner alone is not the stricter combined acceptance decision.
+Use unittest discovery as shown above; direct execution of `test_codebase.py`
+currently reaches an early entry point before defining the later test classes.

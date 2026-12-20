@@ -1,5 +1,9 @@
 # HTTP utility runtime-error proof
 
+To investigate a selected proof attempt interactively, use the
+[frama-c-gui launcher and examples](GUI.md). It reuses the saved analysis settings
+and writes GUI results separately from recorded proof evidence.
+
 The latest [codebase continuation](codebase/README.md) inventories the complete
 repository, adds IPv4/IPv6 contracts and records codebase-wide attempts. It also
 replays prior targets under their recorded profiles. Coverage remains incomplete;
