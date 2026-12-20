@@ -1,0 +1,125 @@
+import argparse
+import json
+from types import SimpleNamespace
+from pathlib import Path
+import tempfile
+import unittest
+
+import proof_policy as policy
+
+
+class PolicyTests(unittest.TestCase):
+    def test_default_and_explicit_historical_settings(self):
+        parser = argparse.ArgumentParser()
+        policy.add_arguments(parser)
+        args = parser.parse_args([])
+        self.assertEqual(args.string_model, 'local-no-non-escaping')
+        self.assertTrue(args.eva_before_wp)
+        args = parser.parse_args(['--string-model', 'standard', '--no-eva-before-wp'])
+        self.assertEqual(args.string_model, 'standard')
+        self.assertFalse(args.eva_before_wp)
+
+    def wrap(self, text):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, destination = root / 'source.c', root / 'entry.c'
+            source.write_text(text)
+            result = policy.wrapper(source, 'f', destination)
+            return result, destination.read_text()
+
+    def test_wrapper_preserves_contract_and_callback_parameters(self):
+        result, text = self.wrap('/*@ requires n > 0; assigns \\nothing; */\n'
+                                'int f(int n, int (*callback)(int), char b[16]) { return n; }')
+        self.assertTrue(result[1])
+        self.assertIn('requires n > 0;', text)
+        self.assertIn('return f(n, callback, b);', text)
+
+    def test_void_entry_does_not_invent_a_return_value(self):
+        _, text = self.wrap('void f(void) { }')
+        self.assertIn('{ f(); }', text)
+
+    def test_ambiguous_definition_and_variadic_entry_rejected(self):
+        for source in ['int f(int n) { return n; }\nint f(void) { return 0; }',
+                       'int f(int n, ...) { return n; }']:
+            with self.assertRaises(ValueError):
+                self.wrap(source)
+
+    def test_eva_does_not_mutate_or_supply_a_snapshot_to_full_wp(self):
+        with tempfile.TemporaryDirectory(dir=policy.ROOT) as temporary:
+            root = Path(temporary)
+            source = root / 'sample.c'
+            source.write_text('int f(int n) { return n; }')
+            command = ['frama-c', str(source.relative_to(policy.ROOT)), '-then', '-wp',
+                       '-wp-rte', '-wp-fct', 'f', '-rte-initialized', 'f']
+            original = list(command)
+            parser = argparse.ArgumentParser(); policy.add_arguments(parser)
+            args = parser.parse_args([])
+            def timeout(cmd, cwd, env, log, limit):
+                self.assertIn('-eva', cmd)
+                self.assertNotIn('-wp', cmd)
+                log.write_text('timeout')
+                return -9, [], True
+            result = policy.run_eva(command, str(source.relative_to(policy.ROOT)), 'f',
+                                    root / 'eva', args, {}, timeout)
+            self.assertEqual(command, original)
+            self.assertNotIn('-load', command)
+            self.assertEqual(result['status'], 'timeout')
+            self.assertFalse(result['full_contract_certificate'])
+
+    def test_missing_eva_snapshot_cannot_be_a_context_proof(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            result = policy.context_wp([], 'f', Path(temporary), None, {}, None, None, None)
+            self.assertEqual(result['status'], 'unavailable')
+            self.assertFalse(result['full_contract_certificate'])
+
+    def test_failed_eva_rerun_cannot_reuse_previous_snapshot(self):
+        with tempfile.TemporaryDirectory(dir=policy.ROOT) as temporary:
+            root = Path(temporary)
+            source = root / 'sample.c'
+            source.write_text('int f(int n) { return n; }')
+            folder = root / 'eva'; folder.mkdir()
+            (folder / 'eva.sav').write_text('previous successful snapshot')
+            (folder / 'report.csv').write_text('previous report')
+            command = ['frama-c', str(source.relative_to(policy.ROOT)), '-then', '-wp',
+                       '-wp-rte', '-wp-fct', 'f', '-rte-initialized', 'f']
+            parser = argparse.ArgumentParser(); policy.add_arguments(parser)
+            args = parser.parse_args([])
+            def timeout(cmd, cwd, env, log, limit):
+                log.write_text('timeout before saving new results')
+                return -9, [], True
+            eva = policy.run_eva(command, str(source.relative_to(policy.ROOT)), 'f',
+                                 folder, args, {}, timeout)
+            context = policy.context_wp([], 'f', folder, args, {}, None, None, None)
+            self.assertEqual(eva['status'], 'timeout')
+            self.assertEqual(context['status'], 'unavailable')
+            self.assertNotIn('target_status_counts', eva)
+
+    def test_disabled_eva_context_ignores_previous_snapshot(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            (folder / 'eva.sav').write_text('old snapshot')
+            result = policy.context_wp([], 'f', folder,
+                SimpleNamespace(eva_before_wp=False), {}, None, None, None)
+            self.assertEqual(result['status'], 'disabled')
+            self.assertFalse(result['full_contract_certificate'])
+
+    def test_combined_attempt_without_new_report_cannot_reuse_old_success(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            (folder / 'eva.sav').write_text('snapshot')
+            (folder / 'proof.log').write_text('Values at end of function f:')
+            combined = folder / 'combined'; combined.mkdir()
+            (combined / 'report.json').write_text(json.dumps([
+                {'goal':'f_assert_rte_1', 'function':'f', 'passed':True, 'verdict':'valid'}]))
+            (combined / 'properties.csv').write_text('function\tstatus\nf\tValid\n')
+            command = ['frama-c', '-wp-why3-config', 'why3.conf', '-then', '-wp',
+                       '-wp-rte', '-wp-fct', 'f', '-wp-strategy', 'Memory',
+                       '-wp-prover', 'qed', '-wp-report-json', 'old.json', '-wp-session', 'session']
+            def no_report(cmd, cwd, env, log, limit, fail_fast):
+                log.write_text('[wp] 1 goal scheduled\n')
+                return 0, [], False
+            result = policy.context_wp(command, 'f', folder,
+                SimpleNamespace(eva_before_wp=True, context_wp_timeout=1), {}, no_report,
+                lambda text: [], policy.check_wp_report)
+            self.assertEqual(result['status'], 'unproved')
+            self.assertFalse(result['full_contract_certificate'])

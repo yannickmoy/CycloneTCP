@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Explicit library models and separated full-contract/context proof results."""
+import argparse
+import collections
+import csv
+import hashlib
+import importlib.util
+import json
+import os
+import signal
+import time
+from pathlib import Path
+import re
+import shlex
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+STRING_MODEL = HERE / 'models/string-no-non-escaping/string.h'
+STANDARD_STRING_SHA256 = '172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0'
+INPUTS = ['proof/frama-c/proof_policy.py', str(STRING_MODEL.relative_to(ROOT))]
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_local_string_model(standard, local=STRING_MODEL):
+    if digest(standard) != STANDARD_STRING_SHA256:
+        raise ValueError('Installed string.h differs from the pinned Frama-C 33 model')
+    text, n = re.subn(r'/\*@ predicate non_escaping\{L\}[\s\S]*?\*/\n', '', standard.read_text())
+    if n != 1:
+        raise ValueError('Expected exactly one non_escaping predicate')
+    text, n = re.subn(r'^  (?:@ )?requires danglingness[^;]*;\n', '', text, flags=re.M)
+    if n != 4 or 'non_escaping' in text or local.read_bytes() != text.encode():
+        raise ValueError('Local string.h must remove only non_escaping and its four requires clauses')
+    return {'kind': 'local-no-non-escaping', 'path': str(local.relative_to(ROOT)),
+            'sha256': digest(local), 'standard_sha256': digest(standard),
+            'assumption': 'String library model with non_escaping predicate and all four uses removed'}
+
+
+def add_arguments(parser):
+    parser.add_argument('--string-model', choices=['standard', 'local-no-non-escaping'],
+                        default='local-no-non-escaping')
+    parser.add_argument('--eva-before-wp', action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument('--prover-jobs', type=int, default=1)
+    parser.add_argument('--eva-timeout', type=int, default=10,
+                        help='wall-clock seconds per Eva entry context')
+    parser.add_argument('--context-wp-timeout', type=int, default=15,
+                        help='wall-clock seconds for an additional context-scoped WP attempt')
+
+
+def model(args, env):
+    if args.string_model == 'standard':
+        return {'kind': 'standard'}
+    share = subprocess.check_output(['frama-c', '-print-share-path'], env=env, text=True).strip()
+    return check_local_string_model(Path(share) / 'libc/string.h')
+
+
+def cpp_arguments(cpp, args):
+    if args.string_model == 'local-no-non-escaping':
+        return shlex.join(['-include', str(STRING_MODEL)]) + ' ' + cpp
+    return cpp
+
+
+def wrapper(source, name, destination):
+    """Include the real TU, then append a same-signature diagnostic entry wrapper."""
+    spec = importlib.util.spec_from_file_location('policy_inventory', HERE / 'core/inventory.py')
+    inv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(inv)
+    text = source.read_bytes().decode('utf-8', errors='replace')
+    matches = [f for f in inv.definitions(text) if f['name'] == name]
+    if len(matches) != 1:
+        raise ValueError('Entry wrapper requires one unambiguous source definition')
+    fn = matches[0]
+    signature = fn['signature']
+    head, tail = re.split(r'\b' + re.escape(name) + r'\s*\(', signature, maxsplit=1)
+    parameters = tail.rsplit(')', 1)[0].strip()
+    if '...' in parameters:
+        raise ValueError('Variadic entry requires a reviewed harness')
+    # Split parameters only at top level; retain callback and array declarators.
+    parts, depth, start = [], 0, 0
+    for i, char in enumerate(parameters):
+        depth += (char in '([') - (char in ')]')
+        if char == ',' and depth == 0:
+            parts.append(parameters[start:i]); start = i + 1
+    parts.append(parameters[start:])
+    names = []
+    for part in parts:
+        if part.strip() in ('', 'void'):
+            continue
+        match = re.search(r'\(\s*\*\s*(\w+)\s*\)', part)
+        if not match:
+            match = re.search(r'(\w+)\s*(?:\[[^]]*\]\s*)*$', part)
+        if not match:
+            raise ValueError('Unsupported entry parameter: ' + part)
+        names.append(match[1])
+    entry = 'proofEvaGeneratedEntry'
+    if entry in text:
+        raise ValueError('Generated entry name already exists')
+    before = text[:fn['start']].rstrip()
+    contract = ''
+    if before.endswith('*/'):
+        pos = before.rfind('/*')
+        if before[pos:].startswith('/*@'):
+            contract = before[pos:] + '\n'
+    declaration = re.sub(r'\b' + re.escape(name) + r'(?=\s*\()', entry, signature, count=1)
+    call = name + '(' + ', '.join(names) + ')'
+    statement = call + ';' if re.sub(r'\b(static|inline|extern)\b', '', head).strip() == 'void' else 'return ' + call + ';'
+    destination.write_text('#include "' + str(source) + '"\n' + contract + declaration +
+                           '\n{ ' + statement + ' }\n')
+    return entry, bool(contract)
+
+
+def run_eva(command, source, name, folder, args, env, run_process):
+    if not args.eva_before_wp:
+        return {'status': 'disabled', 'scope': 'generated-entry-context'}
+    folder.mkdir(parents=True, exist_ok=True)
+    # A failed rerun must never leave a previous entry context available to WP.
+    for filename in ('eva.sav', 'report.csv', 'result.json'):
+        (folder / filename).unlink(missing_ok=True)
+    result = {'status': 'not_started', 'scope': 'generated-entry-context',
+              'full_contract_certificate': False, 'context_depth': 1, 'context_width': 1}
+    try:
+        entry, copied_contract = wrapper(ROOT / source, name, folder / 'entry.c')
+        base = command[:command.index('-then')]
+        base = [str(folder / 'entry.c') if x == source else x for x in base]
+        targets = command[command.index('-rte-initialized') + 1]
+        eva = base + ['-main', entry, '-lib-entry', '-then', '-warn-invalid-pointer',
+                      '-rte', '-rte-select', name, '-rte-initialized', targets,
+                      '-then', '-no-rte', '-eva', '-eva-precision', '4',
+                      '-eva-no-skip-stdlib-specs', '-eva-no-remove-redundant-alarms',
+                      '-eva-context-depth', '1', '-eva-context-width', '1',
+                      '-then', '-report', '-report-csv', str(folder / 'report.csv'),
+                      '-save', str(folder / 'eva.sav')]
+        (folder / 'command.txt').write_text(shlex.join(eva) + '\n')
+        code, _, timeout = run_process(eva, ROOT, env, folder / 'proof.log', args.eva_timeout)
+        result.update(status='timeout' if timeout else 'tool_error' if code else 'completed',
+                      exit_code=code, copied_entry_contract=copied_contract)
+        if (folder / 'report.csv').exists():
+            with (folder / 'report.csv').open() as stream:
+                rows = [r for r in csv.DictReader(stream, delimiter='\t') if r['function'] == name]
+            result['target_status_counts'] = dict(collections.Counter(r['status'] for r in rows))
+            result['target_properties'] = len(rows)
+    except (ValueError, OSError) as exc:
+        result.update(status='entry_unavailable', error=str(exc))
+    (folder / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
+    return result
+
+
+def context_wp(command, name, folder, args, env, run_process, blockers, check_report):
+    """Never promote this additional attempt to a full-contract certificate."""
+    result = {'status': 'unavailable', 'scope': 'generated-entry-context',
+              'full_contract_certificate': False}
+    if not getattr(args, 'eva_before_wp', True):
+        result['status'] = 'disabled'
+        return result
+    if not (folder / 'eva.sav').exists():
+        return result
+    out = folder / 'combined'; out.mkdir(exist_ok=True)
+    for filename in ('report.json', 'properties.csv', 'result.json'):
+        (out / filename).unlink(missing_ok=True)
+    wp = command[command.index('-then') + 1:]
+    wp = [x for x in wp if x != '-wp-rte']
+    i = wp.index('-wp-strategy'); del wp[i:i+2]
+    for option, value in [('-wp-prover', 'qed,alt-ergo,z3,cvc5'),
+                          ('-wp-report-json', str(out / 'report.json')),
+                          ('-wp-session', str(out / 'session'))]:
+        wp[wp.index(option) + 1] = value
+    why3 = command[command.index('-wp-why3-config') + 1]
+    cmd = ['frama-c', '-load', str(folder / 'eva.sav'), '-no-eva',
+           '-wp-why3-config', why3, *wp, '-then', '-report',
+           '-report-csv', str(out / 'properties.csv')]
+    (out / 'command.txt').write_text(shlex.join(cmd) + '\n')
+    code, blocked, timeout = run_process(cmd, ROOT, env, out / 'proof.log', args.context_wp_timeout, True)
+    result.update(status='blocked' if blocked else 'timeout' if timeout else 'tool_error' if code else 'unproved',
+                  exit_code=code, warnings=blocked)
+    if not code and not timeout and (out / 'report.json').exists():
+        log = (out / 'proof.log').read_text()
+        result['warnings'] = blockers(log)
+        try:
+            scheduled = re.findall(r'\[wp\] (\d+) goals? scheduled', log)
+            if len(scheduled) != 1: raise ValueError('Missing unique WP schedule')
+            selected = set(command[command.index('-wp-fct') + 1].split(','))
+            counts, _, failures = check_report(out / 'report.json', selected, selected, int(scheduled[0]))
+            with (out / 'properties.csv').open() as stream:
+                rows = [r for r in csv.DictReader(stream, delimiter='\t') if r['function'] == name]
+            eva_log = (folder / 'proof.log').read_text()
+            reachable = f'Values at end of function {name}:' in eva_log
+            result.update(goals=counts, unproved_goals=failures,
+                          target_status_counts=dict(collections.Counter(r['status'] for r in rows)))
+            if reachable and rows and all(r['status'] == 'Valid' for r in rows) and not failures and not result['warnings']:
+                result['status'] = 'context_proved'
+        except (ValueError, KeyError) as exc:
+            result.update(status='invalid_report', error=str(exc))
+    (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
+    return result
+
+
+BLOCKING_WARNINGS = ['might be unsound', 'Degenerated', "Neither code nor specification",
+                    "No 'assigns' specification", 'Memory model hypotheses',
+                    'not yet implemented', 'Unknown callee', "Missing 'calls'"]
+
+
+def run_process(cmd, root, env, log, limit, fail_fast=False):
+    """Stop only our own process group; categorical blockers can never pass."""
+    with log.open('w') as stream:
+        launch = (['prlimit', '--as=1610612736', '--', *cmd]
+                  if Path(cmd[0]).name == 'frama-c' else cmd)
+        proc = subprocess.Popen(launch, cwd=root, env=env, stdout=stream,
+                                stderr=subprocess.STDOUT, start_new_session=True)
+        deadline = time.monotonic() + limit
+        blocked, timed_out = [], False
+        try:
+            while proc.poll() is None:
+                if fail_fast or '-wp' in cmd:
+                    text = log.read_text(errors='replace')
+                    blocked = [needle for needle in BLOCKING_WARNINGS if needle in text]
+                timed_out = time.monotonic() >= deadline
+                if blocked or timed_out:
+                    try: os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError: pass
+                    proc.wait()
+                    break
+                time.sleep(0.1)
+            return proc.returncode, blocked, timed_out
+        finally:
+            if proc.poll() is None:
+                try: os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError: pass
+                proc.wait()
+
+
+
+def check_wp_report(path, expected, allow_no_rte=(), scheduled=None):
+    goals = json.loads(path.read_text())
+    if not isinstance(goals, list) or not goals:
+        raise ValueError('Missing proof obligations')
+    ids = [g.get('goal') for g in goals]
+    if any(not isinstance(key, str) for key in ids) or len(set(ids)) != len(ids):
+        raise ValueError('Missing or duplicate goal identifier')
+    if scheduled is not None and len(goals) != scheduled:
+        raise ValueError('Report does not contain every scheduled goal')
+    counts, rte, failures = collections.Counter(), collections.Counter(), []
+    for goal in goals:
+        if goal.get('smoke'):
+            if goal.get('passed') is not True: failures.append(goal.get('goal'))
+            continue
+        name = goal.get('function')
+        if name not in expected: raise ValueError('Unexpected function: ' + str(name))
+        counts[name] += 1
+        rte[name] += '_assert_rte_' in goal.get('goal', '')
+        if goal.get('passed') is not True or goal.get('verdict') != 'valid':
+            failures.append(goal.get('goal', '<unnamed>'))
+    for name in expected:
+        if not counts[name] or (not rte[name] and name not in allow_no_rte):
+            raise ValueError('Missing function/RTE coverage: ' + name)
+    return dict(counts), dict(rte), failures
+

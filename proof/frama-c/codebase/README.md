@@ -1,6 +1,22 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
-Latest update: the [full CVC5/assertion replay](REPLAY_ASSERTIONS.md) covers the
+Current runner defaults are the local string model and Eva before WP. The
+[completed unresolved-function replay](EVA_LOCAL_REPLAY.md) keeps full-contract WP
+proofs separate from combined Eva/WP results in generated entry contexts. Its
+[per-function result record](eva-local-results.json) accounts for all 6,394 retries.
+
+The [local string-model proof of `ipv6CompPrefix`](LOCAL_STRING_PREFIX_ASSERTIONS.md)
+now proves all 77 goals after adding intermediate shift assertions. This model
+removes `non_escaping` and its uses from a project copy of `string.h`.
+Select it explicitly with `--string-model local-no-non-escaping` (now the default);
+results record which model was used.
+
+The [Eva-before-WP experiment for `ipv6CompPrefix`](EVA_WP_PREFIX.md) establishes
+both `non_escaping` checks in a documented generated entry context and completes
+the remaining WP goals. Its negative control demonstrates why this does not yet
+certify the existing contract for all callers; the proof counts below are unchanged.
+
+The preceding [full CVC5/assertion replay](REPLAY_ASSERTIONS.md) covers the
 complete inventory and retries every core function individually. Its source-bound
 results, extended-budget retries, and CLI/GUI commands supersede the counts below.
 The earlier full-codebase records and targeted [IPv4 prefix fix](PREFIX_FIX.md)

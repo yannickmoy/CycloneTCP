@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import approved_baseline
+import proof_policy as policy
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = '28b61194d167b9abc157fdcb62e0adb4c5b36db5'
@@ -174,6 +175,7 @@ def main():
     ap.add_argument('--timeout', type=int, default=10)
     ap.add_argument('--machdep', choices=('x86_64', 'x86_32'), default='x86_64')
     ap.add_argument('--smoke', action='store_true', help='also run diagnostic smoke tests')
+    policy.add_arguments(ap)
     args = ap.parse_args()
     common, out = args.common.resolve(), args.out.resolve()
     check_source(common)
@@ -198,11 +200,13 @@ def main():
     cpp = shlex.join([f'-D__GNUC__={gcc_major}', '-I' + str(common), '-I.',
                       '-Iproof/frama-c/config', '-include', str(common / 'error.h'),
                       '-include', 'strings.h'])
+    string_model = policy.model(args, env)
+    cpp = policy.cpp_arguments(cpp, args)
     source_paths = [ROOT / 'http/http_common.c', ROOT / 'http/http_common.h',
                     ROOT / 'proof/frama-c/strategies.c', ROOT / 'proof/frama-c/strlen.c',
                     ROOT / 'proof/frama-c/config/net_config.h',
                     ROOT / 'proof/frama-c/config/os_port_config.h']
-    source_paths += [ROOT / name for name in approved_baseline.INPUTS]
+    source_paths += [ROOT / name for name in approved_baseline.INPUTS + policy.INPUTS]
     sources = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                for p in source_paths}
     results = {}
@@ -224,7 +228,7 @@ def main():
                '-wp-split',
                '-wp-prover', WP_PROVERS, '-wp-strategy',
                'HexBounds' if fn == 'httpEncodeHexString' else 'Memory',
-               '-wp-script', 'dry', '-wp-session', str(out / 'session'), '-wp-cache', 'none', '-wp-par', '4',
+               '-wp-script', 'dry', '-wp-session', str(out / 'session'), '-wp-cache', 'none', '-wp-par', str(args.prover_jobs),
                '-wp-timeout', str(args.timeout), '-wp-report-json', str(report)]
         if fn == 'httpParseParam':
             cmd += ['-wp-no-pruning']
@@ -232,17 +236,24 @@ def main():
             cmd += ['-wp-smoke-tests', '-wp-smoke-timeout', '2']
         (out / f'{fn}.command.txt').write_text(shlex.join(cmd) + '\n')
         print(f'Proving {fn}; log: {out / (fn + ".log")}', flush=True)
-        with (out / f'{fn}.log').open('w') as log:
-            run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        eva = policy.run_eva(cmd, 'http/http_common.c', fn, out / (fn + '.eva'), args, env, policy.run_process)
+        code, _, timed_out = policy.run_process(cmd, ROOT, env, out / f'{fn}.log', 300)
+        context = policy.context_wp(cmd, fn, out / (fn + '.eva'), args, env, policy.run_process,
+            lambda text: [w for w in policy.BLOCKING_WARNINGS if w in text], policy.check_wp_report)
+        if code or timed_out: raise RuntimeError(f'WP process failed for {fn}: exit={code}, timeout={timed_out}')
         retried = (fn == 'httpParseParam' and
                    retry_parser(cmd, report, out, env, args.timeout, args.smoke))
         counts, rte = check_report(report, set(targets))
-        results[fn] = {'goals': counts, 'rte_goals': rte, 'retried': retried}
+        warnings = [w for w in policy.BLOCKING_WARNINGS if w in (out / f'{fn}.log').read_text()]
+        if warnings: raise RuntimeError('Blocking model warnings: ' + ', '.join(warnings))
+        results[fn] = {'goals': counts, 'rte_goals': rte, 'retried': retried, 'eva': eva,
+                       'proof_scope': 'full-contract-WP-independent-of-Eva', 'context_proof': context}
         print(f'PASS {fn}: {sum(counts.values())} obligations', flush=True)
     for p in source_paths:
         if hashlib.sha256(p.read_bytes()).hexdigest() != sources[str(p.relative_to(ROOT))]:
             raise RuntimeError(f'Source changed during proof: {p}')
-    summary = {'frama_c': version, 'cyclonetcp_base': BASE, 'common_base': COMMON_BASE,
+    if policy.model(args, env) != string_model: raise ValueError('String model changed during proof')
+    summary = {'string_model': string_model, 'eva_before_wp': args.eva_before_wp, 'frama_c': version, 'cyclonetcp_base': BASE, 'common_base': COMMON_BASE,
                'machdep': args.machdep, 'functions': results, 'sha256': sources,
                'provers': WP_PROVERS,
                'cvc5': output(['cvc5', '--version'], env=env).splitlines()[0],

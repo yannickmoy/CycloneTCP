@@ -21,6 +21,8 @@ verify=gates.verify
 spec=importlib.util.spec_from_file_location('codebase_inventory',HERE/'inventory.py')
 invmod=importlib.util.module_from_spec(spec);spec.loader.exec_module(invmod)
 ROOT=invmod.ROOT
+import proof_policy as policy
+from proof_policy import STRING_MODEL, STANDARD_STRING_SHA256, check_local_string_model
 
 
 def blocking_warnings(text):
@@ -85,6 +87,9 @@ def main():
     ap.add_argument('--wall-timeout',type=int,default=45)
     ap.add_argument('--timeout',type=int,default=5)
     ap.add_argument('--diagnostic-wall-timeout',type=int,default=15)
+    policy.add_arguments(ap)
+    ap.add_argument('--selection-file',type=Path,help='JSON array of exact inventory IDs')
+    ap.add_argument('--individual',action='store_true',help='attempt every selected function separately')
     args=ap.parse_args()
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     summary=out/'summary.json';summary.unlink(missing_ok=True)
@@ -93,11 +98,18 @@ def main():
     whole=invmod.source_inventory();hashes=source_hashes(whole)
     selected=[f for f in whole['functions'] if (args.all_codebase or f['file'].split('/')[0] in args.dirs)
               and (not args.functions or f['name'] in args.functions)]
+    if args.selection_file:
+        requested=json.loads(args.selection_file.read_text())
+        if not isinstance(requested,list) or len(requested)!=len(set(requested)):
+            raise ValueError('Selection must be a unique list of function IDs')
+        if not set(requested)<={f['id'] for f in selected}:raise ValueError('Unknown or out-of-scope function ID')
+        selected=[f for f in selected if f['id'] in set(requested)]
     if not selected:raise ValueError('Empty function selection')
     if args.functions and not set(args.functions)<={f['name'] for f in selected}:raise ValueError('Unknown requested function')
     declared={(t['file'],t['name']):t for t in json.loads((HERE/'targets.json').read_text())}
     env=os.environ.copy();env['PATH']=str(ROOT.parent/'.proof-tools/bin')+os.pathsep+str(Path.home()/'.opam/default/bin')+os.pathsep+env['PATH']
     if verify.output(['frama-c','-version'],env=env)!='33.0 (Arsenic)':raise ValueError('Frama-C 33 required')
+    string_model=policy.model(args,env)
     cvc5_version=verify.output(['cvc5','--version'],env=env).splitlines()[0]
     why3=out/'why3.conf';why3.write_text('[main]\nmagic = 14\n')
     with (out/'prover-detection.log').open('w') as stream:verify.run(['why3','config','detect','-C',str(why3)],env=env,stdout=stream)
@@ -116,8 +128,10 @@ def main():
         (config/'net_config.h').write_text(configtext)
         flags=['-U__linux__','-U__FreeBSD__','-I'+str(common),'-I.','-I'+str((ROOT/file).parent),'-I'+str(config),'-Iproof/frama-c/config']
         cpp=shlex.join(['-D__GNUC__='+gccversion,*flags,'-include',str(common/'error.h'),'-include','strings.h'])
+        cpp=policy.cpp_arguments(cpp,args)
         parsed=folder/'parsed.c';parsed.unlink(missing_ok=True)
-        profile={'file':file,'feature_overrides':overrides,'config_sha256':digest(config/'net_config.h')}
+        profile={'file':file,'feature_overrides':overrides,'config_sha256':digest(config/'net_config.h'),
+                 'string_model':string_model}
         local={f['id']:{'file':file,'name':f['name'],'variant':f['variant'],'status':'not_attempted'} for f in functions}
         if file.endswith('.h'):
             for r in local.values():r.update(status='header_context_required',reason='Header definition requires a reviewed including translation unit')
@@ -152,8 +166,8 @@ def main():
                     batches=[]
                     if not args.baseline:
                         for f in active:
-                            if (file,f['name']) in declared or file.startswith(('ipv4/','ipv6/')):batches.append([f])
-                    rest=[f for f in active if args.baseline or ((file,f['name']) not in declared and not file.startswith(('ipv4/','ipv6/')))]
+                            if args.individual or (file,f['name']) in declared or file.startswith(('ipv4/','ipv6/')):batches.append([f])
+                    rest=[f for f in active if args.baseline or (not args.individual and (file,f['name']) not in declared and not file.startswith(('ipv4/','ipv6/')))]
                     if rest:batches.append(rest)
                     for batch in batches:
                         names=sorted({f['name'] for f in batch})
@@ -168,14 +182,16 @@ def main():
                         if inline:cmd+=['-inline-calls',','.join(inline),'-inline-stmt-contracts']
                         cmd+=['-then','-wp','-wp-rte','-wp-fct',','.join(names),'-rte-initialized',','.join(names+inline),
                               '-warn-invalid-pointer','-wp-no-init-const','-wp-no-init-summarize-array','-wp-literals',
-                              '-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','2','-wp-timeout',str(args.timeout),
+                              '-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par',str(args.prover_jobs),'-wp-timeout',str(args.timeout),
                               '-wp-report-json',str(report),'-wp-session',str(bdir/'session'),'-wp-script','dry',
                               '-wp-prover',verify.WP_PROVERS,'-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
                         if item and item.get('model'):cmd+=['-wp-model',item['model']]
                         (bdir/'command.txt').write_text(shlex.join(cmd)+'\n')
+                        eva_results={name:policy.run_eva(cmd,file,name,bdir/'eva'/name,args,env,gates.run_proof_process) for name in names}
                         code,blocked,timedout=gates.run_proof_process(cmd,ROOT,env,log,args.wall_timeout if item else args.diagnostic_wall_timeout,not bool(item))
                         result={'status':'unproved','exit_code':code,'log':str(log.relative_to(out)),
-                                'command':str((bdir/'command.txt').relative_to(out)), 'attempt_scope':'function' if len(batch)==1 else 'translation_unit_batch'}
+                                'command':str((bdir/'command.txt').relative_to(out)), 'attempt_scope':'function' if len(batch)==1 else 'translation_unit_batch',
+                                'string_model':string_model,'eva':eva_results,'proof_scope':'full-contract-WP-independent-of-Eva'}
                         warnings=blocking_warnings(log.read_text(errors='replace'))
                         if blocked:result.update(status='blocked',warnings=warnings)
                         elif timedout:result['status']='wall_timeout'
@@ -192,6 +208,8 @@ def main():
                                     result['status']='proved' if cert else 'unreviewed_target'
                             except (ValueError,KeyError) as e:result.update(status='invalid_report',error=str(e))
                         else:result['status']='missing_report'
+                        if len(names)==1 and result['status']!='proved' and args.eva_before_wp:
+                            result['context_proof']=policy.context_wp(cmd,names[0],bdir/'eva'/names[0],args,env,gates.run_proof_process,blocking_warnings,gates.check_report)
                         (bdir/'result.json').write_text(json.dumps(result,indent=2)+'\n')
                         for f in batch:local[f['id']].update(result)
                         print(file+':'+','.join(names if len(batch)==1 else ['batch '+str(len(batch))])+': '+result['status'],flush=True)
@@ -212,13 +230,16 @@ def main():
     if current['functions']!=whole['functions']:
         raise ValueError('Production function inventory changed during verification')
     check_hashes(ROOT,hashes);check_profile_hashes(out,profiles);verify.check_common_snapshot(common,common_hashes)
+    if policy.model(args,env)!=string_model:
+        raise ValueError('String library model changed during verification')
     ids=[f['id'] for f in selected]
     assert set(ids)==set(results)
     record={'selected_count':len(selected),'codebase_function_count':whole['function_count'],'complete_selected':complete_scope(ids,results),
             'complete_codebase':complete_scope([f['id'] for f in whole['functions']],results),
             'configuration':'IPv4/IPv6 feature profile plus recorded per-unit entry overrides elsewhere',
             'tools':dict({n:verify.output([n,flag],env=env) for n,flag in [('frama-c','-version'),('gcc','-dumpfullversion'),('why3','--version'),('alt-ergo','--version'),('z3','-version')]},cvc5=cvc5_version),
-            'provers':verify.WP_PROVERS,
+            'provers':verify.WP_PROVERS,'eva_before_wp':args.eva_before_wp,
+            'string_model':string_model,
             'base':verify.BASE,'common_base':verify.COMMON_BASE,'common_sha256':common_hashes,'sha256':hashes,
             'selected':selected,'profiles':profiles,'results':results,'status_counts':dict(collections.Counter(r['status'] for r in results.values()))}
     summary.write_text(json.dumps(record,indent=2)+'\n')

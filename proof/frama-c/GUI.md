@@ -48,8 +48,8 @@ runner's PATH. It preserves the machine model, preprocessor arguments, sources,
 inlined callees, WP memory model, strategies, RTE options, function selection,
 Why3 configuration and prover timeouts exactly as recorded. It uses the repository
 as the working directory. Fresh GUI settings avoid inheriting another GUI session's
-analysis configuration. The batch runner's outer wall-clock limit is not imposed
-on the interactive session.
+analysis configuration. The batch runner's outer wall-clock and process address-space
+limits are not imposed on the interactive session.
 
 Each invocation creates a separate `proof/frama-c/out-gui-*` directory for reports,
 sessions, GUI settings and `launch.json`. Existing proof reports are not overwritten.

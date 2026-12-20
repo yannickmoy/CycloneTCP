@@ -1289,6 +1289,32 @@ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
    //Compare the remaining bits, if any
    if(m > 0)
    {
+      //Expose the seven possible shift counts to the prover.
+      //@ assert prefix_shift_count: 1 <= m <= 7;
+      /*@ assert prefix_shift_case_1: m == 1 ==>
+            (1 << m) == 2 &&
+            (((1 << m) - 1) << (8 - m)) == 128; */
+      /*@ assert prefix_shift_case_2: m == 2 ==>
+            (1 << m) == 4 &&
+            (((1 << m) - 1) << (8 - m)) == 192; */
+      /*@ assert prefix_shift_case_3: m == 3 ==>
+            (1 << m) == 8 &&
+            (((1 << m) - 1) << (8 - m)) == 224; */
+      /*@ assert prefix_shift_case_4: m == 4 ==>
+            (1 << m) == 16 &&
+            (((1 << m) - 1) << (8 - m)) == 240; */
+      /*@ assert prefix_shift_case_5: m == 5 ==>
+            (1 << m) == 32 &&
+            (((1 << m) - 1) << (8 - m)) == 248; */
+      /*@ assert prefix_shift_case_6: m == 6 ==>
+            (1 << m) == 64 &&
+            (((1 << m) - 1) << (8 - m)) == 252; */
+      /*@ assert prefix_shift_case_7: m == 7 ==>
+            (1 << m) == 128 &&
+            (((1 << m) - 1) << (8 - m)) == 254; */
+      //@ assert prefix_power_bounds: 2 <= (1 << m) <= 128;
+      //@ assert prefix_mask_bounds: 0 <= (((1 << m) - 1) << (8 - m)) <= 254;
+
       //Calculate the mask to be applied
       mask = ((1 << m) - 1) << (8 - m);
 

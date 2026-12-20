@@ -1,5 +1,10 @@
 # Core runtime-safety verification
 
+Current runner defaults: `--string-model local-no-non-escaping --eva-before-wp`.
+The [new replay policy](../codebase/EVA_LOCAL_REPLAY.md) separates independent full-contract WP
+results from generated-entry Eva/WP results. Use `--string-model standard
+--no-eva-before-wp` to request historical settings.
+
 The records in this directory describe the earlier six-fix continuation. The
 latest [CVC5/assertion replay](../codebase/REPLAY_ASSERTIONS.md) includes a fresh
 individual attempt for every core function. Its

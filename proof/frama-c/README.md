@@ -1,7 +1,12 @@
 # HTTP utility runtime-error proof
 
-The latest [full replay with CVC5 and intermediate assertions](codebase/REPLAY_ASSERTIONS.md)
-records current coverage, remaining blockers, and CLI/GUI replay commands.
+Current runner defaults: `--string-model local-no-non-escaping --eva-before-wp`.
+The [completed local-model/Eva replay](codebase/EVA_LOCAL_REPLAY.md) separates
+independent full-contract WP results from generated-entry Eva/WP results. Use `--string-model standard
+--no-eva-before-wp` to request historical settings.
+
+The earlier [full replay with CVC5 and intermediate assertions](codebase/REPLAY_ASSERTIONS.md)
+records the preceding coverage, remaining blockers, and CLI/GUI replay commands.
 
 Current runners also use [CVC5 1.2.1](CVC5.md), including in tactic fallback
 strategies. Follow that page to install it or regenerate GUI commands. Older

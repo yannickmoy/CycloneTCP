@@ -18,6 +18,7 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import verify
+import proof_policy as policy
 from inventory import source_inventory, definitions
 sys.path.insert(0, str(HERE.parent / 'tcp'))
 import verify_tcp
@@ -29,31 +30,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_report(path, expected, allow_no_rte=(), scheduled=None):
-    goals = json.loads(path.read_text())
-    if not isinstance(goals, list) or not goals:
-        raise ValueError('Missing proof obligations')
-    ids = [g.get('goal') for g in goals]
-    if any(not isinstance(key, str) for key in ids) or len(set(ids)) != len(ids):
-        raise ValueError('Missing or duplicate goal identifier')
-    if scheduled is not None and len(goals) != scheduled:
-        raise ValueError('Report does not contain every scheduled goal')
-    counts, rte, failures = collections.Counter(), collections.Counter(), []
-    for goal in goals:
-        if goal.get('smoke'):
-            if goal.get('passed') is not True: failures.append(goal.get('goal'))
-            continue
-        name = goal.get('function')
-        if name not in expected: raise ValueError('Unexpected function: ' + str(name))
-        counts[name] += 1
-        rte[name] += '_assert_rte_' in goal.get('goal', '')
-        if goal.get('passed') is not True or goal.get('verdict') != 'valid':
-            failures.append(goal.get('goal', '<unnamed>'))
-    for name in expected:
-        if not counts[name] or (not rte[name] and name not in allow_no_rte):
-            raise ValueError('Missing function/RTE coverage: ' + name)
-    return dict(counts), dict(rte), failures
-
+check_report = policy.check_wp_report
 
 def coverage_complete(inventory, results):
     expected = {f['name'] for f in inventory['functions']}
@@ -62,35 +39,11 @@ def coverage_complete(inventory, results):
 
 
 BLOCKING_WARNINGS = ['might be unsound', 'Degenerated', "Neither code nor specification",
-                     "No 'assigns' specification", 'Memory model hypotheses']
+                     "No 'assigns' specification", 'Memory model hypotheses',
+                     'not yet implemented', 'Unknown callee', "Missing 'calls'"]
 
 
-def run_proof_process(cmd, root, env, log, limit, fail_fast=False):
-    """Stop only our own process group; categorical blockers can never pass."""
-    with log.open('w') as stream:
-        proc = subprocess.Popen(cmd, cwd=root, env=env, stdout=stream,
-                                stderr=subprocess.STDOUT, start_new_session=True)
-        deadline = time.monotonic() + limit
-        blocked, timed_out = [], False
-        try:
-            while proc.poll() is None:
-                if fail_fast:
-                    text = log.read_text(errors='replace')
-                    blocked = [needle for needle in BLOCKING_WARNINGS if needle in text]
-                timed_out = time.monotonic() >= deadline
-                if blocked or timed_out:
-                    try: os.killpg(proc.pid, signal.SIGKILL)
-                    except ProcessLookupError: pass
-                    proc.wait()
-                    break
-                time.sleep(0.1)
-            return proc.returncode, blocked, timed_out
-        finally:
-            if proc.poll() is None:
-                try: os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError: pass
-                proc.wait()
-
+run_proof_process = policy.run_process
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -102,6 +55,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--timeout', type=int, default=5)
     ap.add_argument('--wall-timeout', type=int, default=90)
+    policy.add_arguments(ap)
     args = ap.parse_args()
     out, common = args.out.resolve(), args.common.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -128,6 +82,8 @@ def main():
                      '-U__linux__', '-U__FreeBSD__', '-I' + str(common), '-I.',
                      '-Iproof/frama-c/core/config', '-Iproof/frama-c/config',
                      '-include', str(common / 'error.h'), '-include', 'strings.h'])
+    string_model = policy.model(args, env)
+    cpp = policy.cpp_arguments(cpp, args)
     inputs = list(inv['sources']) + [str(p.relative_to(ROOT)) for p in HERE.rglob('*')
                if p.is_file() and p.suffix in {'.py', '.c', '.h'}
                and not any(part.startswith('out') or part == '__pycache__' for part in p.relative_to(HERE).parts)]
@@ -135,7 +91,7 @@ def main():
                'proof/frama-c/config/net_config.h', 'proof/frama-c/config/os_port_config.h',
                'proof/frama-c/tcp/config/net_config.h', 'proof/frama-c/verify.py',
                'proof/frama-c/tcp/harness.c', 'proof/frama-c/tcp/verify_tcp.py']
-    inputs += verify.approved_baseline.INPUTS
+    inputs += verify.approved_baseline.INPUTS + policy.INPUTS
     hashes = {name: digest(ROOT / name) for name in inputs}
     (out / 'inventory.json').write_text(json.dumps(inv, indent=2) + '\n')
 
@@ -143,8 +99,7 @@ def main():
         item = declared.get(name, {'file': all_names[name]['file'], 'units': [], 'inline': []})
         folder = out / name
         folder.mkdir(exist_ok=True)
-        eva = item.get('engine') == 'Eva' and not args.audit_all
-        report, log = folder / ('report.csv' if eva else 'report.json'), folder / 'proof.log'
+        report, log = folder / 'report.json', folder / 'proof.log'
         report.unlink(missing_ok=True)
         units = [item['file']] + item['units']
         units = list(dict.fromkeys(str(common / Path(u).name) if u.startswith('../Common/') else u for u in units))
@@ -156,26 +111,19 @@ def main():
         cmd += ['-then', '-wp', '-wp-rte', '-wp-fct', name, '-rte-initialized',
                 ','.join([name] + item['inline']), '-warn-invalid-pointer',
                 '-wp-no-init-const', '-wp-no-init-summarize-array', '-wp-literals',
-                '-wp-split', '-wp-no-pruning', '-wp-cache', 'none', '-wp-par', '2',
+                '-wp-split', '-wp-no-pruning', '-wp-cache', 'none', '-wp-par', str(args.prover_jobs),
                 '-wp-timeout', str(args.timeout), '-wp-report-json', str(report),
                 '-wp-session', str(folder / 'session'), '-wp-script', 'dry',
                 '-wp-prover', 'qed' if args.audit_all else verify.WP_PROVERS,
                 '-wp-strategy', item.get('strategy', 'Memory')]
         if item.get('model'): cmd += ['-wp-model', item['model']]
-        if eva:
-            cmd = ['frama-c', '-machdep', 'x86_64', '-cpp-extra-args=' + cpp,
-                   item['file'], 'proof/frama-c/tcp/harness.c',
-                   '-then', '-warn-invalid-pointer', '-rte', '-rte-select', name,
-                   '-rte-initialized', name, '-then', '-no-rte', '-main', item['entry'],
-                   '-eva', '-eva-precision', '4', '-eva-slevel', '20000',
-                   '-eva-domains', 'cvalue,equality,symbolic-locations,octagon',
-                   '-eva-split-limit', '1000', '-eva-alloc-builtin', 'fresh',
-                   '-report', '-report-csv', str(report)]
         (folder / 'command.txt').write_text(shlex.join(cmd) + '\n')
         result = {'file': item['file'], 'mode': 'audit' if args.audit_all else 'proof',
-                  'status': 'unproved', 'report': str(report.relative_to(out))}
+                  'status': 'unproved', 'report': str(report.relative_to(out)),
+                  'string_model': string_model, 'proof_scope': 'full-contract-WP-independent-of-Eva'}
         start = time.monotonic()
         try:
+            result['eva'] = policy.run_eva(cmd, item['file'], name, folder / 'eva', args, env, run_proof_process)
             code, blockers, timed_out = run_proof_process(
                 cmd, ROOT, env, log, args.wall_timeout, args.retry_all and name not in declared)
             result['exit_code'] = code
@@ -183,9 +131,6 @@ def main():
                 result.update(status='blocked', model_or_dependency_warnings=blockers)
             elif timed_out: result['status'] = 'wall_timeout'
             elif code: result['status'] = 'tool_error'
-            elif eva:
-                result.update(verify_tcp.check_eva(log, report, name, item['entry']))
-                result.update(status='proved', report_sha256=digest(report))
             elif report.exists():
                 text = log.read_text()
                 scheduled = re.findall(r'\[wp\] (\d+) goals? scheduled', text)
@@ -203,6 +148,9 @@ def main():
             result['status'] = 'wall_timeout'
         except (ValueError, RuntimeError, KeyError) as error:
             result['status'] = 'invalid_report'; result['error'] = str(error)
+        if result['status'] != 'proved' and args.eva_before_wp:
+            result['context_proof'] = policy.context_wp(cmd, name, folder / 'eva', args, env, run_proof_process,
+                lambda text: [w for w in BLOCKING_WARNINGS if w in text], check_report)
         result['seconds'] = round(time.monotonic() - start, 2)
         (folder / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
         print(name + ': ' + result['status'], flush=True)
@@ -213,8 +161,9 @@ def main():
     for name, old in hashes.items():
         if digest(ROOT / name) != old: raise ValueError('Source changed during proof: ' + name)
     verify.check_common_snapshot(common, common_hashes)
+    if policy.model(args, env) != string_model: raise ValueError('String model changed during proof')
     complete = coverage_complete(inv, results)
-    result = {'frama_c': '33.0 (Arsenic)', 'common_base': verify.COMMON_BASE,
+    result = {'string_model': string_model, 'eva_before_wp': args.eva_before_wp, 'frama_c': '33.0 (Arsenic)', 'common_base': verify.COMMON_BASE,
               'provers': 'qed' if args.audit_all else verify.WP_PROVERS, 'cvc5': cvc5_version,
               'common_sha256': common_hashes, 'configuration': 'feature-enabled x86_64/no-RTOS bare-metal clock',
               'function_count': inv['function_count'], 'selected_count': len(selected),

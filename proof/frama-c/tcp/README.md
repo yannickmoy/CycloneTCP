@@ -1,5 +1,10 @@
 # First TCP core runtime-safety proof batch
 
+Current runner defaults: `--string-model local-no-non-escaping --eva-before-wp`.
+The [new replay policy](../codebase/EVA_LOCAL_REPLAY.md) separates independent full-contract WP
+results from generated-entry Eva/WP results. Use `--string-model standard
+--no-eva-before-wp` to request historical settings.
+
 This began with six TCP helper proofs. The later [core continuation](../core/README.md)
 applies the authorized TCP option-length fix and extends the nondeterministic
 option-append domain to all lengths 0..255. Production types and function bodies
