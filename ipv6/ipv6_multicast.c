@@ -51,6 +51,20 @@
  * @return Error code
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].srcFilterMode);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].srcFilter.numSources);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> interface->ipv6Context.multicastFilter[k].srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \forall integer j; 0 <= j < interface->ipv6Context.multicastFilter[k].srcFilter.numSources ==> \initialized(interface->ipv6Context.multicastFilter[k].srcFilter.sources[j].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
    const Ipv6Addr *srcAddr)
 {
@@ -62,10 +76,21 @@ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
    error = ERROR_INVALID_ADDRESS;
 
    //Go through the multicast filter table
+   /*@
+      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
+      loop assigns i, entry, error;
+      loop variant IPV6_MULTICAST_FILTER_SIZE - i;
+   */
    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE && error; i++)
    {
       //Point to the current entry
       entry = &interface->ipv6Context.multicastFilter[i];
+      /*@ assert \initialized(entry->addr.b + (0 .. 15)); */
+          /*@ assert \initialized(&entry->srcFilterMode) && \initialized(&entry->srcFilter.numSources); */
+          /*@ assert entry->srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES; */
+          /*@ assert \forall integer k; 0 <= k < entry->srcFilter.numSources ==>
+             \initialized(entry->srcFilter.sources[k].b + (0 .. 15));
+      */
 
       //Matching multicast address?
       if(ipv6CompAddr(&entry->addr, destAddr))
@@ -79,8 +104,15 @@ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
             //In INCLUDE mode, reception of packets sent to the specified
             //multicast address is requested only from those IP source
             //addresses listed in the source list
+            /*@
+               loop invariant 0 <= j <= entry->srcFilter.numSources;
+               loop assigns j, error;
+               loop variant entry->srcFilter.numSources - j;
+            */
             for(j = 0; j < entry->srcFilter.numSources && error; j++)
             {
+               /*@ assert \initialized(entry->srcFilter.sources[j].b + (0 .. 15)); */
+               /*@ assert \initialized((char *)&entry->srcFilter.sources[j] + (0 .. sizeof(Ipv6Addr) - 1)); */
                //Compare source addresses
                if(ipv6CompAddr(&entry->srcFilter.sources[j], srcAddr))
                {
@@ -96,8 +128,15 @@ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
             error = NO_ERROR;
 
             //Loop through the list of excluded source addresses
+            /*@
+               loop invariant 0 <= j <= entry->srcFilter.numSources;
+               loop assigns j, error;
+               loop variant entry->srcFilter.numSources - j;
+            */
             for(j = 0; j < entry->srcFilter.numSources && !error; j++)
             {
+               /*@ assert \initialized(entry->srcFilter.sources[j].b + (0 .. 15)); */
+               /*@ assert \initialized((char *)&entry->srcFilter.sources[j] + (0 .. sizeof(Ipv6Addr) - 1)); */
                //Compare source addresses
                if(ipv6CompAddr(&entry->srcFilter.sources[j], srcAddr))
                {
@@ -183,6 +222,14 @@ error_t ipv6JoinMulticastGroup(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].anySourceRefCount);
+   requires \valid_read(groupAddr);
+   requires \initialized(groupAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   terminates \true;
+*/
 error_t ipv6LeaveMulticastGroup(NetInterface *interface,
    const Ipv6Addr *groupAddr)
 {
@@ -380,6 +427,20 @@ void ipv6UpdateMulticastFilter(NetInterface *interface,
  * @param[in] group Pointer to the per-socket state
  **/
 
+/*@
+   requires \valid(entry);
+   requires \valid_read(group);
+   requires \separated(entry, group);
+   requires \initialized(&entry->srcFilterMode);
+   requires \initialized(&entry->srcFilter.numSources);
+   requires entry->srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \initialized(&group->filterMode);
+   requires \initialized(&group->numSources);
+   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
+   requires \initialized(entry->srcFilter.sources + (0 .. entry->srcFilter.numSources - 1));
+   requires \initialized(group->sources + (0 .. group->numSources - 1));
+   terminates \true;
+*/
 void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
    SocketMulticastGroup *group)
 {
@@ -395,6 +456,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
       //If all records have a filter mode of INCLUDE, then the filter mode of
       //the interface record is INCLUDE, and the source list of the interface
       //record is the union of the source lists of all the socket records
+      /*@ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      */
       for(i = 0; i < group->numSources; i++)
       {
          ipv6AddSrcAddr(&entry->srcFilter, &group->sources[i].ipv6Addr);
@@ -405,6 +469,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
    {
       //The source list of the interface record is the intersection of the
       //source lists of all socket records in EXCLUDE mode
+      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
+          loop variant entry->srcFilter.numSources - i;
+      */
       for(i = 0; i < entry->srcFilter.numSources; )
       {
          IpAddr srcAddr;
@@ -429,6 +496,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
    {
       //Remove the source addresses that appear in any socket record in INCLUDE
       //mode
+      /*@ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      */
       for(i = 0; i < group->numSources; i++)
       {
          ipv6RemoveSrcAddr(&entry->srcFilter, &group->sources[i].ipv6Addr);
@@ -447,6 +517,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
       srcFilter.numSources = 0;
 
       //Copy the source addresses that appear in the per-socket record
+      /*@ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      */
       for(i = 0; i < group->numSources; i++)
       {
          ipv6AddSrcAddr(&srcFilter, &group->sources[i].ipv6Addr);
@@ -454,6 +527,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
 
       //Remove the source addresses that appear in any socket record in INCLUDE
       //mode
+      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
+          loop variant entry->srcFilter.numSources - i;
+      */
       for(i = 0; i < entry->srcFilter.numSources; i++)
       {
          ipv6RemoveSrcAddr(&srcFilter, &entry->srcFilter.sources[i]);
@@ -651,6 +727,15 @@ Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
  *   is returned if the specified group address cannot be found
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(multicastAddr);
+   requires \initialized(multicastAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
+      \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
    const Ipv6Addr *multicastAddr)
 {
@@ -661,6 +746,11 @@ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
    entry = NULL;
 
    //Go through the multicast filter table
+   /*@
+      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
+      loop assigns i, entry;
+      loop variant IPV6_MULTICAST_FILTER_SIZE - i;
+   */
    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
    {
       //Compare multicast addresses
@@ -773,6 +863,17 @@ void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
  *   returned if the specified IP address cannot be found
  **/
 
+/*@
+   requires \valid_read(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < list->numSources ==>
+      \initialized(list->sources[k].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
 {
 #if (IPV6_MAX_MULTICAST_SOURCES > 0)
@@ -783,8 +884,14 @@ int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
    index = -1;
 
    //Loop through the list of source addresses
+   /*@
+      loop invariant 0 <= i <= list->numSources;
+      loop assigns i, index;
+      loop variant list->numSources - i;
+   */
    for(i = 0; i < list->numSources; i++)
    {
+      /*@ assert \initialized(list->sources[i].b + (0 .. 15)); */
       //Matching IP address?
       if(ipv6CompAddr(&list->sources[i], srcAddr))
       {
@@ -809,6 +916,18 @@ int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
  * @return TRUE if the lists contain the same set of addresses, else FALSE
  **/
 
+/*@
+   requires \valid_read(list1);
+   requires \initialized(&list1->numSources);
+   requires list1->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < list1->numSources ==> \initialized(list1->sources[k].b + (0 .. 15));
+   requires \valid_read(list2);
+   requires \initialized(&list2->numSources);
+   requires list2->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < list2->numSources ==> \initialized(list2->sources[k].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 bool_t ipv6CompareSrcAddrLists(const Ipv6SrcAddrList *list1,
    const Ipv6SrcAddrList *list2)
 {
@@ -823,6 +942,11 @@ bool_t ipv6CompareSrcAddrLists(const Ipv6SrcAddrList *list1,
       res = TRUE;
 
       //Loop through the first list of source addresses
+      /*@
+         loop invariant 0 <= i <= list1->numSources;
+         loop assigns i, res;
+         loop variant list1->numSources - i;
+      */
       for(i = 0; i < list1->numSources && res; i++)
       {
          //Check whether the current address is present in the second list

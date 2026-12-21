@@ -1585,6 +1585,14 @@ error_t ipv4SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(ipAddr);
+   requires \separated(str + (0 .. strlen(str)), ipAddr);
+   terminates \true;
+   assigns *ipAddr;
+*/
 error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
 {
    error_t error;
@@ -1592,6 +1600,18 @@ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
    int_t value = -1;
 
    //Parse input string
+   /*@ loop invariant 0 <= i <= 4;
+       loop invariant -1 <= value <= 255;
+       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant valid_read_string(str);
+       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \forall integer k; 0 <= k <= \at(strlen(str),Pre) ==>
+          \at(str,Pre)[k] == \at(str[k],Pre);
+       loop invariant \initialized(str + (0 .. strlen(str)));
+       loop assigns str, i, value, error, *ipAddr;
+       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
+   */
    while(1)
    {
       //Decimal digit found?
@@ -1674,6 +1694,10 @@ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
  * @return Pointer to the formatted string
  **/
 
+/*@
+   requires str == \null || \valid(str + (0 .. 15));
+   terminates \true;
+*/
 char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
 {
    uint8_t *p;

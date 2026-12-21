@@ -158,6 +158,15 @@ NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface)
  *   the specified IPv6 address could not be found in the Neighbor cache
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
+   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
    const Ipv6Addr *ipAddr)
 {
@@ -165,10 +174,18 @@ NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
    NdpNeighborCacheEntry *entry;
 
    //Loop through Neighbor cache entries
+   /*@
+      loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
+      loop assigns i, entry;
+      loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
+   */
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
       entry = &interface->ndpContext.neighborCache[i];
+      /*@ assert \initialized(entry->ipAddr.b + (0 .. 15)); */
+          /*@ assert \initialized((char *)&entry->ipAddr + (0 .. sizeof(Ipv6Addr) - 1));
+      */
 
       //Check whether the entry is currently in use
       if(entry->state != NDP_STATE_NONE)
@@ -319,12 +336,22 @@ void ndpUpdateNeighborCache(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
+   requires \separated(interface, &systemTicks);
+   terminates \true;
+*/
 void ndpFlushNeighborCache(NetInterface *interface)
 {
    uint_t i;
    NdpNeighborCacheEntry *entry;
 
    //Loop through Neighbor cache entries
+   /*@
+      loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
+      loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
+   */
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -507,6 +534,14 @@ NdpDestCacheEntry *ndpCreateDestCacheEntry(NetInterface *interface)
  *   the specified address could not be found in the Destination cache
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==> \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
    const Ipv6Addr *destAddr)
 {
@@ -514,6 +549,11 @@ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
    NdpDestCacheEntry *entry;
 
    //Loop through Destination Cache entries
+   /*@
+      loop invariant 0 <= i <= NDP_DEST_CACHE_SIZE;
+      loop assigns i, entry;
+      loop variant NDP_DEST_CACHE_SIZE - i;
+   */
    for(i = 0; i < NDP_DEST_CACHE_SIZE; i++)
    {
       //Point to the current entry

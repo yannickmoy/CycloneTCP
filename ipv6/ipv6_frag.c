@@ -1179,6 +1179,13 @@ void ipv6DropFragDatagram(NetInterface *interface, Ipv6FragDesc *frag)
  * @return Error code
  **/
 
+/*@
+   requires \valid(frag);
+   requires \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires \valid(interface);
+   terminates \true;
+*/
 error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
    uint16_t dataFirst, uint16_t dataLast)
 {
@@ -1238,6 +1245,13 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
  * @return Pointer to the newly created hole descriptor
  **/
 
+/*@
+   requires \valid(frag);
+   requires \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
+   terminates \true;
+*/
 Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
    uint16_t first, uint16_t last)
 {

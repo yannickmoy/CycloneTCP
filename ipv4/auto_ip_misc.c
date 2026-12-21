@@ -365,6 +365,16 @@ void autoIpGenerateAddr(AutoIpContext *context)
  * @param[in] context Pointer to the Auto-IP context
  **/
 
+/*@
+   requires \valid_read(context);
+   requires \initialized(&context->interface);
+   requires \initialized(&context->ipAddrIndex);
+   requires \valid(context->interface);
+   requires context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
+   requires \separated(context, context->interface);
+   terminates \true;
+   assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway;
+*/
 void autoIpResetConfig(AutoIpContext *context)
 {
    uint_t i;

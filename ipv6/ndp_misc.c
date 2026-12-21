@@ -615,6 +615,19 @@ void ndpUpdateNextHop(NetInterface *interface, const Ipv6Addr *unreachableNextHo
  * @param[in] length Length of the option value
  **/
 
+/*@
+   requires \valid(messageLen);
+   requires \initialized(messageLen);
+   requires length <= SIZE_MAX - sizeof(NdpOption) - 7;
+   requires *messageLen <= SIZE_MAX - (((length + sizeof(NdpOption) + 7) / 8) * 8);
+   requires \valid((unsigned char *)message + (0 .. *messageLen + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1));
+   requires valid_read_or_empty((void *)value, length);
+   requires \initialized((unsigned char *)value + (0 .. length - 1));
+   requires \separated(messageLen, (unsigned char *)message + (*messageLen .. *messageLen + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1));
+   requires \separated((unsigned char *)value + (0 .. length - 1), (unsigned char *)message + (*messageLen .. *messageLen + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1));
+   terminates \true;
+   assigns *messageLen, ((unsigned char *)message)[\at(*messageLen,Pre) .. \at(*messageLen,Pre) + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1];
+*/
 void ndpAddOption(void *message, size_t *messageLen, uint8_t type,
    const void *value, size_t length)
 {
@@ -635,19 +648,25 @@ void ndpAddOption(void *message, size_t *messageLen, uint8_t type,
       option->type = type;
       //Option length
       option->length = (uint8_t) optionLen;
+      /*@ assert \initialized(messageLen); */
       //Option value
       osMemcpy(option->value, value, length);
 
+      /*@ assert \initialized(messageLen); */
       //Options should be padded when necessary to ensure that they end on
       //their natural 64-bit boundaries
       if((length + sizeof(NdpOption)) < (optionLen * 8))
       {
          //Determine the amount of padding data to append
          paddingLen = (optionLen * 8) - length - sizeof(NdpOption);
+         /*@ assert 0 < paddingLen <= 7; */
+             /*@ assert \separated(messageLen, option->value + length + (0 .. paddingLen - 1));
+         */
          //Write padding data
          osMemset(option->value + length, 0, paddingLen);
       }
 
+      /*@ assert \initialized(messageLen); */
       //Adjust the length of the NDP message
       *messageLen += optionLen * 8;
    }

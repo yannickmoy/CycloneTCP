@@ -1,0 +1,1598 @@
+diff --git a/ipv4/arp_cache.c b/ipv4/arp_cache.c
+index 5d855f79..79662e5c 100644
+--- a/ipv4/arp_cache.c
++++ b/ipv4/arp_cache.c
+@@ -202,12 +202,22 @@ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
+  * @param[in] interface Underlying network interface
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state);
++   requires \separated(interface, &systemTicks);
++   terminates \true;
++*/
+ void arpFlushCache(NetInterface *interface)
+ {
+    uint_t i;
+    ArpCacheEntry *entry;
+ 
+    //Loop through ARP cache entries
++   /*@
++      loop invariant 0 <= i <= ARP_CACHE_SIZE;
++      loop variant ARP_CACHE_SIZE - i;
++   */
+    for(i = 0; i < ARP_CACHE_SIZE; i++)
+    {
+       //Point to the current entry
+diff --git a/ipv4/auto_ip_misc.c b/ipv4/auto_ip_misc.c
+index cc8cf39f..cd1c1a27 100644
+--- a/ipv4/auto_ip_misc.c
++++ b/ipv4/auto_ip_misc.c
+@@ -365,6 +365,16 @@ void autoIpGenerateAddr(AutoIpContext *context)
+  * @param[in] context Pointer to the Auto-IP context
+  **/
+ 
++/*@
++   requires \valid_read(context);
++   requires \initialized(&context->interface);
++   requires \initialized(&context->ipAddrIndex);
++   requires \valid(context->interface);
++   requires context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
++   requires \separated(context, context->interface);
++   terminates \true;
++   assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway;
++*/
+ void autoIpResetConfig(AutoIpContext *context)
+ {
+    uint_t i;
+diff --git a/ipv4/ipv4.c b/ipv4/ipv4.c
+index 19c379e5..e9b45aab 100644
+--- a/ipv4/ipv4.c
++++ b/ipv4/ipv4.c
+@@ -1585,6 +1585,14 @@ error_t ipv4SendPacket(NetInterface *interface,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_read_string(str);
++   requires \initialized(str + (0 .. strlen(str)));
++   requires \valid(ipAddr);
++   requires \separated(str + (0 .. strlen(str)), ipAddr);
++   terminates \true;
++   assigns *ipAddr;
++*/
+ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
+ {
+    error_t error;
+@@ -1592,6 +1600,18 @@ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
+    int_t value = -1;
+ 
+    //Parse input string
++   /*@ loop invariant 0 <= i <= 4;
++       loop invariant -1 <= value <= 255;
++       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
++       loop invariant valid_read_string(str);
++       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
++       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
++       loop invariant \forall integer k; 0 <= k <= \at(strlen(str),Pre) ==>
++          \at(str,Pre)[k] == \at(str[k],Pre);
++       loop invariant \initialized(str + (0 .. strlen(str)));
++       loop assigns str, i, value, error, *ipAddr;
++       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
++   */
+    while(1)
+    {
+       //Decimal digit found?
+@@ -1674,6 +1694,10 @@ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
+  * @return Pointer to the formatted string
+  **/
+ 
++/*@
++   requires str == \null || \valid(str + (0 .. 15));
++   terminates \true;
++*/
+ char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
+ {
+    uint8_t *p;
+diff --git a/ipv4/ipv4_frag.c b/ipv4/ipv4_frag.c
+index 4c3eb360..3eda9fd1 100644
+--- a/ipv4/ipv4_frag.c
++++ b/ipv4/ipv4_frag.c
+@@ -749,6 +749,13 @@ void ipv4DropFragDatagram(NetInterface *interface, Ipv4FragDesc *frag)
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid(frag);
++   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->buffer);
++   requires \valid(interface);
++   terminates \true;
++*/
+ error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
+    uint16_t dataFirst, uint16_t dataLast)
+ {
+@@ -806,6 +813,13 @@ error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
+  * @return Pointer to the newly created hole descriptor
+  **/
+ 
++/*@
++   requires \valid(frag);
++   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->buffer);
++   requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
++   terminates \true;
++*/
+ Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
+    uint16_t first, uint16_t last)
+ {
+diff --git a/ipv4/ipv4_misc.c b/ipv4/ipv4_misc.c
+index 44bc6188..3ef2dbb1 100644
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -87,6 +87,13 @@ error_t ipv4AddRouterAlertOption(NetBuffer *buffer, size_t *offset)
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
++   assigns \nothing;
++*/
+ error_t ipv4CheckSourceAddr(NetInterface *interface, Ipv4Addr ipAddr)
+ {
+    //Broadcast and multicast addresses must not be used as source address
+@@ -111,6 +118,14 @@ error_t ipv4CheckSourceAddr(NetInterface *interface, Ipv4Addr ipAddr)
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
++   terminates \true;
++   assigns \nothing;
++*/
+ error_t ipv4CheckDestAddr(NetInterface *interface, Ipv4Addr ipAddr)
+ {
+    error_t error;
+@@ -128,6 +143,11 @@ error_t ipv4CheckDestAddr(NetInterface *interface, Ipv4Addr ipAddr)
+    else
+    {
+       //Loop through the list of IPv4 addresses assigned to the interface
++      /*@
++         loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
++         loop assigns i, error;
++         loop variant IPV4_ADDR_LIST_SIZE - i;
++      */
+       for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
+       {
+          Ipv4AddrEntry *entry;
+@@ -170,6 +190,21 @@ error_t ipv4CheckDestAddr(NetInterface *interface, Ipv4Addr ipAddr)
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(context);
++   requires \initialized(&context->numInterfaces) && \initialized(&context->interfaces);
++   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
++   requires \valid(interface) && \initialized(interface);
++   requires *interface == \null || \valid_read(*interface);
++   requires \valid(srcAddr);
++   requires \separated(interface, srcAddr, context, context->interfaces + (0 .. context->numInterfaces - 1));
++   requires \forall integer k; 0 <= k < context->numInterfaces ==>
++      \initialized(&context->interfaces[k].linkState);
++   requires \forall integer k, l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE ==>
++      \initialized(&context->interfaces[k].ipv4Context.addrList[l]);
++   terminates \true;
++   assigns *interface, *srcAddr;
++*/
+ error_t ipv4SelectSourceAddr(NetContext *context, NetInterface **interface,
+    Ipv4Addr destAddr, Ipv4Addr *srcAddr)
+ {
+@@ -186,6 +221,11 @@ error_t ipv4SelectSourceAddr(NetContext *context, NetInterface **interface,
+    bestAddr = NULL;
+ 
+    //Loop through network interfaces
++   /*@ loop invariant 0 <= i <= context->numInterfaces;
++       loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
++       loop assigns i, j, currentInterface, bestInterface, currentAddr, bestAddr;
++       loop variant context->numInterfaces - i;
++   */
+    for(i = 0; i < context->numInterfaces; i++)
+    {
+       //Point to the current interface
+@@ -206,6 +246,11 @@ error_t ipv4SelectSourceAddr(NetContext *context, NetInterface **interface,
+       }
+ 
+       //A sort of the candidate source addresses is being performed
++      /*@ loop invariant 0 <= j <= IPV4_ADDR_LIST_SIZE;
++          loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
++          loop assigns j, bestInterface, currentAddr, bestAddr;
++          loop variant IPV4_ADDR_LIST_SIZE - j;
++      */
+       for(j = 0; j < IPV4_ADDR_LIST_SIZE; j++)
+       {
+          //Point to the current entry
+@@ -366,6 +411,15 @@ error_t ipv4SelectSourceAddr(NetContext *context, NetInterface **interface,
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid(defaultGatewayAddr);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].defaultGateway);
++   terminates \true;
++   assigns *defaultGatewayAddr;
++*/
+ error_t ipv4SelectDefaultGateway(NetInterface *interface, Ipv4Addr srcAddr,
+    Ipv4Addr *defaultGatewayAddr)
+ {
+@@ -373,6 +427,11 @@ error_t ipv4SelectDefaultGateway(NetInterface *interface, Ipv4Addr srcAddr,
+    Ipv4AddrEntry *entry;
+ 
+    //Loop through the list of default gateways
++   /*@
++      loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
++      loop assigns i, entry;
++      loop variant IPV4_ADDR_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -614,6 +673,16 @@ bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr)
+  *   else FALSE
+  **/
+ 
++/*@
++   requires \valid_read(context);
++   requires \initialized(&context->numInterfaces);
++   requires \initialized(&context->interfaces);
++   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
++   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv4Context.addrList[j].state);
++   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv4Context.addrList[j].addr);
++   terminates \true;
++   assigns \nothing;
++*/
+ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
+ {
+    uint_t i;
+@@ -636,12 +705,22 @@ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
+    else
+    {
+       //Loop through network interfaces
++      /*@
++         loop invariant 0 <= i <= context->numInterfaces;
++         loop assigns i, j, flag, interface, entry;
++         loop variant context->numInterfaces - i;
++      */
+       for(i = 0; i < context->numInterfaces && !flag; i++)
+       {
+          //Point to the current interface
+          interface = &context->interfaces[i];
+ 
+          //Iterate through the list of addresses assigned to the interface
++         /*@
++            loop invariant 0 <= j <= IPV4_ADDR_LIST_SIZE;
++            loop assigns j, flag, entry;
++            loop variant IPV4_ADDR_LIST_SIZE - j;
++         */
+          for(j = 0; j < IPV4_ADDR_LIST_SIZE && !flag; j++)
+          {
+             //Point to the current entry
+@@ -813,6 +892,15 @@ uint_t ipv4GetPrefixLength(Ipv4Addr mask)
+  * @param[out] addr IPv4 broadcast address
+  **/
+ 
++/*@
++   requires interface == \null || \valid_read(interface);
++   requires addr == \null || \valid(addr);
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
++   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
++   terminates \true;
++   assigns *addr;
++*/
+ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
+ {
+    error_t error;
+@@ -826,10 +914,19 @@ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
+       error = ERROR_NO_ADDRESS;
+ 
+       //Loop through the list of IPv4 addresses assigned to the interface
++      /*@
++         loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
++          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
++          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
++          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask);
++         loop assigns i, entry, error, *addr;
++         loop variant IPV4_ADDR_LIST_SIZE - i;
++      */
+       for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
+       {
+          //Point to the current entry
+          entry = &interface->ipv4Context.addrList[i];
++         /*@ assert \initialized(&entry->addr) && \initialized(&entry->subnetMask); */
+ 
+          //Valid entry?
+          if(entry->state != IPV4_ADDR_STATE_INVALID)
+@@ -893,6 +990,19 @@ bool_t ipv4TrapIgmpPacket(Ipv4Header *header)
+  * @param[in] length Length of the incoming IP packet
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \initialized(&interface->netContext);
++   requires \valid(interface->netContext);
++   requires \separated(interface, interface->netContext);
++   requires \initialized(&interface->ipv4IfStats);
++   requires \initialized(&interface->netContext->ipv4SystemStats);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask);
++   terminates \true;
++   assigns interface->ipv4IfStats, interface->netContext->ipv4SystemStats;
++*/
+ void ipv4UpdateInStats(NetInterface *interface, Ipv4Addr destIpAddr,
+    size_t length)
+ {
+@@ -928,6 +1038,19 @@ void ipv4UpdateInStats(NetInterface *interface, Ipv4Addr destIpAddr,
+  * @param[in] length Length of the outgoing IP packet
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \initialized(&interface->netContext);
++   requires \valid(interface->netContext);
++   requires \separated(interface, interface->netContext);
++   requires \initialized(&interface->ipv4IfStats);
++   requires \initialized(&interface->netContext->ipv4SystemStats);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask);
++   terminates \true;
++   assigns interface->ipv4IfStats, interface->netContext->ipv4SystemStats;
++*/
+ void ipv4UpdateOutStats(NetInterface *interface, Ipv4Addr destIpAddr,
+    size_t length)
+ {
+@@ -972,6 +1095,16 @@ void ipv4UpdateOutStats(NetInterface *interface, Ipv4Addr destIpAddr,
+  * @param[in] error Status code describing the error
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \initialized(&interface->netContext);
++   requires \valid(interface->netContext);
++   requires \separated(interface, interface->netContext);
++   requires \initialized(&interface->ipv4IfStats);
++   requires \initialized(&interface->netContext->ipv4SystemStats);
++   terminates \true;
++   assigns interface->ipv4IfStats, interface->netContext->ipv4SystemStats;
++*/
+ void ipv4UpdateErrorStats(NetInterface *interface, error_t error)
+ {
+    //Check error code
+diff --git a/ipv4/ipv4_multicast.c b/ipv4/ipv4_multicast.c
+index 32cf8277..cedc21c9 100644
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -51,6 +51,16 @@
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].srcFilterMode);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].srcFilter.numSources);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].srcFilter.numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv4Context.multicastFilter[k].srcFilter.sources + (0 .. interface->ipv4Context.multicastFilter[k].srcFilter.numSources - 1));
++   terminates \true;
++   assigns \nothing;
++*/
+ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
+    Ipv4Addr srcAddr)
+ {
+@@ -62,6 +72,11 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
+    error = ERROR_INVALID_ADDRESS;
+ 
+    //Go through the multicast filter table
++   /*@
++      loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
++      loop assigns i, entry, error;
++      loop variant IPV4_MULTICAST_FILTER_SIZE - i;
++   */
+    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE && error; i++)
+    {
+       //Point to the current entry
+@@ -79,6 +94,11 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
+             //In INCLUDE mode, reception of packets sent to the specified
+             //multicast address is requested only from those IP source
+             //addresses listed in the source list
++            /*@
++               loop invariant 0 <= j <= entry->srcFilter.numSources;
++               loop assigns j, error;
++               loop variant entry->srcFilter.numSources - j;
++            */
+             for(j = 0; j < entry->srcFilter.numSources && error; j++)
+             {
+                //Compare source addresses
+@@ -96,6 +116,11 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
+             error = NO_ERROR;
+ 
+             //Loop through the list of excluded source addresses
++            /*@
++               loop invariant 0 <= j <= entry->srcFilter.numSources;
++               loop assigns j, error;
++               loop variant entry->srcFilter.numSources - j;
++            */
+             for(j = 0; j < entry->srcFilter.numSources && !error; j++)
+             {
+                //Compare source addresses
+@@ -124,6 +149,12 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].anySourceRefCount);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++   terminates \true;
++*/
+ error_t ipv4JoinMulticastGroup(NetInterface *interface, Ipv4Addr groupAddr)
+ {
+    error_t error;
+@@ -182,6 +213,12 @@ error_t ipv4JoinMulticastGroup(NetInterface *interface, Ipv4Addr groupAddr)
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].anySourceRefCount);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++   terminates \true;
++*/
+ error_t ipv4LeaveMulticastGroup(NetInterface *interface, Ipv4Addr groupAddr)
+ {
+    error_t error;
+@@ -376,6 +413,20 @@ void ipv4UpdateMulticastFilter(NetInterface *interface, Ipv4Addr groupAddr)
+  * @param[in] group Pointer to the per-socket state
+  **/
+ 
++/*@
++   requires \valid(entry);
++   requires \valid_read(group);
++   requires \separated(entry, group);
++   requires \initialized(&entry->srcFilterMode);
++   requires \initialized(&entry->srcFilter.numSources);
++   requires entry->srcFilter.numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \initialized(&group->filterMode);
++   requires \initialized(&group->numSources);
++   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
++   requires \initialized(entry->srcFilter.sources + (0 .. entry->srcFilter.numSources - 1));
++   requires \initialized(group->sources + (0 .. group->numSources - 1));
++   terminates \true;
++*/
+ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+    SocketMulticastGroup *group)
+ {
+@@ -391,6 +442,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+       //If all records have a filter mode of INCLUDE, then the filter mode of
+       //the interface record is INCLUDE, and the source list of the interface
+       //record is the union of the source lists of all the socket records
++      /*@ loop invariant 0 <= i <= group->numSources;
++          loop variant group->numSources - i;
++      */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv4AddSrcAddr(&entry->srcFilter, group->sources[i].ipv4Addr);
+@@ -401,6 +455,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+    {
+       //The source list of the interface record is the intersection of the
+       //source lists of all socket records in EXCLUDE mode
++      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
++          loop variant entry->srcFilter.numSources - i;
++      */
+       for(i = 0; i < entry->srcFilter.numSources; )
+       {
+          IpAddr srcAddr;
+@@ -425,6 +482,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+    {
+       //Remove the source addresses that appear in any socket record in INCLUDE
+       //mode
++      /*@ loop invariant 0 <= i <= group->numSources;
++          loop variant group->numSources - i;
++      */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv4RemoveSrcAddr(&entry->srcFilter, group->sources[i].ipv4Addr);
+@@ -443,6 +503,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+       srcFilter.numSources = 0;
+ 
+       //Copy the source addresses that appear in the per-socket record
++      /*@ loop invariant 0 <= i <= group->numSources;
++          loop variant group->numSources - i;
++      */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv4AddSrcAddr(&srcFilter, group->sources[i].ipv4Addr);
+@@ -450,6 +513,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+ 
+       //Remove the source addresses that appear in any socket record in INCLUDE
+       //mode
++      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
++          loop variant entry->srcFilter.numSources - i;
++      */
+       for(i = 0; i < entry->srcFilter.numSources; i++)
+       {
+          ipv4RemoveSrcAddr(&srcFilter, entry->srcFilter.sources[i]);
+@@ -615,6 +681,12 @@ error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr)
+  * @return Pointer to the newly created multicast filter entry
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++   terminates \true;
++   assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE - 1];
++*/
+ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
+    Ipv4Addr multicastAddr)
+ {
+@@ -625,6 +697,12 @@ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
+    entry = NULL;
+ 
+    //Go through the multicast filter table
++   /*@
++      loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
++      loop invariant \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++      loop assigns i, entry, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE - 1];
++      loop variant IPV4_MULTICAST_FILTER_SIZE - i;
++   */
+    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE; i++)
+    {
+       //Check whether the current entry is available for use
+@@ -762,6 +840,14 @@ error_t ipv4AddSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
+  * @param[in] srcAddr Source IP address to be removed
+  **/
+ 
++/*@
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \initialized(list->sources + (0 .. list->numSources - 1));
++   terminates \true;
++   assigns list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1];
++*/
+ void ipv4RemoveSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
+ {
+ #if (IPV4_MAX_MULTICAST_SOURCES > 0)
+@@ -769,12 +855,25 @@ void ipv4RemoveSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
+    uint_t j;
+ 
+    //Loop through the list of source addresses
++   /*@
++      loop invariant 0 <= i <= list->numSources;
++      loop invariant list->numSources == \at(list->numSources,Pre);
++      loop invariant \initialized(&list->numSources);
++      loop invariant \initialized(list->sources + (0 .. list->numSources - 1));
++      loop assigns i, j, list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1];
++      loop variant list->numSources - i;
++   */
+    for(i = 0; i < list->numSources; i++)
+    {
+       //Matching IP address?
+       if(list->sources[i] == srcAddr)
+       {
+          //Remove the source address from the list
++         /*@ loop invariant i + 1 <= j <= list->numSources;
++             loop invariant \initialized(list->sources + (0 .. list->numSources - 1));
++             loop assigns j, list->sources[0 .. list->numSources - 1];
++             loop variant list->numSources - j;
++         */
+          for(j = i + 1; j < list->numSources; j++)
+          {
+             list->sources[j - 1] = list->sources[j];
+diff --git a/ipv6/ipv6_frag.c b/ipv6/ipv6_frag.c
+index 46e7e5cf..8d4441bc 100644
+--- a/ipv6/ipv6_frag.c
++++ b/ipv6/ipv6_frag.c
+@@ -1179,6 +1179,13 @@ void ipv6DropFragDatagram(NetInterface *interface, Ipv6FragDesc *frag)
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid(frag);
++   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->buffer);
++   requires \valid(interface);
++   terminates \true;
++*/
+ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
+    uint16_t dataFirst, uint16_t dataLast)
+ {
+@@ -1238,6 +1245,13 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
+  * @return Pointer to the newly created hole descriptor
+  **/
+ 
++/*@
++   requires \valid(frag);
++   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->buffer);
++   requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
++   terminates \true;
++*/
+ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
+    uint16_t first, uint16_t last)
+ {
+diff --git a/ipv6/ipv6_misc.c b/ipv6/ipv6_misc.c
+index caf4b83e..54348874 100644
+--- a/ipv6/ipv6_misc.c
++++ b/ipv6/ipv6_misc.c
+@@ -80,12 +80,26 @@ void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
+  * @return Address state
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid_read(addr);
++   requires \initialized(addr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ Ipv6AddrState ipv6GetAddrState(NetInterface *interface, const Ipv6Addr *addr)
+ {
+    uint_t i;
+    Ipv6AddrEntry *entry;
+ 
+    //Loop through the list of IPv6 addresses assigned to the interface
++   /*@
++      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
++      loop assigns i, entry;
++      loop variant IPV6_ADDR_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -369,12 +383,25 @@ void ipv6AddAddr(NetInterface *interface, const Ipv6Addr *addr,
+  * @param[in] addr IPv6 address
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
++   requires \valid_read(addr);
++   requires \initialized(addr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
++   terminates \true;
++*/
+ void ipv6RemoveAddr(NetInterface *interface, const Ipv6Addr *addr)
+ {
+    uint_t i;
+    Ipv6AddrEntry *entry;
+ 
+    //Loop through the list of IPv6 addresses assigned to the interface
++   /*@
++      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
++      loop variant IPV6_ADDR_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -699,12 +726,22 @@ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
+  * @param[in] interface Underlying network interface
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
++   terminates \true;
++*/
+ void ipv6FlushAddrList(NetInterface *interface)
+ {
+    uint_t i;
+    Ipv6AddrEntry *entry;
+ 
+    //Go through the list of IPv6 addresses
++   /*@
++      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
++      loop variant IPV6_ADDR_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -843,6 +880,17 @@ error_t ipv6CheckSourceAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+ {
+    error_t error;
+@@ -852,6 +900,11 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+    error = ERROR_INVALID_ADDRESS;
+ 
+    //Loop through the list of IPv6 unicast addresses
++   /*@
++      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
++      loop assigns i, error;
++      loop variant IPV6_ADDR_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+    {
+       Ipv6AddrEntry *entry;
+@@ -883,6 +936,11 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+       anycastAddrList = interface->ipv6Context.anycastAddrList;
+ 
+       //Loop through the list of IPv6 anycast addresses
++      /*@
++         loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
++         loop assigns i, error;
++         loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
++      */
+       for(i = 0; i < IPV6_ANYCAST_ADDR_LIST_SIZE; i++)
+       {
+          //Valid entry?
+@@ -1121,6 +1179,15 @@ bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr)
+  * @return TRUE if the IPv6 address is an anycast address, else FALSE
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+ {
+    uint_t i;
+@@ -1130,6 +1197,11 @@ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+    anycastAddrList = interface->ipv6Context.anycastAddrList;
+ 
+    //Loop through the list of IPv6 anycast addresses
++   /*@
++      loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
++      loop assigns i;
++      loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ANYCAST_ADDR_LIST_SIZE; i++)
+    {
+       //Valid entry?
+@@ -1157,12 +1229,26 @@ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+  * @return TRUE if the IPv6 address is a tentative address, else FALSE
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
++   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+ {
+    uint_t i;
+    Ipv6AddrEntry *entry;
+ 
+    //Loop through the list of IPv6 unicast addresses
++   /*@
++      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
++      loop assigns i, entry;
++      loop variant IPV6_ADDR_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -1194,6 +1280,19 @@ bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
+  *   else FALSE
+  **/
+ 
++/*@
++   requires \valid_read(context);
++   requires \initialized(&context->numInterfaces);
++   requires \initialized(&context->interfaces);
++   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
++   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv6Context.addrList[j].state);
++   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(context->interfaces[k].ipv6Context.addrList[j].addr.b + (0 .. 15));
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \initialized(IPV6_LOOPBACK_ADDR.b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
+ {
+    uint_t i;
+@@ -1215,12 +1314,22 @@ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
+    else
+    {
+       //Loop through network interfaces
++      /*@
++         loop invariant 0 <= i <= context->numInterfaces;
++         loop assigns i, j, flag, interface, entry;
++         loop variant context->numInterfaces - i;
++      */
+       for(i = 0; i < context->numInterfaces && !flag; i++)
+       {
+          //Point to the current interface
+          interface = &context->interfaces[i];
+ 
+          //Iterate through the list of addresses assigned to the interface
++         /*@
++            loop invariant 0 <= j <= IPV6_ADDR_LIST_SIZE;
++            loop assigns j, flag, entry;
++            loop variant IPV6_ADDR_LIST_SIZE - j;
++         */
+          for(j = 0; j < IPV6_ADDR_LIST_SIZE && !flag; j++)
+          {
+             //Point to the current entry
+diff --git a/ipv6/ipv6_multicast.c b/ipv6/ipv6_multicast.c
+index f597a7c8..15dc5d65 100644
+--- a/ipv6/ipv6_multicast.c
++++ b/ipv6/ipv6_multicast.c
+@@ -51,6 +51,20 @@
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].srcFilterMode);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].srcFilter.numSources);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> interface->ipv6Context.multicastFilter[k].srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \valid_read(destAddr);
++   requires \initialized(destAddr->b + (0 .. 15));
++   requires \valid_read(srcAddr);
++   requires \initialized(srcAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \forall integer j; 0 <= j < interface->ipv6Context.multicastFilter[k].srcFilter.numSources ==> \initialized(interface->ipv6Context.multicastFilter[k].srcFilter.sources[j].b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
+    const Ipv6Addr *srcAddr)
+ {
+@@ -62,10 +76,21 @@ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
+    error = ERROR_INVALID_ADDRESS;
+ 
+    //Go through the multicast filter table
++   /*@
++      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
++      loop assigns i, entry, error;
++      loop variant IPV6_MULTICAST_FILTER_SIZE - i;
++   */
+    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE && error; i++)
+    {
+       //Point to the current entry
+       entry = &interface->ipv6Context.multicastFilter[i];
++      /*@ assert \initialized(entry->addr.b + (0 .. 15)); */
++          /*@ assert \initialized(&entry->srcFilterMode) && \initialized(&entry->srcFilter.numSources); */
++          /*@ assert entry->srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES; */
++          /*@ assert \forall integer k; 0 <= k < entry->srcFilter.numSources ==>
++             \initialized(entry->srcFilter.sources[k].b + (0 .. 15));
++      */
+ 
+       //Matching multicast address?
+       if(ipv6CompAddr(&entry->addr, destAddr))
+@@ -79,8 +104,15 @@ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
+             //In INCLUDE mode, reception of packets sent to the specified
+             //multicast address is requested only from those IP source
+             //addresses listed in the source list
++            /*@
++               loop invariant 0 <= j <= entry->srcFilter.numSources;
++               loop assigns j, error;
++               loop variant entry->srcFilter.numSources - j;
++            */
+             for(j = 0; j < entry->srcFilter.numSources && error; j++)
+             {
++               /*@ assert \initialized(entry->srcFilter.sources[j].b + (0 .. 15)); */
++               /*@ assert \initialized((char *)&entry->srcFilter.sources[j] + (0 .. sizeof(Ipv6Addr) - 1)); */
+                //Compare source addresses
+                if(ipv6CompAddr(&entry->srcFilter.sources[j], srcAddr))
+                {
+@@ -96,8 +128,15 @@ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
+             error = NO_ERROR;
+ 
+             //Loop through the list of excluded source addresses
++            /*@
++               loop invariant 0 <= j <= entry->srcFilter.numSources;
++               loop assigns j, error;
++               loop variant entry->srcFilter.numSources - j;
++            */
+             for(j = 0; j < entry->srcFilter.numSources && !error; j++)
+             {
++               /*@ assert \initialized(entry->srcFilter.sources[j].b + (0 .. 15)); */
++               /*@ assert \initialized((char *)&entry->srcFilter.sources[j] + (0 .. sizeof(Ipv6Addr) - 1)); */
+                //Compare source addresses
+                if(ipv6CompAddr(&entry->srcFilter.sources[j], srcAddr))
+                {
+@@ -183,6 +222,14 @@ error_t ipv6JoinMulticastGroup(NetInterface *interface,
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].anySourceRefCount);
++   requires \valid_read(groupAddr);
++   requires \initialized(groupAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
++   terminates \true;
++*/
+ error_t ipv6LeaveMulticastGroup(NetInterface *interface,
+    const Ipv6Addr *groupAddr)
+ {
+@@ -380,6 +427,20 @@ void ipv6UpdateMulticastFilter(NetInterface *interface,
+  * @param[in] group Pointer to the per-socket state
+  **/
+ 
++/*@
++   requires \valid(entry);
++   requires \valid_read(group);
++   requires \separated(entry, group);
++   requires \initialized(&entry->srcFilterMode);
++   requires \initialized(&entry->srcFilter.numSources);
++   requires entry->srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \initialized(&group->filterMode);
++   requires \initialized(&group->numSources);
++   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
++   requires \initialized(entry->srcFilter.sources + (0 .. entry->srcFilter.numSources - 1));
++   requires \initialized(group->sources + (0 .. group->numSources - 1));
++   terminates \true;
++*/
+ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
+    SocketMulticastGroup *group)
+ {
+@@ -395,6 +456,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
+       //If all records have a filter mode of INCLUDE, then the filter mode of
+       //the interface record is INCLUDE, and the source list of the interface
+       //record is the union of the source lists of all the socket records
++      /*@ loop invariant 0 <= i <= group->numSources;
++          loop variant group->numSources - i;
++      */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv6AddSrcAddr(&entry->srcFilter, &group->sources[i].ipv6Addr);
+@@ -405,6 +469,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
+    {
+       //The source list of the interface record is the intersection of the
+       //source lists of all socket records in EXCLUDE mode
++      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
++          loop variant entry->srcFilter.numSources - i;
++      */
+       for(i = 0; i < entry->srcFilter.numSources; )
+       {
+          IpAddr srcAddr;
+@@ -429,6 +496,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
+    {
+       //Remove the source addresses that appear in any socket record in INCLUDE
+       //mode
++      /*@ loop invariant 0 <= i <= group->numSources;
++          loop variant group->numSources - i;
++      */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv6RemoveSrcAddr(&entry->srcFilter, &group->sources[i].ipv6Addr);
+@@ -447,6 +517,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
+       srcFilter.numSources = 0;
+ 
+       //Copy the source addresses that appear in the per-socket record
++      /*@ loop invariant 0 <= i <= group->numSources;
++          loop variant group->numSources - i;
++      */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv6AddSrcAddr(&srcFilter, &group->sources[i].ipv6Addr);
+@@ -454,6 +527,9 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
+ 
+       //Remove the source addresses that appear in any socket record in INCLUDE
+       //mode
++      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
++          loop variant entry->srcFilter.numSources - i;
++      */
+       for(i = 0; i < entry->srcFilter.numSources; i++)
+       {
+          ipv6RemoveSrcAddr(&srcFilter, &entry->srcFilter.sources[i]);
+@@ -651,6 +727,15 @@ Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
+  *   is returned if the specified group address cannot be found
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid_read(multicastAddr);
++   requires \initialized(multicastAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
++      \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
+    const Ipv6Addr *multicastAddr)
+ {
+@@ -661,6 +746,11 @@ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
+    entry = NULL;
+ 
+    //Go through the multicast filter table
++   /*@
++      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
++      loop assigns i, entry;
++      loop variant IPV6_MULTICAST_FILTER_SIZE - i;
++   */
+    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
+    {
+       //Compare multicast addresses
+@@ -773,6 +863,17 @@ void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
+  *   returned if the specified IP address cannot be found
+  **/
+ 
++/*@
++   requires \valid_read(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \valid_read(srcAddr);
++   requires \initialized(srcAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < list->numSources ==>
++      \initialized(list->sources[k].b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
+ {
+ #if (IPV6_MAX_MULTICAST_SOURCES > 0)
+@@ -783,8 +884,14 @@ int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
+    index = -1;
+ 
+    //Loop through the list of source addresses
++   /*@
++      loop invariant 0 <= i <= list->numSources;
++      loop assigns i, index;
++      loop variant list->numSources - i;
++   */
+    for(i = 0; i < list->numSources; i++)
+    {
++      /*@ assert \initialized(list->sources[i].b + (0 .. 15)); */
+       //Matching IP address?
+       if(ipv6CompAddr(&list->sources[i], srcAddr))
+       {
+@@ -809,6 +916,18 @@ int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
+  * @return TRUE if the lists contain the same set of addresses, else FALSE
+  **/
+ 
++/*@
++   requires \valid_read(list1);
++   requires \initialized(&list1->numSources);
++   requires list1->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list1->numSources ==> \initialized(list1->sources[k].b + (0 .. 15));
++   requires \valid_read(list2);
++   requires \initialized(&list2->numSources);
++   requires list2->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list2->numSources ==> \initialized(list2->sources[k].b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ bool_t ipv6CompareSrcAddrLists(const Ipv6SrcAddrList *list1,
+    const Ipv6SrcAddrList *list2)
+ {
+@@ -823,6 +942,11 @@ bool_t ipv6CompareSrcAddrLists(const Ipv6SrcAddrList *list1,
+       res = TRUE;
+ 
+       //Loop through the first list of source addresses
++      /*@
++         loop invariant 0 <= i <= list1->numSources;
++         loop assigns i, res;
++         loop variant list1->numSources - i;
++      */
+       for(i = 0; i < list1->numSources && res; i++)
+       {
+          //Check whether the current address is present in the second list
+diff --git a/ipv6/ndp_cache.c b/ipv6/ndp_cache.c
+index fa276bcb..12dd23fd 100644
+--- a/ipv6/ndp_cache.c
++++ b/ipv6/ndp_cache.c
+@@ -158,6 +158,15 @@ NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface)
+  *   the specified IPv6 address could not be found in the Neighbor cache
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
++   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
+    const Ipv6Addr *ipAddr)
+ {
+@@ -165,10 +174,18 @@ NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
+    NdpNeighborCacheEntry *entry;
+ 
+    //Loop through Neighbor cache entries
++   /*@
++      loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
++      loop assigns i, entry;
++      loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
++   */
+    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
+    {
+       //Point to the current entry
+       entry = &interface->ndpContext.neighborCache[i];
++      /*@ assert \initialized(entry->ipAddr.b + (0 .. 15)); */
++          /*@ assert \initialized((char *)&entry->ipAddr + (0 .. sizeof(Ipv6Addr) - 1));
++      */
+ 
+       //Check whether the entry is currently in use
+       if(entry->state != NDP_STATE_NONE)
+@@ -319,12 +336,22 @@ void ndpUpdateNeighborCache(NetInterface *interface)
+  * @param[in] interface Underlying network interface
+  **/
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
++   requires \separated(interface, &systemTicks);
++   terminates \true;
++*/
+ void ndpFlushNeighborCache(NetInterface *interface)
+ {
+    uint_t i;
+    NdpNeighborCacheEntry *entry;
+ 
+    //Loop through Neighbor cache entries
++   /*@
++      loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
++      loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
++   */
+    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -507,6 +534,14 @@ NdpDestCacheEntry *ndpCreateDestCacheEntry(NetInterface *interface)
+  *   the specified address could not be found in the Destination cache
+  **/
+ 
++/*@
++   requires \valid_read(interface);
++   requires \valid_read(destAddr);
++   requires \initialized(destAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==> \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15));
++   terminates \true;
++   assigns \nothing;
++*/
+ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
+    const Ipv6Addr *destAddr)
+ {
+@@ -514,6 +549,11 @@ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
+    NdpDestCacheEntry *entry;
+ 
+    //Loop through Destination Cache entries
++   /*@
++      loop invariant 0 <= i <= NDP_DEST_CACHE_SIZE;
++      loop assigns i, entry;
++      loop variant NDP_DEST_CACHE_SIZE - i;
++   */
+    for(i = 0; i < NDP_DEST_CACHE_SIZE; i++)
+    {
+       //Point to the current entry
+diff --git a/ipv6/ndp_misc.c b/ipv6/ndp_misc.c
+index 0dd89ca4..86ca0055 100644
+--- a/ipv6/ndp_misc.c
++++ b/ipv6/ndp_misc.c
+@@ -615,6 +615,19 @@ void ndpUpdateNextHop(NetInterface *interface, const Ipv6Addr *unreachableNextHo
+  * @param[in] length Length of the option value
+  **/
+ 
++/*@
++   requires \valid(messageLen);
++   requires \initialized(messageLen);
++   requires length <= SIZE_MAX - sizeof(NdpOption) - 7;
++   requires *messageLen <= SIZE_MAX - (((length + sizeof(NdpOption) + 7) / 8) * 8);
++   requires \valid((unsigned char *)message + (0 .. *messageLen + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1));
++   requires valid_read_or_empty((void *)value, length);
++   requires \initialized((unsigned char *)value + (0 .. length - 1));
++   requires \separated(messageLen, (unsigned char *)message + (*messageLen .. *messageLen + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1));
++   requires \separated((unsigned char *)value + (0 .. length - 1), (unsigned char *)message + (*messageLen .. *messageLen + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1));
++   terminates \true;
++   assigns *messageLen, ((unsigned char *)message)[\at(*messageLen,Pre) .. \at(*messageLen,Pre) + ((length + sizeof(NdpOption) + 7) / 8) * 8 - 1];
++*/
+ void ndpAddOption(void *message, size_t *messageLen, uint8_t type,
+    const void *value, size_t length)
+ {
+@@ -635,19 +648,25 @@ void ndpAddOption(void *message, size_t *messageLen, uint8_t type,
+       option->type = type;
+       //Option length
+       option->length = (uint8_t) optionLen;
++      /*@ assert \initialized(messageLen); */
+       //Option value
+       osMemcpy(option->value, value, length);
+ 
++      /*@ assert \initialized(messageLen); */
+       //Options should be padded when necessary to ensure that they end on
+       //their natural 64-bit boundaries
+       if((length + sizeof(NdpOption)) < (optionLen * 8))
+       {
+          //Determine the amount of padding data to append
+          paddingLen = (optionLen * 8) - length - sizeof(NdpOption);
++         /*@ assert 0 < paddingLen <= 7; */
++             /*@ assert \separated(messageLen, option->value + length + (0 .. paddingLen - 1));
++         */
+          //Write padding data
+          osMemset(option->value + length, 0, paddingLen);
+       }
+ 
++      /*@ assert \initialized(messageLen); */
+       //Adjust the length of the NDP message
+       *messageLen += optionLen * 8;
+    }
+diff --git a/proof/frama-c/codebase/config/net_config.h b/proof/frama-c/codebase/config/net_config.h
+index 96be31b5..5c3938bc 100644
+--- a/proof/frama-c/codebase/config/net_config.h
++++ b/proof/frama-c/codebase/config/net_config.h
+@@ -15,6 +15,7 @@
+ #define MLD_HOST_SUPPORT ENABLED
+ #define IPV4_MAX_MULTICAST_SOURCES 4
+ #define IPV6_MAX_MULTICAST_SOURCES 4
++#define SOCKET_MAX_MULTICAST_SOURCES 4
+ #define IPV4_STATS_SUPPORT ENABLED
+ #define IPV6_STATS_SUPPORT ENABLED
+ #define ARP_TRACE_LEVEL 0
+diff --git a/proof/frama-c/codebase/targets.json b/proof/frama-c/codebase/targets.json
+index 653de642..7d2199de 100644
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -475,6 +475,23 @@
+     "units": [],
+     "reviewed": true
+   },
++  {
++    "name": "ipv4CheckDestAddr",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "coverage_note": "Propagates ipv4IsBroadcastAddr's entry requirements; loop bounds, frame and decreasing IPV4_ADDR_LIST_SIZE - i variant establish runtime safety and termination."
++  },
++  {
++    "name": "ipv4CheckSourceAddr",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "allow_no_rte": true,
++    "coverage_note": "Trace-disabled profile: callee preconditions and frame obligations; body has no dereferences, loops or other RTE-generating operations. Entry requirements propagate ipv4IsBroadcastAddr's contract."
++  },
+   {
+     "name": "ipv4IsBroadcastAddr",
+     "file": "ipv4/ipv4_misc.c",
+@@ -536,6 +553,24 @@
+     "reviewed": true,
+     "model": "Bytes"
+   },
++  {
++    "name": "ipv6FindSrcAddr",
++    "file": "ipv6/ipv6_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes",
++    "coverage_note": "Feature-enabled profile with IPV6_MAX_MULTICAST_SOURCES=4: readable parameters, bounded initialized source count and initialized address bytes; decreasing list->numSources - i variant."
++  },
++  {
++    "name": "ipv6FindMulticastFilterEntry",
++    "file": "ipv6/ipv6_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes",
++    "coverage_note": "Read-valid parameters and initialized address bytes establish memcmp preconditions; bounded increasing index gives the decreasing IPV6_MULTICAST_FILTER_SIZE - i variant."
++  },
+   {
+     "name": "ipv6CheckSourceAddr",
+     "file": "ipv6/ipv6_misc.c",
+@@ -1621,5 +1656,282 @@
+       "httpClientParseContentLengthField"
+     ],
+     "scope_note": "Formatting-path proof remains pending; no callee contracts or formatter stubs are assumed. Partial entry/error contracts do not specify a formatting-path frame."
++  },
++  {
++    "name": "autoIpResetConfig",
++    "file": "ipv4/auto_ip_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4SelectDefaultGateway",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4GetBroadcastAddr",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4UpdateInStats",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4UpdateOutStats",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4UpdateErrorStats",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv6GetAddrState",
++    "file": "ipv6/ipv6_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv6IsTentativeAddr",
++    "file": "ipv6/ipv6_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ndpFindNeighborCacheEntry",
++    "file": "ipv6/ndp_cache.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT"
++  },
++  {
++    "name": "ndpFindDestCacheEntry",
++    "file": "ipv6/ndp_cache.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv6CheckDestAddr",
++    "file": "ipv6/ipv6_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv6IsAnycastAddr",
++    "file": "ipv6/ipv6_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv4IsLocalHostAddr",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv6IsLocalHostAddr",
++    "file": "ipv6/ipv6_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv4CreateMulticastFilterEntry",
++    "file": "ipv4/ipv4_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4RemoveSrcAddr",
++    "file": "ipv4/ipv4_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "strategy": "SMT"
++  },
++  {
++    "name": "ipv4MulticastFilter",
++    "file": "ipv4/ipv4_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv6MulticastFilter",
++    "file": "ipv6/ipv6_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT"
++  },
++  {
++    "name": "ipv6CompareSrcAddrLists",
++    "file": "ipv6/ipv6_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "arpFlushCache",
++    "file": "ipv4/arp_cache.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ndpFlushNeighborCache",
++    "file": "ipv6/ndp_cache.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv6RemoveAddr",
++    "file": "ipv6/ipv6_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv6FlushAddrList",
++    "file": "ipv6/ipv6_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv4JoinMulticastGroup",
++    "file": "ipv4/ipv4_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4LeaveMulticastGroup",
++    "file": "ipv4/ipv4_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv6LeaveMulticastGroup",
++    "file": "ipv6/ipv6_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv4DeriveInterfaceState",
++    "file": "ipv4/ipv4_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv6DeriveInterfaceState",
++    "file": "ipv6/ipv6_multicast.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv4CheckFragOverlap",
++    "file": "ipv4/ipv4_frag.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv4InsertHole",
++    "file": "ipv4/ipv4_frag.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true
++  },
++  {
++    "name": "ipv6CheckFragOverlap",
++    "file": "ipv6/ipv6_frag.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv6InsertHole",
++    "file": "ipv6/ipv6_frag.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv4AddrToString",
++    "file": "ipv4/ipv4.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes"
++  },
++  {
++    "name": "ipv4StringToAddr",
++    "file": "ipv4/ipv4.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT"
++  },
++  {
++    "name": "ndpAddOption",
++    "file": "ipv6/ndp_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT"
++  },
++  {
++    "name": "ipv4SelectSourceAddr",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "strategy": "SMT"
+   }
+ ]

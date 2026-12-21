@@ -80,12 +80,26 @@ void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
  * @return Address state
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 Ipv6AddrState ipv6GetAddrState(NetInterface *interface, const Ipv6Addr *addr)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Loop through the list of IPv6 addresses assigned to the interface
+   /*@
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop assigns i, entry;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -369,12 +383,25 @@ void ipv6AddAddr(NetInterface *interface, const Ipv6Addr *addr,
  * @param[in] addr IPv6 address
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+*/
 void ipv6RemoveAddr(NetInterface *interface, const Ipv6Addr *addr)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Loop through the list of IPv6 addresses assigned to the interface
+   /*@
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -699,12 +726,22 @@ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
+   terminates \true;
+*/
 void ipv6FlushAddrList(NetInterface *interface)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Go through the list of IPv6 addresses
+   /*@
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -843,6 +880,17 @@ error_t ipv6CheckSourceAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return Error code
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    error_t error;
@@ -852,6 +900,11 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
    error = ERROR_INVALID_ADDRESS;
 
    //Loop through the list of IPv6 unicast addresses
+   /*@
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop assigns i, error;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       Ipv6AddrEntry *entry;
@@ -883,6 +936,11 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
       anycastAddrList = interface->ipv6Context.anycastAddrList;
 
       //Loop through the list of IPv6 anycast addresses
+      /*@
+         loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
+         loop assigns i, error;
+         loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
+      */
       for(i = 0; i < IPV6_ANYCAST_ADDR_LIST_SIZE; i++)
       {
          //Valid entry?
@@ -1121,6 +1179,15 @@ bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return TRUE if the IPv6 address is an anycast address, else FALSE
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    uint_t i;
@@ -1130,6 +1197,11 @@ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
    anycastAddrList = interface->ipv6Context.anycastAddrList;
 
    //Loop through the list of IPv6 anycast addresses
+   /*@
+      loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
+      loop assigns i;
+      loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV6_ANYCAST_ADDR_LIST_SIZE; i++)
    {
       //Valid entry?
@@ -1157,12 +1229,26 @@ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return TRUE if the IPv6 address is a tentative address, else FALSE
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Loop through the list of IPv6 unicast addresses
+   /*@
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop assigns i, entry;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -1194,6 +1280,19 @@ bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  *   else FALSE
  **/
 
+/*@
+   requires \valid_read(context);
+   requires \initialized(&context->numInterfaces);
+   requires \initialized(&context->interfaces);
+   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
+   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv6Context.addrList[j].state);
+   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(context->interfaces[k].ipv6Context.addrList[j].addr.b + (0 .. 15));
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \initialized(IPV6_LOOPBACK_ADDR.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
 bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
 {
    uint_t i;
@@ -1215,12 +1314,22 @@ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
    else
    {
       //Loop through network interfaces
+      /*@
+         loop invariant 0 <= i <= context->numInterfaces;
+         loop assigns i, j, flag, interface, entry;
+         loop variant context->numInterfaces - i;
+      */
       for(i = 0; i < context->numInterfaces && !flag; i++)
       {
          //Point to the current interface
          interface = &context->interfaces[i];
 
          //Iterate through the list of addresses assigned to the interface
+         /*@
+            loop invariant 0 <= j <= IPV6_ADDR_LIST_SIZE;
+            loop assigns j, flag, entry;
+            loop variant IPV6_ADDR_LIST_SIZE - j;
+         */
          for(j = 0; j < IPV6_ADDR_LIST_SIZE && !flag; j++)
          {
             //Point to the current entry

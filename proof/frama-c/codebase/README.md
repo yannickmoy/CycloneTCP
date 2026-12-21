@@ -1,5 +1,24 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [wall-timeout contract replay](IP_WALL_TIMEOUT_REPLAY.md) covers all 41 selected
+IPv4/IPv6 functions: **24 independent proofs**, **2 additional context-only
+successes**, and documented remaining blockers. Executable C is unchanged.
+
+[`ipv6FindSrcAddr`](IPV6_FIND_SRC_PRECONDITIONS.md) now passes all 33 independent
+WP obligations with parameter/count/initialization preconditions, a loop variant
+and an intermediate assertion establishing initialization of the current address.
+
+[`ipv6FindMulticastFilterEntry`](IPV6_FIND_MULTICAST_PRECONDITIONS.md) now passes
+all 30 independent WP obligations with parameter validity, address initialization
+and a decreasing loop variant, including runtime safety and termination.
+
+[`ipv4CheckDestAddr`](IPV4_CHECK_DEST_PRECONDITIONS.md) now passes all 40 WP
+obligations, including runtime safety and termination, with propagated callee
+preconditions and the decreasing loop variant `IPV4_ADDR_LIST_SIZE - i`.
+
+[`ipv4CheckSourceAddr`](IPV4_CHECK_SOURCE_PRECONDITIONS.md) now propagates its
+callee's entry requirements and passes all 12 independent WP obligations by Qed.
+
 The [latest `ipv6SetPrefix` Eva/WP run](IPV6_SET_PREFIX_CONTEXT.md) proves all
 37 function obligations in its generated entry context. Caller preconditions are
 reported separately; `not yet implemented` warnings no longer block runners.
@@ -7,9 +26,8 @@ Independent full-contract WP remains unresolved.
 
 The [two IPv6 getter proofs](IPV6_GETTER_PRECONDITIONS.md) add explicit separation
 preconditions and prove both functions without waiving model warnings. The
-[current IPv4/IPv6 GUI index](GUI_UNRESOLVED_IP.md) now lists one remaining reviewed
-target (`ipv6SetPrefix`) and all 201 functions without accepted full-contract
-proofs, with individual GUI commands.
+[current IPv4/IPv6 GUI index](GUI_UNRESOLVED_IP.md) lists the 177 functions
+without recorded independent proofs, with individual GUI commands.
 
 The [three runtime fixes and targeted replay](RUNTIME_FIXES.md) apply the spin-lock,
 signed-decoder and HTTP-buffer fixes. Two functions now have independent WP proofs;

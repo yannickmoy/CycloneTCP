@@ -51,6 +51,16 @@
  * @return Error code
  **/
 
+/*@
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].srcFilterMode);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].srcFilter.numSources);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].srcFilter.numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv4Context.multicastFilter[k].srcFilter.sources + (0 .. interface->ipv4Context.multicastFilter[k].srcFilter.numSources - 1));
+   terminates \true;
+   assigns \nothing;
+*/
 error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
    Ipv4Addr srcAddr)
 {
@@ -62,6 +72,11 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
    error = ERROR_INVALID_ADDRESS;
 
    //Go through the multicast filter table
+   /*@
+      loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop assigns i, entry, error;
+      loop variant IPV4_MULTICAST_FILTER_SIZE - i;
+   */
    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE && error; i++)
    {
       //Point to the current entry
@@ -79,6 +94,11 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
             //In INCLUDE mode, reception of packets sent to the specified
             //multicast address is requested only from those IP source
             //addresses listed in the source list
+            /*@
+               loop invariant 0 <= j <= entry->srcFilter.numSources;
+               loop assigns j, error;
+               loop variant entry->srcFilter.numSources - j;
+            */
             for(j = 0; j < entry->srcFilter.numSources && error; j++)
             {
                //Compare source addresses
@@ -96,6 +116,11 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
             error = NO_ERROR;
 
             //Loop through the list of excluded source addresses
+            /*@
+               loop invariant 0 <= j <= entry->srcFilter.numSources;
+               loop assigns j, error;
+               loop variant entry->srcFilter.numSources - j;
+            */
             for(j = 0; j < entry->srcFilter.numSources && !error; j++)
             {
                //Compare source addresses
@@ -124,6 +149,12 @@ error_t ipv4MulticastFilter(NetInterface *interface, Ipv4Addr destAddr,
  * @return Error code
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].anySourceRefCount);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   terminates \true;
+*/
 error_t ipv4JoinMulticastGroup(NetInterface *interface, Ipv4Addr groupAddr)
 {
    error_t error;
@@ -182,6 +213,12 @@ error_t ipv4JoinMulticastGroup(NetInterface *interface, Ipv4Addr groupAddr)
  * @return Error code
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].anySourceRefCount);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   terminates \true;
+*/
 error_t ipv4LeaveMulticastGroup(NetInterface *interface, Ipv4Addr groupAddr)
 {
    error_t error;
@@ -376,6 +413,20 @@ void ipv4UpdateMulticastFilter(NetInterface *interface, Ipv4Addr groupAddr)
  * @param[in] group Pointer to the per-socket state
  **/
 
+/*@
+   requires \valid(entry);
+   requires \valid_read(group);
+   requires \separated(entry, group);
+   requires \initialized(&entry->srcFilterMode);
+   requires \initialized(&entry->srcFilter.numSources);
+   requires entry->srcFilter.numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \initialized(&group->filterMode);
+   requires \initialized(&group->numSources);
+   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
+   requires \initialized(entry->srcFilter.sources + (0 .. entry->srcFilter.numSources - 1));
+   requires \initialized(group->sources + (0 .. group->numSources - 1));
+   terminates \true;
+*/
 void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
    SocketMulticastGroup *group)
 {
@@ -391,6 +442,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
       //If all records have a filter mode of INCLUDE, then the filter mode of
       //the interface record is INCLUDE, and the source list of the interface
       //record is the union of the source lists of all the socket records
+      /*@ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      */
       for(i = 0; i < group->numSources; i++)
       {
          ipv4AddSrcAddr(&entry->srcFilter, group->sources[i].ipv4Addr);
@@ -401,6 +455,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
    {
       //The source list of the interface record is the intersection of the
       //source lists of all socket records in EXCLUDE mode
+      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
+          loop variant entry->srcFilter.numSources - i;
+      */
       for(i = 0; i < entry->srcFilter.numSources; )
       {
          IpAddr srcAddr;
@@ -425,6 +482,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
    {
       //Remove the source addresses that appear in any socket record in INCLUDE
       //mode
+      /*@ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      */
       for(i = 0; i < group->numSources; i++)
       {
          ipv4RemoveSrcAddr(&entry->srcFilter, group->sources[i].ipv4Addr);
@@ -443,6 +503,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
       srcFilter.numSources = 0;
 
       //Copy the source addresses that appear in the per-socket record
+      /*@ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      */
       for(i = 0; i < group->numSources; i++)
       {
          ipv4AddSrcAddr(&srcFilter, group->sources[i].ipv4Addr);
@@ -450,6 +513,9 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
 
       //Remove the source addresses that appear in any socket record in INCLUDE
       //mode
+      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
+          loop variant entry->srcFilter.numSources - i;
+      */
       for(i = 0; i < entry->srcFilter.numSources; i++)
       {
          ipv4RemoveSrcAddr(&srcFilter, entry->srcFilter.sources[i]);
@@ -615,6 +681,12 @@ error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr)
  * @return Pointer to the newly created multicast filter entry
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   terminates \true;
+   assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE - 1];
+*/
 Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
    Ipv4Addr multicastAddr)
 {
@@ -625,6 +697,12 @@ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
    entry = NULL;
 
    //Go through the multicast filter table
+   /*@
+      loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+      loop assigns i, entry, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE - 1];
+      loop variant IPV4_MULTICAST_FILTER_SIZE - i;
+   */
    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE; i++)
    {
       //Check whether the current entry is available for use
@@ -762,6 +840,14 @@ error_t ipv4AddSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
  * @param[in] srcAddr Source IP address to be removed
  **/
 
+/*@
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \initialized(list->sources + (0 .. list->numSources - 1));
+   terminates \true;
+   assigns list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1];
+*/
 void ipv4RemoveSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
 {
 #if (IPV4_MAX_MULTICAST_SOURCES > 0)
@@ -769,12 +855,25 @@ void ipv4RemoveSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
    uint_t j;
 
    //Loop through the list of source addresses
+   /*@
+      loop invariant 0 <= i <= list->numSources;
+      loop invariant list->numSources == \at(list->numSources,Pre);
+      loop invariant \initialized(&list->numSources);
+      loop invariant \initialized(list->sources + (0 .. list->numSources - 1));
+      loop assigns i, j, list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1];
+      loop variant list->numSources - i;
+   */
    for(i = 0; i < list->numSources; i++)
    {
       //Matching IP address?
       if(list->sources[i] == srcAddr)
       {
          //Remove the source address from the list
+         /*@ loop invariant i + 1 <= j <= list->numSources;
+             loop invariant \initialized(list->sources + (0 .. list->numSources - 1));
+             loop assigns j, list->sources[0 .. list->numSources - 1];
+             loop variant list->numSources - j;
+         */
          for(j = i + 1; j < list->numSources; j++)
          {
             list->sources[j - 1] = list->sources[j];

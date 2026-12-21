@@ -202,12 +202,22 @@ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state);
+   requires \separated(interface, &systemTicks);
+   terminates \true;
+*/
 void arpFlushCache(NetInterface *interface)
 {
    uint_t i;
    ArpCacheEntry *entry;
 
    //Loop through ARP cache entries
+   /*@
+      loop invariant 0 <= i <= ARP_CACHE_SIZE;
+      loop variant ARP_CACHE_SIZE - i;
+   */
    for(i = 0; i < ARP_CACHE_SIZE; i++)
    {
       //Point to the current entry

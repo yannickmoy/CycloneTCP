@@ -749,6 +749,13 @@ void ipv4DropFragDatagram(NetInterface *interface, Ipv4FragDesc *frag)
  * @return Error code
  **/
 
+/*@
+   requires \valid(frag);
+   requires \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires \valid(interface);
+   terminates \true;
+*/
 error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
    uint16_t dataFirst, uint16_t dataLast)
 {
@@ -806,6 +813,13 @@ error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
  * @return Pointer to the newly created hole descriptor
  **/
 
+/*@
+   requires \valid(frag);
+   requires \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
+   terminates \true;
+*/
 Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
    uint16_t first, uint16_t last)
 {
