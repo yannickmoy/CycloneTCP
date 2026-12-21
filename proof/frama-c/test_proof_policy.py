@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 from types import SimpleNamespace
 from pathlib import Path
@@ -9,6 +10,55 @@ import proof_policy as policy
 
 
 class PolicyTests(unittest.TestCase):
+    def test_context_proof_separates_entry_assumptions_but_keeps_body_checks(self):
+        # A caller's unknown requires must not mask either a successful body
+        # proof or a real unproved call/assertion inside the target.
+        cases = [
+            ('pointer_alignment', 'Valid', True, True, 'context_proved'),
+            ('pointer_alignment', 'Unknown', True, True, 'unproved'),
+            ('precondition of memcpy', 'Unknown', True, True, 'unproved'),
+            ('precondition of f', 'Unknown', True, True, 'unproved'),
+            ('pointer_alignment', 'Valid', False, True, 'unproved'),
+            ('pointer_alignment', 'Valid', True, False, 'unproved'),
+            (None, None, True, True, 'unproved'),
+        ]
+        for kind, status, wp_valid, reachable, expected in cases:
+            with self.subTest(case=(kind, status, wp_valid, reachable)), tempfile.TemporaryDirectory() as temporary:
+                folder = Path(temporary)
+                (folder / 'eva.sav').write_text('snapshot')
+                (folder / 'proof.log').write_text('Values at end of function f:' if reachable else '')
+                command = ['frama-c', '-wp-why3-config', 'why3.conf', '-then', '-wp',
+                           '-wp-rte', '-wp-fct', 'f', '-wp-strategy', 'Memory',
+                           '-wp-prover', 'qed', '-wp-report-json', 'old.json', '-wp-session', 'session']
+                def complete(cmd, cwd, env, log, limit, fail_fast):
+                    log.write_text('[wp] Warning: alignment not yet implemented\n[wp] 1 goal scheduled\n')
+                    (folder / 'combined/report.json').write_text(json.dumps([
+                        {'goal': 'f_assert_rte_1', 'function': 'f', 'passed': wp_valid,
+                         'verdict': 'valid' if wp_valid else 'unknown'}]))
+                    with (folder / 'combined/properties.csv').open('w') as stream:
+                        writer = csv.writer(stream, delimiter='\t')
+                        writer.writerow(['function', 'property kind', 'status', 'property'])
+                        writer.writerow(['f', 'precondition', 'Unknown', 'P'])
+                        writer.writerow(['proofEvaGeneratedEntry', 'precondition of f', 'Unknown', 'P'])
+                        if kind:
+                            writer.writerow(['f', kind, status, 'Q'])
+                    return 0, [], False
+                result = policy.context_wp(command, 'f', folder,
+                    SimpleNamespace(eva_before_wp=True, context_wp_timeout=1), {}, complete,
+                    lambda text: [w for w in policy.BLOCKING_WARNINGS if w in text], policy.check_wp_report)
+                self.assertEqual(result['status'], expected)
+                self.assertEqual(result['entry_precondition_status_counts'], {'Unknown': 1})
+                self.assertEqual(result['wrapper_call_precondition_status_counts'], {'Unknown': 1})
+                self.assertEqual(result['target_properties'], 1 if kind else 0)
+                self.assertFalse(result['full_contract_certificate'])
+
+    def test_property_report_requires_kind_column(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'report.csv'
+            path.write_text('function\tstatus\nf\tValid\n')
+            with self.assertRaises(ValueError):
+                policy.context_properties(path, 'f')
+
     def test_default_and_explicit_historical_settings(self):
         parser = argparse.ArgumentParser()
         policy.add_arguments(parser)

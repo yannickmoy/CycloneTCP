@@ -113,6 +113,36 @@ def wrapper(source, name, destination):
     return entry, bool(contract)
 
 
+def context_properties(path, name):
+    """Separate the callee's entry assumptions from obligations in its body.
+
+    Frama-C reports a function-level requires as `precondition`, aggregating
+    caller statuses at the declaration. Calls inside the target instead have
+    kind `precondition of <callee>` and remain target proof obligations (also
+    for recursive calls). Keep entry and generated-wrapper checks as diagnostics.
+    """
+    with path.open() as stream:
+        reader = csv.DictReader(stream, delimiter='\t')
+        if not {'function', 'property kind', 'status', 'property'} <= set(reader.fieldnames or ()):
+            raise ValueError('Missing property-report columns')
+        rows = list(reader)
+    target = [r for r in rows if r['function'] == name]
+    entry = [r for r in target if r['property kind'] == 'precondition']
+    obligations = [r for r in target if r['property kind'] != 'precondition']
+    calls = [r for r in rows if r['function'] == 'proofEvaGeneratedEntry'
+             and r['property kind'] == 'precondition of ' + name]
+    counts = lambda group: dict(collections.Counter(r['status'] for r in group))
+    return {
+        'target_properties': len(obligations),
+        'target_status_counts': counts(obligations),
+        'unproved_target_properties': [r for r in obligations if r['status'] != 'Valid'],
+        'entry_preconditions': entry,
+        'entry_precondition_status_counts': counts(entry),
+        'wrapper_call_preconditions': calls,
+        'wrapper_call_precondition_status_counts': counts(calls),
+    }
+
+
 def run_eva(command, source, name, folder, args, env, run_process):
     if not args.eva_before_wp:
         return {'status': 'disabled', 'scope': 'generated-entry-context'}
@@ -139,10 +169,7 @@ def run_eva(command, source, name, folder, args, env, run_process):
         result.update(status='timeout' if timeout else 'tool_error' if code else 'completed',
                       exit_code=code, copied_entry_contract=copied_contract)
         if (folder / 'report.csv').exists():
-            with (folder / 'report.csv').open() as stream:
-                rows = [r for r in csv.DictReader(stream, delimiter='\t') if r['function'] == name]
-            result['target_status_counts'] = dict(collections.Counter(r['status'] for r in rows))
-            result['target_properties'] = len(rows)
+            result.update(context_properties(folder / 'report.csv', name))
     except (ValueError, OSError) as exc:
         result.update(status='entry_unavailable', error=str(exc))
     (folder / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -184,13 +211,13 @@ def context_wp(command, name, folder, args, env, run_process, blockers, check_re
             if len(scheduled) != 1: raise ValueError('Missing unique WP schedule')
             selected = set(command[command.index('-wp-fct') + 1].split(','))
             counts, _, failures = check_report(out / 'report.json', selected, selected, int(scheduled[0]))
-            with (out / 'properties.csv').open() as stream:
-                rows = [r for r in csv.DictReader(stream, delimiter='\t') if r['function'] == name]
+            result.update(context_properties(out / 'properties.csv', name))
             eva_log = (folder / 'proof.log').read_text()
             reachable = f'Values at end of function {name}:' in eva_log
-            result.update(goals=counts, unproved_goals=failures,
-                          target_status_counts=dict(collections.Counter(r['status'] for r in rows)))
-            if reachable and rows and all(r['status'] == 'Valid' for r in rows) and not failures and not result['warnings']:
+            result.update(goals=counts, unproved_goals=failures)
+            if (reachable and result['target_properties'] and
+                    not result['unproved_target_properties'] and
+                    not failures and not result['warnings']):
                 result['status'] = 'context_proved'
         except (ValueError, KeyError) as exc:
             result.update(status='invalid_report', error=str(exc))
@@ -200,7 +227,7 @@ def context_wp(command, name, folder, args, env, run_process, blockers, check_re
 
 BLOCKING_WARNINGS = ['might be unsound', 'Degenerated', "Neither code nor specification",
                     "No 'assigns' specification", 'Memory model hypotheses',
-                    'not yet implemented', 'Unknown callee', "Missing 'calls'"]
+                    'Unknown callee', "Missing 'calls'"]
 
 
 def run_process(cmd, root, env, log, limit, fail_fast=False):

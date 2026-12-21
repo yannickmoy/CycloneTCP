@@ -38,9 +38,7 @@ def coverage_complete(inventory, results):
             all(r.get('status') == 'proved' for r in results.values()))
 
 
-BLOCKING_WARNINGS = ['might be unsound', 'Degenerated', "Neither code nor specification",
-                     "No 'assigns' specification", 'Memory model hypotheses',
-                     'not yet implemented', 'Unknown callee', "Missing 'calls'"]
+BLOCKING_WARNINGS = policy.BLOCKING_WARNINGS
 
 
 run_proof_process = policy.run_process

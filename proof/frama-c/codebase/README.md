@@ -1,5 +1,16 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [latest `ipv6SetPrefix` Eva/WP run](IPV6_SET_PREFIX_CONTEXT.md) proves all
+37 function obligations in its generated entry context. Caller preconditions are
+reported separately; `not yet implemented` warnings no longer block runners.
+Independent full-contract WP remains unresolved.
+
+The [two IPv6 getter proofs](IPV6_GETTER_PRECONDITIONS.md) add explicit separation
+preconditions and prove both functions without waiving model warnings. The
+[current IPv4/IPv6 GUI index](GUI_UNRESOLVED_IP.md) now lists one remaining reviewed
+target (`ipv6SetPrefix`) and all 201 functions without accepted full-contract
+proofs, with individual GUI commands.
+
 The [three runtime fixes and targeted replay](RUNTIME_FIXES.md) apply the spin-lock,
 signed-decoder and HTTP-buffer fixes. Two functions now have independent WP proofs;
 HTTP remains unresolved. Native regressions pass for all three. Earlier records

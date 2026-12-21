@@ -28,6 +28,10 @@ class ProcessGateTests(unittest.TestCase):
     def test_clean_process_completes(self):
         self.assertEqual(self.run_command("print('report ready')"),(0,[],False))
 
+    def test_not_implemented_warning_does_not_stop_analysis(self):
+        code = "import time; print('alignment not yet implemented', flush=True); time.sleep(0.3); print('report ready')"
+        self.assertEqual(self.run_command(code), (0, [], False))
+
     def test_limit_is_failure(self):
         status,blocked,timed=self.run_command('import time; time.sleep(10)',limit=0.1)
         self.assertNotEqual(status,0)

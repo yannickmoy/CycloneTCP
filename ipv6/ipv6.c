@@ -611,6 +611,9 @@ error_t ipv6SetAnycastAddr(NetInterface *interface, uint_t index,
    requires interface != \null && addr != \null ==> \separated(interface, addr);
    requires interface != \null ==> \initialized(interface->ipv6Context.anycastAddrList + (0 .. IPV6_ANYCAST_ADDR_LIST_SIZE - 1));
    requires \initialized(&IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output_block: \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_interface_block: \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output: \separated(addr, &IPV6_UNSPECIFIED_ADDR);
    assigns *addr;
 */
 #endif
@@ -966,6 +969,9 @@ error_t ipv6SetDnsServer(NetInterface *interface, uint_t index,
    requires interface != \null && addr != \null ==> \separated(interface, addr);
    requires interface != \null ==> \initialized(interface->ipv6Context.dnsServerList + (0 .. IPV6_DNS_SERVER_LIST_SIZE - 1));
    requires \initialized(&IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output_block: \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_interface_block: \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output: \separated(addr, &IPV6_UNSPECIFIED_ADDR);
    assigns *addr;
 */
 #endif

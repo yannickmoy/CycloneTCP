@@ -1,5 +1,8 @@
 # GUI commands for the eight recorded unproved IPv4/IPv6 functions
 
+See [the current unresolved index](GUI_UNRESOLVED_IP.md) for the remaining
+reviewed target and the complete 201-function unresolved list with GUI commands.
+
 For current proof outcomes and GUI commands after the intermediate assertions,
 see [the latest replay](REPLAY_ASSERTIONS.md). The eight-entry list below is historical.
 

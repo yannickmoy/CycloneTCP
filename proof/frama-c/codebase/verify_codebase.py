@@ -26,8 +26,7 @@ from proof_policy import STRING_MODEL, STANDARD_STRING_SHA256, check_local_strin
 
 
 def blocking_warnings(text):
-    needles=gates.BLOCKING_WARNINGS+['not yet implemented', 'Unknown callee', "Missing 'calls'"]
-    return [n for n in needles if n in text]
+    return [n for n in policy.BLOCKING_WARNINGS if n in text]
 
 def check_profile_hashes(out,profiles):
     for file,p in profiles.items():

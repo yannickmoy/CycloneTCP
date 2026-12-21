@@ -1,0 +1,54 @@
+diff --git a/ipv6/ipv6.c b/ipv6/ipv6.c
+index d8bd372a..75c42431 100644
+--- a/ipv6/ipv6.c
++++ b/ipv6/ipv6.c
+@@ -611,6 +611,9 @@ error_t ipv6SetAnycastAddr(NetInterface *interface, uint_t index,
+    requires interface != \null && addr != \null ==> \separated(interface, addr);
+    requires interface != \null ==> \initialized(interface->ipv6Context.anycastAddrList + (0 .. IPV6_ANYCAST_ADDR_LIST_SIZE - 1));
+    requires \initialized(&IPV6_UNSPECIFIED_ADDR);
++   requires unspecified_output_block: \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
++   requires unspecified_interface_block: \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
++   requires unspecified_output: \separated(addr, &IPV6_UNSPECIFIED_ADDR);
+    assigns *addr;
+ */
+ #endif
+@@ -966,6 +969,9 @@ error_t ipv6SetDnsServer(NetInterface *interface, uint_t index,
+    requires interface != \null && addr != \null ==> \separated(interface, addr);
+    requires interface != \null ==> \initialized(interface->ipv6Context.dnsServerList + (0 .. IPV6_DNS_SERVER_LIST_SIZE - 1));
+    requires \initialized(&IPV6_UNSPECIFIED_ADDR);
++   requires unspecified_output_block: \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
++   requires unspecified_interface_block: \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
++   requires unspecified_output: \separated(addr, &IPV6_UNSPECIFIED_ADDR);
+    assigns *addr;
+ */
+ #endif
+diff --git a/proof/frama-c/codebase/targets.json b/proof/frama-c/codebase/targets.json
+index 2645f34b..653de642 100644
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -831,7 +831,11 @@
+       "../Common/os_port_none.c"
+     ],
+     "reviewed": true,
+-    "model": "Bytes"
++    "model": "Bytes",
++    "alias_vars": [
++      "IPV6_UNSPECIFIED_ADDR"
++    ],
++    "scope_note": "Explicit separation from IPV6_UNSPECIFIED_ADDR, including unbounded pointer ranges. The constant uses aliased memory in WP; no memory-model warning is waived."
+   },
+   {
+     "name": "ipv6GetDnsServer",
+@@ -847,7 +851,11 @@
+       "../Common/os_port_none.c"
+     ],
+     "reviewed": true,
+-    "model": "Bytes"
++    "model": "Bytes",
++    "alias_vars": [
++      "IPV6_UNSPECIFIED_ADDR"
++    ],
++    "scope_note": "Explicit separation from IPV6_UNSPECIFIED_ADDR, including unbounded pointer ranges. The constant uses aliased memory in WP; no memory-model warning is waived."
+   },
+   {
+     "name": "ipv6SetDnsServer",
