@@ -1,5 +1,16 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [newly compilable-file proof report](NEWLY_COMPILABLE_PROOFS.md) records the
+859-function attempt, 102 new full-contract proofs, annotation-only patch and replay
+commands. The [SDK search](SDK_DEPENDENCIES.md) adds 55 parsing-only profiles;
+[three reproduced runtime errors](NEW_RUNTIME_FINDINGS.md) remain documented with
+suggested fixes and native reproductions.
+
+The [dependency compilation environment](COMPILE_ENV.md) provides the new
+crypto/TLS include paths, POSIX filesystem selection, SNMP feature dependencies,
+and a replay command for compilation failures. These prerequisite checks do not
+change the historical proof counts below.
+
 Current runner defaults are the local string model and Eva before WP. The
 [completed unresolved-function replay](EVA_LOCAL_REPLAY.md) keeps full-contract WP
 proofs separate from combined Eva/WP results in generated entry contexts. Its

@@ -106,6 +106,13 @@ error_t snmpUsmMibInit(void)
  * @return Error code
  **/
 
+/*@
+   requires valid_storage: \valid(&snmpUsmMibBase);
+   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+   assigns snmpUsmMibBase.context;
+   ensures stored: snmpUsmMibBase.context == (SnmpAgentContext *)context;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpUsmMibLoad(void *context)
 {
    //Register SNMP agent context
@@ -121,6 +128,10 @@ error_t snmpUsmMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   assigns snmpUsmMibBase.context;
+   ensures cleared: snmpUsmMibBase.context == \null;
+*/
 void snmpUsmMibUnload(void *context)
 {
    //Unregister SNMP agent context
@@ -181,6 +192,13 @@ error_t snmpUsmMibSetUserSpinLock(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   requires writable_value: \valid(value);
+   requires initialized_counter: \initialized(&snmpUsmMibBase.usmUserSpinLock);
+   assigns value->integer;
+   ensures copied: value->integer == \old(snmpUsmMibBase.usmUserSpinLock);
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpUsmMibGetUserSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {

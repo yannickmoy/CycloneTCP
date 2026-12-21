@@ -73,6 +73,19 @@ error_t webSocketInit(void)
  * @return Error code
  **/
 
+/*@
+   behavior invalid:
+      assumes callback == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes callback != \null;
+      assigns webSockRandCallback;
+      ensures \result == NO_ERROR;
+      ensures webSockRandCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t webSocketRegisterRandCallback(WebSocketRandCallback callback)
 {
    //Check parameter
@@ -236,6 +249,20 @@ WebSocket *webSocketUpgradeSecureSocket(Socket *socket, TlsContext *tlsContext)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: webSocket == \null || \valid(webSocket);
+   behavior invalid:
+      assumes webSocket == \null || callback == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(webSocket == \null || callback == \null);
+      assigns webSocket->tlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures webSocket->tlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t webSocketRegisterTlsInitCallback(WebSocket *webSocket,
    WebSocketTlsInitCallback callback)
 {
@@ -425,6 +452,20 @@ error_t webSocketSetAuthInfo(WebSocket *webSocket, const char_t *username,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: webSocket == \null || \valid(webSocket);
+   behavior invalid:
+      assumes webSocket == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(webSocket == \null);
+      assigns webSocket->interface;
+      ensures \result == NO_ERROR;
+      ensures webSocket->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t webSocketBindToInterface(WebSocket *webSocket, NetInterface *interface)
 {
    //Make sure the WebSocket handle is valid

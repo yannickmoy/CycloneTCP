@@ -1200,6 +1200,15 @@ error_t webSocketVerifyServerKey(WebSocket *webSocket)
  *   valid. Otherwise, FALSE is returned
  **/
 
+/*@
+   assigns \nothing;
+   ensures status: \result == (statusCode == WS_STATUS_CODE_NORMAL_CLOSURE ||
+      statusCode == WS_STATUS_CODE_GOING_AWAY || statusCode == WS_STATUS_CODE_PROTOCOL_ERROR ||
+      statusCode == WS_STATUS_CODE_UNSUPPORTED_DATA || statusCode == WS_STATUS_CODE_INVALID_PAYLOAD_DATA ||
+      statusCode == WS_STATUS_CODE_POLICY_VIOLATION || statusCode == WS_STATUS_CODE_MESSAGE_TOO_BIG ||
+      statusCode == WS_STATUS_CODE_MANDATORY_EXT || statusCode == WS_STATUS_CODE_INTERNAL_ERROR ||
+      statusCode >= 3000);
+*/
 bool_t webSocketCheckStatusCode(uint16_t statusCode)
 {
    bool_t valid;

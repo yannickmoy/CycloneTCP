@@ -1,0 +1,1950 @@
+diff --git a/coap/coap_client.c b/coap/coap_client.c
+index 62161096..6f007cc3 100644
+--- a/coap/coap_client.c
++++ b/coap/coap_client.c
+@@ -132,6 +132,22 @@ error_t coapClientInit(CoapClientContext *context)
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->transportProtocol;
++      ensures \result == NO_ERROR;
++      ensures context->transportProtocol == transportProtocol;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t coapClientSetTransportProtocol(CoapClientContext *context,
+    CoapTransportProtocol transportProtocol)
+ {
+@@ -162,6 +178,22 @@ error_t coapClientSetTransportProtocol(CoapClientContext *context,
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || callback == \null);
++      assigns context->dtlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures context->dtlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t coapClientRegisterDtlsInitCallback(CoapClientContext *context,
+    CoapClientDtlsInitCallback callback)
+ {
+@@ -192,6 +224,22 @@ error_t coapClientRegisterDtlsInitCallback(CoapClientContext *context,
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->timeout;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t coapClientSetTimeout(CoapClientContext *context, systime_t timeout)
+ {
+    //Make sure the CoAP client context is valid
+@@ -219,6 +267,22 @@ error_t coapClientSetTimeout(CoapClientContext *context, systime_t timeout)
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || length > COAP_MAX_TOKEN_LEN;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || length > COAP_MAX_TOKEN_LEN);
++      assigns context->tokenLen;
++      ensures \result == NO_ERROR;
++      ensures context->tokenLen == length;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t coapClientSetTokenLength(CoapClientContext *context, size_t length)
+ {
+    //Make sure the CoAP client context is valid
+@@ -252,6 +316,22 @@ error_t coapClientSetTokenLength(CoapClientContext *context, size_t length)
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t coapClientBindToInterface(CoapClientContext *context,
+    NetInterface *interface)
+ {
+diff --git a/coap/coap_server.c b/coap/coap_server.c
+index ae5f153c..75baf02c 100644
+--- a/coap/coap_server.c
++++ b/coap/coap_server.c
+@@ -49,6 +49,12 @@
+  * @param[out] settings Structure that contains CoAP server settings
+  **/
+ 
++/*@
++   requires writable_settings: \valid(settings);
++   assigns *settings;
++   ensures default_port: settings->port == COAP_PORT;
++   ensures unbound: settings->interface == \null;
++*/
+ void coapServerGetDefaultSettings(CoapServerSettings *settings)
+ {
+    //Default task parameters
+diff --git a/drivers/pcap/pcap_driver.c b/drivers/pcap/pcap_driver.c
+index 62e65464..5cb8b879 100644
+--- a/drivers/pcap/pcap_driver.c
++++ b/drivers/pcap/pcap_driver.c
+@@ -461,6 +461,10 @@ error_t pcapDriverSendPacket(NetInterface *interface,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t pcapDriverUpdateMacAddrFilter(NetInterface *interface)
+ {
+    //Not implemented
+diff --git a/ftp/ftp_client.c b/ftp/ftp_client.c
+index 9d783dee..85e02a61 100644
+--- a/ftp/ftp_client.c
++++ b/ftp/ftp_client.c
+@@ -104,6 +104,20 @@ error_t ftpClientInit(FtpClientContext *context)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || callback == \null);
++      assigns context->tlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
+    FtpClientTlsInitCallback callback)
+ {
+@@ -130,6 +144,20 @@ error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->timeout;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout)
+ {
+    //Make sure the FTP client context is valid
+@@ -153,6 +181,20 @@ error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ftpClientBindToInterface(FtpClientContext *context,
+    NetInterface *interface)
+ {
+@@ -1678,6 +1720,12 @@ error_t ftpClientDeleteFile(FtpClientContext *context, const char_t *path)
+  * @return FTP reply code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid_read(context);
++   requires initialized_value: context != \null ==> \initialized(&context->replyCode);
++   assigns \nothing;
++   ensures value: \result == (context == \null ? 0 : context->replyCode);
++*/
+ uint_t ftpClientGetReplyCode(FtpClientContext *context)
+ {
+    uint_t replyCode;
+diff --git a/ftp/ftp_server.c b/ftp/ftp_server.c
+index 7d4ce054..9845758c 100644
+--- a/ftp/ftp_server.c
++++ b/ftp/ftp_server.c
+@@ -58,6 +58,12 @@
+  * @param[out] settings Structure that contains FTP server settings
+  **/
+ 
++/*@
++   requires writable_settings: \valid(settings);
++   assigns *settings;
++   ensures default_port: settings->port == FTP_PORT;
++   ensures unbound: settings->interface == \null;
++*/
+ void ftpServerGetDefaultSettings(FtpServerSettings *settings)
+ {
+    //Default task parameters
+diff --git a/http/http_client.c b/http/http_client.c
+index eba1f777..7806eb86 100644
+--- a/http/http_client.c
++++ b/http/http_client.c
+@@ -122,6 +122,21 @@ error_t httpClientInit(HttpClientContext *context)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->tlsInitCallback, context->tlsInitParam;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++      ensures context->tlsInitParam == param;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientRegisterTlsInitCallback(HttpClientContext *context,
+    HttpClientTlsInitCallback callback, void *param)
+ {
+@@ -179,6 +194,26 @@ error_t httpClientRegisterRandCallback(HttpClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid_context:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior invalid_version:
++      assumes context != \null;
++      assumes version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_VERSION;
++   behavior success:
++      assumes context != \null;
++      assumes version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1;
++      assigns context->version;
++      ensures \result == NO_ERROR;
++      ensures context->version == version;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
+ {
+    //Make sure the HTTP client context is valid
+@@ -208,6 +243,20 @@ error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->timeout;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout)
+ {
+    //Make sure the HTTP client context is valid
+@@ -319,6 +368,20 @@ error_t httpClientSetAuthInfo(HttpClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientBindToInterface(HttpClientContext *context,
+    NetInterface *interface)
+ {
+@@ -1694,6 +1757,12 @@ error_t httpClientReadHeader(HttpClientContext *context)
+  * @return HTTP status code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid_read(context);
++   requires initialized_value: context != \null ==> \initialized(&context->statusCode);
++   assigns \nothing;
++   ensures value: \result == (context == \null ? 0 : context->statusCode);
++*/
+ uint_t httpClientGetStatus(HttpClientContext *context)
+ {
+    uint_t status;
+diff --git a/http/http_server_misc.c b/http/http_server_misc.c
+index b14959c3..7e67ff3c 100644
+--- a/http/http_server_misc.c
++++ b/http/http_server_misc.c
+@@ -1274,6 +1274,16 @@ error_t httpDecodePercentEncodedString(const char_t *input,
+  * @param[out] output NULL-terminated string resulting from the conversion
+  **/
+ 
++/*@
++   requires bounded_length: inputLen <= (SIZE_MAX - 1) / 2;
++   requires readable_input: \valid_read(input + (0 .. inputLen - 1));
++   requires initialized_input: \initialized(input + (0 .. inputLen - 1));
++   requires writable_output: \valid(output + (0 .. 2 * inputLen));
++   requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
++   assigns output[0 .. 2 * inputLen];
++   ensures terminated: output[2 * inputLen] == 0;
++   ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
++*/
+ void httpConvertArrayToHexString(const uint8_t *input,
+    size_t inputLen, char_t *output)
+ {
+@@ -1287,8 +1297,24 @@ void httpConvertArrayToHexString(const uint8_t *input,
+    };
+ 
+    //Process byte array
++   /*@
++      loop invariant initialized_digits: \initialized(hexDigit + (0 .. 15));
++      loop invariant bounds: 0 <= i <= inputLen;
++      loop invariant initialized_prefix: \initialized(output + (0 .. 2 * i - 1));
++      loop invariant input_preserved: \initialized(input + (0 .. inputLen - 1));
++      loop assigns i, output[0 .. 2 * inputLen - 1];
++      loop variant inputLen - i;
++   */
+    for(i = 0; i < inputLen; i++)
+    {
++      //@ assert initialized_byte: \initialized(&input[i]);
++      //@ assert byte_range: 0 <= input[i] <= 255;
++      //@ assert shift_range: 0 <= ((int)input[i] >> 4) <= 15;
++      //@ assert shift_cast: (int)(((int)input[i]) >> 4) == (((int)input[i]) >> 4);
++      //@ assert upper_cast: (int)(((int)(((int)input[i]) >> 4)) & 0x0F) == (((int)(((int)input[i]) >> 4)) & 0x0F);
++      //@ assert lower_cast: (int)(((int)input[i]) & 0x0F) == (((int)input[i]) & 0x0F);
++      //@ assert upper_index: 0 <= (int)(((int)(((int)input[i]) >> 4)) & 0x0F) <= 15;
++      //@ assert lower_index: 0 <= (int)(((int)input[i]) & 0x0F) <= 15;
+       //Convert upper nibble
+       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
+       //Then convert lower nibble
+diff --git a/http/ssi.c b/http/ssi.c
+index 72bc2a70..2d600f40 100644
+--- a/http/ssi.c
++++ b/http/ssi.c
+@@ -927,6 +927,17 @@ error_t ssiProcessExecCommand(HttpConnection *connection, const char_t *tag,
+  * @retval ERROR_NO_MATCH if the tag does not appear in the string
+  **/
+ 
++/*@
++   requires bounded_length: sLen < SIZE_MAX;
++   requires readable_input: \valid_read(s + (0 .. sLen - 1));
++   requires initialized_input: \initialized(s + (0 .. sLen - 1));
++   requires readable_tag: \valid_read(tag + (0 .. tagLen - 1));
++   requires initialized_tag: \initialized(tag + (0 .. tagLen - 1));
++   requires writable_position: \valid(pos);
++   assigns *pos;
++   ensures result: \result == NO_ERROR || \result == ERROR_PARTIAL_MATCH || \result == ERROR_NO_MATCH;
++   ensures position: \result != ERROR_NO_MATCH ==> *pos <= sLen;
++*/
+ error_t ssiSearchTag(const char_t *s, size_t sLen, const char_t *tag,
+    size_t tagLen, size_t *pos)
+ {
+@@ -934,9 +945,22 @@ error_t ssiSearchTag(const char_t *s, size_t sLen, const char_t *tag,
+    size_t j;
+ 
+    //Parse the input string
++   /*@
++      loop invariant bounds: 0 <= i <= sLen + 1;
++      loop invariant initialized_input: \initialized(s + (0 .. sLen - 1));
++      loop invariant initialized_tag: \initialized(tag + (0 .. tagLen - 1));
++      loop assigns i, j, *pos;
++      loop variant sLen + 1 - i;
++   */
+    for(i = 0; i <= sLen; i++)
+    {
+       //Compare current substring with the given tag
++      /*@
++         loop invariant tag_bounds: 0 <= j <= tagLen;
++         loop invariant input_bounds: i + j <= sLen;
++         loop assigns j;
++         loop variant tagLen - j;
++      */
+       for(j = 0; (i + j) < sLen && j < tagLen; j++)
+       {
+          if(s[i + j] != tag[j])
+diff --git a/mibs/if_mib_impl.c b/mibs/if_mib_impl.c
+index 59f7ed28..002446d6 100644
+--- a/mibs/if_mib_impl.c
++++ b/mibs/if_mib_impl.c
+@@ -101,6 +101,10 @@ error_t ifMibGetIfNumber(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ifMibSetIfEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+@@ -447,6 +451,10 @@ error_t ifMibGetNextIfEntry(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ifMibSetIfXEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+@@ -733,6 +741,10 @@ error_t ifMibGetNextIfXEntry(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ifMibSetIfStackEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+@@ -928,6 +940,10 @@ error_t ifMibGetNextIfStackEntry(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ifMibSetIfRcvAddressEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+diff --git a/mibs/ip_mib_impl.c b/mibs/ip_mib_impl.c
+index 29dc28e5..80df1830 100644
+--- a/mibs/ip_mib_impl.c
++++ b/mibs/ip_mib_impl.c
+@@ -116,6 +116,10 @@ error_t ipMibInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ipMibSetIpv4InterfaceEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+@@ -273,6 +277,10 @@ error_t ipMibGetNextIpv4InterfaceEntry(const MibObject *object, const uint8_t *o
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ipMibSetIpv6InterfaceEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+@@ -1843,6 +1851,13 @@ error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_value: \valid(value);
++   requires initialized_counter: \initialized(&ipMibBase.ipAddressSpinLock);
++   assigns value->integer;
++   ensures copied: value->integer == \old(ipMibBase.ipAddressSpinLock);
++   ensures success: \result == NO_ERROR;
++*/
+ error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+@@ -1866,6 +1881,10 @@ error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ipMibSetIpAddressEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+@@ -2450,6 +2469,10 @@ error_t ipMibGetNextIpAddressEntry(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ipMibSetIpNetToPhysicalEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+@@ -3595,6 +3618,10 @@ error_t ipMibGetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t ipMibSetIpv6RouterAdvertEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+diff --git a/mibs/lldp_mib_impl.c b/mibs/lldp_mib_impl.c
+index d0f407e6..125acab5 100644
+--- a/mibs/lldp_mib_impl.c
++++ b/mibs/lldp_mib_impl.c
+@@ -92,6 +92,11 @@ void lldpMibUnlock(void)
+  * @return Error code
+  **/
+ 
++/*@
++   assigns lldpMibBase.lldpAgentContext;
++   ensures stored: lldpMibBase.lldpAgentContext == context;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t lldpMibSetLldpAgentContext(LldpAgentContext *context)
+ {
+    //Attach LLDP agent context
+diff --git a/mibs/mib2_impl_if.c b/mibs/mib2_impl_if.c
+index 1e308351..92794f25 100644
+--- a/mibs/mib2_impl_if.c
++++ b/mibs/mib2_impl_if.c
+@@ -84,6 +84,10 @@ error_t mib2GetIfNumber(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t mib2SetIfEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+diff --git a/mibs/mib2_impl_ip.c b/mibs/mib2_impl_ip.c
+index 54501a25..9dd0bd31 100644
+--- a/mibs/mib2_impl_ip.c
++++ b/mibs/mib2_impl_ip.c
+@@ -728,6 +728,10 @@ error_t mib2GetNextIpAddrEntry(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t mib2SetIpNetToMediaEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+diff --git a/mibs/mib2_impl_tcp.c b/mibs/mib2_impl_tcp.c
+index 40996d2c..cc20a3b9 100644
+--- a/mibs/mib2_impl_tcp.c
++++ b/mibs/mib2_impl_tcp.c
+@@ -111,6 +111,10 @@ error_t mib2GetTcpCurrEstab(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t mib2SetTcpConnEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+diff --git a/mibs/mib_common.c b/mibs/mib_common.c
+index 8e3fb286..0b094eea 100644
+--- a/mibs/mib_common.c
++++ b/mibs/mib_common.c
+@@ -1017,6 +1017,13 @@ error_t mibDecodeIpAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
+  * @return Comparison result
+  **/
+ 
++/*@
++   requires first_address: \valid_read(macAddr1);
++   requires second_address: \valid_read(macAddr2);
++   requires first_bytes: \initialized((const unsigned char *)macAddr1 + (0 .. sizeof(MacAddr) - 1));
++   requires second_bytes: \initialized((const unsigned char *)macAddr2 + (0 .. sizeof(MacAddr) - 1));
++   assigns \nothing;
++*/
+ int_t mibCompMacAddr(const MacAddr *macAddr1, const MacAddr *macAddr2)
+ {
+    //Return comparison result
+diff --git a/mibs/snmp_community_mib_impl.c b/mibs/snmp_community_mib_impl.c
+index 9cb8efcf..11cd81e7 100644
+--- a/mibs/snmp_community_mib_impl.c
++++ b/mibs/snmp_community_mib_impl.c
+@@ -76,6 +76,13 @@ error_t snmpCommunityMibInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_storage: \valid(&snmpCommunityMibBase);
++   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
++   assigns snmpCommunityMibBase.context;
++   ensures stored: snmpCommunityMibBase.context == (SnmpAgentContext *)context;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpCommunityMibLoad(void *context)
+ {
+    //Register SNMP agent context
+@@ -91,6 +98,10 @@ error_t snmpCommunityMibLoad(void *context)
+  * @param[in] context Pointer to the SNMP agent context
+  **/
+ 
++/*@
++   assigns snmpCommunityMibBase.context;
++   ensures cleared: snmpCommunityMibBase.context == \null;
++*/
+ void snmpCommunityMibUnload(void *context)
+ {
+    //Unregister SNMP agent context
+diff --git a/mibs/snmp_framework_mib_impl.c b/mibs/snmp_framework_mib_impl.c
+index a2cb0991..6c75393c 100644
+--- a/mibs/snmp_framework_mib_impl.c
++++ b/mibs/snmp_framework_mib_impl.c
+@@ -69,6 +69,13 @@ error_t snmpFrameworkMibInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_storage: \valid(&snmpFrameworkMibBase);
++   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
++   assigns snmpFrameworkMibBase.context;
++   ensures stored: snmpFrameworkMibBase.context == (SnmpAgentContext *)context;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpFrameworkMibLoad(void *context)
+ {
+    //Register SNMP agent context
+@@ -84,6 +91,10 @@ error_t snmpFrameworkMibLoad(void *context)
+  * @param[in] context Pointer to the SNMP agent context
+  **/
+ 
++/*@
++   assigns snmpFrameworkMibBase.context;
++   ensures cleared: snmpFrameworkMibBase.context == \null;
++*/
+ void snmpFrameworkMibUnload(void *context)
+ {
+    //Unregister SNMP agent context
+@@ -158,6 +169,15 @@ error_t snmpFrameworkMibGetSnmpEngineID(const MibObject *object,
+  * @return Error code
+  **/
+ 
++/*@
++   requires initialized_context: \initialized(&snmpFrameworkMibBase.context);
++   requires readable_context: snmpFrameworkMibBase.context != \null ==> \valid_read(snmpFrameworkMibBase.context);
++   requires initialized_value: snmpFrameworkMibBase.context != \null ==> \initialized(&snmpFrameworkMibBase.context->engineBoots);
++   requires writable_value: snmpFrameworkMibBase.context != \null ==> \valid(value);
++   assigns value->integer;
++   ensures result: \result == (\old(snmpFrameworkMibBase.context) == \null ? ERROR_OBJECT_NOT_FOUND : NO_ERROR);
++   ensures copied: \result == NO_ERROR ==> value->integer == \old(snmpFrameworkMibBase.context->engineBoots);
++*/
+ error_t snmpFrameworkMibGetSnmpEngineBoots(const MibObject *object,
+    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+@@ -189,6 +209,15 @@ error_t snmpFrameworkMibGetSnmpEngineBoots(const MibObject *object,
+  * @return Error code
+  **/
+ 
++/*@
++   requires initialized_context: \initialized(&snmpFrameworkMibBase.context);
++   requires readable_context: snmpFrameworkMibBase.context != \null ==> \valid_read(snmpFrameworkMibBase.context);
++   requires initialized_value: snmpFrameworkMibBase.context != \null ==> \initialized(&snmpFrameworkMibBase.context->engineTime);
++   requires writable_value: snmpFrameworkMibBase.context != \null ==> \valid(value);
++   assigns value->integer;
++   ensures result: \result == (\old(snmpFrameworkMibBase.context) == \null ? ERROR_OBJECT_NOT_FOUND : NO_ERROR);
++   ensures copied: \result == NO_ERROR ==> value->integer == \old(snmpFrameworkMibBase.context->engineTime);
++*/
+ error_t snmpFrameworkMibGetSnmpEngineTime(const MibObject *object,
+    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+@@ -220,6 +249,12 @@ error_t snmpFrameworkMibGetSnmpEngineTime(const MibObject *object,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_value: \valid(value);
++   assigns value->integer;
++   ensures size: value->integer == SNMP_MAX_MSG_SIZE;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpFrameworkMibGetSnmpEngineMaxMessageSize(const MibObject *object,
+    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+diff --git a/mibs/snmp_mib_impl.c b/mibs/snmp_mib_impl.c
+index f93eb3ba..ab1de772 100644
+--- a/mibs/snmp_mib_impl.c
++++ b/mibs/snmp_mib_impl.c
+@@ -128,6 +128,13 @@ error_t snmpMibInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_storage: \valid(&snmpMibBase);
++   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
++   assigns snmpMibBase.context;
++   ensures stored: snmpMibBase.context == (SnmpAgentContext *)context;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpMibLoad(void *context)
+ {
+    //Register SNMP agent context
+@@ -143,6 +150,10 @@ error_t snmpMibLoad(void *context)
+  * @param[in] context Pointer to the SNMP agent context
+  **/
+ 
++/*@
++   assigns snmpMibBase.context;
++   ensures cleared: snmpMibBase.context == \null;
++*/
+ void snmpMibUnload(void *context)
+ {
+    //Unregister SNMP agent context
+@@ -382,6 +393,12 @@ error_t snmpMibGetNextSysOREntry(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_length: \valid(valueLen);
++   assigns *valueLen;
++   ensures empty: *valueLen == 0;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpv2MibGetSnmpTrapOID(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+@@ -465,6 +482,13 @@ error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_value: \valid(value);
++   requires initialized_counter: \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
++   assigns value->integer;
++   ensures copied: value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpMibGetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+diff --git a/mibs/snmp_mpd_mib_impl.c b/mibs/snmp_mpd_mib_impl.c
+index c460c93a..5b636d4a 100644
+--- a/mibs/snmp_mpd_mib_impl.c
++++ b/mibs/snmp_mpd_mib_impl.c
+@@ -69,6 +69,10 @@ error_t snmpMpdMibInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpMpdMibLoad(void *context)
+ {
+    //Successful processing
+diff --git a/mibs/snmp_usm_mib_impl.c b/mibs/snmp_usm_mib_impl.c
+index c60e2b39..b55d7429 100644
+--- a/mibs/snmp_usm_mib_impl.c
++++ b/mibs/snmp_usm_mib_impl.c
+@@ -106,6 +106,13 @@ error_t snmpUsmMibInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_storage: \valid(&snmpUsmMibBase);
++   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
++   assigns snmpUsmMibBase.context;
++   ensures stored: snmpUsmMibBase.context == (SnmpAgentContext *)context;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpUsmMibLoad(void *context)
+ {
+    //Register SNMP agent context
+@@ -121,6 +128,10 @@ error_t snmpUsmMibLoad(void *context)
+  * @param[in] context Pointer to the SNMP agent context
+  **/
+ 
++/*@
++   assigns snmpUsmMibBase.context;
++   ensures cleared: snmpUsmMibBase.context == \null;
++*/
+ void snmpUsmMibUnload(void *context)
+ {
+    //Unregister SNMP agent context
+@@ -181,6 +192,13 @@ error_t snmpUsmMibSetUserSpinLock(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_value: \valid(value);
++   requires initialized_counter: \initialized(&snmpUsmMibBase.usmUserSpinLock);
++   assigns value->integer;
++   ensures copied: value->integer == \old(snmpUsmMibBase.usmUserSpinLock);
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpUsmMibGetUserSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+diff --git a/mibs/snmp_vacm_mib_impl.c b/mibs/snmp_vacm_mib_impl.c
+index 7d8dcb00..b940edaa 100644
+--- a/mibs/snmp_vacm_mib_impl.c
++++ b/mibs/snmp_vacm_mib_impl.c
+@@ -82,6 +82,13 @@ error_t snmpVacmMibInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_storage: \valid(&snmpVacmMibBase);
++   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
++   assigns snmpVacmMibBase.context;
++   ensures stored: snmpVacmMibBase.context == (SnmpAgentContext *)context;
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpVacmMibLoad(void *context)
+ {
+    //Register SNMP agent context
+@@ -97,6 +104,10 @@ error_t snmpVacmMibLoad(void *context)
+  * @param[in] context Pointer to the SNMP agent context
+  **/
+ 
++/*@
++   assigns snmpVacmMibBase.context;
++   ensures cleared: snmpVacmMibBase.context == \null;
++*/
+ void snmpVacmMibUnload(void *context)
+ {
+    //Unregister SNMP agent context
+@@ -1619,6 +1630,13 @@ error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_value: \valid(value);
++   requires initialized_counter: \initialized(&snmpVacmMibBase.vacmViewSpinLock);
++   assigns value->integer;
++   ensures copied: value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
++   ensures success: \result == NO_ERROR;
++*/
+ error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
+    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
+ {
+diff --git a/mibs/tcp_mib_impl.c b/mibs/tcp_mib_impl.c
+index 81712538..4649ff5b 100644
+--- a/mibs/tcp_mib_impl.c
++++ b/mibs/tcp_mib_impl.c
+@@ -132,6 +132,10 @@ error_t tcpMibGetTcpCurrEstab(const MibObject *object, const uint8_t *oid,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
++*/
+ error_t tcpMibSetTcpConnectionEntry(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+ {
+diff --git a/modbus/modbus_client.c b/modbus/modbus_client.c
+index b66bc25f..dae6d282 100644
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -102,6 +102,20 @@ error_t modbusClientInit(ModbusClientContext *context)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->tlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
+    ModbusClientTlsInitCallback callback)
+ {
+@@ -128,6 +142,20 @@ error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->timeout;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout)
+ {
+    //Make sure the Modbus/TCP client context is valid
+@@ -151,6 +179,20 @@ error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->unitId;
++      ensures \result == NO_ERROR;
++      ensures context->unitId == unitId;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId)
+ {
+    //Make sure the Modbus/TCP client context is valid
+@@ -174,6 +216,20 @@ error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientBindToInterface(ModbusClientContext *context,
+    NetInterface *interface)
+ {
+@@ -993,6 +1049,14 @@ error_t modbusClientReadWriteMultipleRegs(ModbusClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires readable_context: context != \null && exceptionCode != \null ==> \valid_read(context);
++   requires initialized_value: context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
++   requires writable_value: context != \null && exceptionCode != \null ==> \valid(exceptionCode);
++   assigns *exceptionCode;
++   ensures result: \result == (context == \null || exceptionCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
++   ensures copied: \result == NO_ERROR ==> *exceptionCode == \old(context->exceptionCode);
++*/
+ error_t modbusClientGetExceptionCode(ModbusClientContext *context,
+    ModbusExceptionCode *exceptionCode)
+ {
+diff --git a/modbus/modbus_server.c b/modbus/modbus_server.c
+index 5cdf930e..e5c8a154 100644
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -46,6 +46,12 @@
+  * @param[out] settings Structure that contains Modbus/TCP server settings
+  **/
+ 
++/*@
++   requires writable_settings: \valid(settings);
++   assigns *settings;
++   ensures default_port: settings->port == MODBUS_TCP_PORT;
++   ensures unbound: settings->interface == \null;
++*/
+ void modbusServerGetDefaultSettings(ModbusServerSettings *settings)
+ {
+    //Default task parameters
+diff --git a/modbus/modbus_server_misc.c b/modbus/modbus_server_misc.c
+index 6cc897f3..f6829851 100644
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -480,6 +480,15 @@ error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,
+  * @return Pointer to the request PDU
+  **/
+ 
++/*@
++   requires readable_connection: \valid_read(connection);
++   requires initialized_length: \initialized(&connection->requestAduLen);
++   requires writable_length: \valid(length);
++   requires separate_length: \separated(length, connection);
++   assigns *length;
++   ensures pointer: \result == connection->requestAdu + sizeof(ModbusHeader);
++   ensures length_value: *length == (connection->requestAduLen >= sizeof(ModbusHeader) ? connection->requestAduLen - sizeof(ModbusHeader) : 0);
++*/
+ void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
+    size_t *length)
+ {
+@@ -509,6 +518,11 @@ void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
+  * @return Pointer to the response PDU
+  **/
+ 
++/*@
++   requires readable_connection: \valid_read(connection);
++   assigns \nothing;
++   ensures pointer: \result == connection->responseAdu + sizeof(ModbusHeader);
++*/
+ void *modbusServerGetResponsePdu(ModbusClientConnection *connection)
+ {
+    //Point to the response PDU
+@@ -787,6 +801,15 @@ error_t modbusServerWriteReg(ModbusClientConnection *connection,
+  * @return Exception code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures translation: \result ==
++      (status == ERROR_INVALID_FUNCTION_CODE ? MODBUS_EXCEPTION_ILLEGAL_FUNCTION :
++       status == ERROR_INVALID_ADDRESS ? MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS :
++       status == ERROR_INVALID_VALUE ? MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE :
++       status == ERROR_DEVICE_BUSY ? MODBUS_EXCEPTION_SLAVE_DEVICE_BUSY :
++       MODBUS_EXCEPTION_SLAVE_DEVICE_FAILURE);
++*/
+ ModbusExceptionCode modbusServerTranslateExceptionCode(error_t status)
+ {
+    ModbusExceptionCode exceptionCode;
+diff --git a/mqtt/mqtt_client.c b/mqtt/mqtt_client.c
+index 7d21b58a..e2a75ba3 100644
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -106,6 +106,11 @@ error_t mqttClientInit(MqttClientContext *context)
+  * @param[in] callbacks Pointer to a structure that contains callback functions
+  **/
+ 
++/*@
++   requires writable_callbacks: \valid(callbacks);
++   assigns *callbacks;
++   ensures zeroed_bytes: \forall integer k; 0 <= k < sizeof(MqttClientCallbacks) ==> ((char *)callbacks)[k] == 0;
++*/
+ void mqttClientInitCallbacks(MqttClientCallbacks *callbacks)
+ {
+    //Initialize callback structure
+@@ -120,6 +125,15 @@ void mqttClientInitCallbacks(MqttClientCallbacks *callbacks)
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_context: context == \null || \valid(context);
++   requires readable_callbacks: context != \null ==> \valid_read(callbacks);
++   requires initialized_callbacks: context != \null ==> \initialized(callbacks);
++   requires separate_callbacks: context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks, callbacks));
++   assigns context->callbacks;
++   ensures result: \result == (context == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
++   ensures stored: context != \null ==> context->callbacks == *callbacks;
++*/
+ error_t mqttClientRegisterCallbacks(MqttClientContext *context,
+    const MqttClientCallbacks *callbacks)
+ {
+@@ -144,6 +158,20 @@ error_t mqttClientRegisterCallbacks(MqttClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->settings.version;
++      ensures \result == NO_ERROR;
++      ensures context->settings.version == version;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetVersion(MqttClientContext *context, MqttVersion version)
+ {
+    //Make sure the MQTT client context is valid
+@@ -168,6 +196,20 @@ error_t mqttClientSetVersion(MqttClientContext *context, MqttVersion version)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->settings.transportProtocol;
++      ensures \result == NO_ERROR;
++      ensures context->settings.transportProtocol == transportProtocol;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetTransportProtocol(MqttClientContext *context,
+    MqttTransportProtocol transportProtocol)
+ {
+@@ -194,6 +236,20 @@ error_t mqttClientSetTransportProtocol(MqttClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || callback == \null);
++      assigns context->callbacks.tlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures context->callbacks.tlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientRegisterTlsInitCallback(MqttClientContext *context,
+    MqttClientTlsInitCallback callback)
+ {
+@@ -221,6 +277,20 @@ error_t mqttClientRegisterTlsInitCallback(MqttClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->callbacks.publishCallback;
++      ensures \result == NO_ERROR;
++      ensures context->callbacks.publishCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
+    MqttClientPublishCallback callback)
+ {
+@@ -245,6 +315,20 @@ error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->settings.timeout;
++      ensures \result == NO_ERROR;
++      ensures context->settings.timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetTimeout(MqttClientContext *context, systime_t timeout)
+ {
+    //Make sure the MQTT client context is valid
+@@ -270,6 +354,20 @@ error_t mqttClientSetTimeout(MqttClientContext *context, systime_t timeout)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->settings.keepAlive;
++      ensures \result == NO_ERROR;
++      ensures context->settings.keepAlive == keepAlive;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetKeepAlive(MqttClientContext *context, uint16_t keepAlive)
+ {
+    //Make sure the MQTT client context is valid
+@@ -489,6 +587,20 @@ error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientBindToInterface(MqttClientContext *context,
+    NetInterface *interface)
+ {
+diff --git a/mqtt_sn/mqtt_sn_client.c b/mqtt_sn/mqtt_sn_client.c
+index 86de7278..aa39b828 100644
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -102,6 +102,20 @@ error_t mqttSnClientInit(MqttSnClientContext *context)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->transportProtocol;
++      ensures \result == NO_ERROR;
++      ensures context->transportProtocol == transportProtocol;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
+    MqttSnTransportProtocol transportProtocol)
+ {
+@@ -128,6 +142,20 @@ error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || callback == \null);
++      assigns context->dtlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures context->dtlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
+    MqttSnClientDtlsInitCallback callback)
+ {
+@@ -155,6 +183,20 @@ error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->publishCallback;
++      ensures \result == NO_ERROR;
++      ensures context->publishCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
+    MqttSnClientPublishCallback callback)
+ {
+@@ -180,6 +222,21 @@ error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || (predefinedTopics == \null && size != 0);
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || (predefinedTopics == \null && size != 0));
++      assigns context->predefinedTopicTable, context->predefinedTopicTableSize;
++      ensures \result == NO_ERROR;
++      ensures context->predefinedTopicTable == predefinedTopics;
++      ensures context->predefinedTopicTableSize == size;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
+    MqttSnPredefinedTopic *predefinedTopics, uint_t size)
+ {
+@@ -211,6 +268,20 @@ error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->timeout;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetTimeout(MqttSnClientContext *context, systime_t timeout)
+ {
+    //Make sure the MQTT-SN client context is valid
+@@ -234,6 +305,20 @@ error_t mqttSnClientSetTimeout(MqttSnClientContext *context, systime_t timeout)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->keepAlive;
++      ensures \result == NO_ERROR;
++      ensures context->keepAlive == keepAlive;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetKeepAlive(MqttSnClientContext *context, systime_t keepAlive)
+ {
+    //Make sure the MQTT-SN client context is valid
+@@ -349,6 +434,20 @@ error_t mqttSnClientSetWillMessage(MqttSnClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientBindToInterface(MqttSnClientContext *context,
+    NetInterface *interface)
+ {
+@@ -1393,6 +1492,14 @@ error_t mqttSnClientUpdateWillMessage(MqttSnClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires readable_context: context != \null && returnCode != \null ==> \valid_read(context);
++   requires initialized_value: context != \null && returnCode != \null ==> \initialized(&context->returnCode);
++   requires writable_value: context != \null && returnCode != \null ==> \valid(returnCode);
++   assigns *returnCode;
++   ensures result: \result == (context == \null || returnCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
++   ensures copied: \result == NO_ERROR ==> *returnCode == \old(context->returnCode);
++*/
+ error_t mqttSnClientGetReturnCode(MqttSnClientContext *context,
+    MqttSnReturnCode *returnCode)
+ {
+diff --git a/nts/nts_client.c b/nts/nts_client.c
+index acb701cf..d6da1d80 100644
+--- a/nts/nts_client.c
++++ b/nts/nts_client.c
+@@ -94,6 +94,20 @@ error_t ntsClientInit(NtsClientContext *context)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->timeout;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout)
+ {
+    //Make sure the NTS client context is valid
+@@ -117,6 +131,20 @@ error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->tlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
+    NtsClientTlsInitCallback callback)
+ {
+@@ -141,6 +169,20 @@ error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->randCallback;
++      ensures \result == NO_ERROR;
++      ensures context->randCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientRegisterRandCallback(NtsClientContext *context,
+    NtsClientRandCallback callback)
+ {
+@@ -165,6 +207,20 @@ error_t ntsClientRegisterRandCallback(NtsClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientBindToInterface(NtsClientContext *context,
+    NetInterface *interface)
+ {
+@@ -442,6 +498,12 @@ error_t ntsClientGetTimestamp(NtsClientContext *context,
+  * @return Kiss code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid_read(context);
++   requires initialized_value: context != \null ==> \initialized(&context->kissCode);
++   assigns \nothing;
++   ensures value: \result == (context == \null ? 0 : context->kissCode);
++*/
+ uint32_t ntsClientGetKissCode(NtsClientContext *context)
+ {
+    uint32_t kissCode;
+diff --git a/nts/nts_client_misc.c b/nts/nts_client_misc.c
+index 9f7f7ef1..8aea34cf 100644
+--- a/nts/nts_client_misc.c
++++ b/nts/nts_client_misc.c
+@@ -601,6 +601,10 @@ error_t ntsClientParseNtsNextProtoNegoRecord(NtsClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures result: \result == ERROR_UNEXPECTED_RESPONSE;
++*/
+ error_t ntsClientParseErrorRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length)
+ {
+@@ -619,6 +623,10 @@ error_t ntsClientParseErrorRecord(NtsClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures result: \result == NO_ERROR;
++*/
+ error_t ntsClientParseWarningRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length)
+ {
+@@ -683,6 +691,16 @@ error_t ntsClientParseAeadAlgoNegoRecord(NtsClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_context: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE ==> \valid(context);
++   requires initialized_length: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE ==> \initialized(&context->cookieLen);
++   requires readable_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \valid_read(body + (0 .. length - 1));
++   requires initialized_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \initialized(body + (0 .. length - 1));
++   requires separate_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \separated(context->cookie + (0 .. length - 1), body + (0 .. length - 1));
++   assigns context->cookie[0 .. NTS_CLIENT_MAX_COOKIE_SIZE - 1], context->cookieLen;
++   ensures result: \result == (length == 0 ? ERROR_INVALID_SYNTAX : length > NTS_CLIENT_MAX_COOKIE_SIZE ? ERROR_BUFFER_OVERFLOW : NO_ERROR);
++   ensures stored_length: \result == NO_ERROR ==> context->cookieLen == (\old(context->cookieLen) == 0 ? length : \old(context->cookieLen));
++*/
+ error_t ntsClientParseNewCookieForNtpv4Record(NtsClientContext *context,
+    const uint8_t *body, size_t length)
+ {
+@@ -722,6 +740,15 @@ error_t ntsClientParseNewCookieForNtpv4Record(NtsClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_context: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \valid(context);
++   requires readable_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \valid_read(body + (0 .. length - 1));
++   requires initialized_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \initialized(body + (0 .. length - 1));
++   requires separate_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \separated(context->ntpServerName + (0 .. length - 1), body + (0 .. length - 1));
++   assigns context->ntpServerName[0 .. NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN];
++   ensures result: \result == (length == 0 ? ERROR_INVALID_SYNTAX : length > NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ? ERROR_BUFFER_OVERFLOW : NO_ERROR);
++   ensures terminated: \result == NO_ERROR ==> context->ntpServerName[length] == 0;
++*/
+ error_t ntsClientParseNtpv4ServerRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length)
+ {
+diff --git a/nts/nts_debug.c b/nts/nts_debug.c
+index 73f6e5b2..a1f5a519 100644
+--- a/nts/nts_debug.c
++++ b/nts/nts_debug.c
+@@ -377,6 +377,14 @@ void ntsDumpNtpv4PortNegoRecord(const uint8_t *body, size_t length)
+  * @return NULL-terminated string describing the parameter
+  **/
+ 
++/*@
++   requires bounded_length: paramListLen <= (uint_t)-1;
++   requires readable_list: \valid_read(paramList + (0 .. paramListLen - 1));
++   requires initialized_list: \initialized(paramList + (0 .. paramListLen - 1));
++   requires valid_names: \forall integer k; 0 <= k < paramListLen ==>
++      paramList[k].name == \null || \valid_read(paramList[k].name);
++   assigns \nothing;
++*/
+ const char_t *ntsGetParamName(uint_t value, const NtsParamName *paramList,
+    size_t paramListLen)
+ {
+@@ -386,6 +394,11 @@ const char_t *ntsGetParamName(uint_t value, const NtsParamName *paramList,
+    static const char_t defaultName[] = "Unknown";
+ 
+    //Loop through the list of acceptable parameters
++   /*@
++      loop invariant bounds: 0 <= i <= paramListLen;
++      loop assigns i;
++      loop variant paramListLen - i;
++   */
+    for(i = 0; i < paramListLen; i++)
+    {
+       if(paramList[i].value == value)
+diff --git a/smtp/smtp_client.c b/smtp/smtp_client.c
+index 55779d17..6a384bcc 100644
+--- a/smtp/smtp_client.c
++++ b/smtp/smtp_client.c
+@@ -106,6 +106,20 @@ error_t smtpClientInit(SmtpClientContext *context)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || callback == \null);
++      assigns context->tlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t smtpClientRegisterTlsInitCallback(SmtpClientContext *context,
+    SmtpClientTlsInitCallback callback)
+ {
+@@ -132,6 +146,20 @@ error_t smtpClientRegisterTlsInitCallback(SmtpClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->timeout;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t smtpClientSetTimeout(SmtpClientContext *context, systime_t timeout)
+ {
+    //Make sure the SMTP client context is valid
+@@ -155,6 +183,20 @@ error_t smtpClientSetTimeout(SmtpClientContext *context, systime_t timeout)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null);
++      assigns context->interface;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t smtpClientBindToInterface(SmtpClientContext *context,
+    NetInterface *interface)
+ {
+@@ -1229,6 +1271,12 @@ error_t smtpClientCloseMailBody(SmtpClientContext *context)
+  * @return SMTP reply code
+  **/
+ 
++/*@
++   requires valid_context: context == \null || \valid_read(context);
++   requires initialized_value: context != \null ==> \initialized(&context->replyCode);
++   assigns \nothing;
++   ensures value: \result == (context == \null ? 0 : context->replyCode);
++*/
+ uint_t smtpClientGetReplyCode(SmtpClientContext *context)
+ {
+    uint_t replyCode;
+diff --git a/snmp/snmp_agent.c b/snmp/snmp_agent.c
+index 9d756b32..98399f5e 100644
+--- a/snmp/snmp_agent.c
++++ b/snmp/snmp_agent.c
+@@ -70,6 +70,12 @@
+  * @param[out] settings Structure that contains SNMP agent settings
+  **/
+ 
++/*@
++   requires writable_settings: \valid(settings);
++   assigns *settings;
++   ensures default_port: settings->port == SNMP_PORT;
++   ensures unbound: settings->interface == \null;
++*/
+ void snmpAgentGetDefaultSettings(SnmpAgentSettings *settings)
+ {
+    //Default task parameters
+@@ -534,6 +540,23 @@ error_t snmpAgentUnloadMib(SnmpAgentContext *context, const MibModule *module)
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires valid_context: context == \null || \valid(context);
++   behavior invalid:
++      assumes context == \null || versionMin > versionMax;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(context == \null || versionMin > versionMax);
++      assigns context->versionMin, context->versionMax;
++      ensures \result == NO_ERROR;
++      ensures context->versionMin == versionMin;
++      ensures context->versionMax == versionMax;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t snmpAgentSetVersion(SnmpAgentContext *context,
+    SnmpVersion versionMin, SnmpVersion versionMax)
+ {
+diff --git a/snmp/snmp_agent_message.c b/snmp/snmp_agent_message.c
+index e545ad33..68b51275 100644
+--- a/snmp/snmp_agent_message.c
++++ b/snmp/snmp_agent_message.c
+@@ -1878,6 +1878,18 @@ error_t snmpDecodeInt32(const uint8_t *src, size_t length, int32_t *value)
+  * @return Error code
+  **/
+ 
++/*@
++   requires readable_input: src != \null && value != \null && length > 0 ==>
++      \valid_read(src + (0 .. length - 1));
++   requires initialized_input: src != \null && value != \null && length > 0 ==>
++      \initialized(src + (0 .. length - 1));
++   requires writable_value: src != \null && value != \null && length > 0 ==> \valid(value);
++   requires separate_value: src != \null && value != \null && length > 0 ==>
++      \separated(value, src + (0 .. length - 1));
++   assigns *value;
++   ensures result: \result == ERROR_INVALID_PARAMETER || \result == ERROR_FAILURE || \result == NO_ERROR;
++   ensures initialized_result: \result == NO_ERROR ==> \initialized(value);
++*/
+ error_t snmpDecodeUnsignedInt32(const uint8_t *src, size_t length, uint32_t *value)
+ {
+    size_t i;
+@@ -1903,6 +1915,13 @@ error_t snmpDecodeUnsignedInt32(const uint8_t *src, size_t length, uint32_t *val
+    *value = 0;
+ 
+    //Process contents octets
++   /*@
++      loop invariant bounds: 0 <= i <= length;
++      loop invariant initialized_value: \initialized(value);
++      loop invariant initialized_source: \initialized(src + (0 .. length - 1));
++      loop assigns i, *value;
++      loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Rotate left operation
+@@ -1924,6 +1943,18 @@ error_t snmpDecodeUnsignedInt32(const uint8_t *src, size_t length, uint32_t *val
+  * @return Error code
+  **/
+ 
++/*@
++   requires readable_input: src != \null && value != \null && length > 0 ==>
++      \valid_read(src + (0 .. length - 1));
++   requires initialized_input: src != \null && value != \null && length > 0 ==>
++      \initialized(src + (0 .. length - 1));
++   requires writable_value: src != \null && value != \null && length > 0 ==> \valid(value);
++   requires separate_value: src != \null && value != \null && length > 0 ==>
++      \separated(value, src + (0 .. length - 1));
++   assigns *value;
++   ensures result: \result == ERROR_INVALID_PARAMETER || \result == ERROR_FAILURE || \result == NO_ERROR;
++   ensures initialized_result: \result == NO_ERROR ==> \initialized(value);
++*/
+ error_t snmpDecodeUnsignedInt64(const uint8_t *src, size_t length, uint64_t *value)
+ {
+    size_t i;
+@@ -1949,6 +1980,13 @@ error_t snmpDecodeUnsignedInt64(const uint8_t *src, size_t length, uint64_t *val
+    *value = 0;
+ 
+    //Process contents octets
++   /*@
++      loop invariant bounds: 0 <= i <= length;
++      loop invariant initialized_value: \initialized(value);
++      loop invariant initialized_source: \initialized(src + (0 .. length - 1));
++      loop assigns i, *value;
++      loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Rotate left operation
+diff --git a/web_socket/web_socket.c b/web_socket/web_socket.c
+index 49b04ea9..3a8ef3df 100644
+--- a/web_socket/web_socket.c
++++ b/web_socket/web_socket.c
+@@ -73,6 +73,19 @@ error_t webSocketInit(void)
+  * @return Error code
+  **/
+ 
++/*@
++   behavior invalid:
++      assumes callback == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes callback != \null;
++      assigns webSockRandCallback;
++      ensures \result == NO_ERROR;
++      ensures webSockRandCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t webSocketRegisterRandCallback(WebSocketRandCallback callback)
+ {
+    //Check parameter
+@@ -236,6 +249,20 @@ WebSocket *webSocketUpgradeSecureSocket(Socket *socket, TlsContext *tlsContext)
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: webSocket == \null || \valid(webSocket);
++   behavior invalid:
++      assumes webSocket == \null || callback == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(webSocket == \null || callback == \null);
++      assigns webSocket->tlsInitCallback;
++      ensures \result == NO_ERROR;
++      ensures webSocket->tlsInitCallback == callback;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t webSocketRegisterTlsInitCallback(WebSocket *webSocket,
+    WebSocketTlsInitCallback callback)
+ {
+@@ -425,6 +452,20 @@ error_t webSocketSetAuthInfo(WebSocket *webSocket, const char_t *username,
+  * @return Error code
+  **/
+ 
++/*@
++   requires valid_context: webSocket == \null || \valid(webSocket);
++   behavior invalid:
++      assumes webSocket == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes !(webSocket == \null);
++      assigns webSocket->interface;
++      ensures \result == NO_ERROR;
++      ensures webSocket->interface == interface;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t webSocketBindToInterface(WebSocket *webSocket, NetInterface *interface)
+ {
+    //Make sure the WebSocket handle is valid
+diff --git a/web_socket/web_socket_auth.c b/web_socket/web_socket_auth.c
+index 5fba51ab..dee57438 100644
+--- a/web_socket/web_socket_auth.c
++++ b/web_socket/web_socket_auth.c
+@@ -319,6 +319,16 @@ size_t webSocketAddAuthorizationField(WebSocket *webSocket, char_t *output)
+  * @param[out] output NULL-terminated string resulting from the conversion
+  **/
+ 
++/*@
++   requires bounded_length: inputLen <= (SIZE_MAX - 1) / 2;
++   requires readable_input: \valid_read(input + (0 .. inputLen - 1));
++   requires initialized_input: \initialized(input + (0 .. inputLen - 1));
++   requires writable_output: \valid(output + (0 .. 2 * inputLen));
++   requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
++   assigns output[0 .. 2 * inputLen];
++   ensures terminated: output[2 * inputLen] == 0;
++   ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
++*/
+ void webSocketConvertArrayToHexString(const uint8_t *input,
+    size_t inputLen, char_t *output)
+ {
+@@ -332,8 +342,24 @@ void webSocketConvertArrayToHexString(const uint8_t *input,
+    };
+ 
+    //Process byte array
++   /*@
++      loop invariant initialized_digits: \initialized(hexDigit + (0 .. 15));
++      loop invariant bounds: 0 <= i <= inputLen;
++      loop invariant initialized_prefix: \initialized(output + (0 .. 2 * i - 1));
++      loop invariant input_preserved: \initialized(input + (0 .. inputLen - 1));
++      loop assigns i, output[0 .. 2 * inputLen - 1];
++      loop variant inputLen - i;
++   */
+    for(i = 0; i < inputLen; i++)
+    {
++      //@ assert initialized_byte: \initialized(&input[i]);
++      //@ assert byte_range: 0 <= input[i] <= 255;
++      //@ assert shift_range: 0 <= ((int)input[i] >> 4) <= 15;
++      //@ assert shift_cast: (int)(((int)input[i]) >> 4) == (((int)input[i]) >> 4);
++      //@ assert upper_cast: (int)(((int)(((int)input[i]) >> 4)) & 0x0F) == (((int)(((int)input[i]) >> 4)) & 0x0F);
++      //@ assert lower_cast: (int)(((int)input[i]) & 0x0F) == (((int)input[i]) & 0x0F);
++      //@ assert upper_index: 0 <= (int)(((int)(((int)input[i]) >> 4)) & 0x0F) <= 15;
++      //@ assert lower_index: 0 <= (int)(((int)input[i]) & 0x0F) <= 15;
+       //Convert upper nibble
+       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
+       //Then convert lower nibble
+diff --git a/web_socket/web_socket_misc.c b/web_socket/web_socket_misc.c
+index b1e6c83c..48caa8dd 100644
+--- a/web_socket/web_socket_misc.c
++++ b/web_socket/web_socket_misc.c
+@@ -1200,6 +1200,15 @@ error_t webSocketVerifyServerKey(WebSocket *webSocket)
+  *   valid. Otherwise, FALSE is returned
+  **/
+ 
++/*@
++   assigns \nothing;
++   ensures status: \result == (statusCode == WS_STATUS_CODE_NORMAL_CLOSURE ||
++      statusCode == WS_STATUS_CODE_GOING_AWAY || statusCode == WS_STATUS_CODE_PROTOCOL_ERROR ||
++      statusCode == WS_STATUS_CODE_UNSUPPORTED_DATA || statusCode == WS_STATUS_CODE_INVALID_PAYLOAD_DATA ||
++      statusCode == WS_STATUS_CODE_POLICY_VIOLATION || statusCode == WS_STATUS_CODE_MESSAGE_TOO_BIG ||
++      statusCode == WS_STATUS_CODE_MANDATORY_EXT || statusCode == WS_STATUS_CODE_INTERNAL_ERROR ||
++      statusCode >= 3000);
++*/
+ bool_t webSocketCheckStatusCode(uint16_t statusCode)
+ {
+    bool_t valid;

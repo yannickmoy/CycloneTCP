@@ -102,6 +102,20 @@ error_t modbusClientInit(ModbusClientContext *context)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->tlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
    ModbusClientTlsInitCallback callback)
 {
@@ -128,6 +142,20 @@ error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->timeout;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout)
 {
    //Make sure the Modbus/TCP client context is valid
@@ -151,6 +179,20 @@ error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->unitId;
+      ensures \result == NO_ERROR;
+      ensures context->unitId == unitId;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId)
 {
    //Make sure the Modbus/TCP client context is valid
@@ -174,6 +216,20 @@ error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t modbusClientBindToInterface(ModbusClientContext *context,
    NetInterface *interface)
 {
@@ -993,6 +1049,14 @@ error_t modbusClientReadWriteMultipleRegs(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires readable_context: context != \null && exceptionCode != \null ==> \valid_read(context);
+   requires initialized_value: context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
+   requires writable_value: context != \null && exceptionCode != \null ==> \valid(exceptionCode);
+   assigns *exceptionCode;
+   ensures result: \result == (context == \null || exceptionCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+   ensures copied: \result == NO_ERROR ==> *exceptionCode == \old(context->exceptionCode);
+*/
 error_t modbusClientGetExceptionCode(ModbusClientContext *context,
    ModbusExceptionCode *exceptionCode)
 {

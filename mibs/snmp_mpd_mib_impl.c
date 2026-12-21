@@ -69,6 +69,10 @@ error_t snmpMpdMibInit(void)
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpMpdMibLoad(void *context)
 {
    //Successful processing

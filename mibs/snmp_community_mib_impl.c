@@ -76,6 +76,13 @@ error_t snmpCommunityMibInit(void)
  * @return Error code
  **/
 
+/*@
+   requires valid_storage: \valid(&snmpCommunityMibBase);
+   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+   assigns snmpCommunityMibBase.context;
+   ensures stored: snmpCommunityMibBase.context == (SnmpAgentContext *)context;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpCommunityMibLoad(void *context)
 {
    //Register SNMP agent context
@@ -91,6 +98,10 @@ error_t snmpCommunityMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   assigns snmpCommunityMibBase.context;
+   ensures cleared: snmpCommunityMibBase.context == \null;
+*/
 void snmpCommunityMibUnload(void *context)
 {
    //Unregister SNMP agent context

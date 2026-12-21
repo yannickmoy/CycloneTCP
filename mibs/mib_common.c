@@ -1017,6 +1017,13 @@ error_t mibDecodeIpAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Comparison result
  **/
 
+/*@
+   requires first_address: \valid_read(macAddr1);
+   requires second_address: \valid_read(macAddr2);
+   requires first_bytes: \initialized((const unsigned char *)macAddr1 + (0 .. sizeof(MacAddr) - 1));
+   requires second_bytes: \initialized((const unsigned char *)macAddr2 + (0 .. sizeof(MacAddr) - 1));
+   assigns \nothing;
+*/
 int_t mibCompMacAddr(const MacAddr *macAddr1, const MacAddr *macAddr2)
 {
    //Return comparison result

@@ -92,6 +92,11 @@ void lldpMibUnlock(void)
  * @return Error code
  **/
 
+/*@
+   assigns lldpMibBase.lldpAgentContext;
+   ensures stored: lldpMibBase.lldpAgentContext == context;
+   ensures success: \result == NO_ERROR;
+*/
 error_t lldpMibSetLldpAgentContext(LldpAgentContext *context)
 {
    //Attach LLDP agent context

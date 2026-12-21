@@ -48,13 +48,24 @@ def eligible(item):
 def complete_scope(ids,results):
     return bool(ids) and set(ids)==set(results) and all(r['status']=='proved' for r in results.values())
 
-def entry_overrides(file,text,first_definition):
+def entry_overrides(file,text,first_definition=None):
     if file.startswith(('ipv4/','ipv6/','core/')):return {}
+    if first_definition is None:
+        # Function selection must not turn earlier function-internal branches
+        # into translation-unit feature requirements.
+        first_definition=min(f['start'] for f in invmod.definitions(text))
     switches=set(re.findall(r'\b(\w+_SUPPORT)\s*==\s*ENABLED',text[:first_definition]))
     # Optional TLS callbacks otherwise disappear after the first definition.
     switches.update(re.findall(r'\b(\w+_(?:TLS|DTLS)_SUPPORT)\s*==\s*ENABLED',text))
     switches.discard('NET_RTOS_SUPPORT')
     if 'DNS_SD_RESPONDER_SUPPORT' in switches:switches.add('MDNS_RESPONDER_SUPPORT')
+    # These MIBs access fields present only in the SNMPv3 agent layout.
+    if switches & {'SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
+                   'SNMP_USM_MIB_SUPPORT', 'SNMP_VACM_MIB_SUPPORT',
+                   'SNMP_AGENT_VACM_SUPPORT'}:
+        switches.add('SNMP_V3_SUPPORT')
+    if 'SNMP_VACM_MIB_SUPPORT' in switches:
+        switches.add('SNMP_AGENT_VACM_SUPPORT')
     if file=='http/http_client_auth.c':
         switches.discard('HTTP_CLIENT_AUTH_SUPPORT')
         switches.update(['HTTP_CLIENT_BASIC_AUTH_SUPPORT','HTTP_CLIENT_DIGEST_AUTH_SUPPORT'])
@@ -65,6 +76,44 @@ def entry_overrides(file,text,first_definition):
     return result
 
 
+def dependency_include_dirs(root=ROOT):
+    candidates=[root/'config', root.parent/'CycloneCRYPTO',
+                root.parent/'CycloneCRYPTO/config', root.parent/'CycloneSSL',
+                root.parent/'CycloneSSL/config']
+    return [path for path in candidates if path.is_dir()]
+
+
+def pcap_include_dir():
+    return next((p for p in (Path('/usr/local/include'),Path('/usr/include'))
+                 if (p/'pcap.h').is_file()),None)
+
+
+def dependency_hashes(root=ROOT):
+    # Include external headers/configurations in the proof-input freeze.
+    paths={p for directory in dependency_include_dirs(root)
+           for p in directory.rglob('*.h') if p.is_file()}
+    pcap=pcap_include_dir()
+    if pcap:
+        paths.update(p for p in pcap.glob('pcap*.h') if p.is_file())
+        paths.update(p for p in (pcap/'pcap').rglob('*.h') if p.is_file())
+    return {os.path.relpath(p,root):digest(p) for p in sorted(paths)}
+
+
+def native_flags(file,common,config):
+    # The generated per-unit net_config.h must precede application configs.
+    flags=['-U__linux__','-U__FreeBSD__','-I'+str(common),'-I.',
+            '-I'+str((ROOT/file).parent),'-I'+str(config),'-Iproof/frama-c/config',
+            *['-I'+str(p) for p in dependency_include_dirs()]]
+    if file=='drivers/pcap/pcap_driver.c':
+        # Installed libpcap uses the BSD aliases hidden by strict C11 in glibc.
+        flags.append('-D_DEFAULT_SOURCE=1')
+        pcap=pcap_include_dir()
+        if pcap:
+            # Frama-C uses -nostdinc; keep its libc models ahead of system headers.
+            flags.extend(['-idirafter',str(pcap)])
+    return flags
+
+
 def source_hashes(inv):
     inputs=list(inv['sources'])
     for directory,children,names in os.walk(HERE.parent):
@@ -73,7 +122,9 @@ def source_hashes(inv):
             p=Path(directory)/name
             if p.suffix in {'.py','.c','.h'} or name=='targets.json':inputs.append(str(p.relative_to(ROOT)))
     inputs+=verify.approved_baseline.INPUTS
-    return {name:digest(ROOT/name) for name in sorted(set(inputs))}
+    hashes={name:digest(ROOT/name) for name in sorted(set(inputs))}
+    hashes.update(dependency_hashes())
+    return hashes
 
 
 def main():
@@ -122,16 +173,17 @@ def main():
         config=folder/'config';config.mkdir(exist_ok=True)
         # Per-unit entry feature overrides for other modules. IP profile is fixed.
         text=invmod.read_source(ROOT/file)
-        overrides=entry_overrides(file,text,min(f['start'] for f in functions))
+        overrides=entry_overrides(file,text)
         configtext='#include "'+str(HERE/'config/net_config.h')+'"\n'
         configtext+=''.join('#undef '+s+'\n#define '+s+' '+value+'\n' for s,value in overrides.items())
         (config/'net_config.h').write_text(configtext)
-        flags=['-U__linux__','-U__FreeBSD__','-I'+str(common),'-I.','-I'+str((ROOT/file).parent),'-I'+str(config),'-Iproof/frama-c/config']
+        flags=native_flags(file,common,config)
         cpp=shlex.join(['-D__GNUC__='+gccversion,*flags,'-include',str(common/'error.h'),'-include','strings.h'])
         cpp=policy.cpp_arguments(cpp,args)
         parsed=folder/'parsed.c';parsed.unlink(missing_ok=True)
         profile={'file':file,'feature_overrides':overrides,'config_sha256':digest(config/'net_config.h'),
-                 'string_model':string_model}
+                 'string_model':string_model,
+                 'dependency_include_dirs':[str(p) for p in dependency_include_dirs()]}
         local={f['id']:{'file':file,'name':f['name'],'variant':f['variant'],'status':'not_attempted'} for f in functions}
         if file.endswith('.h'):
             for r in local.values():r.update(status='header_context_required',reason='Header definition requires a reviewed including translation unit')
@@ -186,6 +238,7 @@ def main():
                               '-wp-report-json',str(report),'-wp-session',str(bdir/'session'),'-wp-script','dry',
                               '-wp-prover',verify.WP_PROVERS,'-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
                         if item and item.get('model'):cmd+=['-wp-model',item['model']]
+                        if item and item.get('alias_vars'):cmd+=['-wp-alias-vars',','.join(item['alias_vars'])]
                         (bdir/'command.txt').write_text(shlex.join(cmd)+'\n')
                         eva_results={name:policy.run_eva(cmd,file,name,bdir/'eva'/name,args,env,gates.run_proof_process) for name in names}
                         code,blocked,timedout=gates.run_proof_process(cmd,ROOT,env,log,args.wall_timeout if item else args.diagnostic_wall_timeout,not bool(item))

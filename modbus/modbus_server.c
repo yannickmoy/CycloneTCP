@@ -46,6 +46,12 @@
  * @param[out] settings Structure that contains Modbus/TCP server settings
  **/
 
+/*@
+   requires writable_settings: \valid(settings);
+   assigns *settings;
+   ensures default_port: settings->port == MODBUS_TCP_PORT;
+   ensures unbound: settings->interface == \null;
+*/
 void modbusServerGetDefaultSettings(ModbusServerSettings *settings)
 {
    //Default task parameters

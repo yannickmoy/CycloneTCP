@@ -728,6 +728,10 @@ error_t mib2GetNextIpAddrEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t mib2SetIpNetToMediaEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {

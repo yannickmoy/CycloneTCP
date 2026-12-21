@@ -122,6 +122,21 @@ error_t httpClientInit(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->tlsInitCallback, context->tlsInitParam;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+      ensures context->tlsInitParam == param;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientRegisterTlsInitCallback(HttpClientContext *context,
    HttpClientTlsInitCallback callback, void *param)
 {
@@ -179,6 +194,26 @@ error_t httpClientRegisterRandCallback(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid_context:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_version:
+      assumes context != \null;
+      assumes version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_VERSION;
+   behavior success:
+      assumes context != \null;
+      assumes version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1;
+      assigns context->version;
+      ensures \result == NO_ERROR;
+      ensures context->version == version;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
 {
    //Make sure the HTTP client context is valid
@@ -208,6 +243,20 @@ error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->timeout;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout)
 {
    //Make sure the HTTP client context is valid
@@ -319,6 +368,20 @@ error_t httpClientSetAuthInfo(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientBindToInterface(HttpClientContext *context,
    NetInterface *interface)
 {
@@ -1694,6 +1757,12 @@ error_t httpClientReadHeader(HttpClientContext *context)
  * @return HTTP status code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid_read(context);
+   requires initialized_value: context != \null ==> \initialized(&context->statusCode);
+   assigns \nothing;
+   ensures value: \result == (context == \null ? 0 : context->statusCode);
+*/
 uint_t httpClientGetStatus(HttpClientContext *context)
 {
    uint_t status;

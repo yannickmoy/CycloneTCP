@@ -102,6 +102,20 @@ error_t mqttSnClientInit(MqttSnClientContext *context)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->transportProtocol;
+      ensures \result == NO_ERROR;
+      ensures context->transportProtocol == transportProtocol;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
    MqttSnTransportProtocol transportProtocol)
 {
@@ -128,6 +142,20 @@ error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || callback == \null);
+      assigns context->dtlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures context->dtlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
    MqttSnClientDtlsInitCallback callback)
 {
@@ -155,6 +183,20 @@ error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->publishCallback;
+      ensures \result == NO_ERROR;
+      ensures context->publishCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
    MqttSnClientPublishCallback callback)
 {
@@ -180,6 +222,21 @@ error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || (predefinedTopics == \null && size != 0);
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || (predefinedTopics == \null && size != 0));
+      assigns context->predefinedTopicTable, context->predefinedTopicTableSize;
+      ensures \result == NO_ERROR;
+      ensures context->predefinedTopicTable == predefinedTopics;
+      ensures context->predefinedTopicTableSize == size;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
    MqttSnPredefinedTopic *predefinedTopics, uint_t size)
 {
@@ -211,6 +268,20 @@ error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->timeout;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttSnClientSetTimeout(MqttSnClientContext *context, systime_t timeout)
 {
    //Make sure the MQTT-SN client context is valid
@@ -234,6 +305,20 @@ error_t mqttSnClientSetTimeout(MqttSnClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->keepAlive;
+      ensures \result == NO_ERROR;
+      ensures context->keepAlive == keepAlive;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttSnClientSetKeepAlive(MqttSnClientContext *context, systime_t keepAlive)
 {
    //Make sure the MQTT-SN client context is valid
@@ -349,6 +434,20 @@ error_t mqttSnClientSetWillMessage(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttSnClientBindToInterface(MqttSnClientContext *context,
    NetInterface *interface)
 {
@@ -1393,6 +1492,14 @@ error_t mqttSnClientUpdateWillMessage(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires readable_context: context != \null && returnCode != \null ==> \valid_read(context);
+   requires initialized_value: context != \null && returnCode != \null ==> \initialized(&context->returnCode);
+   requires writable_value: context != \null && returnCode != \null ==> \valid(returnCode);
+   assigns *returnCode;
+   ensures result: \result == (context == \null || returnCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+   ensures copied: \result == NO_ERROR ==> *returnCode == \old(context->returnCode);
+*/
 error_t mqttSnClientGetReturnCode(MqttSnClientContext *context,
    MqttSnReturnCode *returnCode)
 {

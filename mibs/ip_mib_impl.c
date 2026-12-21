@@ -116,6 +116,10 @@ error_t ipMibInit(void)
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ipMibSetIpv4InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -273,6 +277,10 @@ error_t ipMibGetNextIpv4InterfaceEntry(const MibObject *object, const uint8_t *o
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ipMibSetIpv6InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -1843,6 +1851,13 @@ error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   requires writable_value: \valid(value);
+   requires initialized_counter: \initialized(&ipMibBase.ipAddressSpinLock);
+   assigns value->integer;
+   ensures copied: value->integer == \old(ipMibBase.ipAddressSpinLock);
+   ensures success: \result == NO_ERROR;
+*/
 error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -1866,6 +1881,10 @@ error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ipMibSetIpAddressEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -2450,6 +2469,10 @@ error_t ipMibGetNextIpAddressEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ipMibSetIpNetToPhysicalEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -3595,6 +3618,10 @@ error_t ipMibGetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t 
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ipMibSetIpv6RouterAdvertEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {

@@ -69,6 +69,13 @@ error_t snmpFrameworkMibInit(void)
  * @return Error code
  **/
 
+/*@
+   requires valid_storage: \valid(&snmpFrameworkMibBase);
+   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+   assigns snmpFrameworkMibBase.context;
+   ensures stored: snmpFrameworkMibBase.context == (SnmpAgentContext *)context;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpFrameworkMibLoad(void *context)
 {
    //Register SNMP agent context
@@ -84,6 +91,10 @@ error_t snmpFrameworkMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   assigns snmpFrameworkMibBase.context;
+   ensures cleared: snmpFrameworkMibBase.context == \null;
+*/
 void snmpFrameworkMibUnload(void *context)
 {
    //Unregister SNMP agent context
@@ -158,6 +169,15 @@ error_t snmpFrameworkMibGetSnmpEngineID(const MibObject *object,
  * @return Error code
  **/
 
+/*@
+   requires initialized_context: \initialized(&snmpFrameworkMibBase.context);
+   requires readable_context: snmpFrameworkMibBase.context != \null ==> \valid_read(snmpFrameworkMibBase.context);
+   requires initialized_value: snmpFrameworkMibBase.context != \null ==> \initialized(&snmpFrameworkMibBase.context->engineBoots);
+   requires writable_value: snmpFrameworkMibBase.context != \null ==> \valid(value);
+   assigns value->integer;
+   ensures result: \result == (\old(snmpFrameworkMibBase.context) == \null ? ERROR_OBJECT_NOT_FOUND : NO_ERROR);
+   ensures copied: \result == NO_ERROR ==> value->integer == \old(snmpFrameworkMibBase.context->engineBoots);
+*/
 error_t snmpFrameworkMibGetSnmpEngineBoots(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -189,6 +209,15 @@ error_t snmpFrameworkMibGetSnmpEngineBoots(const MibObject *object,
  * @return Error code
  **/
 
+/*@
+   requires initialized_context: \initialized(&snmpFrameworkMibBase.context);
+   requires readable_context: snmpFrameworkMibBase.context != \null ==> \valid_read(snmpFrameworkMibBase.context);
+   requires initialized_value: snmpFrameworkMibBase.context != \null ==> \initialized(&snmpFrameworkMibBase.context->engineTime);
+   requires writable_value: snmpFrameworkMibBase.context != \null ==> \valid(value);
+   assigns value->integer;
+   ensures result: \result == (\old(snmpFrameworkMibBase.context) == \null ? ERROR_OBJECT_NOT_FOUND : NO_ERROR);
+   ensures copied: \result == NO_ERROR ==> value->integer == \old(snmpFrameworkMibBase.context->engineTime);
+*/
 error_t snmpFrameworkMibGetSnmpEngineTime(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -220,6 +249,12 @@ error_t snmpFrameworkMibGetSnmpEngineTime(const MibObject *object,
  * @return Error code
  **/
 
+/*@
+   requires writable_value: \valid(value);
+   assigns value->integer;
+   ensures size: value->integer == SNMP_MAX_MSG_SIZE;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpFrameworkMibGetSnmpEngineMaxMessageSize(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {

@@ -927,6 +927,17 @@ error_t ssiProcessExecCommand(HttpConnection *connection, const char_t *tag,
  * @retval ERROR_NO_MATCH if the tag does not appear in the string
  **/
 
+/*@
+   requires bounded_length: sLen < SIZE_MAX;
+   requires readable_input: \valid_read(s + (0 .. sLen - 1));
+   requires initialized_input: \initialized(s + (0 .. sLen - 1));
+   requires readable_tag: \valid_read(tag + (0 .. tagLen - 1));
+   requires initialized_tag: \initialized(tag + (0 .. tagLen - 1));
+   requires writable_position: \valid(pos);
+   assigns *pos;
+   ensures result: \result == NO_ERROR || \result == ERROR_PARTIAL_MATCH || \result == ERROR_NO_MATCH;
+   ensures position: \result != ERROR_NO_MATCH ==> *pos <= sLen;
+*/
 error_t ssiSearchTag(const char_t *s, size_t sLen, const char_t *tag,
    size_t tagLen, size_t *pos)
 {
@@ -934,9 +945,22 @@ error_t ssiSearchTag(const char_t *s, size_t sLen, const char_t *tag,
    size_t j;
 
    //Parse the input string
+   /*@
+      loop invariant bounds: 0 <= i <= sLen + 1;
+      loop invariant initialized_input: \initialized(s + (0 .. sLen - 1));
+      loop invariant initialized_tag: \initialized(tag + (0 .. tagLen - 1));
+      loop assigns i, j, *pos;
+      loop variant sLen + 1 - i;
+   */
    for(i = 0; i <= sLen; i++)
    {
       //Compare current substring with the given tag
+      /*@
+         loop invariant tag_bounds: 0 <= j <= tagLen;
+         loop invariant input_bounds: i + j <= sLen;
+         loop assigns j;
+         loop variant tagLen - j;
+      */
       for(j = 0; (i + j) < sLen && j < tagLen; j++)
       {
          if(s[i + j] != tag[j])

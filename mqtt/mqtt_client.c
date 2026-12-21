@@ -106,6 +106,11 @@ error_t mqttClientInit(MqttClientContext *context)
  * @param[in] callbacks Pointer to a structure that contains callback functions
  **/
 
+/*@
+   requires writable_callbacks: \valid(callbacks);
+   assigns *callbacks;
+   ensures zeroed_bytes: \forall integer k; 0 <= k < sizeof(MqttClientCallbacks) ==> ((char *)callbacks)[k] == 0;
+*/
 void mqttClientInitCallbacks(MqttClientCallbacks *callbacks)
 {
    //Initialize callback structure
@@ -120,6 +125,15 @@ void mqttClientInitCallbacks(MqttClientCallbacks *callbacks)
  * @return Error code
  **/
 
+/*@
+   requires writable_context: context == \null || \valid(context);
+   requires readable_callbacks: context != \null ==> \valid_read(callbacks);
+   requires initialized_callbacks: context != \null ==> \initialized(callbacks);
+   requires separate_callbacks: context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks, callbacks));
+   assigns context->callbacks;
+   ensures result: \result == (context == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+   ensures stored: context != \null ==> context->callbacks == *callbacks;
+*/
 error_t mqttClientRegisterCallbacks(MqttClientContext *context,
    const MqttClientCallbacks *callbacks)
 {
@@ -144,6 +158,20 @@ error_t mqttClientRegisterCallbacks(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->settings.version;
+      ensures \result == NO_ERROR;
+      ensures context->settings.version == version;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttClientSetVersion(MqttClientContext *context, MqttVersion version)
 {
    //Make sure the MQTT client context is valid
@@ -168,6 +196,20 @@ error_t mqttClientSetVersion(MqttClientContext *context, MqttVersion version)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->settings.transportProtocol;
+      ensures \result == NO_ERROR;
+      ensures context->settings.transportProtocol == transportProtocol;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttClientSetTransportProtocol(MqttClientContext *context,
    MqttTransportProtocol transportProtocol)
 {
@@ -194,6 +236,20 @@ error_t mqttClientSetTransportProtocol(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || callback == \null);
+      assigns context->callbacks.tlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures context->callbacks.tlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttClientRegisterTlsInitCallback(MqttClientContext *context,
    MqttClientTlsInitCallback callback)
 {
@@ -221,6 +277,20 @@ error_t mqttClientRegisterTlsInitCallback(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->callbacks.publishCallback;
+      ensures \result == NO_ERROR;
+      ensures context->callbacks.publishCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
    MqttClientPublishCallback callback)
 {
@@ -245,6 +315,20 @@ error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->settings.timeout;
+      ensures \result == NO_ERROR;
+      ensures context->settings.timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttClientSetTimeout(MqttClientContext *context, systime_t timeout)
 {
    //Make sure the MQTT client context is valid
@@ -270,6 +354,20 @@ error_t mqttClientSetTimeout(MqttClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->settings.keepAlive;
+      ensures \result == NO_ERROR;
+      ensures context->settings.keepAlive == keepAlive;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttClientSetKeepAlive(MqttClientContext *context, uint16_t keepAlive)
 {
    //Make sure the MQTT client context is valid
@@ -489,6 +587,20 @@ error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t mqttClientBindToInterface(MqttClientContext *context,
    NetInterface *interface)
 {

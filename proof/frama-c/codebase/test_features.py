@@ -23,3 +23,28 @@ class FeatureTests(unittest.TestCase):
     def test_dns_sd_enables_its_required_mdns_responder(self):
         flags=self.module().entry_overrides('dns_sd/dns_sd_responder.c','#if DNS_SD_RESPONDER_SUPPORT == ENABLED',100)
         self.assertEqual(flags.get('MDNS_RESPONDER_SUPPORT'),'ENABLED')
+    def test_snmp_mibs_enable_the_struct_fields_they_access(self):
+        for feature in ('SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
+                        'SNMP_USM_MIB_SUPPORT', 'SNMP_VACM_MIB_SUPPORT', 'SNMP_AGENT_VACM_SUPPORT'):
+            with self.subTest(feature=feature):
+                text='#if '+feature+' == ENABLED\n'
+                flags=self.module().entry_overrides('mibs/example.c',text,len(text))
+                self.assertEqual(flags.get('SNMP_V3_SUPPORT'),'ENABLED')
+                if feature=='SNMP_VACM_MIB_SUPPORT':
+                    self.assertEqual(flags.get('SNMP_AGENT_VACM_SUPPORT'),'ENABLED')
+
+    def test_function_selection_does_not_enable_earlier_body_features(self):
+        m=self.module()
+        text=(m.ROOT/'http/http_client.c').read_text()
+        all_functions=m.invmod.definitions(text)
+        expected=m.entry_overrides('http/http_client.c',text,
+                                   min(f['start'] for f in all_functions))
+        actual=m.entry_overrides('http/http_client.c',text)
+        self.assertEqual(actual,expected)
+        self.assertEqual(actual['HTTP_CLIENT_TLS_SUPPORT'],'ENABLED')
+        self.assertNotIn('HTTP_CLIENT_AUTH_SUPPORT',actual)
+        # An implementation using the selected later function as the cutoff
+        # would incorrectly enable an inner branch from httpClientInit.
+        later=next(f for f in all_functions if f['name']=='httpClientSetTimeout')
+        incorrect=m.entry_overrides('http/http_client.c',text,later['start'])
+        self.assertIn('HTTP_CLIENT_AUTH_SUPPORT',incorrect)

@@ -82,6 +82,13 @@ error_t snmpVacmMibInit(void)
  * @return Error code
  **/
 
+/*@
+   requires valid_storage: \valid(&snmpVacmMibBase);
+   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+   assigns snmpVacmMibBase.context;
+   ensures stored: snmpVacmMibBase.context == (SnmpAgentContext *)context;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpVacmMibLoad(void *context)
 {
    //Register SNMP agent context
@@ -97,6 +104,10 @@ error_t snmpVacmMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   assigns snmpVacmMibBase.context;
+   ensures cleared: snmpVacmMibBase.context == \null;
+*/
 void snmpVacmMibUnload(void *context)
 {
    //Unregister SNMP agent context
@@ -1619,6 +1630,13 @@ error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   requires writable_value: \valid(value);
+   requires initialized_counter: \initialized(&snmpVacmMibBase.vacmViewSpinLock);
+   assigns value->integer;
+   ensures copied: value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {

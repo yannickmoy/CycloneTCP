@@ -101,6 +101,10 @@ error_t ifMibGetIfNumber(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ifMibSetIfEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -447,6 +451,10 @@ error_t ifMibGetNextIfEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ifMibSetIfXEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -733,6 +741,10 @@ error_t ifMibGetNextIfXEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ifMibSetIfStackEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -928,6 +940,10 @@ error_t ifMibGetNextIfStackEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t ifMibSetIfRcvAddressEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {

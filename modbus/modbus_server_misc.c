@@ -480,6 +480,15 @@ error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,
  * @return Pointer to the request PDU
  **/
 
+/*@
+   requires readable_connection: \valid_read(connection);
+   requires initialized_length: \initialized(&connection->requestAduLen);
+   requires writable_length: \valid(length);
+   requires separate_length: \separated(length, connection);
+   assigns *length;
+   ensures pointer: \result == connection->requestAdu + sizeof(ModbusHeader);
+   ensures length_value: *length == (connection->requestAduLen >= sizeof(ModbusHeader) ? connection->requestAduLen - sizeof(ModbusHeader) : 0);
+*/
 void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
    size_t *length)
 {
@@ -509,6 +518,11 @@ void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
  * @return Pointer to the response PDU
  **/
 
+/*@
+   requires readable_connection: \valid_read(connection);
+   assigns \nothing;
+   ensures pointer: \result == connection->responseAdu + sizeof(ModbusHeader);
+*/
 void *modbusServerGetResponsePdu(ModbusClientConnection *connection)
 {
    //Point to the response PDU
@@ -787,6 +801,15 @@ error_t modbusServerWriteReg(ModbusClientConnection *connection,
  * @return Exception code
  **/
 
+/*@
+   assigns \nothing;
+   ensures translation: \result ==
+      (status == ERROR_INVALID_FUNCTION_CODE ? MODBUS_EXCEPTION_ILLEGAL_FUNCTION :
+       status == ERROR_INVALID_ADDRESS ? MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS :
+       status == ERROR_INVALID_VALUE ? MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE :
+       status == ERROR_DEVICE_BUSY ? MODBUS_EXCEPTION_SLAVE_DEVICE_BUSY :
+       MODBUS_EXCEPTION_SLAVE_DEVICE_FAILURE);
+*/
 ModbusExceptionCode modbusServerTranslateExceptionCode(error_t status)
 {
    ModbusExceptionCode exceptionCode;

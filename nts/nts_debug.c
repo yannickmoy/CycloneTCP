@@ -377,6 +377,14 @@ void ntsDumpNtpv4PortNegoRecord(const uint8_t *body, size_t length)
  * @return NULL-terminated string describing the parameter
  **/
 
+/*@
+   requires bounded_length: paramListLen <= (uint_t)-1;
+   requires readable_list: \valid_read(paramList + (0 .. paramListLen - 1));
+   requires initialized_list: \initialized(paramList + (0 .. paramListLen - 1));
+   requires valid_names: \forall integer k; 0 <= k < paramListLen ==>
+      paramList[k].name == \null || \valid_read(paramList[k].name);
+   assigns \nothing;
+*/
 const char_t *ntsGetParamName(uint_t value, const NtsParamName *paramList,
    size_t paramListLen)
 {
@@ -386,6 +394,11 @@ const char_t *ntsGetParamName(uint_t value, const NtsParamName *paramList,
    static const char_t defaultName[] = "Unknown";
 
    //Loop through the list of acceptable parameters
+   /*@
+      loop invariant bounds: 0 <= i <= paramListLen;
+      loop assigns i;
+      loop variant paramListLen - i;
+   */
    for(i = 0; i < paramListLen; i++)
    {
       if(paramList[i].value == value)

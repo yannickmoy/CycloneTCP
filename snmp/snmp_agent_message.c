@@ -1878,6 +1878,18 @@ error_t snmpDecodeInt32(const uint8_t *src, size_t length, int32_t *value)
  * @return Error code
  **/
 
+/*@
+   requires readable_input: src != \null && value != \null && length > 0 ==>
+      \valid_read(src + (0 .. length - 1));
+   requires initialized_input: src != \null && value != \null && length > 0 ==>
+      \initialized(src + (0 .. length - 1));
+   requires writable_value: src != \null && value != \null && length > 0 ==> \valid(value);
+   requires separate_value: src != \null && value != \null && length > 0 ==>
+      \separated(value, src + (0 .. length - 1));
+   assigns *value;
+   ensures result: \result == ERROR_INVALID_PARAMETER || \result == ERROR_FAILURE || \result == NO_ERROR;
+   ensures initialized_result: \result == NO_ERROR ==> \initialized(value);
+*/
 error_t snmpDecodeUnsignedInt32(const uint8_t *src, size_t length, uint32_t *value)
 {
    size_t i;
@@ -1903,6 +1915,13 @@ error_t snmpDecodeUnsignedInt32(const uint8_t *src, size_t length, uint32_t *val
    *value = 0;
 
    //Process contents octets
+   /*@
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized_value: \initialized(value);
+      loop invariant initialized_source: \initialized(src + (0 .. length - 1));
+      loop assigns i, *value;
+      loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //Rotate left operation
@@ -1924,6 +1943,18 @@ error_t snmpDecodeUnsignedInt32(const uint8_t *src, size_t length, uint32_t *val
  * @return Error code
  **/
 
+/*@
+   requires readable_input: src != \null && value != \null && length > 0 ==>
+      \valid_read(src + (0 .. length - 1));
+   requires initialized_input: src != \null && value != \null && length > 0 ==>
+      \initialized(src + (0 .. length - 1));
+   requires writable_value: src != \null && value != \null && length > 0 ==> \valid(value);
+   requires separate_value: src != \null && value != \null && length > 0 ==>
+      \separated(value, src + (0 .. length - 1));
+   assigns *value;
+   ensures result: \result == ERROR_INVALID_PARAMETER || \result == ERROR_FAILURE || \result == NO_ERROR;
+   ensures initialized_result: \result == NO_ERROR ==> \initialized(value);
+*/
 error_t snmpDecodeUnsignedInt64(const uint8_t *src, size_t length, uint64_t *value)
 {
    size_t i;
@@ -1949,6 +1980,13 @@ error_t snmpDecodeUnsignedInt64(const uint8_t *src, size_t length, uint64_t *val
    *value = 0;
 
    //Process contents octets
+   /*@
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized_value: \initialized(value);
+      loop invariant initialized_source: \initialized(src + (0 .. length - 1));
+      loop assigns i, *value;
+      loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //Rotate left operation

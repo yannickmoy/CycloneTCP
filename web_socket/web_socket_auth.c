@@ -319,6 +319,16 @@ size_t webSocketAddAuthorizationField(WebSocket *webSocket, char_t *output)
  * @param[out] output NULL-terminated string resulting from the conversion
  **/
 
+/*@
+   requires bounded_length: inputLen <= (SIZE_MAX - 1) / 2;
+   requires readable_input: \valid_read(input + (0 .. inputLen - 1));
+   requires initialized_input: \initialized(input + (0 .. inputLen - 1));
+   requires writable_output: \valid(output + (0 .. 2 * inputLen));
+   requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
+   assigns output[0 .. 2 * inputLen];
+   ensures terminated: output[2 * inputLen] == 0;
+   ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
+*/
 void webSocketConvertArrayToHexString(const uint8_t *input,
    size_t inputLen, char_t *output)
 {
@@ -332,8 +342,24 @@ void webSocketConvertArrayToHexString(const uint8_t *input,
    };
 
    //Process byte array
+   /*@
+      loop invariant initialized_digits: \initialized(hexDigit + (0 .. 15));
+      loop invariant bounds: 0 <= i <= inputLen;
+      loop invariant initialized_prefix: \initialized(output + (0 .. 2 * i - 1));
+      loop invariant input_preserved: \initialized(input + (0 .. inputLen - 1));
+      loop assigns i, output[0 .. 2 * inputLen - 1];
+      loop variant inputLen - i;
+   */
    for(i = 0; i < inputLen; i++)
    {
+      //@ assert initialized_byte: \initialized(&input[i]);
+      //@ assert byte_range: 0 <= input[i] <= 255;
+      //@ assert shift_range: 0 <= ((int)input[i] >> 4) <= 15;
+      //@ assert shift_cast: (int)(((int)input[i]) >> 4) == (((int)input[i]) >> 4);
+      //@ assert upper_cast: (int)(((int)(((int)input[i]) >> 4)) & 0x0F) == (((int)(((int)input[i]) >> 4)) & 0x0F);
+      //@ assert lower_cast: (int)(((int)input[i]) & 0x0F) == (((int)input[i]) & 0x0F);
+      //@ assert upper_index: 0 <= (int)(((int)(((int)input[i]) >> 4)) & 0x0F) <= 15;
+      //@ assert lower_index: 0 <= (int)(((int)input[i]) & 0x0F) <= 15;
       //Convert upper nibble
       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
       //Then convert lower nibble

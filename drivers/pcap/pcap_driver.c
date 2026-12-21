@@ -461,6 +461,10 @@ error_t pcapDriverSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures success: \result == NO_ERROR;
+*/
 error_t pcapDriverUpdateMacAddrFilter(NetInterface *interface)
 {
    //Not implemented

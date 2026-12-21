@@ -106,6 +106,20 @@ error_t smtpClientInit(SmtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || callback == \null);
+      assigns context->tlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t smtpClientRegisterTlsInitCallback(SmtpClientContext *context,
    SmtpClientTlsInitCallback callback)
 {
@@ -132,6 +146,20 @@ error_t smtpClientRegisterTlsInitCallback(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->timeout;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t smtpClientSetTimeout(SmtpClientContext *context, systime_t timeout)
 {
    //Make sure the SMTP client context is valid
@@ -155,6 +183,20 @@ error_t smtpClientSetTimeout(SmtpClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t smtpClientBindToInterface(SmtpClientContext *context,
    NetInterface *interface)
 {
@@ -1229,6 +1271,12 @@ error_t smtpClientCloseMailBody(SmtpClientContext *context)
  * @return SMTP reply code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid_read(context);
+   requires initialized_value: context != \null ==> \initialized(&context->replyCode);
+   assigns \nothing;
+   ensures value: \result == (context == \null ? 0 : context->replyCode);
+*/
 uint_t smtpClientGetReplyCode(SmtpClientContext *context)
 {
    uint_t replyCode;

@@ -49,6 +49,12 @@
  * @param[out] settings Structure that contains CoAP server settings
  **/
 
+/*@
+   requires writable_settings: \valid(settings);
+   assigns *settings;
+   ensures default_port: settings->port == COAP_PORT;
+   ensures unbound: settings->interface == \null;
+*/
 void coapServerGetDefaultSettings(CoapServerSettings *settings)
 {
    //Default task parameters

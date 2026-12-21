@@ -70,6 +70,12 @@
  * @param[out] settings Structure that contains SNMP agent settings
  **/
 
+/*@
+   requires writable_settings: \valid(settings);
+   assigns *settings;
+   ensures default_port: settings->port == SNMP_PORT;
+   ensures unbound: settings->interface == \null;
+*/
 void snmpAgentGetDefaultSettings(SnmpAgentSettings *settings)
 {
    //Default task parameters
@@ -534,6 +540,23 @@ error_t snmpAgentUnloadMib(SnmpAgentContext *context, const MibModule *module)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || versionMin > versionMax;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || versionMin > versionMax);
+      assigns context->versionMin, context->versionMax;
+      ensures \result == NO_ERROR;
+      ensures context->versionMin == versionMin;
+      ensures context->versionMax == versionMax;
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t snmpAgentSetVersion(SnmpAgentContext *context,
    SnmpVersion versionMin, SnmpVersion versionMax)
 {

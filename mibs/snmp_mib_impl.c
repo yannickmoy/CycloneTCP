@@ -128,6 +128,13 @@ error_t snmpMibInit(void)
  * @return Error code
  **/
 
+/*@
+   requires valid_storage: \valid(&snmpMibBase);
+   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+   assigns snmpMibBase.context;
+   ensures stored: snmpMibBase.context == (SnmpAgentContext *)context;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpMibLoad(void *context)
 {
    //Register SNMP agent context
@@ -143,6 +150,10 @@ error_t snmpMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   assigns snmpMibBase.context;
+   ensures cleared: snmpMibBase.context == \null;
+*/
 void snmpMibUnload(void *context)
 {
    //Unregister SNMP agent context
@@ -382,6 +393,12 @@ error_t snmpMibGetNextSysOREntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   requires writable_length: \valid(valueLen);
+   assigns *valueLen;
+   ensures empty: *valueLen == 0;
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpv2MibGetSnmpTrapOID(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -465,6 +482,13 @@ error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   requires writable_value: \valid(value);
+   requires initialized_counter: \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+   assigns value->integer;
+   ensures copied: value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
+   ensures success: \result == NO_ERROR;
+*/
 error_t snmpMibGetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {

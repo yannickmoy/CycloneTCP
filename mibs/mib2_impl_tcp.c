@@ -111,6 +111,10 @@ error_t mib2GetTcpCurrEstab(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
+*/
 error_t mib2SetTcpConnEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {

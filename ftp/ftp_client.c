@@ -104,6 +104,20 @@ error_t ftpClientInit(FtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || callback == \null);
+      assigns context->tlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
    FtpClientTlsInitCallback callback)
 {
@@ -130,6 +144,20 @@ error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->timeout;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout)
 {
    //Make sure the FTP client context is valid
@@ -153,6 +181,20 @@ error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ftpClientBindToInterface(FtpClientContext *context,
    NetInterface *interface)
 {
@@ -1678,6 +1720,12 @@ error_t ftpClientDeleteFile(FtpClientContext *context, const char_t *path)
  * @return FTP reply code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid_read(context);
+   requires initialized_value: context != \null ==> \initialized(&context->replyCode);
+   assigns \nothing;
+   ensures value: \result == (context == \null ? 0 : context->replyCode);
+*/
 uint_t ftpClientGetReplyCode(FtpClientContext *context)
 {
    uint_t replyCode;

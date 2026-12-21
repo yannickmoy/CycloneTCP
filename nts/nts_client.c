@@ -94,6 +94,20 @@ error_t ntsClientInit(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->timeout;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout)
 {
    //Make sure the NTS client context is valid
@@ -117,6 +131,20 @@ error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->tlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
    NtsClientTlsInitCallback callback)
 {
@@ -141,6 +169,20 @@ error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->randCallback;
+      ensures \result == NO_ERROR;
+      ensures context->randCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientRegisterRandCallback(NtsClientContext *context,
    NtsClientRandCallback callback)
 {
@@ -165,6 +207,20 @@ error_t ntsClientRegisterRandCallback(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientBindToInterface(NtsClientContext *context,
    NetInterface *interface)
 {
@@ -442,6 +498,12 @@ error_t ntsClientGetTimestamp(NtsClientContext *context,
  * @return Kiss code
  **/
 
+/*@
+   requires valid_context: context == \null || \valid_read(context);
+   requires initialized_value: context != \null ==> \initialized(&context->kissCode);
+   assigns \nothing;
+   ensures value: \result == (context == \null ? 0 : context->kissCode);
+*/
 uint32_t ntsClientGetKissCode(NtsClientContext *context)
 {
    uint32_t kissCode;

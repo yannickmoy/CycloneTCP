@@ -132,6 +132,22 @@ error_t coapClientInit(CoapClientContext *context)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->transportProtocol;
+      ensures \result == NO_ERROR;
+      ensures context->transportProtocol == transportProtocol;
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t coapClientSetTransportProtocol(CoapClientContext *context,
    CoapTransportProtocol transportProtocol)
 {
@@ -162,6 +178,22 @@ error_t coapClientSetTransportProtocol(CoapClientContext *context,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || callback == \null);
+      assigns context->dtlsInitCallback;
+      ensures \result == NO_ERROR;
+      ensures context->dtlsInitCallback == callback;
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t coapClientRegisterDtlsInitCallback(CoapClientContext *context,
    CoapClientDtlsInitCallback callback)
 {
@@ -192,6 +224,22 @@ error_t coapClientRegisterDtlsInitCallback(CoapClientContext *context,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->timeout;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t coapClientSetTimeout(CoapClientContext *context, systime_t timeout)
 {
    //Make sure the CoAP client context is valid
@@ -219,6 +267,22 @@ error_t coapClientSetTimeout(CoapClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null || length > COAP_MAX_TOKEN_LEN;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null || length > COAP_MAX_TOKEN_LEN);
+      assigns context->tokenLen;
+      ensures \result == NO_ERROR;
+      ensures context->tokenLen == length;
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t coapClientSetTokenLength(CoapClientContext *context, size_t length)
 {
    //Make sure the CoAP client context is valid
@@ -252,6 +316,22 @@ error_t coapClientSetTokenLength(CoapClientContext *context, size_t length)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires valid_context: context == \null || \valid(context);
+   behavior invalid:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes !(context == \null);
+      assigns context->interface;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t coapClientBindToInterface(CoapClientContext *context,
    NetInterface *interface)
 {

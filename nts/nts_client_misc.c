@@ -601,6 +601,10 @@ error_t ntsClientParseNtsNextProtoNegoRecord(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures result: \result == ERROR_UNEXPECTED_RESPONSE;
+*/
 error_t ntsClientParseErrorRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -619,6 +623,10 @@ error_t ntsClientParseErrorRecord(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   assigns \nothing;
+   ensures result: \result == NO_ERROR;
+*/
 error_t ntsClientParseWarningRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -683,6 +691,16 @@ error_t ntsClientParseAeadAlgoNegoRecord(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires writable_context: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE ==> \valid(context);
+   requires initialized_length: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE ==> \initialized(&context->cookieLen);
+   requires readable_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \valid_read(body + (0 .. length - 1));
+   requires initialized_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \initialized(body + (0 .. length - 1));
+   requires separate_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \separated(context->cookie + (0 .. length - 1), body + (0 .. length - 1));
+   assigns context->cookie[0 .. NTS_CLIENT_MAX_COOKIE_SIZE - 1], context->cookieLen;
+   ensures result: \result == (length == 0 ? ERROR_INVALID_SYNTAX : length > NTS_CLIENT_MAX_COOKIE_SIZE ? ERROR_BUFFER_OVERFLOW : NO_ERROR);
+   ensures stored_length: \result == NO_ERROR ==> context->cookieLen == (\old(context->cookieLen) == 0 ? length : \old(context->cookieLen));
+*/
 error_t ntsClientParseNewCookieForNtpv4Record(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -722,6 +740,15 @@ error_t ntsClientParseNewCookieForNtpv4Record(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires writable_context: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \valid(context);
+   requires readable_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \valid_read(body + (0 .. length - 1));
+   requires initialized_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \initialized(body + (0 .. length - 1));
+   requires separate_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \separated(context->ntpServerName + (0 .. length - 1), body + (0 .. length - 1));
+   assigns context->ntpServerName[0 .. NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN];
+   ensures result: \result == (length == 0 ? ERROR_INVALID_SYNTAX : length > NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ? ERROR_BUFFER_OVERFLOW : NO_ERROR);
+   ensures terminated: \result == NO_ERROR ==> context->ntpServerName[length] == 0;
+*/
 error_t ntsClientParseNtpv4ServerRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {

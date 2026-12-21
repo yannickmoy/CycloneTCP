@@ -58,6 +58,12 @@
  * @param[out] settings Structure that contains FTP server settings
  **/
 
+/*@
+   requires writable_settings: \valid(settings);
+   assigns *settings;
+   ensures default_port: settings->port == FTP_PORT;
+   ensures unbound: settings->interface == \null;
+*/
 void ftpServerGetDefaultSettings(FtpServerSettings *settings)
 {
    //Default task parameters
