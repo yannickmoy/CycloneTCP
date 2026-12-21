@@ -1,0 +1,77 @@
+--- a/mibs/mib_common.c
++++ b/mibs/mib_common.c
+@@ -1080,15 +1080,16 @@
+       //Write phase?
+       if(commit)
+       {
+-         //The value held by the instance is incremented by one
+-         (*spinLock)++;
+-
+-         //if the current value is the maximum value of 2^31-1, then the value
+-         //held by the instance is wrapped to zero
+-         if(*spinLock < 0)
++         //Wrap the maximum value before incrementing to avoid signed overflow.
++         //Negative values are normalized to zero, as before.
++         if(*spinLock < 0 || *spinLock == INT32_MAX)
+          {
+             *spinLock = 0;
+          }
++         else
++         {
++            (*spinLock)++;
++         }
+       }
+ 
+       //Successful operation
+--- a/http/http_client.c
++++ b/http/http_client.c
+@@ -1151,7 +1151,8 @@
+ 
+ error_t httpClientSetContentLength(HttpClientContext *context, size_t length)
+ {
+-   char_t temp[11];
++   //One decimal digit per value bit is a conservative bound, plus the NUL.
++   char_t temp[sizeof(size_t) * CHAR_BIT + 1];
+ 
+    //Make sure the HTTP client context is valid
+    if(context == NULL)
+--- a/snmp/snmp_agent_message.c
++++ b/snmp/snmp_agent_message.c
+@@ -1840,6 +1840,7 @@
+ error_t snmpDecodeInt32(const uint8_t *src, size_t length, int32_t *value)
+ {
+    size_t i;
++   uint32_t bits;
+ 
+    //Check parameters
+    if(src == NULL || value == NULL)
+@@ -1854,15 +1855,22 @@
+ 
+    //The contents octets shall be a two's complement binary
+    //number equal to the integer value
+-   *value = (src[0] & 0x80) ? -1 : 0;
+-
+-   //Process contents octets
++   bits = (src[0] & 0x80) ? UINT32_MAX : 0;
++
++   //Accumulate in an unsigned integer so all shifts are defined
+    for(i = 0; i < length; i++)
+    {
+-      //Rotate left operation
+-      *value <<= 8;
+-      //Reconstruct integer value
+-      *value |= src[i];
++      bits = (bits << 8) | src[i];
++   }
++
++   //Convert without an out-of-range unsigned-to-signed cast
++   if(bits <= INT32_MAX)
++   {
++      *value = (int32_t) bits;
++   }
++   else
++   {
++      *value = -1 - (int32_t) (UINT32_MAX - bits);
+    }
+ 
+    //Successful processing

@@ -1,5 +1,9 @@
 # Proof attempts for newly compilable files
 
+This report preserves the earlier 102-function replay and its original hashes.
+The subsequent [three runtime fixes](RUNTIME_FIXES.md) have a separate targeted
+proof record; this earlier set was not fully rerun after those changes.
+
 The complete baseline attempted **859 functions in 76 C files**, individually,
 using Eva first, then an independent WP process, with contextual Eva/WP retries
 recorded separately. After adding contracts, the actual annotated-source replay

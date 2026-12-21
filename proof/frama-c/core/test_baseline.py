@@ -7,6 +7,17 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import verify
 
 class BaselineTests(unittest.TestCase):
+    def test_added_filesystem_configuration_is_pinned(self):
+        baseline=verify.approved_baseline
+        name='config/fs_port_config.h'
+        self.assertEqual(baseline.expected_source(verify.ROOT,name),
+                         (verify.ROOT/name).read_text())
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);path=root/name;path.parent.mkdir()
+            path.write_bytes((verify.ROOT/name).read_bytes()+b'\n')
+            with self.assertRaisesRegex(RuntimeError,'filesystem configuration'):
+                baseline.expected_source(root,name)
+
     def test_corrected_baseline_contains_only_pinned_patch(self):
         s=verify.approved_baseline.expected_source(verify.ROOT,'core/bsd_socket_options.c')
         self.assertIn('optval->tv_sec > (INT32_MAX - optval->tv_usec / 1000) / 1000',s)
@@ -34,6 +45,17 @@ class BaselineTests(unittest.TestCase):
             with (root/baseline.PREFIX_PATCH).open('ab') as stream:stream.write(b'\n')
             with self.assertRaisesRegex(RuntimeError,'IPv4 prefix patch'):
                 baseline.expected_source(root,'ipv4/ipv4_misc.c')
+
+    def test_altered_runtime_patch_rejected(self):
+        baseline=verify.approved_baseline
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            for name in (baseline.PATCH,baseline.PREFIX_PATCH,baseline.RUNTIME_PATCH):
+                path=root/name;path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes((verify.ROOT/name).read_bytes())
+            with (root/baseline.RUNTIME_PATCH).open('ab') as stream:stream.write(b'\n')
+            with self.assertRaisesRegex(RuntimeError,'runtime patch'):
+                baseline.expected_source(root,'mibs/mib_common.c')
 
     def run_source_check(self, text):
         with tempfile.TemporaryDirectory() as td:

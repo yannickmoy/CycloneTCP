@@ -1,5 +1,10 @@
 # Compilation environment for the newly available dependencies
 
+The later [HTTP runtime fix replay](RUNTIME_FIXES.md) uses an explicit Linux
+64-bit ABI for `http/http_client.c`, while retaining `USE_NO_RTOS`. This makes
+Common's `PRIuSIZE` agree with the selected `size_t`; the older compilation
+results below retain their original profiles and hashes.
+
 The five remaining SNMP/MIB errors in the dependency subset came from incomplete
 generated feature configurations. The source files access fields that their
 headers declare only when the corresponding feature is enabled.

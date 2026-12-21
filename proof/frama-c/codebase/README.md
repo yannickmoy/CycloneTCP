@@ -1,5 +1,10 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [three runtime fixes and targeted replay](RUNTIME_FIXES.md) apply the spin-lock,
+signed-decoder and HTTP-buffer fixes. Two functions now have independent WP proofs;
+HTTP remains unresolved. Native regressions pass for all three. Earlier records
+below retain their original source hashes and configurations.
+
 The [newly compilable-file proof report](NEWLY_COMPILABLE_PROOFS.md) records the
 859-function attempt, 102 new full-contract proofs, annotation-only patch and replay
 commands. The [SDK search](SDK_DEPENDENCIES.md) adds 55 parsing-only profiles;
@@ -146,7 +151,8 @@ acceptance.
 Source snapshots cover every production C/header and proof input. Finalization
 compares the input sets as well as hashes, generated configurations, and the clean
 pinned Common dependency. Production executable tokens must match upstream plus
-the six previously authorized core fixes plus the authorized IPv4 prefix fix; the checker also permits a narrowly
+the six previously authorized core fixes, the authorized IPv4 prefix fix and
+the three [runtime fixes](RUNTIME_FIXES.md); the checker also permits a narrowly
 recognized preprocessor wrapper containing only an ACSL comment. Native
 preprocessing is compared byte-for-byte with that same approved baseline.
 

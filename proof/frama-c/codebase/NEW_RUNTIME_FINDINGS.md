@@ -1,7 +1,14 @@
 # Runtime errors found while reviewing newly compilable files
 
+**These are the historical findings before the authorized fixes.** All three
+changes are now applied; see [RUNTIME_FIXES.md](RUNTIME_FIXES.md) for the fresh
+proof results and native regression command. The reproduction command below is
+for the pre-fix checkout (`c4d374d1`), where the original bodies and proof profile
+remain available. It is expected not to reproduce the defects on the fixed code.
+
 These findings prevent a blanket absence-of-runtime-errors claim for the new
-compilation scope. Production executable code has not been changed. Contracts
+compilation scope at that recorded stage. Production executable code had not been
+changed. Contracts
 must not exclude ordinary valid inputs merely to hide these failures.
 
 The local diagnostic harnesses extract the exact function definitions from the

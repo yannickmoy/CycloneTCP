@@ -104,6 +104,11 @@ def native_flags(file,common,config):
     flags=['-U__linux__','-U__FreeBSD__','-I'+str(common),'-I.',
             '-I'+str((ROOT/file).parent),'-I'+str(config),'-Iproof/frama-c/config',
             *['-I'+str(p) for p in dependency_include_dirs()]]
+    if file=='http/http_client.c':
+        # Match the x86_64 size_t ABI and Common's PRIuSIZE selection.
+        # USE_NO_RTOS in os_port_config.h still selects the real no-RTOS port.
+        flags.remove('-U__linux__')
+        flags.append('-D__linux__=1')
     if file=='drivers/pcap/pcap_driver.c':
         # Installed libpcap uses the BSD aliases hidden by strict C11 in glibc.
         flags.append('-D_DEFAULT_SOURCE=1')

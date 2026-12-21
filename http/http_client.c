@@ -1212,9 +1212,18 @@ error_t httpClientFormatHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   requires writable_context: context == \null || \valid(context);
+   requires initialized_state: context == \null || \initialized(&context->requestState);
+   requires initialized_length: context == \null || \initialized(&context->bufferLen);
+   requires initialized_encoding: context == \null || \initialized(&context->chunkedEncoding);
+   ensures null_context: context == \null ==> \result == ERROR_INVALID_PARAMETER;
+   ensures wrong_state: context != \null && \old(context->requestState) != HTTP_REQ_STATE_FORMAT_HEADER ==> \result == ERROR_WRONG_STATE;
+*/
 error_t httpClientSetContentLength(HttpClientContext *context, size_t length)
 {
-   char_t temp[11];
+   //One decimal digit per value bit is a conservative bound, plus the NUL.
+   char_t temp[sizeof(size_t) * CHAR_BIT + 1];
 
    //Make sure the HTTP client context is valid
    if(context == NULL)

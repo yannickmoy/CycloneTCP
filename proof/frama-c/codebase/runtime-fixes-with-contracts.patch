@@ -1,0 +1,127 @@
+diff --git a/http/http_client.c b/http/http_client.c
+index 7806eb86..70c9147a 100644
+--- a/http/http_client.c
++++ b/http/http_client.c
+@@ -1212,9 +1212,18 @@ error_t httpClientFormatHeaderField(HttpClientContext *context,
+  * @return Error code
+  **/
+ 
++/*@
++   requires writable_context: context == \null || \valid(context);
++   requires initialized_state: context == \null || \initialized(&context->requestState);
++   requires initialized_length: context == \null || \initialized(&context->bufferLen);
++   requires initialized_encoding: context == \null || \initialized(&context->chunkedEncoding);
++   ensures null_context: context == \null ==> \result == ERROR_INVALID_PARAMETER;
++   ensures wrong_state: context != \null && \old(context->requestState) != HTTP_REQ_STATE_FORMAT_HEADER ==> \result == ERROR_WRONG_STATE;
++*/
+ error_t httpClientSetContentLength(HttpClientContext *context, size_t length)
+ {
+-   char_t temp[11];
++   //One decimal digit per value bit is a conservative bound, plus the NUL.
++   char_t temp[sizeof(size_t) * CHAR_BIT + 1];
+ 
+    //Make sure the HTTP client context is valid
+    if(context == NULL)
+diff --git a/mibs/mib_common.c b/mibs/mib_common.c
+index 0b094eea..beb915cd 100644
+--- a/mibs/mib_common.c
++++ b/mibs/mib_common.c
+@@ -1076,6 +1076,15 @@ int_t mibCompIpAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
+  * @return Comparison result
+  **/
+ 
++/*@
++   requires writable_counter: \valid(spinLock);
++   requires initialized_counter: \initialized(spinLock);
++   assigns *spinLock;
++   ensures result: \result == (value == \old(*spinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures unchanged: !commit || value != \old(*spinLock) ==> *spinLock == \old(*spinLock);
++   ensures incremented: commit && value == \old(*spinLock) ==>
++      *spinLock == (\old(*spinLock) < 0 || \old(*spinLock) == INT32_MAX ? 0 : \old(*spinLock) + 1);
++*/
+ error_t mibTestAndIncSpinLock(int32_t *spinLock, int32_t value, bool_t commit)
+ {
+    error_t error;
+@@ -1087,15 +1096,16 @@ error_t mibTestAndIncSpinLock(int32_t *spinLock, int32_t value, bool_t commit)
+       //Write phase?
+       if(commit)
+       {
+-         //The value held by the instance is incremented by one
+-         (*spinLock)++;
+-
+-         //if the current value is the maximum value of 2^31-1, then the value
+-         //held by the instance is wrapped to zero
+-         if(*spinLock < 0)
++         //Wrap the maximum value before incrementing to avoid signed overflow.
++         //Negative values are normalized to zero, as before.
++         if(*spinLock < 0 || *spinLock == INT32_MAX)
+          {
+             *spinLock = 0;
+          }
++         else
++         {
++            (*spinLock)++;
++         }
+       }
+ 
+       //Successful operation
+diff --git a/snmp/snmp_agent_message.c b/snmp/snmp_agent_message.c
+index 68b51275..e1bfadcb 100644
+--- a/snmp/snmp_agent_message.c
++++ b/snmp/snmp_agent_message.c
+@@ -1837,9 +1837,20 @@ error_t snmpEncodeUnsignedInt64(uint64_t value, uint8_t *dest, size_t *length)
+  * @return Error code
+  **/
+ 
++/*@
++   requires readable_input: src != \null && value != \null && length > 0 ==>
++      \valid_read(src + (0 .. length - 1));
++   requires initialized_input: src != \null && value != \null && length > 0 ==>
++      \initialized(src + (0 .. length - 1));
++   requires writable_value: src != \null && value != \null && length > 0 ==> \valid(value);
++   assigns *value;
++   ensures result: \result == (src == \null || value == \null || length == 0 ? ERROR_INVALID_PARAMETER : NO_ERROR);
++   ensures initialized_result: \result == NO_ERROR ==> \initialized(value);
++*/
+ error_t snmpDecodeInt32(const uint8_t *src, size_t length, int32_t *value)
+ {
+    size_t i;
++   uint32_t bits;
+ 
+    //Check parameters
+    if(src == NULL || value == NULL)
+@@ -1854,15 +1865,28 @@ error_t snmpDecodeInt32(const uint8_t *src, size_t length, int32_t *value)
+ 
+    //The contents octets shall be a two's complement binary
+    //number equal to the integer value
+-   *value = (src[0] & 0x80) ? -1 : 0;
++   bits = (src[0] & 0x80) ? UINT32_MAX : 0;
+ 
+-   //Process contents octets
++   //Accumulate in an unsigned integer so all shifts are defined
++   /*@
++      loop invariant bounds: 0 <= i <= length;
++      loop invariant initialized_input: \initialized(src + (0 .. length - 1));
++      loop assigns i, bits;
++      loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+-      //Rotate left operation
+-      *value <<= 8;
+-      //Reconstruct integer value
+-      *value |= src[i];
++      bits = (bits << 8) | src[i];
++   }
++
++   //Convert without an out-of-range unsigned-to-signed cast
++   if(bits <= INT32_MAX)
++   {
++      *value = (int32_t) bits;
++   }
++   else
++   {
++      *value = -1 - (int32_t) (UINT32_MAX - bits);
+    }
+ 
+    //Successful processing

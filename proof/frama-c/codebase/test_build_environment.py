@@ -7,6 +7,13 @@ import verify_codebase as driver
 
 
 class BuildEnvironmentTests(unittest.TestCase):
+    def test_http_size_format_profile_matches_x86_64_linux(self):
+        flags=driver.native_flags('http/http_client.c',Path('/common'),Path('/config'))
+        self.assertIn('-D__linux__=1',flags)
+        self.assertNotIn('-U__linux__',flags)
+        other=driver.native_flags('http/ssi.c',Path('/common'),Path('/config'))
+        self.assertIn('-U__linux__',other)
+
     def test_changed_external_configuration_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)/'CycloneTCP'; root.mkdir()

@@ -1837,9 +1837,20 @@ error_t snmpEncodeUnsignedInt64(uint64_t value, uint8_t *dest, size_t *length)
  * @return Error code
  **/
 
+/*@
+   requires readable_input: src != \null && value != \null && length > 0 ==>
+      \valid_read(src + (0 .. length - 1));
+   requires initialized_input: src != \null && value != \null && length > 0 ==>
+      \initialized(src + (0 .. length - 1));
+   requires writable_value: src != \null && value != \null && length > 0 ==> \valid(value);
+   assigns *value;
+   ensures result: \result == (src == \null || value == \null || length == 0 ? ERROR_INVALID_PARAMETER : NO_ERROR);
+   ensures initialized_result: \result == NO_ERROR ==> \initialized(value);
+*/
 error_t snmpDecodeInt32(const uint8_t *src, size_t length, int32_t *value)
 {
    size_t i;
+   uint32_t bits;
 
    //Check parameters
    if(src == NULL || value == NULL)
@@ -1854,15 +1865,28 @@ error_t snmpDecodeInt32(const uint8_t *src, size_t length, int32_t *value)
 
    //The contents octets shall be a two's complement binary
    //number equal to the integer value
-   *value = (src[0] & 0x80) ? -1 : 0;
+   bits = (src[0] & 0x80) ? UINT32_MAX : 0;
 
-   //Process contents octets
+   //Accumulate in an unsigned integer so all shifts are defined
+   /*@
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized_input: \initialized(src + (0 .. length - 1));
+      loop assigns i, bits;
+      loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
-      //Rotate left operation
-      *value <<= 8;
-      //Reconstruct integer value
-      *value |= src[i];
+      bits = (bits << 8) | src[i];
+   }
+
+   //Convert without an out-of-range unsigned-to-signed cast
+   if(bits <= INT32_MAX)
+   {
+      *value = (int32_t) bits;
+   }
+   else
+   {
+      *value = -1 - (int32_t) (UINT32_MAX - bits);
    }
 
    //Successful processing

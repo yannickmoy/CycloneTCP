@@ -1076,6 +1076,15 @@ int_t mibCompIpAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
  * @return Comparison result
  **/
 
+/*@
+   requires writable_counter: \valid(spinLock);
+   requires initialized_counter: \initialized(spinLock);
+   assigns *spinLock;
+   ensures result: \result == (value == \old(*spinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures unchanged: !commit || value != \old(*spinLock) ==> *spinLock == \old(*spinLock);
+   ensures incremented: commit && value == \old(*spinLock) ==>
+      *spinLock == (\old(*spinLock) < 0 || \old(*spinLock) == INT32_MAX ? 0 : \old(*spinLock) + 1);
+*/
 error_t mibTestAndIncSpinLock(int32_t *spinLock, int32_t value, bool_t commit)
 {
    error_t error;
@@ -1087,14 +1096,15 @@ error_t mibTestAndIncSpinLock(int32_t *spinLock, int32_t value, bool_t commit)
       //Write phase?
       if(commit)
       {
-         //The value held by the instance is incremented by one
-         (*spinLock)++;
-
-         //if the current value is the maximum value of 2^31-1, then the value
-         //held by the instance is wrapped to zero
-         if(*spinLock < 0)
+         //Wrap the maximum value before incrementing to avoid signed overflow.
+         //Negative values are normalized to zero, as before.
+         if(*spinLock < 0 || *spinLock == INT32_MAX)
          {
             *spinLock = 0;
+         }
+         else
+         {
+            (*spinLock)++;
          }
       }
 
