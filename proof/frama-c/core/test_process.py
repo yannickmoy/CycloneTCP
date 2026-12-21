@@ -25,6 +25,13 @@ class ProcessGateTests(unittest.TestCase):
         self.assertEqual(blocked,['might be unsound'])
         self.assertFalse(timed)
 
+    def test_partial_contract_cannot_hide_guessed_callee_effects(self):
+        code = "import time; print('Neither code nor explicit assigns for function callee, generating default clauses.', flush=True); time.sleep(10)"
+        status, blocked, timed = self.run_command(code)
+        self.assertNotEqual(status, 0)
+        self.assertEqual(blocked, ['Neither code nor explicit assigns'])
+        self.assertFalse(timed)
+
     def test_clean_process_completes(self):
         self.assertEqual(self.run_command("print('report ready')"),(0,[],False))
 

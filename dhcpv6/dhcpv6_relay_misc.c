@@ -56,6 +56,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayOpenClientSocket(Dhcpv6RelayContext *context, uint_t index)
 {
    error_t error;
@@ -113,6 +119,12 @@ error_t dhcpv6RelayOpenClientSocket(Dhcpv6RelayContext *context, uint_t index)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayOpenServerSocket(Dhcpv6RelayContext *context)
 {
    error_t error;
@@ -189,6 +201,12 @@ error_t dhcpv6RelayOpenServerSocket(Dhcpv6RelayContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ForwardClientMessage(Dhcpv6RelayContext *context, uint_t index)
 {
    error_t error;
@@ -341,6 +359,12 @@ error_t dhcpv6ForwardClientMessage(Dhcpv6RelayContext *context, uint_t index)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ForwardRelayReplyMessage(Dhcpv6RelayContext *context)
 {
    error_t error;

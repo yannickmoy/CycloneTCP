@@ -208,6 +208,12 @@ const UsbConfigDescriptors usbdConfigDescriptors =
  * @return Pointer to the device descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)length)[..];
+*/
 uint8_t *usbdGetDeviceDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
 {
    //Length of the string descriptor
@@ -224,6 +230,12 @@ uint8_t *usbdGetDeviceDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
  * @return Pointer to the string descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t *usbdGetLangIdStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
 {
    UsbStringDescriptor *desc;
@@ -250,6 +262,12 @@ uint8_t *usbdGetLangIdStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
  * @return Pointer to the string descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t *usbdGetManufacturerStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
 {
    //Convert the string to unicode
@@ -266,6 +284,12 @@ uint8_t *usbdGetManufacturerStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *len
  * @return Pointer to the string descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t *usbdGetProductStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
 {
    //Convert the string to unicode
@@ -282,6 +306,12 @@ uint8_t *usbdGetProductStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
  * @return Pointer to the string descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t *usbdGetSerialStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
 {
    //Convert the string to unicode
@@ -298,6 +328,12 @@ uint8_t *usbdGetSerialStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
  * @return Pointer to the string descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t *usbdGetConfigStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
 {
    //Convert the string to unicode
@@ -314,6 +350,12 @@ uint8_t *usbdGetConfigStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
  * @return Pointer to the string descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t *usbdGetInterfaceStrDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
 {
    //Convert the string to unicode

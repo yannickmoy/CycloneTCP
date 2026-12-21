@@ -102,11 +102,35 @@ struct _SlaacContext
 
 //SLAAC related functions
 void slaacGetDefaultSettings(SlaacSettings *settings);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t slaacInit(SlaacContext *context, const SlaacSettings *settings);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t slaacStart(SlaacContext *context);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t slaacStop(SlaacContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void slaacDeinit(SlaacContext *context);
 
 //C++ guard

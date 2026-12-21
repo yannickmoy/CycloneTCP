@@ -68,6 +68,12 @@ const NicDriver ncv7410Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ncv7410Init(NetInterface *interface)
 {
    uint32_t value;
@@ -196,6 +202,12 @@ error_t ncv7410Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void ncv7410InitHook(NetInterface *interface)
 {
 #if (NCV7410_PLCA_SUPPORT == ENABLED)
@@ -222,6 +234,12 @@ __weak_func void ncv7410InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncv7410Tick(NetInterface *interface)
 {
    uint32_t value;
@@ -262,6 +280,12 @@ void ncv7410Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncv7410EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
@@ -277,6 +301,12 @@ void ncv7410EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncv7410DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
@@ -293,6 +323,12 @@ void ncv7410DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ncv7410IrqHandler(NetInterface *interface)
 {
    //When the SPI host detects an asserted IRQn from the MACPHY, it should
@@ -309,6 +345,12 @@ bool_t ncv7410IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncv7410EventHandler(NetInterface *interface)
 {
    uint32_t status;
@@ -338,6 +380,12 @@ void ncv7410EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ncv7410SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -457,6 +505,12 @@ error_t ncv7410SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ncv7410ReceivePacket(NetInterface *interface)
 {
    static uint8_t buffer[NCV7410_ETH_RX_BUFFER_SIZE];
@@ -585,6 +639,12 @@ error_t ncv7410ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ncv7410UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -732,6 +792,12 @@ error_t ncv7410UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncv7410WriteReg(NetInterface *interface, uint8_t mms, uint16_t address,
    uint32_t data)
 {
@@ -786,6 +852,12 @@ void ncv7410WriteReg(NetInterface *interface, uint8_t mms, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t ncv7410ReadReg(NetInterface *interface, uint8_t mms,
    uint16_t address)
 {
@@ -844,6 +916,12 @@ uint32_t ncv7410ReadReg(NetInterface *interface, uint8_t mms,
  * @param[in] num Number of registers to dump
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncv7410DumpReg(NetInterface *interface, uint8_t mms, uint16_t address,
    uint_t num)
 {
@@ -868,6 +946,12 @@ void ncv7410DumpReg(NetInterface *interface, uint8_t mms, uint16_t address,
  * @return Odd parity bit computed over the supplied data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t ncv7410CalcParity(uint32_t data)
 {
    //Calculate the odd parity bit computed over the supplied bit stream

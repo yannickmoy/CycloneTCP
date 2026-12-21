@@ -43,17 +43,47 @@ extern "C" {
 //NDP related functions
 void ndpChangeState(NdpNeighborCacheEntry *entry, NdpState newState);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface);
 
 NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
    const Ipv6Addr *ipAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpUpdateNeighborCache(NetInterface *interface);
 void ndpFlushNeighborCache(NetInterface *interface);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t ndpSendQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpFlushQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NdpDestCacheEntry *ndpCreateDestCacheEntry(NetInterface *interface);
 
 NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,

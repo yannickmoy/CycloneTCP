@@ -146,6 +146,12 @@ const NicDriver samv71EthDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t samv71EthInit(NetInterface *interface)
 {
    error_t error;
@@ -277,6 +283,12 @@ error_t samv71EthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void samv71EthInitGpio(NetInterface *interface)
 {
 //SAMV71-Xplained-Ultra evaluation board?
@@ -323,6 +335,12 @@ __weak_func void samv71EthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void samv71EthInitBufferDesc(NetInterface *interface)
 {
    uint_t i;
@@ -415,6 +433,12 @@ void samv71EthInitBufferDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void samv71EthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -440,6 +464,12 @@ void samv71EthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void samv71EthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -468,6 +498,12 @@ void samv71EthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void samv71EthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -495,6 +531,12 @@ void samv71EthDisableIrq(NetInterface *interface)
  * @brief SAMV71 Ethernet MAC interrupt service routine
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void GMAC_Handler(void)
 {
    bool_t flag;
@@ -556,6 +598,12 @@ void GMAC_Handler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void samv71EthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -593,6 +641,12 @@ void samv71EthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t samv71EthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -663,6 +717,12 @@ error_t samv71EthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t samv71EthReceivePacket(NetInterface *interface)
 {
    static uint32_t temp[ETH_MAX_FRAME_SIZE / 4];
@@ -795,6 +855,12 @@ error_t samv71EthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t samv71EthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -953,6 +1019,12 @@ error_t samv71EthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t samv71EthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -996,6 +1068,12 @@ error_t samv71EthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void samv71EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1035,6 +1113,12 @@ void samv71EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t samv71EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {

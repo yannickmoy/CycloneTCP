@@ -414,24 +414,60 @@ typedef __packed_struct
 #endif
 
 //IEEE 802.3 related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot3SetLocalMacPhyConfigStatus(LldpAgentContext *context,
    uint_t portIndex, uint8_t autoNegSupportStatus, uint16_t pmdAutoNegAdvCap,
    uint16_t operationalMauType);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot3SetLocalPowerViaMdi(LldpAgentContext *context,
    uint_t portIndex, uint8_t mdiPowerSupport,
    LldpDot3PsePowerPair psePowerPair, LldpDot3PowerClass powerClass,
    const LldpDot3DllClassExt *dllClassExt, const LldpDot3Type34Ext *type34Ext);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot3SetLocalLinkAggregation(LldpAgentContext *context,
    uint_t portIndex, uint8_t aggregationStatus, uint32_t aggregatedPortId);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot3SetLocalMaxFrameSize(LldpAgentContext *context,
    uint_t portIndex, uint16_t maxFrameSize);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot3SetLocalPowerViaMdiMeas(LldpAgentContext *context,
    uint_t portIndex, uint8_t measurements[20], uint16_t psePowerPriceIndex);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot3DeleteLocalTlv(LldpAgentContext *context,
    LldpDot3Subtype subtype);
 

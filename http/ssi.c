@@ -64,6 +64,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ssiExecuteScript(HttpConnection *connection, const char_t *uri, uint_t level)
 {
    error_t error;
@@ -387,6 +393,12 @@ error_t ssiExecuteScript(HttpConnection *connection, const char_t *uri, uint_t l
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ssiProcessCommand(HttpConnection *connection,
    const char_t *tag, size_t length, const char_t *uri, uint_t level)
 {
@@ -445,6 +457,12 @@ error_t ssiProcessCommand(HttpConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ssiProcessIncludeCommand(HttpConnection *connection,
    const char_t *tag, size_t length, const char_t *uri, uint_t level)
 {
@@ -649,6 +667,12 @@ error_t ssiProcessIncludeCommand(HttpConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ssiProcessEchoCommand(HttpConnection *connection, const char_t *tag,
    size_t length)
 {
@@ -835,6 +859,12 @@ error_t ssiProcessEchoCommand(HttpConnection *connection, const char_t *tag,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ssiProcessExecCommand(HttpConnection *connection, const char_t *tag,
    size_t length)
 {

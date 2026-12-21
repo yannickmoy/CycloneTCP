@@ -41,53 +41,143 @@ extern "C" {
 #endif
 
 //IGMP snooping related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMessage(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMembershipQuery(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMembershipReport(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMembershipReportV3(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMembershipReportV3 *message,
    size_t length, const NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessLeaveGroup(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessUnknownMessage(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpSnoopingForwardMessage(IgmpSnoopingContext *context,
    uint32_t forwardPorts, const MacAddr *destMacAddr,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 IgmpSnoopingGroup *igmpSnoopingCreateGroup(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr, uint8_t port);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 IgmpSnoopingGroup *igmpSnoopingFindGroup(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr, uint8_t port);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingDeleteGroup(IgmpSnoopingContext *context,
    IgmpSnoopingGroup *group);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingEnableMonitoring(IgmpSnoopingContext *context, bool_t enable);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingUpdateStaticFdbEntry(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingSetUnknownMcastFwdPorts(IgmpSnoopingContext *context,
    bool_t enable, uint32_t forwardPorts);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t igmpSnoopingGetFloodPorts(IgmpSnoopingContext *context, uint_t port);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t igmpSnoopingGetRouterPorts(IgmpSnoopingContext *context);
 
 //C++ guard

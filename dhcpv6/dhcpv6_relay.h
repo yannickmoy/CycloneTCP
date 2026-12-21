@@ -109,16 +109,52 @@ typedef struct
 
 
 //DHCPv6 relay agent related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayInit(Dhcpv6RelayContext *context,
    const Dhcpv6RelaySettings *settings);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayStart(Dhcpv6RelayContext *context);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayStop(Dhcpv6RelayContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6RelayTask(Dhcpv6RelayContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6RelayDeinit(Dhcpv6RelayContext *context);
 
 //C++ guard

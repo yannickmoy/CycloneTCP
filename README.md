@@ -9,7 +9,15 @@ definitions in 479 C files**. The cumulative records contain **349 independent
 WP proofs** and **two additional Eva+WP successes in generated entry contexts**.
 Verification remains incomplete.
 
-This summary covers records through commit `11cf0deb`. It combines source-bound
+All 6,613 definitions now have an existing or newly added candidate contract:
+380 existing contracts were preserved, 483 new candidates have empty write
+frames, 230 have parameter write frames, and 5,520 explicitly leave effects
+unresolved. These are unconditional annotations, not new proof certificates.
+See the [all-function contract report](proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md)
+for the inference limits, validation and replay commands.
+
+This summary covers records through commit `11cf0deb` and the subsequent socket-contract
+regressions. It combines source-bound
 results from successive, sometimes differently configured runs; it is **not a
 fresh verification of the entire checkout or a composed whole-stack theorem**.
 Later targeted results replace earlier outcomes only for the functions retried.
@@ -127,25 +135,26 @@ authorized changes from annotation-only edits.
 ### Annotations added
 
 Relative to upstream `28b61194`, which contains no ACSL comment markers, the
-production C/header sources now contain **535 annotation comments across 73 files**
-(3,455 physical comment lines), with **2,437 clause/declaration/directive occurrences**:
+production C/header sources now contain **12,705 annotation comments across 912 files**
+(76,536 physical comment lines), with **28,239 clause/declaration/directive occurrences**:
 
 | Category | Added |
 |---|---:|
-| Preconditions (`requires`) | 1,030 |
-| Write frames (`assigns`, excluding loop frames) | 399 |
+| Preconditions (`requires`) | 1,062 |
+| Write frames (`assigns`, excluding loop frames) | 1,818 |
 | Postconditions (`ensures`) | 328 |
-| Loop invariants | 150 |
-| Loop write frames (`loop assigns`) | 71 |
-| Loop variants | 85 |
+| Loop invariants | 151 |
+| Loop write frames (`loop assigns`) | 76 |
+| Loop variants | 90 |
 | Intermediate assertions (`assert`) | 78 |
-| Termination clauses (`terminates`) | 39 |
+| Termination clauses (`terminates`) | 12,209 |
+| Program-exit clauses (`exits`) | 12,170 |
 | Named behavior declarations | 85 |
 | Behavior assumptions (`assumes`) | 87 |
 | Complete-behavior declarations | 42 |
 | Disjoint-behavior declarations | 42 |
 | Eva partition directive (`split`) | 1 |
-| **Total** | **2,437** |
+| **Total** | **28,239** |
 
 This is a lexical source census before preprocessing: each clause keyword or
 declaration counts once, including separate header declarations, conditional
@@ -154,6 +163,18 @@ proved properties or annotated functions. It excludes generated RTE checks,
 `proof/` harnesses/strategies/library models, and external dependencies. No axioms
 or lemmas were added to these production annotations. Per-file counts and hashes
 are in [proof-status.json](proof/frama-c/proof-status.json).
+
+The census includes the 11 default-enabled, body-refined
+[`socket_misc.h` contracts](proof/frama-c/codebase/SOCKET_GENERATED_SPECS.md).
+Their read-only multicast helpers have empty write frames, and the two existing
+event getter/unregister proofs pass after moving their contracts into the header.
+The remaining checks are partial and add no new accepted function proofs.
+
+The broad expansion contributes 6,233 definition contracts and 5,923 header
+contracts. Most are partial: `terminates \false` supplies no termination
+guarantee, `exits \true` permits program exit, and an omitted `assigns` leaves
+effects unresolved. The annotation count therefore measures specification
+coverage and scaffolding, not verified guarantees.
 
 ### Reproduce and inspect
 

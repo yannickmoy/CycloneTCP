@@ -41,8 +41,20 @@ extern "C" {
 #endif
 
 //WebSocket related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketParseAuthenticateField(WebSocket *webSocket, char_t *value);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t webSocketAddAuthorizationField(WebSocket *webSocket, char_t *output);
 
 void webSocketConvertArrayToHexString(const uint8_t *input,

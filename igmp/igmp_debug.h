@@ -55,20 +55,50 @@ typedef struct
 
 //Check current trace level
 #if (IGMP_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
-   void igmpDumpMessage(const IgmpMessage *message, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void igmpDumpMessage(const IgmpMessage *message, size_t length);
 #else
    #define igmpDumpMessage(message, length)
 #endif
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpDumpMembershipQueryV3(const IgmpMembershipQueryV3 *message,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpDumpMessageMembershipReportV3(const IgmpMembershipReportV3 *message,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpDumpGroupRecord(const IgmpGroupRecord *record,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *igmpGetParamName(uint_t value, const IgmpParamName *paramList,
    size_t paramListLen);
 

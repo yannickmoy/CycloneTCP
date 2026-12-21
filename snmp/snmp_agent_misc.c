@@ -60,6 +60,12 @@ static const uint8_t snmpTrapsObject[] = {43, 6, 1, 6, 3, 1, 1, 5};
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void snmpLockMib(SnmpAgentContext *context)
 {
    uint_t i;
@@ -102,6 +108,12 @@ void snmpLockMib(SnmpAgentContext *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void snmpUnlockMib(SnmpAgentContext *context)
 {
    uint_t i;
@@ -145,6 +157,12 @@ void snmpUnlockMib(SnmpAgentContext *context)
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context)
 {
    SnmpUserEntry *entry;
@@ -203,6 +221,12 @@ SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context)
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 SnmpUserEntry *snmpFindCommunityEntry(SnmpAgentContext *context,
    const char_t *community, size_t length)
 {
@@ -262,6 +286,12 @@ SnmpUserEntry *snmpFindCommunityEntry(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpParseVarBinding(const uint8_t *p,
    size_t length, SnmpVarBind *var, size_t *consumed)
 {
@@ -349,6 +379,12 @@ error_t snmpParseVarBinding(const uint8_t *p,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWriteVarBinding(SnmpAgentContext *context, const SnmpVarBind *var)
 {
    error_t error;
@@ -478,6 +514,12 @@ error_t snmpWriteVarBinding(SnmpAgentContext *context, const SnmpVarBind *var)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpCopyVarBindingList(SnmpAgentContext *context)
 {
    //Sanity check
@@ -508,6 +550,12 @@ error_t snmpCopyVarBindingList(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWriteTrapVarBindingList(SnmpAgentContext *context,
    uint_t genericTrapType, uint_t specificTrapCode,
    const SnmpTrapObject *objectList, uint_t objectListSize)
@@ -657,6 +705,12 @@ error_t snmpWriteTrapVarBindingList(SnmpAgentContext *context,
  * @return error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpTranslateStatusCode(SnmpMessage *message, error_t status, uint_t index)
 {
    //SNMPv1 version?

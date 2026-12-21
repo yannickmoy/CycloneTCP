@@ -104,6 +104,12 @@ error_t ndpInit(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpEnable(NetInterface *interface, bool_t enable)
 {
    //Check parameters
@@ -268,6 +274,12 @@ error_t ndpSetRetransTimer(NetInterface *interface, systime_t retransTimer)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpAddStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr,
    const MacAddr *macAddr)
 {
@@ -344,6 +356,12 @@ error_t ndpAddStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpRemoveStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    error_t error;
@@ -391,6 +409,12 @@ error_t ndpRemoveStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpResolve(NetInterface *interface, const Ipv6Addr *ipAddr,
    MacAddr *macAddr)
 {
@@ -491,6 +515,12 @@ error_t ndpResolve(NetInterface *interface, const Ipv6Addr *ipAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpEnqueuePacket(NetInterface *srcInterface,
    NetInterface *destInterface, const Ipv6Addr *ipAddr, NetBuffer *buffer,
    size_t offset, NetTxAncillary *ancillary)
@@ -581,6 +611,12 @@ error_t ndpEnqueuePacket(NetInterface *srcInterface,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpTick(NetInterface *interface)
 {
    systime_t time;
@@ -673,6 +709,12 @@ void ndpTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpLinkChangeEvent(NetInterface *interface)
 {
    NdpContext *context;
@@ -711,6 +753,12 @@ void ndpLinkChangeEvent(NetInterface *interface)
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpProcessRouterAdv(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1015,6 +1063,12 @@ void ndpProcessRouterAdv(NetInterface *interface,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpProcessNeighborSol(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1273,6 +1327,12 @@ void ndpProcessNeighborSol(NetInterface *interface,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpProcessNeighborAdv(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1531,6 +1591,12 @@ void ndpProcessNeighborAdv(NetInterface *interface,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpProcessRedirect(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1757,6 +1823,12 @@ void ndpProcessRedirect(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpSendRouterSol(NetInterface *interface)
 {
    error_t error;
@@ -1879,6 +1951,12 @@ error_t ndpSendRouterSol(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpSendNeighborSol(NetInterface *interface,
    const Ipv6Addr *targetIpAddr, bool_t multicast)
 {
@@ -2016,6 +2094,12 @@ error_t ndpSendNeighborSol(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpSendNeighborAdv(NetInterface *interface,
    const Ipv6Addr *targetIpAddr, const Ipv6Addr *destIpAddr)
 {
@@ -2189,6 +2273,12 @@ error_t ndpSendNeighborAdv(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpSendRedirect(NetInterface *interface, const Ipv6Addr *targetAddr,
    const NetBuffer *ipPacket, size_t ipPacketOffset)
 {

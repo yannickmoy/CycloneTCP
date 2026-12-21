@@ -57,6 +57,12 @@ const PhyDriver mv88e1512PhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mv88e1512Init(NetInterface *interface)
 {
    //Debug message
@@ -106,6 +112,12 @@ error_t mv88e1512Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void mv88e1512InitHook(NetInterface *interface)
 {
 }
@@ -116,6 +128,12 @@ __weak_func void mv88e1512InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e1512Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -150,6 +168,12 @@ void mv88e1512Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mv88e1512EnableIrq(NetInterface *interface)
 {
 }
@@ -160,6 +184,12 @@ void mv88e1512EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mv88e1512DisableIrq(NetInterface *interface)
 {
 }
@@ -170,6 +200,12 @@ void mv88e1512DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e1512EventHandler(NetInterface *interface)
 {
    uint16_t status;
@@ -236,6 +272,12 @@ void mv88e1512EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e1512WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -260,6 +302,12 @@ void mv88e1512WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t mv88e1512ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -286,6 +334,12 @@ uint16_t mv88e1512ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e1512DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;

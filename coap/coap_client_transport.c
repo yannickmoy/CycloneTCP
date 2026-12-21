@@ -47,6 +47,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientOpenConnection(CoapClientContext *context)
 {
    error_t error;
@@ -168,6 +174,12 @@ error_t coapClientOpenConnection(CoapClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientEstablishConnection(CoapClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -211,6 +223,12 @@ error_t coapClientEstablishConnection(CoapClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientShutdownConnection(CoapClientContext *context)
 {
    error_t error;
@@ -237,6 +255,12 @@ error_t coapClientShutdownConnection(CoapClientContext *context)
  * @param[in] context Pointer to the CoAP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapClientCloseConnection(CoapClientContext *context)
 {
 #if (COAP_CLIENT_DTLS_SUPPORT == ENABLED)
@@ -271,6 +295,12 @@ void coapClientCloseConnection(CoapClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSendDatagram(CoapClientContext *context,
    const void *data, size_t length)
 {
@@ -305,6 +335,12 @@ error_t coapClientSendDatagram(CoapClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientReceiveDatagram(CoapClientContext *context,
    void *data, size_t size, size_t *received)
 {
@@ -357,6 +393,12 @@ error_t coapClientReceiveDatagram(CoapClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientWaitForDatagram(CoapClientContext *context,
    systime_t timeout)
 {

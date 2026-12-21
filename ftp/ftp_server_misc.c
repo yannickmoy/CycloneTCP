@@ -49,6 +49,12 @@
  * @param[in] context Pointer to the FTP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerTick(FtpServerContext *context)
 {
    uint_t i;
@@ -86,6 +92,12 @@ void ftpServerTick(FtpServerContext *context)
  * @return Passive port number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t ftpServerGetPassivePort(FtpServerContext *context)
 {
    uint_t port;
@@ -127,6 +139,12 @@ uint16_t ftpServerGetPassivePort(FtpServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerGetPath(FtpClientConnection *connection,
    const char_t *inputPath, char_t *outputPath, size_t maxLen)
 {
@@ -180,6 +198,12 @@ error_t ftpServerGetPath(FtpClientConnection *connection,
  * @return Access rights for the specified file
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t ftpServerGetFilePermissions(FtpClientConnection *connection,
    const char_t *path)
 {
@@ -227,6 +251,12 @@ uint_t ftpServerGetFilePermissions(FtpClientConnection *connection,
  * @return Length of resulting string, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t ftpServerFormatDirEntry(const FsDirEntry *dirEntry, uint_t perm,
    char_t *buffer)
 {
@@ -318,6 +348,12 @@ size_t ftpServerFormatDirEntry(const FsDirEntry *dirEntry, uint_t perm,
  * @return TRUE if the pathname lies within the root directory, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t ftpServerIsPathInRootDir(FtpClientConnection *connection,
    const char_t *path)
 {
@@ -360,6 +396,12 @@ bool_t ftpServerIsPathInRootDir(FtpClientConnection *connection,
  * @return Resulting pathname with root directory stripped
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *ftpServerStripRootDir(FtpServerContext *context,
    const char_t *path)
 {
@@ -398,6 +440,12 @@ const char_t *ftpServerStripRootDir(FtpServerContext *context,
  * @return Resulting pathname with user's root directory stripped
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *ftpServerStripUserRootDir(FtpClientConnection *connection,
    const char_t *path)
 {
@@ -434,6 +482,12 @@ const char_t *ftpServerStripUserRootDir(FtpClientConnection *connection,
  * @param[in] connection Pointer to the client connection to be closed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerCloseConnection(FtpClientConnection *connection)
 {
    //Close data connection

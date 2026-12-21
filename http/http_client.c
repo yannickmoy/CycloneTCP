@@ -63,6 +63,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientInit(HttpClientContext *context)
 {
 #if (HTTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -165,6 +171,12 @@ error_t httpClientRegisterTlsInitCallback(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 error_t httpClientRegisterRandCallback(HttpClientContext *context,
    HttpClientRandCallback callback)
 {
@@ -281,6 +293,12 @@ error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout)
  **/
 
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
    uint_t allowedAuthModes)
 {
@@ -318,6 +336,12 @@ error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientSetAuthInfo(HttpClientContext *context,
    const char_t *username, const char_t *password)
 {
@@ -407,6 +431,12 @@ error_t httpClientBindToInterface(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientConnect(HttpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -505,6 +535,12 @@ error_t httpClientConnect(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientCreateRequest(HttpClientContext *context)
 {
    error_t error;
@@ -544,6 +580,12 @@ error_t httpClientCreateRequest(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientSetMethod(HttpClientContext *context, const char_t *method)
 {
    size_t m;
@@ -614,6 +656,12 @@ error_t httpClientSetMethod(HttpClientContext *context, const char_t *method)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientSetUri(HttpClientContext *context, const char_t *uri)
 {
    size_t m;
@@ -699,6 +747,12 @@ error_t httpClientSetUri(HttpClientContext *context, const char_t *uri)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientSetHost(HttpClientContext *context, const char_t *host,
    uint16_t port)
 {
@@ -768,6 +822,12 @@ error_t httpClientSetHost(HttpClientContext *context, const char_t *host,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientSetQueryString(HttpClientContext *context,
    const char_t *queryString)
 {
@@ -879,6 +939,12 @@ error_t httpClientSetQueryString(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientAddQueryParam(HttpClientContext *context,
    const char_t *name, const char_t *value)
 {
@@ -1014,6 +1080,12 @@ error_t httpClientAddQueryParam(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientAddHeaderField(HttpClientContext *context,
    const char_t *name, const char_t *value)
 {
@@ -1104,6 +1176,12 @@ error_t httpClientAddHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientFormatHeaderField(HttpClientContext *context,
    const char_t *name, const char_t *format, ...)
 {
@@ -1252,6 +1330,12 @@ error_t httpClientSetContentLength(HttpClientContext *context, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientWriteHeader(HttpClientContext *context)
 {
    error_t error;
@@ -1377,6 +1461,12 @@ error_t httpClientWriteHeader(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientWriteBody(HttpClientContext *context, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -1539,6 +1629,12 @@ error_t httpClientWriteBody(HttpClientContext *context, const void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientWriteTrailer(HttpClientContext *context)
 {
    error_t error;
@@ -1622,6 +1718,12 @@ error_t httpClientWriteTrailer(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientReadHeader(HttpClientContext *context)
 {
    error_t error;
@@ -1799,6 +1901,12 @@ uint_t httpClientGetStatus(HttpClientContext *context)
  * @return Value of the header field
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 const char_t *httpClientGetHeaderField(HttpClientContext *context,
    const char_t *name)
 {
@@ -1858,6 +1966,12 @@ const char_t *httpClientGetHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->bufferPos, ((char *)name)[..], ((char *)value)[..];
+*/
 error_t httpClientGetNextHeaderField(HttpClientContext *context,
    const char_t **name, const char_t **value)
 {
@@ -1910,6 +2024,12 @@ error_t httpClientGetNextHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientReadBody(HttpClientContext *context, void *data,
    size_t size, size_t *received, uint_t flags)
 {
@@ -2154,6 +2274,12 @@ error_t httpClientReadBody(HttpClientContext *context, void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientReadTrailer(HttpClientContext *context)
 {
    error_t error;
@@ -2284,6 +2410,12 @@ error_t httpClientReadTrailer(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientCloseBody(HttpClientContext *context)
 {
    error_t error;
@@ -2423,6 +2555,12 @@ error_t httpClientCloseBody(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientDisconnect(HttpClientContext *context)
 {
    error_t error;
@@ -2500,6 +2638,12 @@ error_t httpClientDisconnect(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientClose(HttpClientContext *context)
 {
    //Make sure the HTTP client context is valid
@@ -2523,6 +2667,12 @@ error_t httpClientClose(HttpClientContext *context)
  * @param[in] context Pointer to the HTTP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpClientDeinit(HttpClientContext *context)
 {
    //Make sure the HTTP client context is valid

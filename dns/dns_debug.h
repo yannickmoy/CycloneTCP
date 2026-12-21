@@ -43,16 +43,40 @@ extern "C" {
 
 //Check current trace level
 #if (DNS_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
-   void dnsDumpMessage(const DnsHeader *message, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dnsDumpMessage(const DnsHeader *message, size_t length);
 #else
    #define dnsDumpMessage(message, length)
 #endif
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t dnsDumpQuestion(const DnsHeader *message, size_t length, size_t pos);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t dnsDumpResourceRecord(const DnsHeader *message, size_t length,
    size_t pos);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t dnsDumpName(const DnsHeader *message, size_t length, size_t pos,
    uint_t level);
 

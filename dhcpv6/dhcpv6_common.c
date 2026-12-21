@@ -70,6 +70,12 @@ const Ipv6Addr DHCPV6_ALL_SERVERS_ADDR =
  * @return Status code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Dhcpv6StatusCode dhcpv6GetStatusCode(const uint8_t *options, size_t length)
 {
    uint16_t statusCode;
@@ -111,6 +117,12 @@ Dhcpv6StatusCode dhcpv6GetStatusCode(const uint8_t *options, size_t length)
  *   created option is returned. Otherwise NULL pointer is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Dhcpv6Option *dhcpv6AddOption(void *message, size_t *messageLen,
    uint16_t optionCode, const void *optionValue, size_t optionLen)
 {
@@ -178,6 +190,12 @@ Dhcpv6Option *dhcpv6AddOption(void *message, size_t *messageLen,
  *   created option is returned. Otherwise NULL pointer is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Dhcpv6Option *dhcpv6AddSubOption(Dhcpv6Option *baseOption, size_t *messageLen,
    uint16_t optionCode, const void *optionValue, size_t optionLen)
 {
@@ -252,6 +270,12 @@ Dhcpv6Option *dhcpv6AddSubOption(Dhcpv6Option *baseOption, size_t *messageLen,
  *   option is returned. Otherwise NULL pointer is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Dhcpv6Option *dhcpv6GetOption(const uint8_t *options,
    size_t optionsLength, uint16_t optionCode)
 {

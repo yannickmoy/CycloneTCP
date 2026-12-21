@@ -57,6 +57,12 @@ const PhyDriver ncn26000PhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ncn26000Init(NetInterface *interface)
 {
    //Debug message
@@ -102,6 +108,12 @@ error_t ncn26000Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void ncn26000InitHook(NetInterface *interface)
 {
 #if (NCN26000_PLCA_SUPPORT == ENABLED)
@@ -129,6 +141,12 @@ __weak_func void ncn26000InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -174,6 +192,12 @@ void ncn26000Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000EnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
@@ -189,6 +213,12 @@ void ncn26000EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000DisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
@@ -204,6 +234,12 @@ void ncn26000DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000EventHandler(NetInterface *interface)
 {
    uint16_t value;
@@ -252,6 +288,12 @@ void ncn26000EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -276,6 +318,12 @@ void ncn26000WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t ncn26000ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -302,6 +350,12 @@ uint16_t ncn26000ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -327,6 +381,12 @@ void ncn26000DumpPhyReg(NetInterface *interface)
  * @param[in] data MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -354,6 +414,12 @@ void ncn26000WriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t ncn26000ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {
@@ -382,6 +448,12 @@ uint16_t ncn26000ReadMmdReg(NetInterface *interface, uint8_t devAddr,
  * @param[in] data 16-bit value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ncn26000ModifyMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t mask, uint16_t data)
 {

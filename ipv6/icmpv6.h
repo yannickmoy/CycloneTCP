@@ -265,22 +265,52 @@ error_t icmpv6EnableEchoRequests(NetInterface *interface, bool_t enable);
 error_t icmpv6EnableMulticastEchoRequests(NetInterface *interface,
    bool_t enable);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void icmpv6ProcessMessage(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void icmpv6ProcessDestUnreachable(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void icmpv6ProcessPacketTooBig(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void icmpv6ProcessEchoRequest(NetInterface *interface,
    const Ipv6PseudoHeader *requestPseudoHeader, const NetBuffer *request,
    size_t requestOffset);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t icmpv6SendErrorMessage(NetInterface *interface, uint8_t type,
    uint8_t code, uint32_t parameter, const NetBuffer *ipPacket,
    size_t ipPacketOffset);

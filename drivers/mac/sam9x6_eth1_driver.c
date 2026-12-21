@@ -116,6 +116,12 @@ const NicDriver sam9x6Eth1Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sam9x6Eth1Init(NetInterface *interface)
 {
    error_t error;
@@ -230,6 +236,12 @@ error_t sam9x6Eth1Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void sam9x6Eth1InitGpio(NetInterface *interface)
 {
 //SAM9X6-EK or SAM9X6 Curiosity evaluation board?
@@ -269,6 +281,12 @@ __weak_func void sam9x6Eth1InitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sam9x6Eth1InitBufferDesc(NetInterface *interface)
 {
    uint_t i;
@@ -322,6 +340,12 @@ void sam9x6Eth1InitBufferDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sam9x6Eth1Tick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -347,6 +371,12 @@ void sam9x6Eth1Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sam9x6Eth1EnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -376,6 +406,12 @@ void sam9x6Eth1EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sam9x6Eth1DisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -404,6 +440,12 @@ void sam9x6Eth1DisableIrq(NetInterface *interface)
  * @brief SAM9X6 Ethernet MAC interrupt service routine
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sam9x6Eth1IrqHandler(void)
 {
    bool_t flag;
@@ -464,6 +506,12 @@ void sam9x6Eth1IrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sam9x6Eth1EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -500,6 +548,12 @@ void sam9x6Eth1EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sam9x6Eth1SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -567,6 +621,12 @@ error_t sam9x6Eth1SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sam9x6Eth1ReceivePacket(NetInterface *interface)
 {
    static uint32_t temp[ETH_MAX_FRAME_SIZE / 4];
@@ -699,6 +759,12 @@ error_t sam9x6Eth1ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sam9x6Eth1UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -825,6 +891,12 @@ error_t sam9x6Eth1UpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sam9x6Eth1UpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -868,6 +940,12 @@ error_t sam9x6Eth1UpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sam9x6Eth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -907,6 +985,12 @@ void sam9x6Eth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t sam9x6Eth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {

@@ -49,6 +49,12 @@
  * @param[in] newState New state to switch to
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpClientChangeState(FtpClientContext *context, FtpClientState newState)
 {
    //Switch to the new state
@@ -65,6 +71,12 @@ void ftpClientChangeState(FtpClientContext *context, FtpClientState newState)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientSendCommand(FtpClientContext *context)
 {
    error_t error;
@@ -181,6 +193,12 @@ error_t ftpClientSendCommand(FtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientFormatCommand(FtpClientContext *context,
    const char_t *command, const char_t *argument)
 {
@@ -219,6 +237,12 @@ error_t ftpClientFormatCommand(FtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientFormatPortCommand(FtpClientContext *context,
    const IpAddr *ipAddr, uint16_t port)
 {
@@ -296,6 +320,12 @@ error_t ftpClientFormatPortCommand(FtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientFormatPasvCommand(FtpClientContext *context)
 {
    error_t error;
@@ -353,6 +383,12 @@ error_t ftpClientFormatPasvCommand(FtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientParsePasvReply(FtpClientContext *context, uint16_t *port)
 {
    char_t *p;
@@ -449,6 +485,12 @@ error_t ftpClientParsePasvReply(FtpClientContext *context, uint16_t *port)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientParsePwdReply(FtpClientContext *context, char_t *path,
    size_t maxLen)
 {
@@ -496,6 +538,12 @@ error_t ftpClientParsePwdReply(FtpClientContext *context, char_t *path,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientParseDirEntry(char_t *line, FtpDirEntry *dirEntry)
 {
    uint_t i;
@@ -757,6 +805,12 @@ error_t ftpClientParseDirEntry(char_t *line, FtpDirEntry *dirEntry)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientInitDataTransfer(FtpClientContext *context, bool_t direction)
 {
    error_t error;
@@ -1113,6 +1167,12 @@ error_t ftpClientInitDataTransfer(FtpClientContext *context, bool_t direction)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientTerminateDataTransfer(FtpClientContext *context)
 {
    error_t error;
@@ -1210,6 +1270,12 @@ error_t ftpClientTerminateDataTransfer(FtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpClientCheckTimeout(FtpClientContext *context)
 {
 #if (NET_RTOS_SUPPORT == DISABLED)

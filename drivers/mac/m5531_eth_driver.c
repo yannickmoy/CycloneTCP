@@ -115,6 +115,12 @@ const NicDriver m5531EthDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t m5531EthInit(NetInterface *interface)
 {
    error_t error;
@@ -215,6 +221,12 @@ error_t m5531EthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void m5531EthInitGpio(NetInterface *interface)
 {
 //NuMaker-X-M55M1D evaluation board?
@@ -256,6 +268,12 @@ __weak_func void m5531EthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void m5531EthInitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -325,6 +343,12 @@ void m5531EthInitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void m5531EthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -350,6 +374,12 @@ void m5531EthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void m5531EthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -378,6 +408,12 @@ void m5531EthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void m5531EthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -405,6 +441,12 @@ void m5531EthDisableIrq(NetInterface *interface)
  * @brief M5531 Ethernet MAC interrupt service routine
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void EMAC0_IRQHandler(void)
 {
    bool_t flag;
@@ -458,6 +500,12 @@ void EMAC0_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void m5531EthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -483,6 +531,12 @@ void m5531EthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t m5531EthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -545,6 +599,12 @@ error_t m5531EthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t m5531EthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -615,6 +675,12 @@ error_t m5531EthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t m5531EthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -723,6 +789,12 @@ error_t m5531EthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t m5531EthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -766,6 +838,12 @@ error_t m5531EthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void m5531EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -808,6 +886,12 @@ void m5531EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t m5531EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {

@@ -55,18 +55,66 @@ typedef struct
 
 //Check current trace level
 #if (NTS_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
-   void ntsDumpNtsKeRecords(const uint8_t *records, size_t length);
-   void ntsDumpNtsKeRecord(const NtsKeRecord *record, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void ntsDumpNtsKeRecords(const uint8_t *records, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void ntsDumpNtsKeRecord(const NtsKeRecord *record, size_t length);
 #else
    #define ntsDumpNtsKeRecords(records, length)
    #define ntsDumpNtsKeRecord(record, length)
 #endif
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtsNextProtoNegoRecord(const uint8_t *body, size_t length);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpAeadAlgoNegoRecord(const uint8_t *body, size_t length);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtpv4ServerNegoRecord(const uint8_t *body, size_t length);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtpv4PortNegoRecord(const uint8_t *body, size_t length);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpErrorRecord(const uint8_t *body, size_t length);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpWarningRecord(const uint8_t *body, size_t length);
 
 const char_t *ntsGetParamName(uint_t value, const NtsParamName *paramList,

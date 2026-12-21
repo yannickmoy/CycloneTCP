@@ -49,6 +49,12 @@
  * @param[in] length Length of the DNS message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsDumpMessage(const DnsHeader *message, size_t length)
 {
    uint_t i;
@@ -148,6 +154,12 @@ void dnsDumpMessage(const DnsHeader *message, size_t length)
  * @return Offset to the next question
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t dnsDumpQuestion(const DnsHeader *message, size_t length, size_t pos)
 {
    size_t n;
@@ -226,6 +238,12 @@ size_t dnsDumpQuestion(const DnsHeader *message, size_t length, size_t pos)
  * @return Offset to the next question
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t dnsDumpResourceRecord(const DnsHeader *message, size_t length,
    size_t pos)
 {
@@ -387,6 +405,12 @@ size_t dnsDumpResourceRecord(const DnsHeader *message, size_t length,
  * @return The position of the resource record that immediately follows the domain name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t dnsDumpName(const DnsHeader *message, size_t length, size_t pos,
    uint_t level)
 {

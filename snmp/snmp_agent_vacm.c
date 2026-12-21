@@ -58,6 +58,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpIsAccessAllowed(SnmpAgentContext *context,
    const SnmpMessage *message, const uint8_t *oid, size_t oidLen)
 {
@@ -234,6 +240,12 @@ error_t snmpIsAccessAllowed(SnmpAgentContext *context,
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context)
 {
    uint_t i;
@@ -286,6 +298,12 @@ SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context)
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpGroupEntry *snmpFindGroupEntry(SnmpAgentContext *context,
    uint_t securityModel, const char_t *securityName, size_t securityNameLen)
 {
@@ -336,6 +354,12 @@ SnmpGroupEntry *snmpFindGroupEntry(SnmpAgentContext *context,
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context)
 {
    uint_t i;
@@ -389,6 +413,12 @@ SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context)
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpAccessEntry *snmpFindAccessEntry(SnmpAgentContext *context,
    const char_t *groupName, const char_t *contextPrefix,
    uint_t securityModel, uint_t securityLevel)
@@ -446,6 +476,12 @@ SnmpAccessEntry *snmpFindAccessEntry(SnmpAgentContext *context,
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpAccessEntry *snmpSelectAccessEntry(SnmpAgentContext *context,
    const char_t *groupName, const char_t *contextName, size_t contextNameLen,
    SnmpSecurityModel securityModel, SnmpSecurityLevel securityLevel)
@@ -575,6 +611,12 @@ SnmpAccessEntry *snmpSelectAccessEntry(SnmpAgentContext *context,
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context)
 {
    uint_t i;
@@ -627,6 +669,12 @@ SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context)
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpViewEntry *snmpFindViewEntry(SnmpAgentContext *context,
    const char_t *viewName, const uint8_t *subtree, size_t subtreeLen)
 {
@@ -680,6 +728,12 @@ SnmpViewEntry *snmpFindViewEntry(SnmpAgentContext *context,
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 SnmpViewEntry *snmpSelectViewEntry(SnmpAgentContext *context,
    const char_t *viewName, const uint8_t *oid, size_t oidLen)
 {

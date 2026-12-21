@@ -86,19 +86,49 @@ typedef struct
 
 
 //Ping related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ping(NetInterface *interface, const IpAddr *targetIpAddr, size_t size,
    uint8_t ttl, systime_t timeout, systime_t *rtt);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 void pingInit(PingContext *context);
 error_t pingSetTimeout(PingContext *context, systime_t timeout);
 error_t pingBindToInterface(PingContext *context, NetInterface *interface);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pingSendRequest(PingContext *context, const IpAddr *targetIpAddr,
    size_t size, uint8_t ttl);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pingWaitForReply(PingContext *context, IpAddr *hostIpAddr,
    systime_t *rtt);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pingRelease(PingContext *context);
 
 //C++ guard

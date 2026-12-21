@@ -134,6 +134,12 @@ Ipv6AddrState ipv6GetAddrState(NetInterface *interface, const Ipv6Addr *addr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SetAddr(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr, Ipv6AddrState state, systime_t validLifetime,
    systime_t preferredLifetime, bool_t permanent)
@@ -265,6 +271,12 @@ error_t ipv6SetAddr(NetInterface *interface, uint_t index,
  * @param[in] preferredLifetime Preferred lifetime, in seconds
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6AddAddr(NetInterface *interface, const Ipv6Addr *addr,
    uint32_t validLifetime, uint32_t preferredLifetime)
 {
@@ -437,6 +449,12 @@ void ipv6RemoveAddr(NetInterface *interface, const Ipv6Addr *addr)
  * @param[in] preferredLifetime Preferred lifetime, in seconds
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6AddPrefix(NetInterface *interface, const Ipv6Addr *prefix,
    uint_t length, bool_t onLinkFlag, bool_t autonomousFlag,
    uint32_t validLifetime, uint32_t preferredLifetime)
@@ -556,6 +574,12 @@ void ipv6AddPrefix(NetInterface *interface, const Ipv6Addr *prefix,
  * @param[in] length The number of leading bits in the prefix that are valid
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
    uint_t length)
 {
@@ -601,6 +625,12 @@ void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
  * @param[in] preference Preference value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6AddDefaultRouter(NetInterface *interface, const Ipv6Addr *addr,
    uint16_t lifetime, uint8_t preference)
 {
@@ -672,6 +702,12 @@ void ipv6AddDefaultRouter(NetInterface *interface, const Ipv6Addr *addr,
  * @param[in] addr IPv6 address of the router to be removed from the list
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
 {
    uint_t i;
@@ -767,6 +803,12 @@ void ipv6FlushAddrList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6FlushPrefixList(NetInterface *interface)
 {
    uint_t i;
@@ -799,6 +841,12 @@ void ipv6FlushPrefixList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6FlushDefaultRouterList(NetInterface *interface)
 {
    uint_t i;
@@ -978,6 +1026,12 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)interface)[..], ((char *)srcAddr)[..];
+*/
 error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr)
 {
@@ -1135,6 +1189,12 @@ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
  * @return TRUE if the IPv6 address is on-link, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    uint_t i;
@@ -1445,6 +1505,12 @@ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
  * @return IPv6 address scope
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr)
 {
    uint_t scope;
@@ -1492,6 +1558,12 @@ uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr)
  * @return IPv6 address scope
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr)
 {
    uint_t scope;
@@ -1591,6 +1663,12 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
    Ipv6Addr *solicitedNodeAddr)
 {
@@ -1658,6 +1736,12 @@ void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr)
  * @param[in] length Length of the incoming IP packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6UpdateInStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
    size_t length)
 {
@@ -1682,6 +1766,12 @@ void ipv6UpdateInStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
  * @param[in] length Length of the outgoing IP packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6UpdateOutStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
    size_t length)
 {

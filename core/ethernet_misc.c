@@ -142,6 +142,12 @@ static const uint32_t crc32Table[256] =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethPadFrame(NetBuffer *buffer, size_t *length)
 {
    error_t error;
@@ -185,6 +191,12 @@ error_t ethPadFrame(NetBuffer *buffer, size_t *length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethEncodeVlanTag(NetBuffer *buffer, size_t *offset, uint16_t vlanId,
    int8_t vlanPcp, int8_t vlanDei, uint16_t type)
 {
@@ -240,6 +252,12 @@ error_t ethEncodeVlanTag(NetBuffer *buffer, size_t *offset, uint16_t vlanId,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethDecodeVlanTag(const uint8_t *frame, size_t length, uint16_t *vlanId,
    uint16_t *type)
 {
@@ -276,6 +294,12 @@ error_t ethDecodeVlanTag(const uint8_t *frame, size_t length, uint16_t *vlanId,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethCheckDestAddr(NetInterface *interface, const MacAddr *macAddr)
 {
    error_t error;
@@ -348,6 +372,12 @@ error_t ethCheckDestAddr(NetInterface *interface, const MacAddr *macAddr)
  * @return TRUE if the Ethernet frame contains an IGMP message, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ethTrapIgmpPacket(EthHeader *header, uint8_t *data, size_t length)
 {
    bool_t flag;
@@ -380,6 +410,12 @@ bool_t ethTrapIgmpPacket(EthHeader *header, uint8_t *data, size_t length)
  * @param[in] destMacAddr Destination MAC address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ethUpdateInStats(NetInterface *interface, const MacAddr *destMacAddr)
 {
    //Check whether the destination address is a unicast, broadcast or multicast address
@@ -412,6 +448,12 @@ void ethUpdateInStats(NetInterface *interface, const MacAddr *destMacAddr)
  * @param[in] length Length of the Ethernet frame, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ethUpdateOutStats(NetInterface *interface, const MacAddr *destMacAddr,
    size_t length)
 {
@@ -447,6 +489,12 @@ void ethUpdateOutStats(NetInterface *interface, const MacAddr *destMacAddr,
  * @param[in] error Status code describing the error
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ethUpdateErrorStats(NetInterface *interface, error_t error)
 {
    //Check error code
@@ -574,6 +622,12 @@ uint32_t ethCalcCrc(const void *data, size_t length)
  * @return Resulting CRC value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t ethCalcCrcEx(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -651,6 +705,12 @@ uint32_t ethCalcCrcEx(const NetBuffer *buffer, size_t offset, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethCheckCrc(NetInterface *interface, const uint8_t *frame,
    size_t length)
 {

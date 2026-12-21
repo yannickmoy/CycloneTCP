@@ -57,6 +57,12 @@ const PhyDriver dp83640PhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dp83640Init(NetInterface *interface)
 {
    uint16_t value;
@@ -131,6 +137,12 @@ error_t dp83640Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void dp83640InitHook(NetInterface *interface)
 {
 }
@@ -141,6 +153,12 @@ __weak_func void dp83640InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83640Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -179,6 +197,12 @@ void dp83640Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83640EnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
@@ -194,6 +218,12 @@ void dp83640EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83640DisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
@@ -209,6 +239,12 @@ void dp83640DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83640EventHandler(NetInterface *interface)
 {
    uint16_t status;
@@ -270,6 +306,12 @@ void dp83640EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83640WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -294,6 +336,12 @@ void dp83640WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t dp83640ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -320,6 +368,12 @@ uint16_t dp83640ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83640DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;

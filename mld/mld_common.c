@@ -66,6 +66,12 @@ const Ipv6Addr MLD_V2_ALL_ROUTERS_ADDR =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mldInit(NetInterface *interface)
 {
    error_t error;
@@ -102,6 +108,12 @@ error_t mldInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldTick(NetInterface *interface)
 {
 #if (MLD_NODE_SUPPORT == ENABLED)
@@ -116,6 +128,12 @@ void mldTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldLinkChangeEvent(NetInterface *interface)
 {
 #if (MLD_NODE_SUPPORT == ENABLED)
@@ -134,6 +152,12 @@ void mldLinkChangeEvent(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mldSendMessage(NetInterface *interface, const Ipv6Addr *destAddr,
    NetBuffer *buffer, size_t offset)
 {
@@ -226,6 +250,12 @@ error_t mldSendMessage(NetInterface *interface, const Ipv6Addr *destAddr,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldProcessMessage(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -285,6 +315,12 @@ void mldProcessMessage(NetInterface *interface,
  * @return Random amount of time
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay)
 {
    systime_t delay;
@@ -310,6 +346,12 @@ systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay)
  * @return Decoded value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t mldDecodeFloatingPointValue8(uint8_t code)
 {
    uint8_t exp;
@@ -331,6 +373,12 @@ uint32_t mldDecodeFloatingPointValue8(uint8_t code)
  * @return Decoded value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t mldDecodeFloatingPointValue16(uint16_t code)
 {
    uint16_t exp;

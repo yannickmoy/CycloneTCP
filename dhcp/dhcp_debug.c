@@ -155,6 +155,12 @@ static const char_t *const optionLabel[] =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpMessage(const DhcpMessage *message, size_t length)
 {
    error_t error;
@@ -370,6 +376,12 @@ error_t dhcpDumpMessage(const DhcpMessage *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpMessageType(const DhcpOption *option)
 {
    uint8_t type;
@@ -399,6 +411,12 @@ error_t dhcpDumpMessageType(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpParamRequestList(const DhcpOption *option)
 {
    size_t i;
@@ -427,6 +445,12 @@ error_t dhcpDumpParamRequestList(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpBoolean(const DhcpOption *option)
 {
    //Check option length
@@ -449,6 +473,12 @@ error_t dhcpDumpBoolean(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpInt8(const DhcpOption *option)
 {
    //Check option length
@@ -471,6 +501,12 @@ error_t dhcpDumpInt8(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpInt16(const DhcpOption *option)
 {
    uint16_t value;
@@ -497,6 +533,12 @@ error_t dhcpDumpInt16(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpInt32(const DhcpOption *option)
 {
    uint32_t value;
@@ -523,6 +565,12 @@ error_t dhcpDumpInt32(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpString(const DhcpOption *option)
 {
    size_t i;
@@ -550,6 +598,12 @@ error_t dhcpDumpString(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpIpv4Addr(const DhcpOption *option)
 {
    Ipv4Addr ipAddr;
@@ -576,6 +630,12 @@ error_t dhcpDumpIpv4Addr(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpIpv4AddrList(const DhcpOption *option)
 {
    size_t i;
@@ -607,6 +667,12 @@ error_t dhcpDumpIpv4AddrList(const DhcpOption *option)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpDumpRawData(const DhcpOption *option)
 {
    //Dump option contents

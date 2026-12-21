@@ -119,6 +119,12 @@ const CoapParamName coapContentFormatList[] =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapDumpMessage(const void *message, size_t length)
 {
 #if (COAP_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
@@ -182,6 +188,12 @@ error_t coapDumpMessage(const void *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapDumpMessageHeader(const uint8_t *p, size_t length, size_t *consumed)
 {
    CoapMessageHeader *header;
@@ -238,6 +250,12 @@ error_t coapDumpMessageHeader(const uint8_t *p, size_t length, size_t *consumed)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapDumpOptions(const uint8_t *p, size_t length, size_t *consumed)
 {
    error_t error;
@@ -298,6 +316,12 @@ error_t coapDumpOptions(const uint8_t *p, size_t length, size_t *consumed)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapDumpOption(const CoapOption *option)
 {
 #if (COAP_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
@@ -412,6 +436,12 @@ error_t coapDumpOption(const CoapOption *option)
  * @return NULL-terminated string describing the parameter
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *coapGetParamName(uint_t value, const CoapParamName *paramList,
    size_t paramListLen)
 {

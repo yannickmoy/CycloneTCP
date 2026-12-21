@@ -122,6 +122,12 @@ error_t ipv6EnableRouting(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
    uint_t prefixLen, NetInterface *interface, const Ipv6Addr *nextHop,
    uint_t metric)
@@ -229,6 +235,12 @@ error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6DeleteRoute(NetContext *context, const Ipv6Addr *prefix,
    uint_t prefixLen)
 {
@@ -289,6 +301,12 @@ error_t ipv6DeleteRoute(NetContext *context, const Ipv6Addr *prefix,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6DeleteAllRoutes(NetContext *context)
 {
    error_t error;
@@ -332,6 +350,12 @@ error_t ipv6DeleteAllRoutes(NetContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ForwardPacket(NetInterface *srcInterface, NetBuffer *ipPacket,
    size_t ipPacketOffset)
 {

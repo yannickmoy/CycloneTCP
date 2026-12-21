@@ -120,6 +120,12 @@ const NicDriver rza2Eth1Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rza2Eth1Init(NetInterface *interface)
 {
    error_t error;
@@ -221,6 +227,12 @@ error_t rza2Eth1Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void rza2Eth1InitGpio(NetInterface *interface)
 {
 //RZ/A2-EVK evaluation board?
@@ -294,6 +306,12 @@ __weak_func void rza2Eth1InitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1InitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -350,6 +368,12 @@ void rza2Eth1InitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1Tick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -375,6 +399,12 @@ void rza2Eth1Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1EnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -403,6 +433,12 @@ void rza2Eth1EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1DisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -431,6 +467,12 @@ void rza2Eth1DisableIrq(NetInterface *interface)
  * @param[in] intSense Unused parameter
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1IrqHandler(uint32_t intSense)
 {
    bool_t flag;
@@ -481,6 +523,12 @@ void rza2Eth1IrqHandler(uint32_t intSense)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -506,6 +554,12 @@ void rza2Eth1EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rza2Eth1SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -574,6 +628,12 @@ error_t rza2Eth1SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rza2Eth1ReceivePacket(NetInterface *interface)
 {
    static uint32_t temp[RZA2_ETH1_RX_BUFFER_SIZE / 4];
@@ -656,6 +716,12 @@ error_t rza2Eth1ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rza2Eth1UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -721,6 +787,12 @@ error_t rza2Eth1UpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rza2Eth1UpdateMacConfig(NetInterface *interface)
 {
    uint32_t mode;
@@ -764,6 +836,12 @@ error_t rza2Eth1UpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -794,6 +872,12 @@ void rza2Eth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t rza2Eth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -827,6 +911,12 @@ uint16_t rza2Eth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @param[in] length Number of bits to be written
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rza2Eth1WriteSmi(uint32_t data, uint_t length)
 {
    //Skip the most significant bits since they are meaningless
@@ -867,6 +957,12 @@ void rza2Eth1WriteSmi(uint32_t data, uint_t length)
  * @return Data resulting from the MDIO read operation
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t rza2Eth1ReadSmi(uint_t length)
 {
    uint32_t data = 0;

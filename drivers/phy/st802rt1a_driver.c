@@ -57,6 +57,12 @@ const PhyDriver st802rt1aPhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t st802rt1aInit(NetInterface *interface)
 {
    //Debug message
@@ -104,6 +110,12 @@ error_t st802rt1aInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void st802rt1aInitHook(NetInterface *interface)
 {
 }
@@ -114,6 +126,12 @@ __weak_func void st802rt1aInitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void st802rt1aTick(NetInterface *interface)
 {
    uint16_t value;
@@ -148,6 +166,12 @@ void st802rt1aTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void st802rt1aEnableIrq(NetInterface *interface)
 {
 }
@@ -158,6 +182,12 @@ void st802rt1aEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void st802rt1aDisableIrq(NetInterface *interface)
 {
 }
@@ -168,6 +198,12 @@ void st802rt1aDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void st802rt1aEventHandler(NetInterface *interface)
 {
    uint16_t value;
@@ -246,6 +282,12 @@ void st802rt1aEventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void st802rt1aWritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -270,6 +312,12 @@ void st802rt1aWritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t st802rt1aReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -296,6 +344,12 @@ uint16_t st802rt1aReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void st802rt1aDumpPhyReg(NetInterface *interface)
 {
    uint8_t i;

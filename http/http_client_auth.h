@@ -81,19 +81,55 @@ typedef struct
 
 
 //HTTP client related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpClientInitAuthParams(HttpClientAuthParams *authParams);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientFormatAuthorizationField(HttpClientContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientParseWwwAuthenticateField(HttpClientContext *context,
    const char_t *value);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)authHeader)[..];
+*/
 void httpClientParseQopParam(const HttpParam *param,
    HttpWwwAuthenticateHeader *authHeader);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpClientParseAlgorithmParam(const HttpParam *param,
    HttpWwwAuthenticateHeader *authHeader);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientComputeDigest(HttpClientAuthParams *authParams,
    const char_t *method, size_t methodLen, const char_t *uri,
    size_t uriLen, char_t *response);

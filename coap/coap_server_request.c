@@ -47,6 +47,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)code)[..];
+*/
 error_t coapServerGetMethodCode(CoapServerContext *context, CoapCode *code)
 {
    //Check parameters
@@ -68,6 +74,12 @@ error_t coapServerGetMethodCode(CoapServerContext *context, CoapCode *code)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)path)[..];
+*/
 error_t coapServerGetUriPath(CoapServerContext *context, char_t *path,
    size_t maxLen)
 {
@@ -91,6 +103,12 @@ error_t coapServerGetUriPath(CoapServerContext *context, char_t *path,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)queryString)[..];
+*/
 error_t coapServerGetUriQuery(CoapServerContext *context, char_t *queryString,
    size_t maxLen)
 {
@@ -116,6 +134,12 @@ error_t coapServerGetUriQuery(CoapServerContext *context, char_t *queryString,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
+*/
 error_t coapServerGetOpaqueOption(CoapServerContext *context, uint16_t optionNum,
    uint_t optionIndex, const uint8_t **optionValue, size_t *optionLen)
 {
@@ -141,6 +165,12 @@ error_t coapServerGetOpaqueOption(CoapServerContext *context, uint16_t optionNum
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
+*/
 error_t coapServerGetStringOption(CoapServerContext *context, uint16_t optionNum,
    uint_t optionIndex, const char_t **optionValue, size_t *optionLen)
 {
@@ -165,6 +195,12 @@ error_t coapServerGetStringOption(CoapServerContext *context, uint16_t optionNum
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..];
+*/
 error_t coapServerGetUintOption(CoapServerContext *context, uint16_t optionNum,
    uint_t optionIndex, uint32_t *optionValue)
 {
@@ -188,6 +224,12 @@ error_t coapServerGetUintOption(CoapServerContext *context, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
+*/
 error_t coapServerGetPayload(CoapServerContext *context, const uint8_t **payload,
    size_t *payloadLen)
 {
@@ -211,6 +253,12 @@ error_t coapServerGetPayload(CoapServerContext *context, const uint8_t **payload
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)context)[..], ((char *)data)[..], ((char *)length)[..];
+*/
 error_t coapServerReadPayload(CoapServerContext *context, void *data, size_t size,
    size_t *length)
 {
@@ -232,6 +280,12 @@ error_t coapServerReadPayload(CoapServerContext *context, void *data, size_t siz
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetResponseCode(CoapServerContext *context, CoapCode code)
 {
    //Make sure the CoAP server context is valid
@@ -252,6 +306,12 @@ error_t coapServerSetResponseCode(CoapServerContext *context, CoapCode code)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetLocationPath(CoapServerContext *context,
    const char_t *path)
 {
@@ -274,6 +334,12 @@ error_t coapServerSetLocationPath(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetLocationQuery(CoapServerContext *context,
    const char_t *queryString)
 {
@@ -299,6 +365,12 @@ error_t coapServerSetLocationQuery(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetOpaqueOption(CoapServerContext *context, uint16_t optionNum,
    uint_t optionIndex, const uint8_t *optionValue, size_t optionLen)
 {
@@ -329,6 +401,12 @@ error_t coapServerSetOpaqueOption(CoapServerContext *context, uint16_t optionNum
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetStringOption(CoapServerContext *context, uint16_t optionNum,
    uint_t optionIndex, const char_t *optionValue)
 {
@@ -358,6 +436,12 @@ error_t coapServerSetStringOption(CoapServerContext *context, uint16_t optionNum
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetUintOption(CoapServerContext *context, uint16_t optionNum,
    uint_t optionIndex, uint32_t optionValue)
 {
@@ -381,6 +465,12 @@ error_t coapServerSetUintOption(CoapServerContext *context, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerDeleteOption(CoapServerContext *context, uint16_t optionNum,
    uint_t optionIndex)
 {
@@ -403,6 +493,12 @@ error_t coapServerDeleteOption(CoapServerContext *context, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetPayload(CoapServerContext *context, const void *payload,
    size_t payloadLen)
 {
@@ -431,6 +527,12 @@ error_t coapServerSetPayload(CoapServerContext *context, const void *payload,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerWritePayload(CoapServerContext *context, const void *data,
    size_t length)
 {
@@ -452,6 +554,12 @@ error_t coapServerWritePayload(CoapServerContext *context, const void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)observer)[..];
+*/
 error_t coapServerSetNotificationType(CoapObserver *observer,
    CoapMessageType type)
 {

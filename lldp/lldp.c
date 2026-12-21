@@ -48,6 +48,12 @@
  * @param[out] settings Structure that contains LLDP agent settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->neighbors, settings->numNeighbors, settings->numPorts, settings->ports, settings->receiveCallback, settings->sendCallback, settings->task, settings->task.priority, settings->task.stackSize, settings->tickCallback;
+*/
 void lldpGetDefaultSettings(LldpAgentSettings *settings)
 {
    //Default task parameters
@@ -84,6 +90,12 @@ void lldpGetDefaultSettings(LldpAgentSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpInit(LldpAgentContext *context,
    const LldpAgentSettings *settings)
 {
@@ -276,6 +288,12 @@ error_t lldpInit(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpStart(LldpAgentContext *context)
 {
    error_t error;
@@ -378,6 +396,12 @@ error_t lldpStart(LldpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpStop(LldpAgentContext *context)
 {
    //Make sure the LLDP agent context is valid
@@ -426,6 +450,12 @@ error_t lldpStop(LldpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetPortAddr(LldpAgentContext *context, uint_t portIndex,
    const MacAddr *macAddr)
 {
@@ -473,6 +503,12 @@ error_t lldpSetPortAddr(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetMsgTxInterval(LldpAgentContext *context, uint_t msgTxInterval)
 {
    error_t error;
@@ -506,6 +542,12 @@ error_t lldpSetMsgTxInterval(LldpAgentContext *context, uint_t msgTxInterval)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold)
 {
    error_t error;
@@ -538,6 +580,12 @@ error_t lldpSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay)
 {
    error_t error;
@@ -570,6 +618,12 @@ error_t lldpSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetTxDelay(LldpAgentContext *context, uint_t txDelay)
 {
    error_t error;
@@ -604,6 +658,12 @@ error_t lldpSetTxDelay(LldpAgentContext *context, uint_t txDelay)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetAdminStatus(LldpAgentContext *context, uint_t portIndex,
    LldpAdminStatus adminStatus)
 {
@@ -638,6 +698,12 @@ error_t lldpSetAdminStatus(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
    uint8_t mask)
 {
@@ -673,6 +739,12 @@ error_t lldpSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetMgmtAddrFilter(LldpAgentContext *context, uint_t portIndex,
    uint32_t mask)
 {
@@ -725,6 +797,12 @@ error_t lldpSetMgmtAddrFilter(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetLocalChassisId(LldpAgentContext *context,
    LldpChassisIdSubtype chassisIdSubtype, const void *chassisId,
    size_t chassisIdLen)
@@ -795,6 +873,12 @@ error_t lldpSetLocalChassisId(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetLocalPortId(LldpAgentContext *context, uint_t portIndex,
    LldpPortIdSubtype portIdSubtype, const void *portId, size_t portIdLen)
 {
@@ -871,6 +955,12 @@ error_t lldpSetLocalPortId(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetLocalPortDesc(LldpAgentContext *context, uint_t portIndex,
    const char_t *portDesc)
 {
@@ -937,6 +1027,12 @@ error_t lldpSetLocalPortDesc(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetLocalSysName(LldpAgentContext *context, const char_t *sysName)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -993,6 +1089,12 @@ error_t lldpSetLocalSysName(LldpAgentContext *context, const char_t *sysName)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetLocalSysDesc(LldpAgentContext *context, const char_t *sysDesc)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -1050,6 +1152,12 @@ error_t lldpSetLocalSysDesc(LldpAgentContext *context, const char_t *sysDesc)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetLocalSysCap(LldpAgentContext *context, uint16_t supportedCap,
    uint16_t enabledCap)
 {
@@ -1120,6 +1228,12 @@ error_t lldpSetLocalSysCap(LldpAgentContext *context, uint16_t supportedCap,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetLocalMgmtAddr(LldpAgentContext *context, uint_t index,
    LldpMgmtAddrSubtype mgmtAddrSubtype, const void *mgmtAddr,
    size_t mgmtAddrLen, LldpIfNumSubtype ifNumSubtype, uint32_t ifNum,
@@ -1271,6 +1385,12 @@ error_t lldpSetLocalMgmtAddr(LldpAgentContext *context, uint_t index,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDeleteLocalTlv(LldpAgentContext *context, LldpTlvType type)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -1369,6 +1489,12 @@ error_t lldpDeleteLocalTlv(LldpAgentContext *context, LldpTlvType type)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpTask(LldpAgentContext *context)
 {
    systime_t time;
@@ -1453,6 +1579,12 @@ void lldpTask(LldpAgentContext *context)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpDeinit(LldpAgentContext *context)
 {
    //Make sure the LLDP agent context is valid

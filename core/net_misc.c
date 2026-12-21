@@ -131,6 +131,12 @@ const NetRxAncillary NET_DEFAULT_RX_ANCILLARY =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netAttachLinkChangeCallback(NetContext *context,
    NetInterface *interface, NetLinkChangeCallback callback, void *param)
 {
@@ -170,6 +176,12 @@ error_t netAttachLinkChangeCallback(NetContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netDetachLinkChangeCallback(NetContext *context,
    NetInterface *interface, NetLinkChangeCallback callback, void *param)
 {
@@ -203,6 +215,12 @@ error_t netDetachLinkChangeCallback(NetContext *context,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void netProcessLinkChange(NetInterface *interface)
 {
    uint_t i;
@@ -351,6 +369,12 @@ void netProcessLinkChange(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netAttachTimerCallback(NetContext *context, systime_t period,
    NetTimerCallback callback, void *param)
 {
@@ -390,6 +414,12 @@ error_t netAttachTimerCallback(NetContext *context, systime_t period,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netDetachTimerCallback(NetContext *context, NetTimerCallback callback,
   void *param)
 {
@@ -423,6 +453,12 @@ error_t netDetachTimerCallback(NetContext *context, NetTimerCallback callback,
  * @param[in] context Pointer to the TCP/IP stack context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void netTick(NetContext *context)
 {
    uint_t i;
@@ -937,6 +973,12 @@ systime_t netGetRemainingTime(NetTimer *timer)
  * @param[in] context Pointer to the TCP/IP stack context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void netInitRand(NetContext *context)
 {
    uint_t i;
@@ -994,6 +1036,12 @@ void netInitRand(NetContext *context)
  * @return Random value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t netGenerateRand(NetContext *context)
 {
    uint_t i;
@@ -1021,6 +1069,12 @@ uint32_t netGenerateRand(NetContext *context)
  * @return Random value in the specified range
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max)
 {
    uint32_t value;
@@ -1049,6 +1103,12 @@ uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max)
  * @param[in] length Number of random bytes to generate
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void netGenerateRandData(NetContext *context, uint8_t *data, size_t length)
 {
    size_t i;
@@ -1077,6 +1137,12 @@ void netGenerateRandData(NetContext *context, uint8_t *data, size_t length)
  * @return Key stream bit
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t netGenerateRandBit(NetRandState *state)
 {
    uint_t i;

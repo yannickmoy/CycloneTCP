@@ -61,99 +61,327 @@ typedef struct
 
 
 //MQTT-SN related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatSearchGw(MqttSnMessage *message,
    uint8_t radius);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatConnect(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t duration, const char_t *clientId);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatWillTopic(MqttSnMessage *message, MqttSnFlags flags,
    const char_t *topicName);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatWillMsg(MqttSnMessage *message, const void *data,
    size_t dataLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatRegister(MqttSnMessage *message,
    uint16_t msgId, uint16_t topicId, const char_t *topicName);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatRegAck(MqttSnMessage *message, uint16_t msgId,
    uint16_t topicId, MqttSnReturnCode returnCode);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatPublish(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t msgId, uint16_t topicId, const char_t *topicName,
    const uint8_t *data, size_t dataLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatPubAck(MqttSnMessage *message, uint16_t msgId,
    uint16_t topicId, MqttSnReturnCode returnCode);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatPubRec(MqttSnMessage *message, uint16_t msgId);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatPubRel(MqttSnMessage *message, uint16_t msgId);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatPubComp(MqttSnMessage *message, uint16_t msgId);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatSubscribe(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t msgId, uint16_t topicId, const char_t *topicName);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatUnsubscribe(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t msgId, uint16_t topicId, const char_t *topicName);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatPingReq(MqttSnMessage *message, const char_t *clientId);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatPingResp(MqttSnMessage *message);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatDisconnect(MqttSnMessage *message,
    uint16_t duration);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatWillTopicUpd(MqttSnMessage *message, MqttSnFlags flags,
    const char_t *topicName);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnFormatWillMsgUpd(MqttSnMessage *message, const void *data,
    size_t dataLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParseHeader(MqttSnMessage *message, MqttSnMsgType *type);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)gwId)[..], ((char *)gwAdd)[..], ((char *)gwAddLen)[..];
+*/
 error_t mqttSnParseGwInfo(const MqttSnMessage *message, uint8_t *gwId,
    const uint8_t **gwAdd, size_t *gwAddLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)returnCode)[..];
+*/
 error_t mqttSnParseConnAck(const MqttSnMessage *message,
    MqttSnReturnCode *returnCode);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t mqttSnParseWillTopicReq(const MqttSnMessage *message);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t mqttSnParseWillMsgReq(const MqttSnMessage *message);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParseRegister(const MqttSnMessage *message, uint16_t *msgId,
    uint16_t *topicId, const char_t **topicName);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParseRegAck(const MqttSnMessage *message, uint16_t *msgId,
    uint16_t *topicId, MqttSnReturnCode *returnCode);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParsePublish(const MqttSnMessage *message, MqttSnFlags *flags,
    uint16_t *msgId, uint16_t *topicId, const uint8_t **data, size_t *dataLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParsePubAck(const MqttSnMessage *message, uint16_t *msgId,
    uint16_t *topicId, MqttSnReturnCode *returnCode);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParsePubRec(const MqttSnMessage *message, uint16_t *msgId);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParsePubRel(const MqttSnMessage *message, uint16_t *msgId);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParsePubComp(const MqttSnMessage *message, uint16_t *msgId);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParseSubAck(const MqttSnMessage *message, MqttSnFlags *flags,
    uint16_t *msgId, uint16_t *topicId, MqttSnReturnCode *returnCode);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParseUnsubAck(const MqttSnMessage *message, uint16_t *msgId);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)clientId)[..];
+*/
 error_t mqttSnParsePingReq(const MqttSnMessage *message,
    const char_t **clientId);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t mqttSnParsePingResp(const MqttSnMessage *message);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnParseDisconnect(const MqttSnMessage *message,
    uint16_t *duration);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)returnCode)[..];
+*/
 error_t mqttSnParseWillTopicResp(const MqttSnMessage *message,
    MqttSnReturnCode *returnCode);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)returnCode)[..];
+*/
 error_t mqttSnParseWillMsgResp(const MqttSnMessage *message,
    MqttSnReturnCode *returnCode);
 

@@ -50,12 +50,30 @@ extern "C" {
 #endif
 
 //Modbus/TCP server related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerParseRoleOid(ModbusClientConnection *connection,
    const uint8_t *data, size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerOpenSecureConnection(ModbusServerContext *context,
    ModbusClientConnection *connection);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerEstablishSecureConnection(ModbusClientConnection *connection);
 
 //C++ guard

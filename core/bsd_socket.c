@@ -62,6 +62,12 @@ const struct in6_addr in6addr_loopback =
  *   On failure, SOCKET_ERROR is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socket(int_t family, int_t type, int_t protocol)
 {
    Socket *sock;
@@ -104,6 +110,12 @@ int_t socket(int_t family, int_t type, int_t protocol)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t bind(int_t s, const struct sockaddr *addr, socklen_t addrlen)
 {
    error_t error;
@@ -205,6 +217,12 @@ int_t bind(int_t s, const struct sockaddr *addr, socklen_t addrlen)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t connect(int_t s, const struct sockaddr *addr, socklen_t addrlen)
 {
    error_t error;
@@ -327,6 +345,12 @@ int_t connect(int_t s, const struct sockaddr *addr, socklen_t addrlen)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t listen(int_t s, int_t backlog)
 {
    error_t error;
@@ -369,6 +393,12 @@ int_t listen(int_t s, int_t backlog)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t accept(int_t s, struct sockaddr *addr, socklen_t *addrlen)
 {
    uint16_t port;
@@ -472,6 +502,12 @@ int_t accept(int_t s, struct sockaddr *addr, socklen_t *addrlen)
  *   length parameter. Otherwise, a value of SOCKET_ERROR is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t send(int_t s, const void *data, size_t length, int_t flags)
 {
    error_t error;
@@ -552,6 +588,12 @@ int_t send(int_t s, const void *data, size_t length, int_t flags)
  *   length parameter. Otherwise, a value of SOCKET_ERROR is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t sendto(int_t s, const void *data, size_t length, int_t flags,
    const struct sockaddr *addr, socklen_t addrlen)
 {
@@ -682,6 +724,12 @@ int_t sendto(int_t s, const void *data, size_t length, int_t flags,
  *   length parameter. Otherwise, a value of SOCKET_ERROR is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t sendmsg(int_t s, struct msghdr *msg, int_t flags)
 {
    error_t error;
@@ -942,6 +990,12 @@ int_t sendmsg(int_t s, struct msghdr *msg, int_t flags)
  *   Otherwise, a value of SOCKET_ERROR is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t recv(int_t s, void *data, size_t size, int_t flags)
 {
    error_t error;
@@ -1018,6 +1072,12 @@ int_t recv(int_t s, void *data, size_t size, int_t flags)
  *   Otherwise, a value of SOCKET_ERROR is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t recvfrom(int_t s, void *data, size_t size, int_t flags,
    struct sockaddr *addr, socklen_t *addrlen)
 {
@@ -1148,6 +1208,12 @@ int_t recvfrom(int_t s, void *data, size_t size, int_t flags,
  *   Otherwise, a value of SOCKET_ERROR is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t recvmsg(int_t s, struct msghdr *msg, int_t flags)
 {
    error_t error;
@@ -1513,6 +1579,12 @@ int_t recvmsg(int_t s, struct msghdr *msg, int_t flags)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t getsockname(int_t s, struct sockaddr *addr, socklen_t *addrlen)
 {
    int_t ret;
@@ -1667,6 +1739,12 @@ int_t getsockname(int_t s, struct sockaddr *addr, socklen_t *addrlen)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t getpeername(int_t s, struct sockaddr *addr, socklen_t *addrlen)
 {
    int_t ret;
@@ -1771,6 +1849,12 @@ int_t getpeername(int_t s, struct sockaddr *addr, socklen_t *addrlen)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t setsockopt(int_t s, int_t level, int_t optname, const void *optval,
    socklen_t optlen)
 {
@@ -2132,6 +2216,12 @@ int_t setsockopt(int_t s, int_t level, int_t optname, const void *optval,
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t getsockopt(int_t s, int_t level, int_t optname, void *optval,
    socklen_t *optlen)
 {
@@ -2425,6 +2515,12 @@ int_t getsockopt(int_t s, int_t level, int_t optname, void *optval,
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t setipv4sourcefilter(int_t s, struct in_addr interface, struct in_addr group,
    uint32_t fmode, uint_t numsrc, struct in_addr *slist)
 {
@@ -2530,6 +2626,12 @@ int_t setipv4sourcefilter(int_t s, struct in_addr interface, struct in_addr grou
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t getipv4sourcefilter(int_t s, struct in_addr interface, struct in_addr group,
    uint32_t *fmode, uint_t *numsrc, struct in_addr *slist)
 {
@@ -2629,6 +2731,12 @@ int_t getipv4sourcefilter(int_t s, struct in_addr interface, struct in_addr grou
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t setsourcefilter(int_t s, uint32_t interface, struct sockaddr *group,
    socklen_t grouplen, uint32_t fmode, uint_t numsrc,
    struct sockaddr_storage *slist)
@@ -2799,6 +2907,12 @@ int_t setsourcefilter(int_t s, uint32_t interface, struct sockaddr *group,
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t getsourcefilter(int_t s, uint32_t interface, struct sockaddr *group,
    socklen_t grouplen, uint32_t *fmode, uint_t *numsrc,
    struct sockaddr_storage *slist)
@@ -2963,6 +3077,12 @@ int_t getsourcefilter(int_t s, uint32_t interface, struct sockaddr *group,
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t ioctlsocket(int_t s, uint32_t cmd, void *arg)
 {
    int_t ret;
@@ -3067,6 +3187,12 @@ int_t ioctlsocket(int_t s, uint32_t cmd, void *arg)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t fcntl(int_t s, int_t cmd, int_t arg)
 {
    int_t ret;
@@ -3129,6 +3255,12 @@ int_t fcntl(int_t s, int_t cmd, int_t arg)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t shutdown(int_t s, int_t how)
 {
    error_t error;
@@ -3169,6 +3301,12 @@ int_t shutdown(int_t s, int_t how)
  *   Otherwise, it returns SOCKET_ERROR
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t closesocket(int_t s)
 {
    NetContext *context;
@@ -3215,6 +3353,12 @@ int_t closesocket(int_t s)
  *   expired, or SOCKET_ERROR if an error occurred
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t select(int_t nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
    const struct timeval *timeout)
 {
@@ -3401,6 +3545,12 @@ int_t select(int_t nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
  * @return On success, zero is returned. On error, -1 is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t gethostname(char_t *name, size_t len)
 {
    size_t n;
@@ -3442,6 +3592,12 @@ int_t gethostname(char_t *name, size_t len)
  * @return Pointer to the hostent structure or a NULL if an error occurs
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 struct hostent *gethostbyname(const char_t *name)
 {
    int_t herrno;
@@ -3465,6 +3621,12 @@ struct hostent *gethostbyname(const char_t *name)
  * @return Pointer to the hostent structure or a NULL if an error occurs
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 struct hostent *gethostbyname_r(const char_t *name, struct hostent *result,
    char_t *buf, size_t buflen, int_t *h_errnop)
 {
@@ -3539,6 +3701,12 @@ struct hostent *gethostbyname_r(const char_t *name, struct hostent *result,
  * @return On success, zero is returned. On error, a non-zero value is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t getaddrinfo(const char_t *node, const char_t *service,
    const struct addrinfo *hints, struct addrinfo **res)
 {
@@ -3781,6 +3949,12 @@ int_t getaddrinfo(const char_t *node, const char_t *service,
  * @param[in] res Dynamically allocated list of socket address structures
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void freeaddrinfo(struct addrinfo *res)
 {
    ADDRINFO *next;
@@ -3810,6 +3984,12 @@ void freeaddrinfo(struct addrinfo *res)
  * @return On success, zero is returned. On error, a non-zero value is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t getnameinfo(const struct sockaddr *addr, socklen_t addrlen,
    char_t *host, size_t hostlen, char_t *serv, size_t servlen, int flags)
 {
@@ -3916,6 +4096,12 @@ int_t getnameinfo(const struct sockaddr *addr, socklen_t addrlen,
  *   returns zero
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint_t if_nametoindex(const char_t *ifname)
 {
    uint_t i;
@@ -3959,6 +4145,12 @@ uint_t if_nametoindex(const char_t *ifname)
  *   name. Otherwise, the function returns a NULL pointer
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)ifname)[..];
+*/
 char_t *if_indextoname(uint_t ifindex, char_t *ifname)
 {
    uint_t i;
@@ -4001,6 +4193,12 @@ char_t *if_indextoname(uint_t ifindex, char_t *ifname)
  * @return Binary data in network byte order
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 in_addr_t inet_addr(const char_t *cp)
 {
 #if (IPV4_SUPPORT == ENABLED)
@@ -4035,6 +4233,12 @@ in_addr_t inet_addr(const char_t *cp)
  * @return The function returns non-zero if the address is valid, zero if not
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)inp)[..];
+*/
 int_t inet_aton(const char_t *cp, struct in_addr *inp)
 {
 #if (IPV4_SUPPORT == ENABLED)
@@ -4070,6 +4274,12 @@ int_t inet_aton(const char_t *cp, struct in_addr *inp)
  * @return Pointer to the formatted string
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *inet_ntoa(struct in_addr in)
 {
    static char_t buf[16];
@@ -4087,6 +4297,12 @@ const char_t *inet_ntoa(struct in_addr in)
  * @return Pointer to the formatted string
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *inet_ntoa_r(struct in_addr in, char_t *buf, socklen_t buflen)
 {
    //Properly terminate the string
@@ -4115,6 +4331,12 @@ const char_t *inet_ntoa_r(struct in_addr in, char_t *buf, socklen_t buflen)
  *   is not valid. If the address family is not valid, -1 is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t inet_pton(int_t af, const char_t *src, void *dst)
 {
    error_t error;
@@ -4187,6 +4409,12 @@ int_t inet_pton(int_t af, const char_t *src, void *dst)
  *   NULL is returned if there was an error
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *inet_ntop(int_t af, const void *src, char_t *dst, socklen_t size)
 {
 #if (IPV4_SUPPORT == ENABLED)

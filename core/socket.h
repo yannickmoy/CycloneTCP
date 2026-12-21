@@ -441,9 +441,27 @@ typedef struct
 extern const SocketMsg SOCKET_DEFAULT_MSG;
 
 //Socket related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketInit(NetContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Socket *socketOpen(uint_t type, uint_t protocol);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Socket *socketOpenEx(NetContext *context, uint_t type, uint_t protocol);
 
 error_t socketSetTimeout(Socket *socket, systime_t timeout);
@@ -460,24 +478,72 @@ error_t socketSetVmanDei(Socket *socket, bool_t dei);
 
 error_t socketEnableBroadcast(Socket *socket, bool_t enable);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketJoinMulticastGroup(Socket *socket, const IpAddr *groupAddr);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketLeaveMulticastGroup(Socket *socket, const IpAddr *groupAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketSetMulticastSourceFilter(Socket *socket, const IpAddr *groupAddr,
    IpFilterMode filterMode, const IpAddr *sources, uint_t numSources);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketGetMulticastSourceFilter(Socket *socket, const IpAddr *groupAddr,
    IpFilterMode *filterMode, IpAddr *sources, uint_t *numSources);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketAddMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketDropMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketBlockMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketUnblockMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr);
 
@@ -494,32 +560,92 @@ error_t socketSetRxBufferSize(Socket *socket, size_t size);
 error_t socketSetInterface(Socket *socket, NetInterface *interface);
 NetInterface *socketGetInterface(Socket *socket);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)socket)[..];
+*/
 error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
    uint16_t localPort);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketConnect(Socket *socket, const IpAddr *remoteIpAddr,
    uint16_t remotePort);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketListen(Socket *socket, uint_t backlog);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Socket *socketAccept(Socket *socket, IpAddr *clientIpAddr,
    uint16_t *clientPort);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketSend(Socket *socket, const void *data, size_t length,
    size_t *written, uint_t flags);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketSendTo(Socket *socket, const IpAddr *destIpAddr,
    uint16_t destPort, const void *data, size_t length, size_t *written,
    uint_t flags);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketSendMsg(Socket *socket, const SocketMsg *message, uint_t flags);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketReceive(Socket *socket, void *data, size_t size,
    size_t *received, uint_t flags);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketReceiveFrom(Socket *socket, IpAddr *srcIpAddr, uint16_t *srcPort,
    void *data, size_t size, size_t *received, uint_t flags);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketReceiveMsg(Socket *socket, SocketMsg *message, uint_t flags);
 
 error_t socketGetLocalAddr(Socket *socket, IpAddr *localIpAddr,
@@ -528,12 +654,36 @@ error_t socketGetLocalAddr(Socket *socket, IpAddr *localIpAddr,
 error_t socketGetRemoteAddr(Socket *socket, IpAddr *remoteIpAddr,
    uint16_t *remotePort);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketShutdown(Socket *socket, uint_t how);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void socketClose(Socket *socket);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t socketPoll(SocketEventDesc *eventDesc, uint_t size, OsEvent *extEvent,
    systime_t timeout);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t getHostByName(NetInterface *interface, const char_t *name,
    IpAddr *ipAddr, uint_t flags);
 

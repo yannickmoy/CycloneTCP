@@ -41,10 +41,34 @@ extern "C" {
 #endif
 
 //DHCPv6 relay agent related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayOpenClientSocket(Dhcpv6RelayContext *context, uint_t index);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayOpenServerSocket(Dhcpv6RelayContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ForwardClientMessage(Dhcpv6RelayContext *context, uint_t index);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ForwardRelayReplyMessage(Dhcpv6RelayContext *context);
 
 //C++ guard

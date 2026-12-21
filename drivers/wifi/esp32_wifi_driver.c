@@ -120,6 +120,12 @@ const NicDriver esp32WifiApDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t esp32WifiInit(NetInterface *interface)
 {
    esp_err_t ret;
@@ -247,6 +253,12 @@ error_t esp32WifiInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void esp32WifiTick(NetInterface *interface)
 {
 }
@@ -257,6 +269,12 @@ void esp32WifiTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void esp32WifiEnableIrq(NetInterface *interface)
 {
 }
@@ -267,6 +285,12 @@ void esp32WifiEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void esp32WifiDisableIrq(NetInterface *interface)
 {
 }
@@ -277,6 +301,12 @@ void esp32WifiDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void esp32WifiEventHandler(NetInterface *interface)
 {
 }
@@ -292,6 +322,12 @@ void esp32WifiEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t esp32WifiSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -338,6 +374,12 @@ error_t esp32WifiSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t esp32WifiUpdateMacAddrFilter(NetInterface *interface)
 {
    //Not implemented
@@ -353,6 +395,12 @@ error_t esp32WifiUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 esp_err_t esp32WifiStaRxCallback(void *buffer, uint16_t length, void *eb)
 {
    NetRxAncillary ancillary;
@@ -393,6 +441,12 @@ esp_err_t esp32WifiStaRxCallback(void *buffer, uint16_t length, void *eb)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 esp_err_t esp32WifiApRxCallback(void *buffer, uint16_t length, void *eb)
 {
    NetRxAncillary ancillary;
@@ -433,6 +487,12 @@ esp_err_t esp32WifiApRxCallback(void *buffer, uint16_t length, void *eb)
  * @param[in] eventData Event-specific data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void esp32WifiStaStartEvent(void *arg, esp_event_base_t eventBase,
    int32_t eventId, void *eventData)
 {
@@ -449,6 +509,12 @@ void esp32WifiStaStartEvent(void *arg, esp_event_base_t eventBase,
  * @param[in] eventData Event-specific data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void esp32WifiStaStopEvent(void *arg, esp_event_base_t eventBase,
    int32_t eventId, void *eventData)
 {
@@ -465,6 +531,12 @@ void esp32WifiStaStopEvent(void *arg, esp_event_base_t eventBase,
  * @param[in] eventData Event-specific data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void esp32WifiStaConnectedEvent(void *arg, esp_event_base_t eventBase,
    int32_t eventId, void *eventData)
 {
@@ -504,6 +576,12 @@ void esp32WifiStaConnectedEvent(void *arg, esp_event_base_t eventBase,
  * @param[in] eventData Event-specific data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void esp32WifiStaDisconnectedEvent(void *arg, esp_event_base_t eventBase,
    int32_t eventId, void *eventData)
 {
@@ -543,6 +621,12 @@ void esp32WifiStaDisconnectedEvent(void *arg, esp_event_base_t eventBase,
  * @param[in] eventData Event-specific data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void esp32WifiApStartEvent(void *arg, esp_event_base_t eventBase,
    int32_t eventId, void *eventData)
 {
@@ -582,6 +666,12 @@ void esp32WifiApStartEvent(void *arg, esp_event_base_t eventBase,
  * @param[in] eventData Event-specific data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void esp32WifiApStopEvent(void *arg, esp_event_base_t eventBase,
    int32_t eventId, void *eventData)
 {

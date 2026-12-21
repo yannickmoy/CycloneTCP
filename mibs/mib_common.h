@@ -304,73 +304,211 @@ typedef struct
 
 
 //MIB related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIndex(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint_t index);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIndex(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint_t *index);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeUnsigned32(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint32_t value);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeUnsigned32(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint32_t *value);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeString(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const char_t *string, bool_t implied);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeString(const uint8_t *oid, size_t oidLen, size_t *pos,
    char_t *string, size_t maxStringLen, bool_t implied);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const uint8_t *data, size_t dataLen, bool_t implied);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeOctetString(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint8_t *data, size_t maxDataLen, size_t *dataLen, bool_t implied);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeObjectIdentifier(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const uint8_t *objectId, size_t objectIdLen, bool_t implied);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeObjectIdentifier(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint8_t *objectId, size_t maxObjectIdLen, size_t *objectIdLen, bool_t implied);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodePort(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint16_t port);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodePort(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint16_t *port);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeMacAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const MacAddr *macAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeMacAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
    MacAddr *macAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodePhysAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const MacAddr *macAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodePhysAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
    MacAddr *macAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIpv4Addr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    Ipv4Addr ipAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIpv4Addr(const uint8_t *oid, size_t oidLen, size_t *pos,
    Ipv4Addr *ipAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIpv6Addr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const Ipv6Addr *ipAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIpv6Addr(const uint8_t *oid, size_t oidLen, size_t *pos,
    Ipv6Addr *ipAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIpAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const IpAddr *ipAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIpAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
    IpAddr *ipAddr);
 
 int_t mibCompMacAddr(const MacAddr *macAddr1, const MacAddr *macAddr2);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 int_t mibCompIpAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2);
 
 error_t mibTestAndIncSpinLock(int32_t *spinLock, int32_t value, bool_t commit);

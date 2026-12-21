@@ -67,6 +67,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpInit(NetInterface *interface)
 {
    error_t error;
@@ -106,6 +112,12 @@ error_t igmpInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpTick(NetInterface *interface)
 {
 #if (IGMP_HOST_SUPPORT == ENABLED)
@@ -138,6 +150,12 @@ void igmpTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpLinkChangeEvent(NetInterface *interface)
 {
 #if (IGMP_HOST_SUPPORT == ENABLED)
@@ -156,6 +174,12 @@ void igmpLinkChangeEvent(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpSendMessage(NetInterface *interface, Ipv4Addr destAddr,
    NetBuffer *buffer, size_t offset)
 {
@@ -294,6 +318,12 @@ error_t igmpSendMessage(NetInterface *interface, Ipv4Addr destAddr,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpProcessMessage(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -382,6 +412,12 @@ void igmpProcessMessage(NetInterface *interface,
  * @return Random amount of time
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 systime_t igmpGetRandomDelay(NetContext *context, systime_t maxDelay)
 {
    systime_t delay;
@@ -407,6 +443,12 @@ systime_t igmpGetRandomDelay(NetContext *context, systime_t maxDelay)
  * @return Decoded value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t igmpDecodeFloatingPointValue(uint8_t code)
 {
    uint8_t exp;

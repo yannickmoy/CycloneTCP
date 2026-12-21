@@ -50,6 +50,12 @@
  * @param[out] ipAddr IP address corresponding to the specified host name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t nbnsResolve(NetInterface *interface, const char_t *name, IpAddr *ipAddr)
 {
    error_t error;
@@ -240,6 +246,12 @@ error_t nbnsResolve(NetInterface *interface, const char_t *name, IpAddr *ipAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t nbnsSendQuery(DnsCacheEntry *entry)
 {
    error_t error;
@@ -338,6 +350,12 @@ error_t nbnsSendQuery(DnsCacheEntry *entry)
  * @param[in] length Length of the message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void nbnsProcessResponse(NetInterface *interface, const Ipv4PseudoHeader *pseudoHeader,
    const UdpHeader *udpHeader, const NbnsHeader *message, size_t length)
 {

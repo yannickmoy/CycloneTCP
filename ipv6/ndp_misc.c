@@ -52,6 +52,12 @@
  * @param[in] option Pointer to the Prefix Information option
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpParsePrefixInfoOption(NetInterface *interface, NdpPrefixInfoOption *option)
 {
    //Make sure the Prefix Information option is valid
@@ -103,6 +109,12 @@ void ndpParsePrefixInfoOption(NetInterface *interface, NdpPrefixInfoOption *opti
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpUpdateAddrList(NetInterface *interface)
 {
    uint_t i;
@@ -269,6 +281,12 @@ void ndpUpdateAddrList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpUpdatePrefixList(NetInterface *interface)
 {
    uint_t i;
@@ -305,6 +323,12 @@ void ndpUpdatePrefixList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpUpdateDefaultRouterList(NetInterface *interface)
 {
    uint_t i;
@@ -361,6 +385,12 @@ void ndpUpdateDefaultRouterList(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)addr)[..];
+*/
 error_t ndpSelectDefaultRouter(NetInterface *interface,
    const Ipv6Addr *unreachableAddr, Ipv6Addr *addr)
 {
@@ -463,6 +493,12 @@ error_t ndpSelectDefaultRouter(NetInterface *interface,
  * @return TRUE if the address is the first-hop router, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t ndpIsFirstHopRouter(NetInterface *interface,
    const Ipv6Addr *destAddr, const Ipv6Addr *nextHop)
 {
@@ -527,6 +563,12 @@ bool_t ndpIsFirstHopRouter(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)nextHop)[..];
+*/
 error_t ndpSelectNextHop(NetInterface *interface, const Ipv6Addr *destAddr,
    const Ipv6Addr *unreachableNextHop, Ipv6Addr *nextHop, bool_t dontRoute)
 {
@@ -576,6 +618,12 @@ error_t ndpSelectNextHop(NetInterface *interface, const Ipv6Addr *destAddr,
  * @param[in] unreachableNextHop Address of the unreachable next-hop
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpUpdateNextHop(NetInterface *interface, const Ipv6Addr *unreachableNextHop)
 {
    error_t error;

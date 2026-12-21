@@ -76,6 +76,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4Init(NetInterface *interface)
 {
    Ipv4Context *context;
@@ -162,6 +168,12 @@ error_t ipv4SetDefaultTtl(NetInterface *interface, uint8_t ttl)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr)
 {
    //Set IPv4 host address
@@ -177,6 +189,12 @@ error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr)
 {
    Ipv4AddrEntry *entry;
@@ -700,6 +718,12 @@ error_t ipv4GetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr *addr)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4LinkChangeEvent(NetInterface *interface)
 {
    Ipv4Context *context;
@@ -751,6 +775,12 @@ void ipv4LinkChangeEvent(NetInterface *interface)
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4ProcessPacket(NetInterface *interface, Ipv4Header *packet,
    size_t length, NetRxAncillary *ancillary)
 {
@@ -976,6 +1006,12 @@ void ipv4ProcessPacket(NetInterface *interface, Ipv4Header *packet,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4ProcessDatagram(NetInterface *interface, const NetBuffer *buffer,
    size_t offset, NetRxAncillary *ancillary)
 {
@@ -1124,6 +1160,12 @@ void ipv4ProcessDatagram(NetInterface *interface, const NetBuffer *buffer,
  * return error
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4DispatchDatagram(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const NetBuffer *buffer, size_t offset,
    const NetRxAncillary *ancillary)
@@ -1217,6 +1259,12 @@ error_t ipv4DispatchDatagram(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4SendDatagram(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, NetBuffer *buffer, size_t offset,
    NetTxAncillary *ancillary)
@@ -1304,6 +1352,12 @@ error_t ipv4SendDatagram(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4SendPacket(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, uint16_t fragId, size_t fragOffset,
    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)

@@ -120,6 +120,12 @@ const NicDriver am243xEthPort2Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthInitPort1(NetInterface *interface)
 {
    error_t error;
@@ -223,6 +229,12 @@ error_t am243xEthInitPort1(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthInitPort2(NetInterface *interface)
 {
    error_t error;
@@ -306,6 +318,12 @@ error_t am243xEthInitPort2(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthInitInstance(NetInterface *interface)
 {
    int32_t status;
@@ -578,6 +596,12 @@ void am243xEthInitInstance(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void am243xEthInitGpio(NetInterface *interface)
 {
 //TMDS243GPEVM evaluation board?
@@ -659,6 +683,12 @@ __weak_func void am243xEthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -684,6 +714,12 @@ void am243xEthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthEnableIrq(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -709,6 +745,12 @@ void am243xEthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthDisableIrq(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -734,6 +776,12 @@ void am243xEthDisableIrq(NetInterface *interface)
  * @param[in] arg Unused parameter
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthRxIrqHandler(void *arg)
 {
    bool_t flag;
@@ -756,6 +804,12 @@ void am243xEthRxIrqHandler(void *arg)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthEventHandler(NetInterface *interface)
 {
    static uint32_t temp[ENET_MEM_LARGE_POOL_PKT_SIZE / 4];
@@ -841,6 +895,12 @@ void am243xEthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -937,6 +997,12 @@ error_t am243xEthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -995,6 +1061,12 @@ error_t am243xEthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t config = 0;
@@ -1065,6 +1137,12 @@ error_t am243xEthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1116,6 +1194,12 @@ void am243xEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t am243xEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1170,6 +1254,12 @@ uint16_t am243xEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @param[in] entry Pointer to the ALE table entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthWriteEntry(uint_t index, const Am64xAleEntry *entry)
 {
    volatile CSL_AleRegs *aleRegs;
@@ -1193,6 +1283,12 @@ void am243xEthWriteEntry(uint_t index, const Am64xAleEntry *entry)
  * @param[out] entry Pointer to the ALE table entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am243xEthReadEntry(uint_t index, Am64xAleEntry *entry)
 {
    volatile CSL_AleRegs *aleRegs;
@@ -1215,6 +1311,12 @@ void am243xEthReadEntry(uint_t index, Am64xAleEntry *entry)
  * @return Index of the first free entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t am243xEthFindFreeEntry(void)
 {
    uint_t index;
@@ -1249,6 +1351,12 @@ uint_t am243xEthFindFreeEntry(void)
  * @return Index of the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t am243xEthFindVlanEntry(uint_t vlanId)
 {
    uint_t index;
@@ -1291,6 +1399,12 @@ uint_t am243xEthFindVlanEntry(uint_t vlanId)
  * @return Index of the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t am243xEthFindVlanAddrEntry(uint_t vlanId, MacAddr *macAddr)
 {
    uint_t index;
@@ -1342,6 +1456,12 @@ uint_t am243xEthFindVlanAddrEntry(uint_t vlanId, MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthAddVlanEntry(uint_t port, uint_t vlanId)
 {
    error_t error;
@@ -1402,6 +1522,12 @@ error_t am243xEthAddVlanEntry(uint_t port, uint_t vlanId)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthAddVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
 {
    error_t error;
@@ -1473,6 +1599,12 @@ error_t am243xEthAddVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am243xEthDeleteVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
 {
    error_t error;

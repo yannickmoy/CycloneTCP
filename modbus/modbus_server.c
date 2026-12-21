@@ -113,6 +113,12 @@ void modbusServerGetDefaultSettings(ModbusServerSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerInit(ModbusServerContext *context,
    const ModbusServerSettings *settings)
 {
@@ -209,6 +215,12 @@ error_t modbusServerInit(ModbusServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerStart(ModbusServerContext *context)
 {
    error_t error;
@@ -313,6 +325,12 @@ error_t modbusServerStart(ModbusServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerStop(ModbusServerContext *context)
 {
    uint_t i;
@@ -368,6 +386,12 @@ error_t modbusServerStop(ModbusServerContext *context)
  * @param[in] context Pointer to the Modbus/TCP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void modbusServerTask(ModbusServerContext *context)
 {
    error_t error;
@@ -474,6 +498,12 @@ void modbusServerTask(ModbusServerContext *context)
  * @param[in] context Pointer to the Modbus/TCP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void modbusServerDeinit(ModbusServerContext *context)
 {
    //Make sure the Modbus/TCP server context is valid

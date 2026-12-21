@@ -52,6 +52,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketParseAuthenticateField(WebSocket *webSocket, char_t *value)
 {
 #if (WEB_SOCKET_BASIC_AUTH_SUPPORT == ENABLED || WEB_SOCKET_DIGEST_AUTH_SUPPORT == ENABLED)
@@ -175,6 +181,12 @@ error_t webSocketParseAuthenticateField(WebSocket *webSocket, char_t *value)
  * @return Total length of the header field
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t webSocketAddAuthorizationField(WebSocket *webSocket, char_t *output)
 {
    size_t n;

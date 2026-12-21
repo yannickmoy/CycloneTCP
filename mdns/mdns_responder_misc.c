@@ -50,6 +50,12 @@
  * @param[in] delay Initial delay
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderChangeState(MdnsResponderContext *context,
    MdnsState newState, systime_t delay)
 {
@@ -80,6 +86,12 @@ void mdnsResponderChangeState(MdnsResponderContext *context,
  * @param[in] context Pointer to the mDNS responder context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderChangeHostname(MdnsResponderContext *context)
 {
    size_t i;
@@ -144,6 +156,12 @@ void mdnsResponderChangeHostname(MdnsResponderContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderSendProbe(MdnsResponderContext *context)
 {
    error_t error;
@@ -221,6 +239,12 @@ error_t mdnsResponderSendProbe(MdnsResponderContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderSendAnnouncement(MdnsResponderContext *context)
 {
    error_t error;
@@ -293,6 +317,12 @@ error_t mdnsResponderSendAnnouncement(MdnsResponderContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderSendGoodbye(MdnsResponderContext *context)
 {
    error_t error;
@@ -361,6 +391,12 @@ error_t mdnsResponderSendGoodbye(MdnsResponderContext *context)
  * @param[in] query Incoming mDNS query message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderProcessQuery(NetInterface *interface, MdnsMessage *query)
 {
    error_t error;
@@ -684,6 +720,12 @@ void mdnsResponderProcessQuery(NetInterface *interface, MdnsMessage *query)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderParseQuestion(NetInterface *interface,
    const MdnsMessage *query, size_t offset, const DnsQuestion *question,
    MdnsMessage *response)
@@ -907,6 +949,12 @@ error_t mdnsResponderParseQuestion(NetInterface *interface,
  * @param[in,out] response mDNS response message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderParseKnownAnRecord(NetInterface *interface,
    const MdnsMessage *query, size_t queryOffset,
    const DnsResourceRecord *queryRecord, MdnsMessage *response)
@@ -1004,6 +1052,12 @@ void mdnsResponderParseKnownAnRecord(NetInterface *interface,
  * @param[in] record Pointer to the resource record
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderParseAnRecord(NetInterface *interface,
    const MdnsMessage *response, size_t offset, const DnsResourceRecord *record)
 {
@@ -1231,6 +1285,12 @@ void mdnsResponderParseAnRecord(NetInterface *interface,
  * @param[in] offset Offset to first byte of the Authority Section
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderParseNsRecords(MdnsResponderContext *context,
    const MdnsMessage *query, size_t offset)
 {
@@ -1316,6 +1376,12 @@ void mdnsResponderParseNsRecords(MdnsResponderContext *context,
  * @param[in] legacyUnicast This flag is set for legacy unicast responses
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderGenerateAdditionalRecords(MdnsResponderContext *context,
    MdnsMessage *response, bool_t legacyUnicast)
 {
@@ -1502,6 +1568,12 @@ void mdnsResponderGenerateAdditionalRecords(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderGenerateIpv4AddrRecords(MdnsResponderContext *context,
    MdnsMessage *message, bool_t cacheFlush, uint32_t ttl)
 {
@@ -1542,6 +1614,12 @@ error_t mdnsResponderGenerateIpv4AddrRecords(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderGenerateIpv6AddrRecords(MdnsResponderContext *context,
    MdnsMessage *message, bool_t cacheFlush, uint32_t ttl)
 {
@@ -1582,6 +1660,12 @@ error_t mdnsResponderGenerateIpv6AddrRecords(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderGenerateIpv4PtrRecords(MdnsResponderContext *context,
    MdnsMessage *message, bool_t cacheFlush, uint32_t ttl)
 {
@@ -1622,6 +1706,12 @@ error_t mdnsResponderGenerateIpv4PtrRecords(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderGenerateIpv6PtrRecords(MdnsResponderContext *context,
    MdnsMessage *message, bool_t cacheFlush, uint32_t ttl)
 {
@@ -1663,6 +1753,12 @@ error_t mdnsResponderGenerateIpv6PtrRecords(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderFormatIpv4AddrRecord(MdnsResponderContext *context,
    MdnsMessage *message, const uint8_t *ipv4Addr, bool_t cacheFlush,
    uint32_t ttl)
@@ -1745,6 +1841,12 @@ error_t mdnsResponderFormatIpv4AddrRecord(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderFormatIpv6AddrRecord(MdnsResponderContext *context,
    MdnsMessage *message, const uint8_t *ipv6Addr, bool_t cacheFlush,
    uint32_t ttl)
@@ -1827,6 +1929,12 @@ error_t mdnsResponderFormatIpv6AddrRecord(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderFormatIpv4PtrRecord(MdnsResponderContext *context,
    MdnsMessage *message, const char_t *reverseName, bool_t cacheFlush,
    uint32_t ttl)
@@ -1923,6 +2031,12 @@ error_t mdnsResponderFormatIpv4PtrRecord(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderFormatIpv6PtrRecord(MdnsResponderContext *context,
    MdnsMessage *message, const char_t *reverseName, bool_t cacheFlush,
    uint32_t ttl)
@@ -2018,6 +2132,12 @@ error_t mdnsResponderFormatIpv6PtrRecord(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderFormatNsecRecord(MdnsResponderContext *context,
    MdnsMessage *message, bool_t cacheFlush, uint32_t ttl)
 {
@@ -2139,6 +2259,12 @@ error_t mdnsResponderFormatNsecRecord(MdnsResponderContext *context,
  * @return Pointer to the next record, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 DnsResourceRecord *mdnsResponderGetNextHostRecord(MdnsResponderContext *context,
    DnsResourceRecord *record)
 {
@@ -2236,6 +2362,12 @@ DnsResourceRecord *mdnsResponderGetNextHostRecord(MdnsResponderContext *context,
  * @return Pointer to the next record, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 DnsResourceRecord *mdnsResponderGetNextTiebreakerRecord(MdnsResponderContext *context,
    const MdnsMessage *query, size_t offset, DnsResourceRecord *record)
 {

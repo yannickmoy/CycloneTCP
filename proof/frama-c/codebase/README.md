@@ -1,5 +1,17 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [all-function contract expansion](ALL_FUNCTION_CONTRACTS.md) covers all
+6,613 production definitions: 380 preserved contracts, 483 new read-only
+candidates, 230 parameter-frame candidates and 5,520 partial specifications with
+unresolved effects. These default annotations add no new RTE proof certificates.
+The report includes generation, validation and replay instructions.
+
+The [`socket_misc.h` contracts](SOCKET_GENERATED_SPECS.md) are now enabled by
+default and refined against the bodies. Read-only multicast helpers have empty
+write frames; event and multicast mutations have more precise frames. The two
+existing event getter/unregister proofs still pass. Other checks remain partial;
+`ipv6DeriveInterfaceState` has 314/361 Qed goals proved and no complete certificate.
+
 The [wall-timeout contract replay](IP_WALL_TIMEOUT_REPLAY.md) covers all 41 selected
 IPv4/IPv6 functions: **24 independent proofs**, **2 additional context-only
 successes**, and documented remaining blockers. Executable C is unchanged.
@@ -68,7 +80,7 @@ The earlier full-codebase records and targeted [IPv4 prefix fix](PREFIX_FIX.md)
 remain available under their original hashes.
 
 The inventory contains 6,613 production function definitions in 479 C files
-and inventories 968 C/header files. There are 282 definitions in `ipv4`/`ipv6`
+and inventories 970 C/header files. There are 282 definitions in `ipv4`/`ipv6`
 (110/172 respectively). This is an incomplete verification effort, not a
 whole-codebase theorem. See [COVERAGE.md](COVERAGE.md) for the earlier recorded results.
 

@@ -55,6 +55,12 @@
  * @return Length of the encoded domain name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t dnsEncodeName(const char_t *src, uint8_t *dest)
 {
    uint_t i = 0;
@@ -138,6 +144,12 @@ size_t dnsEncodeName(const char_t *src, uint8_t *dest)
  * @return The position of the resource record that immediately follows the domain name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
    uint_t level)
 {
@@ -226,6 +238,12 @@ size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
  *   second domain name lexicographically precedes the first name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 int_t dnsCompareName(const DnsHeader *message, size_t length, size_t pos,
    const char_t *name, uint_t level)
 {
@@ -350,6 +368,12 @@ int_t dnsCompareName(const DnsHeader *message, size_t length, size_t pos,
  *   second domain name lexicographically precedes the first name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 int_t dnsCompareEncodedName(const DnsHeader *message1, size_t length1,
    size_t pos1, const DnsHeader *message2, size_t length2, size_t pos2,
    uint_t level)
@@ -504,6 +528,12 @@ int_t dnsCompareEncodedName(const DnsHeader *message1, size_t length1,
  * @param[out] buffer Output buffer where to store the resulting domain name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer)
 {
    uint8_t *p;
@@ -523,6 +553,12 @@ void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer)
  * @param[out] buffer Output buffer where to store the resulting domain name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsGenerateIpv6ReverseName(const Ipv6Addr *ipv6Addr, char_t *buffer)
 {
    uint_t i;

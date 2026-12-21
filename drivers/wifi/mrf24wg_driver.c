@@ -80,6 +80,12 @@ const NicDriver mrf24wgDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mrf24wgInit(NetInterface *interface)
 {
    //Debug message
@@ -111,6 +117,12 @@ error_t mrf24wgInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mrf24wgTick(NetInterface *interface)
 {
 }
@@ -121,6 +133,12 @@ void mrf24wgTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mrf24wgEnableIrq(NetInterface *interface)
 {
 }
@@ -131,6 +149,12 @@ void mrf24wgEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mrf24wgDisableIrq(NetInterface *interface)
 {
 }
@@ -141,6 +165,12 @@ void mrf24wgDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mrf24wgEventHandler(NetInterface *interface)
 {
 }
@@ -156,6 +186,12 @@ void mrf24wgEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mrf24wgSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -230,6 +266,12 @@ error_t mrf24wgSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mrf24wgUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -271,6 +313,12 @@ error_t mrf24wgUpdateMacAddrFilter(NetInterface *interface)
  * @param[in] eventData Event data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void WF_ProcessEvent(uint8_t eventType, uint32_t eventData)
 {
 #if defined(WF_USE_DEBUG_OUTPUT)
@@ -326,6 +374,12 @@ void WF_ProcessEvent(uint8_t eventType, uint32_t eventData)
  * @brief Callback function (packet received)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void WF_RxPacketReady(void)
 {
    size_t n;
@@ -351,6 +405,12 @@ void WF_RxPacketReady(void)
  * @brief Callback function (packet transmitted)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void WF_TxComplete(uint8_t *p)
 {
    uint_t i;

@@ -57,6 +57,12 @@ const PhyDriver lan8770PhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lan8770Init(NetInterface *interface)
 {
    uint16_t temp;
@@ -151,6 +157,12 @@ error_t lan8770Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void lan8770InitHook(NetInterface *interface)
 {
 }
@@ -161,6 +173,12 @@ __weak_func void lan8770InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan8770Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -199,6 +217,12 @@ void lan8770Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan8770EnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
@@ -214,6 +238,12 @@ void lan8770EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan8770DisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
@@ -229,6 +259,12 @@ void lan8770DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan8770EventHandler(NetInterface *interface)
 {
    uint16_t value;
@@ -267,6 +303,12 @@ void lan8770EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan8770WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -291,6 +333,12 @@ void lan8770WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t lan8770ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -317,6 +365,12 @@ uint16_t lan8770ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan8770DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -342,6 +396,12 @@ void lan8770DumpPhyReg(NetInterface *interface)
  * @param[in] data Extended register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan8770WriteExtReg(NetInterface *interface, uint8_t bank,
    uint8_t addr, uint16_t data)
 {
@@ -370,6 +430,12 @@ void lan8770WriteExtReg(NetInterface *interface, uint8_t bank,
  * @return Extended register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t lan8770ReadExtReg(NetInterface *interface, uint8_t bank,
    uint8_t addr)
 {

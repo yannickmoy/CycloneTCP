@@ -52,6 +52,12 @@
  * @param[out] settings Structure that contains DHCPv6 relay agent settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
 {
    uint_t i;
@@ -87,6 +93,12 @@ void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayInit(Dhcpv6RelayContext *context,
    const Dhcpv6RelaySettings *settings)
 {
@@ -180,6 +192,12 @@ error_t dhcpv6RelayInit(Dhcpv6RelayContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayStart(Dhcpv6RelayContext *context)
 {
    error_t error;
@@ -270,6 +288,12 @@ error_t dhcpv6RelayStart(Dhcpv6RelayContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6RelayStop(Dhcpv6RelayContext *context)
 {
    uint_t i;
@@ -321,6 +345,12 @@ error_t dhcpv6RelayStop(Dhcpv6RelayContext *context)
  * @param[in] context Pointer to the DHCPv6 relay agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6RelayTask(Dhcpv6RelayContext *context)
 {
    error_t error;
@@ -391,6 +421,12 @@ void dhcpv6RelayTask(Dhcpv6RelayContext *context)
  * @param[in] context Pointer to the DHCP relay agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6RelayDeinit(Dhcpv6RelayContext *context)
 {
    //Make sure the DHCP relay agent context is valid

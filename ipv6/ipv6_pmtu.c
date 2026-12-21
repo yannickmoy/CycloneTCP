@@ -51,6 +51,12 @@
  * @return PMTU value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 size_t ipv6GetPathMtu(NetInterface *interface, const Ipv6Addr *destAddr)
 {
    size_t pathMtu;
@@ -90,6 +96,12 @@ size_t ipv6GetPathMtu(NetInterface *interface, const Ipv6Addr *destAddr)
  * @param[in] tentativePathMtu Tentative PMTU value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6UpdatePathMtu(NetInterface *interface,
    const Ipv6Addr *destAddr, size_t tentativePathMtu)
 {

@@ -41,11 +41,41 @@ extern "C" {
 #endif
 
 //MIB-II related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mib2Init(void);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mib2InitSysGroup(Mib2SysGroup *sysGroup);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)ipGroup)[..];
+*/
 void mib2InitIpGroup(Mib2IpGroup *ipGroup);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)tcpGroup)[..];
+*/
 void mib2InitTcpGroup(Mib2TcpGroup *tcpGroup);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)snmpGroup)[..];
+*/
 void mib2InitSnmpGroup(Mib2SnmpGroup *snmpGroup);
 
 //C++ guard

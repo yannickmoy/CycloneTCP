@@ -112,6 +112,12 @@ const NicDriver rx65nEthDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rx65nEthInit(NetInterface *interface)
 {
    error_t error;
@@ -232,6 +238,12 @@ error_t rx65nEthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void rx65nEthInitGpio(NetInterface *interface)
 {
 //RSK-RX65N or RSK-RX65N-2M evaluation board?
@@ -327,6 +339,12 @@ __weak_func void rx65nEthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthInitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -383,6 +401,12 @@ void rx65nEthInitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -408,6 +432,12 @@ void rx65nEthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -436,6 +466,12 @@ void rx65nEthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -463,6 +499,12 @@ void rx65nEthDisableIrq(NetInterface *interface)
  * @brief RX65N Ethernet MAC interrupt service routine
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthIrqHandler(void)
 {
    bool_t flag;
@@ -513,6 +555,12 @@ void rx65nEthIrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -538,6 +586,12 @@ void rx65nEthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rx65nEthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -606,6 +660,12 @@ error_t rx65nEthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rx65nEthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -684,6 +744,12 @@ error_t rx65nEthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rx65nEthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -737,6 +803,12 @@ error_t rx65nEthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rx65nEthUpdateMacConfig(NetInterface *interface)
 {
    //10BASE-T or 100BASE-TX operation mode?
@@ -772,6 +844,12 @@ error_t rx65nEthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -802,6 +880,12 @@ void rx65nEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t rx65nEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -835,6 +919,12 @@ uint16_t rx65nEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @param[in] length Number of bits to be written
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rx65nEthWriteSmi(uint32_t data, uint_t length)
 {
    //Skip the most significant bits since they are meaningless
@@ -875,6 +965,12 @@ void rx65nEthWriteSmi(uint32_t data, uint_t length)
  * @return Data resulting from the MDIO read operation
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t rx65nEthReadSmi(uint_t length)
 {
    uint32_t data = 0;

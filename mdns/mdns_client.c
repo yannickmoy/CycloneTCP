@@ -52,6 +52,12 @@
  * @param[out] ipAddr IP address corresponding to the specified host name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsClientResolve(NetInterface *interface, const char_t *name,
    HostType type, IpAddr *ipAddr)
 {
@@ -248,6 +254,12 @@ error_t mdnsClientResolve(NetInterface *interface, const char_t *name,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsClientSendQuery(DnsCacheEntry *entry)
 {
    error_t error;
@@ -311,6 +323,12 @@ error_t mdnsClientSendQuery(DnsCacheEntry *entry)
  * @param[in] record Pointer to the resource record
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsClientParseAnRecord(NetInterface *interface,
    const MdnsMessage *message, size_t offset, const DnsResourceRecord *record)
 {

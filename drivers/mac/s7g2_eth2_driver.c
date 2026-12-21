@@ -112,6 +112,12 @@ const NicDriver s7g2Eth2Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t s7g2Eth2Init(NetInterface *interface)
 {
    error_t error;
@@ -217,6 +223,12 @@ error_t s7g2Eth2Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void s7g2Eth2InitGpio(NetInterface *interface)
 {
 //DK-S7G2 or SK-S7G2 evaluation board?
@@ -301,6 +313,12 @@ __weak_func void s7g2Eth2InitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void s7g2Eth2InitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -357,6 +375,12 @@ void s7g2Eth2InitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void s7g2Eth2Tick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -382,6 +406,12 @@ void s7g2Eth2Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void s7g2Eth2EnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -410,6 +440,12 @@ void s7g2Eth2EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void s7g2Eth2DisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -437,6 +473,12 @@ void s7g2Eth2DisableIrq(NetInterface *interface)
  * @brief S7G2 Ethernet MAC interrupt service routine
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void EDMAC1_EINT_IRQHandler(void)
 {
    bool_t flag;
@@ -490,6 +532,12 @@ void EDMAC1_EINT_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void s7g2Eth2EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -515,6 +563,12 @@ void s7g2Eth2EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t s7g2Eth2SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -583,6 +637,12 @@ error_t s7g2Eth2SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t s7g2Eth2ReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -661,6 +721,12 @@ error_t s7g2Eth2ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t s7g2Eth2UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -726,6 +792,12 @@ error_t s7g2Eth2UpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t s7g2Eth2UpdateMacConfig(NetInterface *interface)
 {
    uint32_t mode;
@@ -769,6 +841,12 @@ error_t s7g2Eth2UpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void s7g2Eth2WritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -799,6 +877,12 @@ void s7g2Eth2WritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t s7g2Eth2ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -832,6 +916,12 @@ uint16_t s7g2Eth2ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @param[in] length Number of bits to be written
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void s7g2Eth2WriteSmi(uint32_t data, uint_t length)
 {
    //Skip the most significant bits since they are meaningless
@@ -872,6 +962,12 @@ void s7g2Eth2WriteSmi(uint32_t data, uint_t length)
  * @return Data resulting from the MDIO read operation
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t s7g2Eth2ReadSmi(uint_t length)
 {
    uint32_t data = 0;

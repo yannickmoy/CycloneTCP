@@ -117,6 +117,12 @@ const NicDriver mimxrt1170Eth3Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mimxrt1170Eth3Init(NetInterface *interface)
 {
    error_t error;
@@ -253,6 +259,12 @@ error_t mimxrt1170Eth3Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void mimxrt1170Eth3InitGpio(NetInterface *interface)
 {
 //MIMXRT1170-EVK evaluation board?
@@ -503,6 +515,12 @@ __weak_func void mimxrt1170Eth3InitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mimxrt1170Eth3InitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -554,6 +572,12 @@ void mimxrt1170Eth3InitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mimxrt1170Eth3Tick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -579,6 +603,12 @@ void mimxrt1170Eth3Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mimxrt1170Eth3EnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -607,6 +637,12 @@ void mimxrt1170Eth3EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mimxrt1170Eth3DisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -634,6 +670,12 @@ void mimxrt1170Eth3DisableIrq(NetInterface *interface)
  * @brief Ethernet MAC interrupt
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ENET_QOS_IRQHandler(void)
 {
    bool_t flag;
@@ -687,6 +729,12 @@ void ENET_QOS_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mimxrt1170Eth3EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -712,6 +760,12 @@ void mimxrt1170Eth3EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mimxrt1170Eth3SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -777,6 +831,12 @@ error_t mimxrt1170Eth3SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mimxrt1170Eth3ReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -852,6 +912,12 @@ error_t mimxrt1170Eth3ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mimxrt1170Eth3UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -909,6 +975,12 @@ error_t mimxrt1170Eth3UpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mimxrt1170Eth3UpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -961,6 +1033,12 @@ error_t mimxrt1170Eth3UpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mimxrt1170Eth3WritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1006,6 +1084,12 @@ void mimxrt1170Eth3WritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t mimxrt1170Eth3ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {

@@ -82,6 +82,12 @@ void slaacGetDefaultSettings(SlaacSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t slaacInit(SlaacContext *context, const SlaacSettings *settings)
 {
    NetInterface *interface;
@@ -137,6 +143,12 @@ error_t slaacInit(SlaacContext *context, const SlaacSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t slaacStart(SlaacContext *context)
 {
    NetInterface *interface;
@@ -191,6 +203,12 @@ error_t slaacStart(SlaacContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t slaacStop(SlaacContext *context)
 {
    //Make sure the SLAAC context is valid
@@ -219,6 +237,12 @@ error_t slaacStop(SlaacContext *context)
  * @param[in] context Pointer to the SLAAC context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void slaacDeinit(SlaacContext *context)
 {
    NetInterface *interface;

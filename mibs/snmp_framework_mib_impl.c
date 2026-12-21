@@ -50,6 +50,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpFrameworkMibInit(void)
 {
    //Debug message
@@ -106,6 +112,12 @@ void snmpFrameworkMibUnload(void *context)
  * @brief Lock SNMP FRAMEWORK MIB base
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void snmpFrameworkMibLock(void)
 {
 }
@@ -115,6 +127,12 @@ void snmpFrameworkMibLock(void)
  * @brief Unlock SNMP FRAMEWORK MIB base
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void snmpFrameworkMibUnlock(void)
 {
 }
@@ -130,6 +148,12 @@ void snmpFrameworkMibUnlock(void)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpFrameworkMibGetSnmpEngineID(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {

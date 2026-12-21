@@ -48,6 +48,12 @@
  * @param[out] settings Structure that contains mDNS responder settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->numAnnouncements, settings->stateChangeEvent, settings->ttl;
+*/
 void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings)
 {
    //Underlying network interface
@@ -69,6 +75,12 @@ void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderInit(MdnsResponderContext *context,
    const MdnsResponderSettings *settings)
 {
@@ -127,6 +139,12 @@ error_t mdnsResponderInit(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderStart(MdnsResponderContext *context)
 {
    //Make sure the mDNS responder context is valid
@@ -160,6 +178,12 @@ error_t mdnsResponderStart(MdnsResponderContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderStop(MdnsResponderContext *context)
 {
    //Make sure the mDNS responder context is valid
@@ -193,6 +217,12 @@ error_t mdnsResponderStop(MdnsResponderContext *context)
  * @return Current mDNS responder state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 MdnsState mdnsResponderGetState(MdnsResponderContext *context)
 {
    MdnsState state;
@@ -216,6 +246,12 @@ MdnsState mdnsResponderGetState(MdnsResponderContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderSetHostname(MdnsResponderContext *context,
    const char_t *hostname)
 {
@@ -265,6 +301,12 @@ error_t mdnsResponderSetHostname(MdnsResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsResponderStartProbing(MdnsResponderContext *context)
 {
    uint_t i;
@@ -384,6 +426,12 @@ error_t mdnsResponderStartProbing(MdnsResponderContext *context)
  * @param[in] context Pointer to the mDNS responder context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderTick(MdnsResponderContext *context)
 {
    systime_t time;
@@ -626,6 +674,12 @@ void mdnsResponderTick(MdnsResponderContext *context)
  * @param[in] context Pointer to the mDNS responder context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderLinkChangeEvent(MdnsResponderContext *context)
 {
    //Make sure the mDNS responder has been properly instantiated
@@ -655,6 +709,12 @@ void mdnsResponderLinkChangeEvent(MdnsResponderContext *context)
  * @param[in] context Pointer to the mDNS responder context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsResponderDeinit(MdnsResponderContext *context)
 {
    NetInterface *interface;

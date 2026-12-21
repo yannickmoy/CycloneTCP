@@ -55,6 +55,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpFormatTrapMessage(SnmpAgentContext *context, SnmpVersion version,
    const char_t *userName, uint_t genericTrapType, uint_t specificTrapCode,
    const SnmpTrapObject *objectList, uint_t objectListSize)
@@ -203,6 +209,12 @@ error_t snmpFormatTrapMessage(SnmpAgentContext *context, SnmpVersion version,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpFormatTrapPdu(SnmpAgentContext *context, SnmpVersion version,
    const char_t *userName, uint_t genericTrapType, uint_t specificTrapCode,
    const SnmpTrapObject *objectList, uint_t objectListSize)

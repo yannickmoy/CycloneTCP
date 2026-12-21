@@ -57,6 +57,12 @@ const PhyDriver adin1300PhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t adin1300Init(NetInterface *interface)
 {
    uint16_t value;
@@ -127,6 +133,12 @@ error_t adin1300Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void adin1300InitHook(NetInterface *interface)
 {
 }
@@ -137,6 +149,12 @@ __weak_func void adin1300InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1300Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -175,6 +193,12 @@ void adin1300Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1300EnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
@@ -190,6 +214,12 @@ void adin1300EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1300DisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
@@ -205,6 +235,12 @@ void adin1300DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1300EventHandler(NetInterface *interface)
 {
    uint16_t value;
@@ -293,6 +329,12 @@ void adin1300EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1300WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -317,6 +359,12 @@ void adin1300WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t adin1300ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -343,6 +391,12 @@ uint16_t adin1300ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1300DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -367,6 +421,12 @@ void adin1300DumpPhyReg(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1300WriteExtReg(NetInterface *interface, uint16_t address,
    uint16_t data)
 {
@@ -386,6 +446,12 @@ void adin1300WriteExtReg(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t adin1300ReadExtReg(NetInterface *interface, uint16_t address)
 {
    //The EXT_REG_PTR and EXT_REG_DATA registers provide a mechanism to access

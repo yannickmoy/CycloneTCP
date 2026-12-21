@@ -50,6 +50,12 @@
  * @param[in] context Pointer to the CoAP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapServerTick(CoapServerContext *context)
 {
 #if (COAP_SERVER_DTLS_SUPPORT == ENABLED)
@@ -130,6 +136,12 @@ void coapServerTick(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerProcessMessage(CoapServerContext *context,
    const uint8_t *data, size_t length)
 {
@@ -247,6 +259,12 @@ error_t coapServerProcessMessage(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerProcessRequest(CoapServerContext *context)
 {
    error_t error;
@@ -348,6 +366,12 @@ error_t coapServerProcessRequest(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerRejectRequest(CoapServerContext *context)
 {
    error_t error;
@@ -394,6 +418,12 @@ error_t coapServerRejectRequest(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerInitResponse(CoapServerContext *context)
 {
    CoapMessageHeader *requestHeader;
@@ -442,6 +472,12 @@ error_t coapServerInitResponse(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSendResponse(CoapServerContext *context,
    const void *data, size_t length)
 {
@@ -518,6 +554,12 @@ error_t coapServerSendResponse(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerFormatReset(CoapServerContext *context, uint16_t mid)
 {
    CoapMessageHeader *header;

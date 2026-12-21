@@ -102,6 +102,12 @@ error_t memPoolInit(void)
  * @return Pointer to the allocated space or NULL if there is insufficient memory available
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void *memPoolAlloc(size_t size)
 {
 #if (NET_MEM_POOL_SUPPORT == ENABLED)
@@ -168,6 +174,12 @@ void *memPoolAlloc(size_t size)
  * @param[in] p Previously allocated memory block to be freed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void memPoolFree(void *p)
 {
 //Use fixed-size blocks allocation?
@@ -264,6 +276,12 @@ void memPoolGetStats(uint_t *currentUsage, uint_t *maxUsage, uint_t *size)
  *   insufficient memory available
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NetBuffer *netBufferAlloc(size_t length)
 {
    error_t error;
@@ -305,6 +323,12 @@ NetBuffer *netBufferAlloc(size_t length)
  * @param[in] buffer Pointer to the multi-part buffer to be released
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void netBufferFree(NetBuffer *buffer)
 {
    //Properly dispose data chunks
@@ -358,6 +382,12 @@ size_t netBufferGetLength(const NetBuffer *buffer)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netBufferSetLength(NetBuffer *buffer, size_t length)
 {
    uint_t i;
@@ -456,6 +486,12 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
  * @return Pointer the data segment
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -498,6 +534,12 @@ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netBufferConcat(NetBuffer *dest,
    const NetBuffer *src, size_t srcOffset, size_t length)
 {
@@ -566,6 +608,12 @@ error_t netBufferConcat(NetBuffer *dest,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netBufferCopy(NetBuffer *dest, size_t destOffset,
    const NetBuffer *src, size_t srcOffset, size_t length)
 {
@@ -656,6 +704,12 @@ error_t netBufferCopy(NetBuffer *dest, size_t destOffset,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netBufferAppend(NetBuffer *dest, const void *src, size_t length)
 {
    uint_t i;
@@ -691,6 +745,12 @@ error_t netBufferAppend(NetBuffer *dest, const void *src, size_t length)
  * @return Actual number of bytes copied
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t netBufferWrite(NetBuffer *dest,
    size_t destOffset, const void *src, size_t length)
 {
@@ -744,6 +804,12 @@ size_t netBufferWrite(NetBuffer *dest,
  * @return Actual number of bytes copied
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t netBufferRead(void *dest, const NetBuffer *src,
    size_t srcOffset, size_t length)
 {

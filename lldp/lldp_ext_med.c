@@ -51,6 +51,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalCap(LldpAgentContext *context, uint16_t capabilities,
    LldpMedDeviceType deviceType)
 {
@@ -113,6 +119,12 @@ error_t lldpMedSetLocalCap(LldpAgentContext *context, uint16_t capabilities,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalNetworkPolicy(LldpAgentContext *context,
    uint_t portIndex, LldpMedAppType appType, bool_t u, bool_t t,
    uint16_t vlanId, uint8_t l2Priority, uint8_t dscpValue)
@@ -240,6 +252,12 @@ error_t lldpMedSetLocalNetworkPolicy(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalLocationId(LldpAgentContext *context,
    uint_t portIndex, LldpMedLocationDataFormat locationDataFormat,
    const void *locationId, size_t locationIdLen)
@@ -392,6 +410,12 @@ error_t lldpMedSetLocalLocationId(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalExtPowerViaMdi(LldpAgentContext *context,
    uint_t portIndex, LldpMedPowerType powerType, LldpMedPowerSource powerSource,
    LldpMedPowerPriority powerPriority, uint16_t powerValue)
@@ -463,6 +487,12 @@ error_t lldpMedSetLocalExtPowerViaMdi(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalHardwareRevision(LldpAgentContext *context,
    const char_t *hardwareRevision)
 {
@@ -517,6 +547,12 @@ error_t lldpMedSetLocalHardwareRevision(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalFirmwareRevision(LldpAgentContext *context,
    const char_t *firmwareRevision)
 {
@@ -571,6 +607,12 @@ error_t lldpMedSetLocalFirmwareRevision(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalSoftwareRevision(LldpAgentContext *context,
    const char_t *softwareRevision)
 {
@@ -625,6 +667,12 @@ error_t lldpMedSetLocalSoftwareRevision(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalSerialNumber(LldpAgentContext *context,
    const char_t *serialNumber)
 {
@@ -678,6 +726,12 @@ error_t lldpMedSetLocalSerialNumber(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalManufacturerName(LldpAgentContext *context,
    const char_t *manufacturerName)
 {
@@ -732,6 +786,12 @@ error_t lldpMedSetLocalManufacturerName(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalModelName(LldpAgentContext *context,
    const char_t *modelName)
 {
@@ -785,6 +845,12 @@ error_t lldpMedSetLocalModelName(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedSetLocalAssetId(LldpAgentContext *context,
    const char_t *assetId)
 {
@@ -837,6 +903,12 @@ error_t lldpMedSetLocalAssetId(LldpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMedDeleteLocalTlv(LldpAgentContext *context,
    LldpMedSubtype subtype)
 {

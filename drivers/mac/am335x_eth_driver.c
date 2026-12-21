@@ -175,6 +175,12 @@ const NicDriver am335xEthPort2Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthInitPort1(NetInterface *interface)
 {
    error_t error;
@@ -250,6 +256,12 @@ error_t am335xEthInitPort1(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthInitPort2(NetInterface *interface)
 {
    error_t error;
@@ -324,6 +336,12 @@ error_t am335xEthInitPort2(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthInitInstance(NetInterface *interface)
 {
    uint_t i;
@@ -497,6 +515,12 @@ void am335xEthInitInstance(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void am335xEthInitGpio(NetInterface *interface)
 {
 //BeagleBone Black board?
@@ -712,6 +736,12 @@ __weak_func void am335xEthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthInitBufferDesc(NetInterface *interface)
 {
    uint_t i;
@@ -818,6 +848,12 @@ void am335xEthInitBufferDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -855,6 +891,12 @@ void am335xEthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthEnableIrq(NetInterface *interface)
 {
 #ifdef ti_sysbios_BIOS___VERS
@@ -891,6 +933,12 @@ void am335xEthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthDisableIrq(NetInterface *interface)
 {
 #ifdef ti_sysbios_BIOS___VERS
@@ -926,6 +974,12 @@ void am335xEthDisableIrq(NetInterface *interface)
  * @brief Ethernet MAC transmit interrupt
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthTxIrqHandler(void)
 {
    bool_t flag;
@@ -1022,6 +1076,12 @@ void am335xEthTxIrqHandler(void)
  * @brief Ethernet MAC receive interrupt
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthRxIrqHandler(void)
 {
    bool_t flag;
@@ -1068,6 +1128,12 @@ void am335xEthRxIrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthEventHandler(NetInterface *interface)
 {
    static uint32_t buffer[AM335X_ETH_RX_BUFFER_SIZE / 4];
@@ -1202,6 +1268,12 @@ void am335xEthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthSendPacketPort1(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -1291,6 +1363,12 @@ error_t am335xEthSendPacketPort1(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthSendPacketPort2(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -1376,6 +1454,12 @@ error_t am335xEthSendPacketPort2(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -1434,6 +1518,12 @@ error_t am335xEthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t config = 0;
@@ -1500,6 +1590,12 @@ error_t am335xEthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1539,6 +1635,12 @@ void am335xEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t am335xEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1582,6 +1684,12 @@ uint16_t am335xEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @param[in] entry Pointer to the ALE table entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthWriteEntry(uint_t index, const Am335xAleEntry *entry)
 {
    //Copy the content of the entry to be written
@@ -1600,6 +1708,12 @@ void am335xEthWriteEntry(uint_t index, const Am335xAleEntry *entry)
  * @param[out] entry Pointer to the ALE table entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void am335xEthReadEntry(uint_t index, Am335xAleEntry *entry)
 {
    //Read the ALE entry at the specified index
@@ -1617,6 +1731,12 @@ void am335xEthReadEntry(uint_t index, Am335xAleEntry *entry)
  * @return Index of the first free entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t am335xEthFindFreeEntry(void)
 {
    uint_t index;
@@ -1651,6 +1771,12 @@ uint_t am335xEthFindFreeEntry(void)
  * @return Index of the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t am335xEthFindVlanEntry(uint_t vlanId)
 {
    uint_t index;
@@ -1693,6 +1819,12 @@ uint_t am335xEthFindVlanEntry(uint_t vlanId)
  * @return Index of the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t am335xEthFindVlanAddrEntry(uint_t vlanId, MacAddr *macAddr)
 {
    uint_t index;
@@ -1744,6 +1876,12 @@ uint_t am335xEthFindVlanAddrEntry(uint_t vlanId, MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthAddVlanEntry(uint_t port, uint_t vlanId)
 {
    error_t error;
@@ -1804,6 +1942,12 @@ error_t am335xEthAddVlanEntry(uint_t port, uint_t vlanId)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthAddVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
 {
    error_t error;
@@ -1875,6 +2019,12 @@ error_t am335xEthAddVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t am335xEthDeleteVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
 {
    error_t error;

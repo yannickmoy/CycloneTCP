@@ -52,6 +52,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 error_t sntpClientInit(SntpClientContext *context)
 {
    //Make sure the SNTP client context is valid
@@ -86,6 +92,12 @@ error_t sntpClientInit(SntpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->version;
+*/
 error_t sntpClientSetVersion(SntpClientContext *context, NtpVersion version)
 {
    //Make sure the SNTP client context is valid
@@ -115,6 +127,12 @@ error_t sntpClientSetVersion(SntpClientContext *context, NtpVersion version)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->timeout;
+*/
 error_t sntpClientSetTimeout(SntpClientContext *context, systime_t timeout)
 {
    //Make sure the SNTP client context is valid
@@ -138,6 +156,12 @@ error_t sntpClientSetTimeout(SntpClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->interface;
+*/
 error_t sntpClientBindToInterface(SntpClientContext *context,
    NetInterface *interface)
 {
@@ -163,6 +187,12 @@ error_t sntpClientBindToInterface(SntpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientSetServerAddr(SntpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -193,6 +223,12 @@ error_t sntpClientSetServerAddr(SntpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientGetTimestamp(SntpClientContext *context,
    NtpTimestamp *timestamp)
 {
@@ -272,6 +308,12 @@ error_t sntpClientGetTimestamp(SntpClientContext *context,
  * @return Kiss code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t sntpClientGetKissCode(SntpClientContext *context)
 {
    uint32_t kissCode;
@@ -298,6 +340,12 @@ uint32_t sntpClientGetKissCode(SntpClientContext *context)
  * @param[in] context Pointer to the SNTP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sntpClientDeinit(SntpClientContext *context)
 {
    //Make sure the SNTP client context is valid

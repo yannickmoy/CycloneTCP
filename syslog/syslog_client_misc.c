@@ -47,6 +47,12 @@
  * @return Length of the formatted string
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t syslogClientFormatTimestamp(time_t time, char_t *buffer)
 {
    size_t n;

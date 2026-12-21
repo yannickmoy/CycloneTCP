@@ -55,6 +55,12 @@
  * @param[out] settings Structure that contains DNS-SD responder settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->numAnnouncements, settings->numServices, settings->services, settings->stateChangeEvent, settings->ttl;
+*/
 void dnsSdResponderGetDefaultSettings(DnsSdResponderSettings *settings)
 {
    //Underlying network interface
@@ -80,6 +86,12 @@ void dnsSdResponderGetDefaultSettings(DnsSdResponderSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderInit(DnsSdResponderContext *context,
    const DnsSdResponderSettings *settings)
 {
@@ -156,6 +168,12 @@ error_t dnsSdResponderInit(DnsSdResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderStart(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -196,6 +214,12 @@ error_t dnsSdResponderStart(DnsSdResponderContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderStop(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -246,6 +270,12 @@ error_t dnsSdResponderStop(DnsSdResponderContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderRegisterService(DnsSdResponderContext *context,
    uint_t index, const char_t *instanceName, const char_t *serviceName,
    uint16_t priority, uint16_t weight, uint16_t port, const char_t *metadata)
@@ -382,6 +412,12 @@ error_t dnsSdResponderRegisterService(DnsSdResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderUnregisterService(DnsSdResponderContext *context,
    uint_t index)
 {
@@ -431,6 +467,12 @@ error_t dnsSdResponderUnregisterService(DnsSdResponderContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderStartProbing(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -462,6 +504,12 @@ error_t dnsSdResponderStartProbing(DnsSdResponderContext *context)
  * @param[in] context Pointer to the DNS-SD responder context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderTick(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -647,6 +695,12 @@ void dnsSdResponderTick(DnsSdResponderContext *context)
  * @param[in] context Pointer to the DNS-SD responder context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -672,6 +726,12 @@ void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *context)
  * @param[in] context Pointer to the DNS-SD responder context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderDeinit(DnsSdResponderContext *context)
 {
    NetInterface *interface;

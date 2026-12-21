@@ -67,6 +67,12 @@ static const uint8_t dhcpOptionList[] =
  * @param[in] context Pointer to the DHCP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientTick(DhcpClientContext *context)
 {
    //Make sure the DHCP client has been properly instantiated
@@ -161,6 +167,12 @@ void dhcpClientTick(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientLinkChangeEvent(DhcpClientContext *context)
 {
    NetInterface *interface;
@@ -217,6 +229,12 @@ void dhcpClientLinkChangeEvent(DhcpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientSendDiscover(DhcpClientContext *context)
 {
    error_t error;
@@ -336,6 +354,12 @@ error_t dhcpClientSendDiscover(DhcpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientSendRequest(DhcpClientContext *context)
 {
    uint_t i;
@@ -502,6 +526,12 @@ error_t dhcpClientSendRequest(DhcpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientSendDecline(DhcpClientContext *context)
 {
    error_t error;
@@ -619,6 +649,12 @@ error_t dhcpClientSendDecline(DhcpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientSendRelease(DhcpClientContext *context)
 {
    uint_t i;
@@ -743,6 +779,12 @@ error_t dhcpClientSendRelease(DhcpClientContext *context)
  * @param[in] param Pointer to the DHCP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientProcessMessage(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
@@ -845,6 +887,12 @@ void dhcpClientProcessMessage(NetInterface *interface,
  * @param[in] length Length of the incoming message to parse
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientParseOffer(DhcpClientContext *context,
    const DhcpMessage *message, size_t length)
 {
@@ -922,6 +970,12 @@ void dhcpClientParseOffer(DhcpClientContext *context,
  * @param[in] length Length of the incoming message to parse
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientParseAck(DhcpClientContext *context,
    const DhcpMessage *message, size_t length)
 {
@@ -1200,6 +1254,12 @@ void dhcpClientParseAck(DhcpClientContext *context,
  * @param[in] length Length of the incoming message to parse
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientParseNak(DhcpClientContext *context,
    const DhcpMessage *message, size_t length)
 {
@@ -1286,6 +1346,12 @@ void dhcpClientParseNak(DhcpClientContext *context,
  * @param[in] context Pointer to the DHCP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientCheckTimeout(DhcpClientContext *context)
 {
    systime_t time;
@@ -1327,6 +1393,12 @@ void dhcpClientCheckTimeout(DhcpClientContext *context)
  * @return The elapsed time expressed in seconds
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t dhcpClientComputeElapsedTime(DhcpClientContext *context)
 {
    systime_t time;
@@ -1350,6 +1422,12 @@ uint16_t dhcpClientComputeElapsedTime(DhcpClientContext *context)
  * @param[in] delay Initial delay
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientChangeState(DhcpClientContext *context,
    DhcpState newState, systime_t delay)
 {
@@ -1410,6 +1488,12 @@ void dhcpClientChangeState(DhcpClientContext *context,
  * @param[in] context Pointer to the DHCP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientResetConfig(DhcpClientContext *context)
 {
    uint_t i;
@@ -1449,6 +1533,12 @@ void dhcpClientResetConfig(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientDumpConfig(DhcpClientContext *context)
 {
 #if (DHCP_TRACE_LEVEL >= TRACE_LEVEL_INFO)

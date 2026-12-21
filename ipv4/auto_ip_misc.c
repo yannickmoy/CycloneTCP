@@ -53,6 +53,12 @@
  * @param[in] context Pointer to the Auto-IP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void autoIpTick(AutoIpContext *context)
 {
    uint_t i;
@@ -267,6 +273,12 @@ void autoIpTick(AutoIpContext *context)
  * @param[in] context Pointer to the Auto-IP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void autoIpLinkChangeEvent(AutoIpContext *context)
 {
    NetInterface *interface;
@@ -317,6 +329,12 @@ void autoIpLinkChangeEvent(AutoIpContext *context)
  * @param[in] delay Initial delay
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void autoIpChangeState(AutoIpContext *context, AutoIpState newState,
    systime_t delay)
 {
@@ -347,6 +365,12 @@ void autoIpChangeState(AutoIpContext *context, AutoIpState newState,
  * @param[in] context Pointer to the Auto-IP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void autoIpGenerateAddr(AutoIpContext *context)
 {
    uint32_t n;

@@ -60,6 +60,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpHostInit(NetInterface *interface)
 {
    IgmpHostContext *context;
@@ -103,6 +109,12 @@ error_t igmpHostInit(NetInterface *interface)
  * @param[in] context Pointer to the IGMP host context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostTick(IgmpHostContext *context)
 {
    uint_t i;
@@ -349,6 +361,12 @@ void igmpHostTick(IgmpHostContext *context)
  * @param[in] newFilter New interface state for the affected group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostStateChangeEvent(IgmpHostContext *context, Ipv4Addr groupAddr,
    IpFilterMode newFilterMode, const Ipv4SrcAddrList *newFilter)
 {
@@ -494,6 +512,12 @@ void igmpHostStateChangeEvent(IgmpHostContext *context, Ipv4Addr groupAddr,
  * @param[in] context Pointer to the IGMP host context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostLinkChangeEvent(IgmpHostContext *context)
 {
    uint_t i;

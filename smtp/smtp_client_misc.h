@@ -41,26 +41,68 @@ extern "C" {
 #endif
 
 //SMTP client related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void smtpClientChangeState(SmtpClientContext *context,
    SmtpClientState newState);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientSendCommand(SmtpClientContext *context,
    SmtpClientReplyCallback callback);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientFormatCommand(SmtpClientContext *context,
    const char_t *command, const char_t *argument);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientParseEhloReply(SmtpClientContext *context,
    char_t *replyLine);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientFormatMailHeader(SmtpClientContext *context,
    const SmtpMailAddr *from, const SmtpMailAddr *recipients,
    uint_t numRecipients, const char_t *subject);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientFormatMultipartHeader(SmtpClientContext *context,
    const char_t *filename, const char_t *contentType,
    const char_t *contentTransferEncoding, bool_t last);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientCheckTimeout(SmtpClientContext *context);
 
 //C++ guard

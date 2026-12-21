@@ -50,6 +50,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientInit(CoapClientContext *context)
 {
    error_t error;
@@ -361,6 +367,12 @@ error_t coapClientBindToInterface(CoapClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientConnect(CoapClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -469,6 +481,12 @@ error_t coapClientConnect(CoapClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientTask(CoapClientContext *context, systime_t timeout)
 {
    error_t error;
@@ -497,6 +515,12 @@ error_t coapClientTask(CoapClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientDisconnect(CoapClientContext *context)
 {
    error_t error;
@@ -538,6 +562,12 @@ error_t coapClientDisconnect(CoapClientContext *context)
  * @param[in] context Pointer to the CoAP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapClientDeinit(CoapClientContext *context)
 {
    //Make sure the CoAP client context is valid

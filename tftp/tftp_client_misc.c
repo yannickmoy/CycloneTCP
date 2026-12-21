@@ -47,6 +47,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientOpenConnection(TftpClientContext *context)
 {
    error_t error;
@@ -94,6 +100,12 @@ error_t tftpClientOpenConnection(TftpClientContext *context)
  * @param[in] context Pointer to the TFTP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tftpClientCloseConnection(TftpClientContext *context)
 {
    //Sanity check
@@ -112,6 +124,12 @@ void tftpClientCloseConnection(TftpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientProcessEvents(TftpClientContext *context)
 {
    error_t error;
@@ -186,6 +204,12 @@ error_t tftpClientProcessEvents(TftpClientContext *context)
  * @param[in] srcPort Source port number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tftpClientProcessPacket(TftpClientContext *context,
    const IpAddr *srcIpAddr, uint16_t srcPort)
 {
@@ -243,6 +267,12 @@ void tftpClientProcessPacket(TftpClientContext *context,
  * @param[in] length Length of the packet, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tftpClientProcessDataPacket(TftpClientContext *context,
    uint16_t srcPort, const TftpDataPacket *dataPacket, size_t length)
 {
@@ -314,6 +344,12 @@ void tftpClientProcessDataPacket(TftpClientContext *context,
  * @param[in] length Length of the packet, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tftpClientProcessAckPacket(TftpClientContext *context,
    uint16_t srcPort, const TftpAckPacket *ackPacket, size_t length)
 {
@@ -402,6 +438,12 @@ void tftpClientProcessAckPacket(TftpClientContext *context,
  * @param[in] length Length of the packet, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tftpClientProcessErrorPacket(TftpClientContext *context,
    uint16_t srcPort, const TftpErrorPacket *errorPacket, size_t length)
 {
@@ -455,6 +497,12 @@ void tftpClientProcessErrorPacket(TftpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientSendRrqPacket(TftpClientContext *context,
    const char_t *filename, const char_t *mode)
 {
@@ -513,6 +561,12 @@ error_t tftpClientSendRrqPacket(TftpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientSendWrqPacket(TftpClientContext *context,
    const char_t *filename, const char_t *mode)
 {
@@ -569,6 +623,12 @@ error_t tftpClientSendWrqPacket(TftpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientSendDataPacket(TftpClientContext *context)
 {
    error_t error;
@@ -609,6 +669,12 @@ error_t tftpClientSendDataPacket(TftpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientSendAckPacket(TftpClientContext *context)
 {
    error_t error;
@@ -651,6 +717,12 @@ error_t tftpClientSendAckPacket(TftpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientSendErrorPacket(TftpClientContext *context,
    uint16_t errorCode, const char_t *errorMsg)
 {
@@ -702,6 +774,12 @@ error_t tftpClientSendErrorPacket(TftpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpClientRetransmitPacket(TftpClientContext *context)
 {
    error_t error;

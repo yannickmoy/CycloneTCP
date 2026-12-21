@@ -78,6 +78,12 @@ void arpChangeState(ArpCacheEntry *entry, ArpState newState)
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 ArpCacheEntry *arpCreateEntry(NetInterface *interface)
 {
    uint_t i;
@@ -246,6 +252,12 @@ void arpFlushCache(NetInterface *interface)
  * @param[in] entry Pointer to a ARP cache entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void arpSendQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)
 {
    uint_t i;
@@ -286,6 +298,12 @@ void arpSendQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)
  * @param[in] entry Pointer to a ARP cache entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void arpFlushQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)
 {
    uint_t i;

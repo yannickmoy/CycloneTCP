@@ -49,6 +49,12 @@
  * @param[in] context Pointer to the CoAP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapServerProcessObserveEvents(CoapServerContext *context)
 {
    uint_t i;
@@ -148,6 +154,12 @@ void coapServerProcessObserveEvents(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerProcessRegistrationRequest(CoapServerContext *context)
 {
    error_t error;
@@ -274,6 +286,12 @@ error_t coapServerProcessRegistrationRequest(CoapServerContext *context)
  * @param[in] observer Pointer to the registered observer
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapServerRestoreRegistrationRequest(CoapServerContext *context,
    CoapObserver *observer)
 {
@@ -318,6 +336,12 @@ void coapServerRestoreRegistrationRequest(CoapServerContext *context,
  * @param[in] observer Pointer to the registered observer
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapServerInitNotificationResponse(CoapServerContext *context,
    CoapObserver *observer)
 {
@@ -365,6 +389,12 @@ void coapServerInitNotificationResponse(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSendNotificationResponse(CoapServerContext *context,
    CoapObserver *observer)
 {
@@ -514,6 +544,12 @@ error_t coapServerSendNotificationResponse(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerProcessAck(CoapServerContext *context)
 {
    error_t error;
@@ -607,6 +643,12 @@ error_t coapServerProcessAck(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerProcessReset(CoapServerContext *context)
 {
    error_t error;
@@ -677,6 +719,12 @@ error_t coapServerProcessReset(CoapServerContext *context)
  * @return Pointer to the matching resource
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 CoapResource *coapServerFindResource(CoapServerContext *context,
    const char_t *uri)
 {
@@ -715,6 +763,12 @@ CoapResource *coapServerFindResource(CoapServerContext *context,
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 CoapObserver *coapServerCreateObserver(CoapServerContext *context,
    const uint8_t *token, size_t tokenLen, CoapResource *resource)
 {
@@ -781,6 +835,12 @@ CoapObserver *coapServerCreateObserver(CoapServerContext *context,
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 CoapObserver *coapServerFindObserver(CoapServerContext *context,
    const uint8_t *token, size_t tokenLen)
 {
@@ -822,6 +882,12 @@ CoapObserver *coapServerFindObserver(CoapServerContext *context,
  * @param[in] observer Pointer to the entry to be removed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapServerDeleteObserver(CoapObserver *observer)
 {
    //Check the state of the observer

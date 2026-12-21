@@ -49,6 +49,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientTransaction(ModbusClientContext *context)
 {
    error_t error;
@@ -208,6 +214,12 @@ error_t modbusClientTransaction(ModbusClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->exceptionCode;
+*/
 error_t modbusClientCheckResp(ModbusClientContext *context)
 {
    error_t error;
@@ -276,6 +288,12 @@ error_t modbusClientCheckResp(ModbusClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatMbapHeader(ModbusClientContext *context,
    size_t length)
 {
@@ -325,6 +343,12 @@ error_t modbusClientFormatMbapHeader(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseMbapHeader(ModbusClientContext *context)
 {
    size_t n;
@@ -388,6 +412,12 @@ error_t modbusClientParseMbapHeader(ModbusClientContext *context)
  * @return Pointer to the request PDU
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void *modbusClientGetRequestPdu(ModbusClientContext *context)
 {
    //Point to the request PDU
@@ -402,6 +432,12 @@ void *modbusClientGetRequestPdu(ModbusClientContext *context)
  * @return Pointer to the response PDU
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)length)[..];
+*/
 void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length)
 {
    uint8_t *responsePdu;
@@ -430,6 +466,12 @@ void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientCheckTimeout(ModbusClientContext *context)
 {
 #if (NET_RTOS_SUPPORT == DISABLED)

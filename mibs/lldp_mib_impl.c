@@ -51,6 +51,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMibInit(void)
 {
    //Debug message
@@ -68,6 +74,12 @@ error_t lldpMibInit(void)
  * @brief Lock LLDP MIB base
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpMibLock(void)
 {
    //Acquire exclusive access to the LLDP agent context
@@ -79,6 +91,12 @@ void lldpMibLock(void)
  * @brief Unlock LLDP MIB base
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpMibUnlock(void)
 {
    //Release exclusive access to the LLDP agent context

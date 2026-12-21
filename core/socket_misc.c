@@ -252,13 +252,6 @@ void socketRegisterEvents(Socket *socket, OsEvent *event, uint_t eventMask)
  * @param[in] socket Handle that identifies a socket
  **/
 
-#if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket == \null || \valid(socket);
-   requires socket != \null ==> \initialized(&socket->netContext) && \valid(socket->netContext);
-   assigns socket->userEvent;
-*/
-#endif
 void socketUnregisterEvents(Socket *socket)
 {
    //Valid socket handle?
@@ -282,14 +275,6 @@ void socketUnregisterEvents(Socket *socket)
  * @return Logic OR of events in the signaled state
  **/
 
-#if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket == \null || \valid(socket);
-   requires socket != \null ==> \initialized(&socket->netContext) && \valid(socket->netContext);
-   requires socket != \null ==> \initialized(&socket->eventFlags);
-   assigns \nothing;
-*/
-#endif
 uint_t socketGetEvents(Socket *socket)
 {
    uint_t eventFlags;
@@ -337,6 +322,8 @@ bool_t socketMulticastFilter(Socket *socket, const IpAddr *destAddr,
    acceptable = FALSE;
 
    //Loop through multicast groups
+   /*@ loop assigns i, group, acceptable;
+       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; */
    for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
    {
       //Point to the current multicast group
@@ -354,6 +341,8 @@ bool_t socketMulticastFilter(Socket *socket, const IpAddr *destAddr,
             //In INCLUDE mode, reception of packets sent to the specified
             //multicast address is requested only from those IP source
             //addresses listed in the source list
+            /*@ loop assigns j, acceptable;
+                loop variant group->numSources - j; */
             for(j = 0; j < group->numSources && !acceptable; j++)
             {
                //Compare source addresses
@@ -371,6 +360,8 @@ bool_t socketMulticastFilter(Socket *socket, const IpAddr *destAddr,
             acceptable = TRUE;
 
             //Loop through the list of excluded source addresses
+            /*@ loop assigns j, acceptable;
+                loop variant group->numSources - j; */
             for(j = 0; j < group->numSources && acceptable; j++)
             {
                //Compare source addresses
@@ -463,6 +454,8 @@ SocketMulticastGroup *socketFindMulticastGroupEntry(Socket *socket,
    group = NULL;
 
    //Loop through multicast groups
+   /*@ loop assigns i, group;
+       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; */
    for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
    {
       //Compare group addresses
@@ -595,6 +588,9 @@ int_t socketFindMulticastSrcAddr(SocketMulticastGroup *group,
    index = -1;
 
    //Loop through the list of source addresses
+   /*@ loop invariant 0 <= i <= group->numSources;
+       loop assigns i, index;
+       loop variant group->numSources - i; */
    for(i = 0; i < group->numSources; i++)
    {
       //Matching IP address?

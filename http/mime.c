@@ -110,6 +110,12 @@ static const MimeType mimeTypeList[] =
  * @return NULL-terminated string containing the associated MIME type
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *mimeGetType(const char_t *filename)
 {
    uint_t i;

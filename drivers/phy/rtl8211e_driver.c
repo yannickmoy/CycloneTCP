@@ -57,6 +57,12 @@ const PhyDriver rtl8211ePhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rtl8211eInit(NetInterface *interface)
 {
    //Debug message
@@ -114,6 +120,12 @@ error_t rtl8211eInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void rtl8211eInitHook(NetInterface *interface)
 {
 }
@@ -124,6 +136,12 @@ __weak_func void rtl8211eInitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rtl8211eTick(NetInterface *interface)
 {
    uint16_t value;
@@ -162,6 +180,12 @@ void rtl8211eTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rtl8211eEnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
@@ -177,6 +201,12 @@ void rtl8211eEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rtl8211eDisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
@@ -192,6 +222,12 @@ void rtl8211eDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rtl8211eEventHandler(NetInterface *interface)
 {
    uint16_t status;
@@ -270,6 +306,12 @@ void rtl8211eEventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rtl8211eWritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -294,6 +336,12 @@ void rtl8211eWritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t rtl8211eReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -320,6 +368,12 @@ uint16_t rtl8211eReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rtl8211eDumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -345,6 +399,12 @@ void rtl8211eDumpPhyReg(NetInterface *interface)
  * @param[in] data MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void rtl8211eWriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -372,6 +432,12 @@ void rtl8211eWriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t rtl8211eReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {

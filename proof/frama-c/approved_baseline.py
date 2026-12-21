@@ -54,4 +54,7 @@ def expected_source(root, name):
         raise RuntimeError('Authorized runtime patch differs from its reviewed digest')
     if name in FILES:
         return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes)[name]
-    return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root, text=True)
+    # Some upstream driver comments use legacy encodings. Preserve every byte
+    # while comparing C tokens instead of rejecting an otherwise unchanged file.
+    return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root).decode(
+        'utf-8', errors='surrogateescape')

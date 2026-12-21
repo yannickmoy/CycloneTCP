@@ -50,6 +50,12 @@
  * @return Pointer to the new CoAP request
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 CoapClientRequest *coapClientCreateRequest(CoapClientContext *context)
 {
    uint_t i;
@@ -127,6 +133,12 @@ CoapClientRequest *coapClientCreateRequest(CoapClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetRequestTimeout(CoapClientRequest *request,
    systime_t timeout)
 {
@@ -156,6 +168,12 @@ error_t coapClientSetRequestTimeout(CoapClientRequest *request,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSendRequest(CoapClientRequest *request,
    CoapRequestCallback callback, void *param)
 {
@@ -276,6 +294,12 @@ error_t coapClientSendRequest(CoapClientRequest *request,
  * @return Pointer to the CoAP request
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientCancelRequest(CoapClientRequest *request)
 {
    error_t error;
@@ -352,6 +376,12 @@ error_t coapClientCancelRequest(CoapClientRequest *request)
  * @param[in] request CoAP request handle
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapClientDeleteRequest(CoapClientRequest *request)
 {
    //Valid CoAP request?
@@ -373,6 +403,12 @@ void coapClientDeleteRequest(CoapClientRequest *request)
  * @return Pointer to the request message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 CoapMessage *coapClientGetRequestMessage(CoapClientRequest *request)
 {
    CoapClientContext *context;
@@ -417,6 +453,12 @@ CoapMessage *coapClientGetRequestMessage(CoapClientRequest *request)
  * @return Pointer to the response message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 CoapMessage *coapClientGetResponseMessage(CoapClientRequest *request)
 {
    CoapClientContext *context;
@@ -457,6 +499,12 @@ CoapMessage *coapClientGetResponseMessage(CoapClientRequest *request)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetType(CoapMessage *message, CoapMessageType type)
 {
    //Make sure the CoAP message is valid
@@ -477,6 +525,12 @@ error_t coapClientSetType(CoapMessage *message, CoapMessageType type)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)type)[..];
+*/
 error_t coapClientGetType(const CoapMessage *message, CoapMessageType *type)
 {
    //Check parameters
@@ -497,6 +551,12 @@ error_t coapClientGetType(const CoapMessage *message, CoapMessageType *type)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetMethodCode(CoapMessage *message, CoapCode code)
 {
    //Make sure the CoAP message is valid
@@ -517,6 +577,12 @@ error_t coapClientSetMethodCode(CoapMessage *message, CoapCode code)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)code)[..];
+*/
 error_t coapClientGetMethodCode(const CoapMessage *message, CoapCode *code)
 {
    //Check parameters
@@ -537,6 +603,12 @@ error_t coapClientGetMethodCode(const CoapMessage *message, CoapCode *code)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)code)[..];
+*/
 error_t coapClientGetResponseCode(const CoapMessage *message, CoapCode *code)
 {
    //Check parameters
@@ -557,6 +629,12 @@ error_t coapClientGetResponseCode(const CoapMessage *message, CoapCode *code)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetUriPath(CoapMessage *message, const char_t *path)
 {
    //Check parameters
@@ -578,6 +656,12 @@ error_t coapClientSetUriPath(CoapMessage *message, const char_t *path)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)path)[..];
+*/
 error_t coapClientGetUriPath(const CoapMessage *message, char_t *path,
    size_t maxLen)
 {
@@ -600,6 +684,12 @@ error_t coapClientGetUriPath(const CoapMessage *message, char_t *path,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetUriQuery(CoapMessage *message, const char_t *queryString)
 {
    //Check parameters
@@ -622,6 +712,12 @@ error_t coapClientSetUriQuery(CoapMessage *message, const char_t *queryString)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)queryString)[..];
+*/
 error_t coapClientGetUriQuery(const CoapMessage *message, char_t *queryString,
    size_t maxLen)
 {
@@ -645,6 +741,12 @@ error_t coapClientGetUriQuery(const CoapMessage *message, char_t *queryString,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)path)[..];
+*/
 error_t coapClientGetLocationPath(const CoapMessage *message, char_t *path,
    size_t maxLen)
 {
@@ -668,6 +770,12 @@ error_t coapClientGetLocationPath(const CoapMessage *message, char_t *path,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)queryString)[..];
+*/
 error_t coapClientGetLocationQuery(const CoapMessage *message,
    char_t *queryString, size_t maxLen)
 {
@@ -693,6 +801,12 @@ error_t coapClientGetLocationQuery(const CoapMessage *message,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetOpaqueOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const uint8_t *optionValue, size_t optionLen)
 {
@@ -723,6 +837,12 @@ error_t coapClientSetOpaqueOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetStringOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const char_t *optionValue)
 {
@@ -752,6 +872,12 @@ error_t coapClientSetStringOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetUintOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, uint32_t optionValue)
 {
@@ -776,6 +902,12 @@ error_t coapClientSetUintOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
+*/
 error_t coapClientGetOpaqueOption(const CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const uint8_t **optionValue, size_t *optionLen)
 {
@@ -801,6 +933,12 @@ error_t coapClientGetOpaqueOption(const CoapMessage *message, uint16_t optionNum
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
+*/
 error_t coapClientGetStringOption(const CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const char_t **optionValue, size_t *optionLen)
 {
@@ -825,6 +963,12 @@ error_t coapClientGetStringOption(const CoapMessage *message, uint16_t optionNum
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..];
+*/
 error_t coapClientGetUintOption(const CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, uint32_t *optionValue)
 {
@@ -847,6 +991,12 @@ error_t coapClientGetUintOption(const CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientDeleteOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex)
 {
@@ -869,6 +1019,12 @@ error_t coapClientDeleteOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetPayload(CoapMessage *message, const void *payload,
    size_t payloadLen)
 {
@@ -897,6 +1053,12 @@ error_t coapClientSetPayload(CoapMessage *message, const void *payload,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
+*/
 error_t coapClientGetPayload(const CoapMessage *message, const uint8_t **payload,
    size_t *payloadLen)
 {
@@ -919,6 +1081,12 @@ error_t coapClientGetPayload(const CoapMessage *message, const uint8_t **payload
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientWritePayload(CoapMessage *message, const void *data,
    size_t length)
 {
@@ -942,6 +1110,12 @@ error_t coapClientWritePayload(CoapMessage *message, const void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns message->pos, ((char *)data)[..], ((char *)length)[..];
+*/
 error_t coapClientReadPayload(CoapMessage *message, void *data, size_t size,
    size_t *length)
 {

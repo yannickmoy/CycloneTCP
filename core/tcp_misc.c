@@ -65,6 +65,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpSendSegment(Socket *socket, uint8_t flags, uint32_t seqNum,
    uint32_t ackNum, size_t length, bool_t addToQueue)
 {
@@ -420,6 +426,12 @@ error_t tcpSendSegment(Socket *socket, uint8_t flags, uint32_t seqNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpSendResetSegment(Socket *socket, uint32_t seqNum)
 {
    error_t error;
@@ -453,6 +465,12 @@ error_t tcpSendResetSegment(Socket *socket, uint32_t seqNum)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpRejectSegment(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const TcpHeader *segment, size_t length)
 {
@@ -787,6 +805,12 @@ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
  * @return Value of the initial sequence number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t tcpGenerateInitialSeqNum(Socket *socket)
 {
 #if (TCP_SECURE_ISN_SUPPORT == ENABLED)
@@ -823,6 +847,12 @@ uint32_t tcpGenerateInitialSeqNum(Socket *socket)
  * @return NO_ERROR if the incoming segment is acceptable, ERROR_FAILURE otherwise
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpCheckSeqNum(Socket *socket, const TcpHeader *segment, size_t length)
 {
    bool_t acceptable;
@@ -914,6 +944,12 @@ error_t tcpCheckSeqNum(Socket *socket, const TcpHeader *segment, size_t length)
  * @return ERROR_FAILURE if the SYN is in the window, NO_ERROR otherwise
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpCheckSyn(Socket *socket, const TcpHeader *segment, size_t length)
 {
    //Check whether the SYN bit is set
@@ -948,6 +984,12 @@ error_t tcpCheckSyn(Socket *socket, const TcpHeader *segment, size_t length)
  * @return NO_ERROR if the acknowledgment is acceptable, ERROR_FAILURE otherwise
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpCheckAck(Socket *socket, const TcpHeader *segment, size_t length)
 {
    bool_t duplicateFlag;
@@ -1173,6 +1215,12 @@ error_t tcpCheckAck(Socket *socket, const TcpHeader *segment, size_t length)
  * @return TRUE if the SYN segment is duplicate, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t tcpIsDuplicateSyn(Socket *socket, const IpPseudoHeader *pseudoHeader,
    const TcpHeader *segment)
 {
@@ -1315,6 +1363,12 @@ bool_t tcpIsDuplicateAck(Socket *socket, const TcpHeader *segment,
  * @param[in] socket Handle referencing the current socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpFastRetransmit(Socket *socket)
 {
 #if (TCP_CONGEST_CONTROL_SUPPORT == ENABLED)
@@ -1354,6 +1408,12 @@ void tcpFastRetransmit(Socket *socket)
  * @param[in] n Number of bytes acknowledged by the incoming ACK
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpFastRecovery(Socket *socket, const TcpHeader *segment, uint32_t n)
 {
 #if (TCP_CONGEST_CONTROL_SUPPORT == ENABLED)
@@ -1407,6 +1467,12 @@ void tcpFastRecovery(Socket *socket, const TcpHeader *segment, uint32_t n)
  * @param[in] segment Pointer to the incoming TCP segment
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpFastLossRecovery(Socket *socket, const TcpHeader *segment)
 {
 #if (TCP_CONGEST_CONTROL_SUPPORT == ENABLED)
@@ -1445,6 +1511,12 @@ void tcpFastLossRecovery(Socket *socket, const TcpHeader *segment)
  * @param[in] length Length of the segment data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpProcessSegmentData(Socket *socket, const TcpHeader *segment,
    const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -1513,6 +1585,12 @@ void tcpProcessSegmentData(Socket *socket, const TcpHeader *segment,
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpDeleteControlBlock(Socket *socket)
 {
    //Delete retransmission queue
@@ -1534,6 +1612,12 @@ void tcpDeleteControlBlock(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpUpdateRetransmitQueue(Socket *socket)
 {
    size_t length;
@@ -1618,6 +1702,12 @@ void tcpUpdateRetransmitQueue(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpFlushRetransmitQueue(Socket *socket)
 {
    //Point to the first item in the retransmission queue
@@ -1647,6 +1737,12 @@ void tcpFlushRetransmitQueue(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpFlushSynQueue(Socket *socket)
 {
    //Point to the first item in the SYN queue
@@ -1798,6 +1894,12 @@ void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge
  * @param[in] segment Pointer to the incoming TCP segment
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpUpdateSendWindow(Socket *socket, const TcpHeader *segment)
 {
    uint32_t window;
@@ -1862,6 +1964,12 @@ void tcpUpdateSendWindow(Socket *socket, const TcpHeader *segment)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpUpdateReceiveWindow(Socket *socket)
 {
    uint32_t reduction;
@@ -1922,6 +2030,12 @@ void tcpStartPersistTimer(Socket *socket)
  * @return TRUE if the RTT measurement is complete, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t tcpComputeRto(Socket *socket)
 {
    bool_t flag;
@@ -1991,6 +2105,12 @@ bool_t tcpComputeRto(Socket *socket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpRetransmitSegment(Socket *socket)
 {
    error_t error;
@@ -2170,6 +2290,12 @@ error_t tcpRetransmitSegment(Socket *socket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpNagleAlgo(Socket *socket, uint_t flags)
 {
    error_t error;
@@ -2293,6 +2419,12 @@ error_t tcpNagleAlgo(Socket *socket, uint_t flags)
  * @param[in] newState New TCP state to switch to
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpChangeState(Socket *socket, TcpState newState)
 {
    //Enter CLOSED state?
@@ -2324,6 +2456,12 @@ void tcpChangeState(Socket *socket, TcpState newState)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpUpdateEvents(Socket *socket)
 {
    //Clear event flags
@@ -2472,6 +2610,12 @@ void tcpUpdateEvents(Socket *socket)
  * @return Logic OR of all the TCP events that satisfied the wait
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t tcpWaitForEvents(Socket *socket, uint_t eventMask, systime_t timeout)
 {
    //Sanity check
@@ -2512,6 +2656,12 @@ uint_t tcpWaitForEvents(Socket *socket, uint_t eventMask, systime_t timeout)
  * @param[in] length Number of data to write
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpWriteTxBuffer(Socket *socket, uint32_t seqNum,
    const uint8_t *data, size_t length)
 {
@@ -2548,6 +2698,12 @@ void tcpWriteTxBuffer(Socket *socket, uint32_t seqNum,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpReadTxBuffer(Socket *socket, uint32_t seqNum,
    NetBuffer *buffer, size_t length)
 {
@@ -2592,6 +2748,12 @@ error_t tcpReadTxBuffer(Socket *socket, uint32_t seqNum,
  * @param[in] length Number of data to write
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpWriteRxBuffer(Socket *socket, uint32_t seqNum,
    const NetBuffer *data, size_t dataOffset, size_t length)
 {
@@ -2627,6 +2789,12 @@ void tcpWriteRxBuffer(Socket *socket, uint32_t seqNum,
  * @param[in] length Number of data to read
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpReadRxBuffer(Socket *socket, uint32_t seqNum, uint8_t *data,
    size_t length)
 {

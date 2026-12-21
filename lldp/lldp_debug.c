@@ -123,6 +123,12 @@ const LldpParamName lldpPnoSubtypeList[] =
  * @param[in] lldpdu Pointer to the LLDPDU
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpDumpDataUnit(LldpDataUnit *lldpdu)
 {
 #if (TRACE_LEVEL >= TRACE_LEVEL_VERBOSE)
@@ -150,6 +156,12 @@ void lldpDumpDataUnit(LldpDataUnit *lldpdu)
  * @param[in] tlv Pointer to the TLV
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpDumpTlv(const LldpTlv *tlv)
 {
 #if (TRACE_LEVEL >= TRACE_LEVEL_VERBOSE)
@@ -242,6 +254,12 @@ void lldpDumpTlv(const LldpTlv *tlv)
  * @return NULL-terminated string describing the parameter
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *lldpGetParamName(uint_t value, const LldpParamName *paramList,
    size_t paramListLen)
 {

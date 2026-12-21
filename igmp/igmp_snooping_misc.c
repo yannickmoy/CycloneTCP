@@ -53,6 +53,12 @@
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMessage(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary)
@@ -115,6 +121,12 @@ void igmpSnoopingProcessMessage(IgmpSnoopingContext *context,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMembershipQuery(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary)
@@ -262,6 +274,12 @@ void igmpSnoopingProcessMembershipQuery(IgmpSnoopingContext *context,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMembershipReport(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary)
@@ -331,6 +349,12 @@ void igmpSnoopingProcessMembershipReport(IgmpSnoopingContext *context,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessMembershipReportV3(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMembershipReportV3 *message,
    size_t length, const NetRxAncillary *ancillary)
@@ -477,6 +501,12 @@ void igmpSnoopingProcessMembershipReportV3(IgmpSnoopingContext *context,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessLeaveGroup(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary)
@@ -533,6 +563,12 @@ void igmpSnoopingProcessLeaveGroup(IgmpSnoopingContext *context,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingProcessUnknownMessage(IgmpSnoopingContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length, const NetRxAncillary *ancillary)
@@ -563,6 +599,12 @@ void igmpSnoopingProcessUnknownMessage(IgmpSnoopingContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpSnoopingForwardMessage(IgmpSnoopingContext *context,
    uint32_t forwardPorts, const MacAddr *destMacAddr,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
@@ -634,6 +676,12 @@ error_t igmpSnoopingForwardMessage(IgmpSnoopingContext *context,
  * @return Pointer to the newly created multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 IgmpSnoopingGroup *igmpSnoopingCreateGroup(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr, uint8_t port)
 {
@@ -680,6 +728,12 @@ IgmpSnoopingGroup *igmpSnoopingCreateGroup(IgmpSnoopingContext *context,
  * @return Pointer to the matching multicast group, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 IgmpSnoopingGroup *igmpSnoopingFindGroup(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr, uint8_t port)
 {
@@ -715,6 +769,12 @@ IgmpSnoopingGroup *igmpSnoopingFindGroup(IgmpSnoopingContext *context,
  * @param[in] group Multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingDeleteGroup(IgmpSnoopingContext *context,
    IgmpSnoopingGroup *group)
 {
@@ -732,6 +792,12 @@ void igmpSnoopingDeleteGroup(IgmpSnoopingContext *context,
  * @param[in] enable Enable or disable IGMP monitoring
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingEnableMonitoring(IgmpSnoopingContext *context, bool_t enable)
 {
    NetInterface *interface;
@@ -755,6 +821,12 @@ void igmpSnoopingEnableMonitoring(IgmpSnoopingContext *context, bool_t enable)
  * @param[in] groupAddr Multicast group address to be updated
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingUpdateStaticFdbEntry(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr)
 {
@@ -850,6 +922,12 @@ void igmpSnoopingUpdateStaticFdbEntry(IgmpSnoopingContext *context,
  * @param[in] forwardPorts Port map
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingSetUnknownMcastFwdPorts(IgmpSnoopingContext *context,
    bool_t enable, uint32_t forwardPorts)
 {
@@ -876,6 +954,12 @@ void igmpSnoopingSetUnknownMcastFwdPorts(IgmpSnoopingContext *context,
  * @return Port map identifying all the front ports except the ingress port
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t igmpSnoopingGetFloodPorts(IgmpSnoopingContext *context, uint_t port)
 {
    uint32_t portMap;
@@ -907,6 +991,12 @@ uint32_t igmpSnoopingGetFloodPorts(IgmpSnoopingContext *context, uint_t port)
  * @return Port map identifying router ports
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t igmpSnoopingGetRouterPorts(IgmpSnoopingContext *context)
 {
    uint_t i;

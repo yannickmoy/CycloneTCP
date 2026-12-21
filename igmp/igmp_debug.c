@@ -67,6 +67,12 @@ const IgmpParamName igmpGroupRecordTypeList[] =
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpDumpMessage(const IgmpMessage *message, size_t length)
 {
    uint_t maxRespTime;
@@ -135,6 +141,12 @@ void igmpDumpMessage(const IgmpMessage *message, size_t length)
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpDumpMembershipQueryV3(const IgmpMembershipQueryV3 *message,
    size_t length)
 {
@@ -224,6 +236,12 @@ void igmpDumpMembershipQueryV3(const IgmpMembershipQueryV3 *message,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpDumpMessageMembershipReportV3(const IgmpMembershipReportV3 *message,
    size_t length)
 {
@@ -291,6 +309,12 @@ void igmpDumpMessageMembershipReportV3(const IgmpMembershipReportV3 *message,
  * @param[in] length Length of the group record, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpDumpGroupRecord(const IgmpGroupRecord *record,
    size_t length)
 {
@@ -349,6 +373,12 @@ void igmpDumpGroupRecord(const IgmpGroupRecord *record,
  * @return NULL-terminated string describing the parameter
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *igmpGetParamName(uint_t value, const IgmpParamName *paramList,
    size_t paramListLen)
 {

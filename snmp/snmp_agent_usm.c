@@ -73,6 +73,12 @@ const uint8_t usmStatsDecryptionErrorsObject[10] = {43, 6, 1, 6, 3, 15, 1, 1, 6,
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context)
 {
    uint_t i;
@@ -128,6 +134,12 @@ SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context)
  * @return Pointer to the matching entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 SnmpUserEntry *snmpFindUserEntry(SnmpAgentContext *context,
    const char_t *name, size_t length)
 {
@@ -176,6 +188,12 @@ SnmpUserEntry *snmpFindUserEntry(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpGenerateKey(SnmpAuthProtocol authProtocol, const char_t *password,
    SnmpKey *key)
 {
@@ -242,6 +260,12 @@ error_t snmpGenerateKey(SnmpAuthProtocol authProtocol, const char_t *password,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpLocalizeKey(SnmpAuthProtocol authProtocol, const uint8_t *engineId,
    size_t engineIdLen, SnmpKey *key, SnmpKey *localizedKey)
 {
@@ -288,6 +312,12 @@ error_t snmpLocalizeKey(SnmpAuthProtocol authProtocol, const uint8_t *engineId,
  * @param[in,out] key Pointer to the secret key K
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void snmpChangeKey(const HashAlgo *hashAlgo, const uint8_t *random,
    const uint8_t *delta, SnmpKey *key)
 {
@@ -317,6 +347,12 @@ void snmpChangeKey(const HashAlgo *hashAlgo, const uint8_t *random,
  * @param[in] cloneFromUser Security profile of the clone-from user
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns user->authProtocol, user->localizedAuthKey, user->localizedPrivKey, user->mode, user->privProtocol, user->rawAuthKey, user->rawPrivKey;
+*/
 void snmpCloneSecurityParameters(SnmpUserEntry *user,
    const SnmpUserEntry *cloneFromUser)
 {
@@ -340,6 +376,12 @@ void snmpCloneSecurityParameters(SnmpUserEntry *user,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t snmpCheckSecurityParameters(const SnmpUserEntry *user,
    SnmpMessage *message, const uint8_t *engineId, size_t engineIdLen)
 {
@@ -395,6 +437,12 @@ error_t snmpCheckSecurityParameters(const SnmpUserEntry *user,
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void snmpRefreshEngineTime(SnmpAgentContext *context)
 {
    systime_t delta;
@@ -432,6 +480,12 @@ void snmpRefreshEngineTime(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t snmpCheckEngineTime(SnmpAgentContext *context, SnmpMessage *message)
 {
    error_t error;
@@ -490,6 +544,12 @@ error_t snmpCheckEngineTime(SnmpAgentContext *context, SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAuthOutgoingMessage(const SnmpUserEntry *user, SnmpMessage *message)
 {
    const HashAlgo *hashAlgo;
@@ -534,6 +594,12 @@ error_t snmpAuthOutgoingMessage(const SnmpUserEntry *user, SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAuthIncomingMessage(const SnmpUserEntry *user, SnmpMessage *message)
 {
    const HashAlgo *hashAlgo;
@@ -594,6 +660,12 @@ error_t snmpAuthIncomingMessage(const SnmpUserEntry *user, SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpEncryptData(const SnmpUserEntry *user, SnmpMessage *message,
    uint8_t *salt)
 {
@@ -752,6 +824,12 @@ error_t snmpEncryptData(const SnmpUserEntry *user, SnmpMessage *message,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpDecryptData(const SnmpUserEntry *user, SnmpMessage *message)
 {
    error_t error;
@@ -892,6 +970,12 @@ error_t snmpDecryptData(const SnmpUserEntry *user, SnmpMessage *message)
  * @return Pointer to the corresponding hash algorithm
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const HashAlgo *snmpGetHashAlgo(SnmpAuthProtocol authProtocol)
 {
    const HashAlgo *hashAlgo;
@@ -968,6 +1052,12 @@ const HashAlgo *snmpGetHashAlgo(SnmpAuthProtocol authProtocol)
  * @return Length of the truncated MAC, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t snmpGetMacLength(SnmpAuthProtocol authProtocol)
 {
    size_t macLen;

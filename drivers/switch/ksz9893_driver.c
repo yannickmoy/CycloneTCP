@@ -88,6 +88,12 @@ const uint8_t ksz9893IngressTailTag[3] =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ksz9893Init(NetInterface *interface)
 {
    uint_t port;
@@ -229,6 +235,12 @@ error_t ksz9893Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void ksz9893InitHook(NetInterface *interface)
 {
 }
@@ -239,6 +251,12 @@ __weak_func void ksz9893InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void ksz9893Tick(NetInterface *interface)
 {
    uint_t port;
@@ -313,6 +331,12 @@ __weak_func void ksz9893Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void ksz9893EnableIrq(NetInterface *interface)
 {
 }
@@ -323,6 +347,12 @@ void ksz9893EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void ksz9893DisableIrq(NetInterface *interface)
 {
 }
@@ -333,6 +363,12 @@ void ksz9893DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void ksz9893EventHandler(NetInterface *interface)
 {
    uint_t port;
@@ -462,6 +498,12 @@ __weak_func void ksz9893EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ksz9893TagFrame(NetInterface *interface, NetBuffer *buffer,
    size_t *offset, NetTxAncillary *ancillary)
 {
@@ -521,6 +563,12 @@ error_t ksz9893TagFrame(NetInterface *interface, NetBuffer *buffer,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)length)[..], ((char *)ancillary)[..];
+*/
 error_t ksz9893UntagFrame(NetInterface *interface, uint8_t **frame,
    size_t *length, NetRxAncillary *ancillary)
 {
@@ -573,6 +621,12 @@ error_t ksz9893UntagFrame(NetInterface *interface, uint8_t **frame,
  * @return Link state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ksz9893GetLinkState(NetInterface *interface, uint8_t port)
 {
    uint16_t value;
@@ -607,6 +661,12 @@ bool_t ksz9893GetLinkState(NetInterface *interface, uint8_t port)
  * @return Link speed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t ksz9893GetLinkSpeed(NetInterface *interface, uint8_t port)
 {
    uint8_t type;
@@ -702,6 +762,12 @@ uint32_t ksz9893GetLinkSpeed(NetInterface *interface, uint8_t port)
  * @return Duplex mode
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NicDuplexMode ksz9893GetDuplexMode(NetInterface *interface, uint8_t port)
 {
    uint16_t value;
@@ -766,6 +832,12 @@ NicDuplexMode ksz9893GetDuplexMode(NetInterface *interface, uint8_t port)
  * @param[in] state Port state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893SetPortState(NetInterface *interface, uint8_t port,
    SwitchPortState state)
 {
@@ -822,6 +894,12 @@ void ksz9893SetPortState(NetInterface *interface, uint8_t port,
  * @return Port state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 SwitchPortState ksz9893GetPortState(NetInterface *interface, uint8_t port)
 {
    uint8_t temp;
@@ -885,6 +963,12 @@ SwitchPortState ksz9893GetPortState(NetInterface *interface, uint8_t port)
  * @param[in] agingTime Aging time, in seconds
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893SetAgingTime(NetInterface *interface, uint32_t agingTime)
 {
    //The Age Period in combination with the Age Count field determines the
@@ -906,6 +990,12 @@ void ksz9893SetAgingTime(NetInterface *interface, uint32_t agingTime)
  * @param[in] enable Enable or disable IGMP snooping
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893EnableIgmpSnooping(NetInterface *interface, bool_t enable)
 {
    uint8_t temp;
@@ -936,6 +1026,12 @@ void ksz9893EnableIgmpSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable MLD snooping
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893EnableMldSnooping(NetInterface *interface, bool_t enable)
 {
    uint8_t temp;
@@ -966,6 +1062,12 @@ void ksz9893EnableMldSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable reserved group addresses
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
 {
    uint8_t temp;
@@ -995,6 +1097,12 @@ void ksz9893EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ksz9893AddStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -1117,6 +1225,12 @@ error_t ksz9893AddStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ksz9893DeleteStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -1197,6 +1311,12 @@ error_t ksz9893DeleteStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ksz9893GetStaticFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1294,6 +1414,12 @@ error_t ksz9893GetStaticFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893FlushStaticFdbTable(NetInterface *interface)
 {
    uint_t i;
@@ -1343,6 +1469,12 @@ void ksz9893FlushStaticFdbTable(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ksz9893GetDynamicFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1438,6 +1570,12 @@ error_t ksz9893GetDynamicFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] port Port number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
 {
    uint_t temp;
@@ -1485,6 +1623,12 @@ void ksz9893FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
  * @param[in] forwardPorts Port map
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893SetUnknownMcastFwdPorts(NetInterface *interface,
    bool_t enable, uint32_t forwardPorts)
 {
@@ -1530,6 +1674,12 @@ void ksz9893SetUnknownMcastFwdPorts(NetInterface *interface,
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893WritePhyReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data)
 {
@@ -1564,6 +1714,12 @@ void ksz9893WritePhyReg(NetInterface *interface, uint8_t port,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t ksz9893ReadPhyReg(NetInterface *interface, uint8_t port,
    uint8_t address)
 {
@@ -1600,6 +1756,12 @@ uint16_t ksz9893ReadPhyReg(NetInterface *interface, uint8_t port,
  * @param[in] port Port number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893DumpPhyReg(NetInterface *interface, uint8_t port)
 {
    uint8_t i;
@@ -1626,6 +1788,12 @@ void ksz9893DumpPhyReg(NetInterface *interface, uint8_t port)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893WriteMmdReg(NetInterface *interface, uint8_t port,
    uint8_t devAddr, uint16_t regAddr, uint16_t data)
 {
@@ -1654,6 +1822,12 @@ void ksz9893WriteMmdReg(NetInterface *interface, uint8_t port,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t ksz9893ReadMmdReg(NetInterface *interface, uint8_t port,
    uint8_t devAddr, uint16_t regAddr)
 {
@@ -1680,6 +1854,12 @@ uint16_t ksz9893ReadMmdReg(NetInterface *interface, uint8_t port,
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893WriteSwitchReg8(NetInterface *interface, uint16_t address,
    uint8_t data)
 {
@@ -1723,6 +1903,12 @@ void ksz9893WriteSwitchReg8(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t ksz9893ReadSwitchReg8(NetInterface *interface, uint16_t address)
 {
    uint8_t data;
@@ -1770,6 +1956,12 @@ uint8_t ksz9893ReadSwitchReg8(NetInterface *interface, uint16_t address)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893WriteSwitchReg16(NetInterface *interface, uint16_t address,
    uint16_t data)
 {
@@ -1814,6 +2006,12 @@ void ksz9893WriteSwitchReg16(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t ksz9893ReadSwitchReg16(NetInterface *interface, uint16_t address)
 {
    uint16_t data;
@@ -1862,6 +2060,12 @@ uint16_t ksz9893ReadSwitchReg16(NetInterface *interface, uint16_t address)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ksz9893WriteSwitchReg32(NetInterface *interface, uint16_t address,
    uint32_t data)
 {
@@ -1908,6 +2112,12 @@ void ksz9893WriteSwitchReg32(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t ksz9893ReadSwitchReg32(NetInterface *interface, uint16_t address)
 {
    uint32_t data;

@@ -110,6 +110,12 @@ void snmpAgentGetDefaultSettings(SnmpAgentSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentInit(SnmpAgentContext *context,
    const SnmpAgentSettings *settings)
 {
@@ -249,6 +255,12 @@ error_t snmpAgentInit(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentStart(SnmpAgentContext *context)
 {
    error_t error;
@@ -345,6 +357,12 @@ error_t snmpAgentStart(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentStop(SnmpAgentContext *context)
 {
    //Make sure the SNMP agent context is valid
@@ -389,6 +407,12 @@ error_t snmpAgentStop(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentLoadMib(SnmpAgentContext *context, const MibModule *module)
 {
    error_t error;
@@ -478,6 +502,12 @@ error_t snmpAgentLoadMib(SnmpAgentContext *context, const MibModule *module)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentUnloadMib(SnmpAgentContext *context, const MibModule *module)
 {
    error_t error;
@@ -593,6 +623,12 @@ error_t snmpAgentSetVersion(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentSetEngineBoots(SnmpAgentContext *context, int32_t engineBoots)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -637,6 +673,12 @@ error_t snmpAgentSetEngineBoots(SnmpAgentContext *context, int32_t engineBoots)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentGetEngineBoots(SnmpAgentContext *context, int32_t *engineBoots)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -670,6 +712,12 @@ error_t snmpAgentGetEngineBoots(SnmpAgentContext *context, int32_t *engineBoots)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentSetEnterpriseOid(SnmpAgentContext *context,
    const uint8_t *enterpriseOid, size_t enterpriseOidLen)
 {
@@ -708,6 +756,12 @@ error_t snmpAgentSetEnterpriseOid(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentSetContextEngine(SnmpAgentContext *context,
    const void *contextEngine, size_t contextEngineLen)
 {
@@ -750,6 +804,12 @@ error_t snmpAgentSetContextEngine(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentSetContextName(SnmpAgentContext *context,
    const char_t *contextName)
 {
@@ -795,6 +855,12 @@ error_t snmpAgentSetContextName(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentCreateCommunity(SnmpAgentContext *context,
    const char_t *community, SnmpAccess mode)
 {
@@ -873,6 +939,12 @@ error_t snmpAgentCreateCommunity(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentDeleteCommunity(SnmpAgentContext *context, const char_t *community)
 {
 #if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
@@ -933,6 +1005,12 @@ error_t snmpAgentDeleteCommunity(SnmpAgentContext *context, const char_t *commun
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentCreateUser(SnmpAgentContext *context,
    const char_t *userName, SnmpAccess mode, SnmpKeyFormat keyFormat,
    SnmpAuthProtocol authProtocol, const void *authKey,
@@ -1143,6 +1221,12 @@ error_t snmpAgentCreateUser(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentDeleteUser(SnmpAgentContext *context, const char_t *userName)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -1199,6 +1283,12 @@ error_t snmpAgentDeleteUser(SnmpAgentContext *context, const char_t *userName)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentJoinGroup(SnmpAgentContext *context, const char_t *userName,
    SnmpSecurityModel securityModel, const char_t *groupName)
 {
@@ -1298,6 +1388,12 @@ error_t snmpAgentJoinGroup(SnmpAgentContext *context, const char_t *userName,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentLeaveGroup(SnmpAgentContext *context,
    const char_t *userName, SnmpSecurityModel securityModel)
 {
@@ -1361,6 +1457,12 @@ error_t snmpAgentLeaveGroup(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentCreateAccess(SnmpAgentContext *context,
    const char_t *groupName, SnmpSecurityModel securityModel,
    SnmpSecurityLevel securityLevel, const char_t *contextPrefix,
@@ -1511,6 +1613,12 @@ error_t snmpAgentCreateAccess(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentDeleteAccess(SnmpAgentContext *context,
    const char_t *groupName, SnmpSecurityModel securityModel,
    SnmpSecurityLevel securityLevel, const char_t *contextPrefix)
@@ -1573,6 +1681,12 @@ error_t snmpAgentDeleteAccess(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentCreateView(SnmpAgentContext *context,
    const char_t *viewName, const uint8_t *subtree, size_t subtreeLen,
    const uint8_t *mask, size_t maskLen, SnmpViewType type)
@@ -1686,6 +1800,12 @@ error_t snmpAgentCreateView(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentDeleteView(SnmpAgentContext *context,
    const char_t *viewName, const uint8_t *subtree, size_t subtreeLen)
 {
@@ -1747,6 +1867,12 @@ error_t snmpAgentDeleteView(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentSendTrap(SnmpAgentContext *context,
    const IpAddr *destIpAddr, SnmpVersion version, const char_t *userName,
    uint_t genericTrapType, uint_t specificTrapCode,
@@ -1826,6 +1952,12 @@ error_t snmpAgentSendTrap(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpAgentSendInform(SnmpAgentContext *context,
    const IpAddr *destIpAddr, SnmpVersion version, const char_t *userName,
    uint_t genericTrapType, uint_t specificTrapCode,
@@ -2108,6 +2240,12 @@ error_t snmpAgentSendInform(SnmpAgentContext *context,
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void snmpAgentTask(SnmpAgentContext *context)
 {
    error_t error;
@@ -2237,6 +2375,12 @@ void snmpAgentTask(SnmpAgentContext *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void snmpAgentDeinit(SnmpAgentContext *context)
 {
    //Make sure the SNMP agent context is valid

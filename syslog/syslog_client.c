@@ -53,6 +53,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t syslogClientInit(SyslogClientContext *context)
 {
    //Make sure the Syslog client context is valid
@@ -90,6 +96,12 @@ error_t syslogClientInit(SyslogClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->interface;
+*/
 error_t syslogClientBindToInterface(SyslogClientContext *context,
    NetInterface *interface)
 {
@@ -115,6 +127,12 @@ error_t syslogClientBindToInterface(SyslogClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t syslogClientConnect(SyslogClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -180,6 +198,12 @@ error_t syslogClientConnect(SyslogClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t syslogClientSendMessage(SyslogClientContext *context, uint_t facility,
    uint_t severity, const char_t *message)
 {
@@ -263,6 +287,12 @@ error_t syslogClientSendMessage(SyslogClientContext *context, uint_t facility,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t syslogClientFormatMessage(SyslogClientContext *context, uint_t facility,
    uint_t severity, const char_t *format, ...)
 {
@@ -354,6 +384,12 @@ error_t syslogClientFormatMessage(SyslogClientContext *context, uint_t facility,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t syslogClientClose(SyslogClientContext *context)
 {
    //Make sure the Syslog client context is valid
@@ -379,6 +415,12 @@ error_t syslogClientClose(SyslogClientContext *context)
  * @param[in] context Pointer to the Syslog client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void syslogClientDeinit(SyslogClientContext *context)
 {
    //Make sure the Syslog client context is valid

@@ -41,151 +41,445 @@ extern "C" {
 #endif
 
 //LLDP related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpMgmtLock(LldpAgentContext *context);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpMgmtUnlock(LldpAgentContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtSetMsgTxInterval(LldpAgentContext *context,
    uint_t msgTxInterval, bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold,
    bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 error_t lldpMgmtSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay,
    bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 error_t lldpMgmtSetTxDelay(LldpAgentContext *context, uint_t txDelay,
    bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 error_t lldpMgmtSetNotificationInterval(LldpAgentContext *context,
    uint_t notificationInterval, bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtSetAdminStatus(LldpAgentContext *context,
    uint_t portIndex, LldpAdminStatus adminStatus, bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtSetNotificationEnable(LldpAgentContext *context,
    uint_t portIndex, bool_t notificationEnable, bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
    uint8_t mask, bool_t commit);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)msgTxInterval)[..];
+*/
 error_t lldpMgmtGetMsgTxInterval(LldpAgentContext *context,
    uint_t *msgTxInterval);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)msgTxHold)[..];
+*/
 error_t lldpMgmtGetMsgTxHold(LldpAgentContext *context, uint_t *msgTxHold);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)reinitDelay)[..];
+*/
 error_t lldpMgmtGetReinitDelay(LldpAgentContext *context, uint_t *reinitDelay);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)txDelay)[..];
+*/
 error_t lldpMgmtGetTxDelay(LldpAgentContext *context, uint_t *txDelay);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)notificationInterval)[..];
+*/
 error_t lldpMgmtGetNotificationInterval(LldpAgentContext *context,
    uint_t *notificationInterval);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)adminStatus)[..];
+*/
 error_t lldpMgmtGetAdminStatus(LldpAgentContext *context,
    uint_t portIndex, LldpAdminStatus *adminStatus);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)notificationEnable)[..];
+*/
 error_t lldpMgmtGetNotificationEnable(LldpAgentContext *context,
    uint_t portIndex, bool_t *notificationEnable);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)mibBasicTlvsTxEnable)[..];
+*/
 error_t lldpMgmtGetMibBasicTlvsTxEnable(LldpAgentContext *context,
    uint_t portIndex, uint8_t *mibBasicTlvsTxEnable);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)context)[..], ((char *)chassisIdSubtype)[..], ((char *)chassisId)[..], ((char *)chassisIdLen)[..];
+*/
 error_t lldpMgmtGetLocalChassisId(LldpAgentContext *context,
    LldpChassisIdSubtype *chassisIdSubtype, const uint8_t **chassisId,
    size_t *chassisIdLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtGetLocalPortId(LldpAgentContext *context, uint_t portIndex,
    LldpPortIdSubtype *portIdSubtype, const uint8_t **portId,
    size_t *portIdLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtGetLocalPortDesc(LldpAgentContext *context, uint_t portIndex,
    const char_t **portDesc, size_t *portDescLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)context)[..], ((char *)sysName)[..], ((char *)sysNameLen)[..];
+*/
 error_t lldpMgmtGetLocalSysName(LldpAgentContext *context,
    const char_t **sysName, size_t *sysNameLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)context)[..], ((char *)sysDesc)[..], ((char *)sysDescLen)[..];
+*/
 error_t lldpMgmtGetLocalSysDesc(LldpAgentContext *context,
    const char_t **sysDesc, size_t *sysDescLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtGetLocalSysCap(LldpAgentContext *context,
    uint16_t *supportedCap, uint16_t *enabledCap);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)context)[..];
+*/
 int_t lldpMgmtFindLocalMgmtAddr(LldpAgentContext *context,
    uint8_t mgmtAddrSubtype, const uint8_t *mgmtAddr, size_t mgmtAddrLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtGetLocalMgmtAddr(LldpAgentContext *context, uint_t index,
    LldpMgmtAddrSubtype *mgmtAddrSubtype, const uint8_t **mgmtAddr,
    size_t *mgmtAddrLen, LldpIfNumSubtype *ifNumSubtype, uint32_t *ifNum,
    const uint8_t **oid, size_t *oidLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 LldpNeighborEntry *lldpMgmtFindRemoteTableEntry(LldpAgentContext *context,
    uint32_t timeMark, uint_t portIndex, uint32_t index);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..], ((char *)chassisIdSubtype)[..], ((char *)chassisId)[..], ((char *)chassisIdLen)[..];
+*/
 error_t lldpMgmtGetRemoteChassisId(LldpNeighborEntry *entry,
    LldpChassisIdSubtype *chassisIdSubtype, const uint8_t **chassisId,
    size_t *chassisIdLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..], ((char *)portIdSubtype)[..], ((char *)portId)[..], ((char *)portIdLen)[..];
+*/
 error_t lldpMgmtGetRemotePortId(LldpNeighborEntry *entry,
    LldpPortIdSubtype *portIdSubtype, const uint8_t **portId,
    size_t *portIdLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..], ((char *)portDesc)[..], ((char *)portDescLen)[..];
+*/
 error_t lldpMgmtGetRemotePortDesc(LldpNeighborEntry *entry,
    const char_t **portDesc, size_t *portDescLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..], ((char *)sysName)[..], ((char *)sysNameLen)[..];
+*/
 error_t lldpMgmtGetRemoteSysName(LldpNeighborEntry *entry,
    const char_t **sysName, size_t *sysNameLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..], ((char *)sysDesc)[..], ((char *)sysDescLen)[..];
+*/
 error_t lldpMgmtGetRemoteSysDesc(LldpNeighborEntry *entry,
    const char_t **sysDesc, size_t *sysDescLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtGetRemoteSysCap(LldpNeighborEntry *entry,
    uint16_t *supportedCap, uint16_t *enabledCap);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..];
+*/
 int_t lldpMgmtFindRemoteMgmtAddr(LldpNeighborEntry *entry,
    uint8_t mgmtAddrSubtype, const uint8_t *mgmtAddr, size_t mgmtAddrLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpMgmtGetRemoteMgmtAddr(LldpNeighborEntry *entry, uint_t index,
    LldpMgmtAddrSubtype *mgmtAddrSubtype, const uint8_t **mgmtAddr,
    size_t *mgmtAddrLen, LldpIfNumSubtype *ifNumSubtype, uint32_t *ifNum,
    const uint8_t **oid, size_t *oidLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..], ((char *)info)[..], ((char *)infoLen)[..];
+*/
 error_t lldpMgmtGetRemoteUnknownTlv(LldpNeighborEntry *entry,
    uint8_t type, uint_t index, const uint8_t **info, size_t *infoLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)entry)[..], ((char *)info)[..], ((char *)infoLen)[..];
+*/
 error_t lldpMgmtGetRemoteOrgDefInfo(LldpNeighborEntry *entry,
    uint32_t oui, uint8_t subtype, uint_t index, const uint8_t **info,
    size_t *infoLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsFramesOutTotal)[..];
+*/
 error_t lldpMgmtGetStatsFramesOutTotal(LldpAgentContext *context,
    uint_t portIndex, uint32_t *statsFramesOutTotal);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsFramesDiscardedTotal)[..];
+*/
 error_t lldpMgmtGetStatsFramesDiscardedTotal(LldpAgentContext *context,
    uint_t portIndex, uint32_t *statsFramesDiscardedTotal);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsFramesInErrorsTotal)[..];
+*/
 error_t lldpMgmtGetStatsFramesInErrorsTotal(LldpAgentContext *context,
    uint_t portIndex, uint32_t *statsFramesInErrorsTotal);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsFramesInTotal)[..];
+*/
 error_t lldpMgmtGetStatsFramesInTotal(LldpAgentContext *context,
    uint_t portIndex, uint32_t *statsFramesInTotal);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsTLVsDiscardedTotal)[..];
+*/
 error_t lldpMgmtGetStatsTLVsDiscardedTotal(LldpAgentContext *context,
    uint_t portIndex, uint32_t *statsTLVsDiscardedTotal);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsTLVsUnrecognizedTotal)[..];
+*/
 error_t lldpMgmtGetStatsTLVsUnrecognizedTotal(LldpAgentContext *context,
    uint_t portIndex, uint32_t *statsTLVsUnrecognizedTotal);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsAgeoutsTotal)[..];
+*/
 error_t lldpMgmtGetStatsAgeoutsTotal(LldpAgentContext *context,
    uint_t portIndex, uint32_t *statsAgeoutsTotal);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsRemTablesLastChangeTime)[..];
+*/
 error_t lldpMgmtGetStatsRemTablesLastChangeTime(LldpAgentContext *context,
    uint32_t *statsRemTablesLastChangeTime);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsRemTablesInserts)[..];
+*/
 error_t lldpMgmtGetStatsRemTablesInserts(LldpAgentContext *context,
    uint32_t *statsRemTablesInserts);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsRemTablesDeletes)[..];
+*/
 error_t lldpMgmtGetStatsRemTablesDeletes(LldpAgentContext *context,
    uint32_t *statsRemTablesDeletes);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsRemTablesDrops)[..];
+*/
 error_t lldpMgmtGetStatsRemTablesDrops(LldpAgentContext *context,
    uint32_t *statsRemTablesDrops);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)statsRemTablesAgeouts)[..];
+*/
 error_t lldpMgmtGetStatsRemTablesAgeouts(LldpAgentContext *context,
    uint32_t *statsRemTablesAgeouts);
 

@@ -50,6 +50,12 @@
  * @param[in] compatibilityMode New host compatibility mode
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostChangeCompatibilityMode(IgmpHostContext *context,
    IgmpVersion compatibilityMode)
 {
@@ -105,6 +111,12 @@ void igmpHostChangeCompatibilityMode(IgmpHostContext *context,
  * @param[in] groupAddr IPv4 address specifying the group address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostSendMembershipReport(IgmpHostContext *context, Ipv4Addr groupAddr)
 {
    size_t offset;
@@ -154,6 +166,12 @@ void igmpHostSendMembershipReport(IgmpHostContext *context, Ipv4Addr groupAddr)
  * @param[in] groupAddr IPv4 address specifying the group address being left
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostSendLeaveGroup(IgmpHostContext *context, Ipv4Addr groupAddr)
 {
    size_t offset;
@@ -203,6 +221,12 @@ void igmpHostSendLeaveGroup(IgmpHostContext *context, Ipv4Addr groupAddr)
  * @param[in] groupAddr IPv4 address specifying the group address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostSendCurrentStateReport(IgmpHostContext *context,
    Ipv4Addr groupAddr)
 {
@@ -431,6 +455,12 @@ void igmpHostSendCurrentStateReport(IgmpHostContext *context,
  * @param[in] context Pointer to the IGMP host context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostSendStateChangeReport(IgmpHostContext *context)
 {
    uint_t i;
@@ -632,6 +662,12 @@ void igmpHostSendStateChangeReport(IgmpHostContext *context)
  * @param[in,out] length Length of the report message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostFlushReportRecords(IgmpHostContext *context, NetBuffer *buffer,
    size_t offset, size_t *length)
 {
@@ -678,6 +714,12 @@ void igmpHostFlushReportRecords(IgmpHostContext *context, NetBuffer *buffer,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostProcessMessage(IgmpHostContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length)
@@ -724,6 +766,12 @@ void igmpHostProcessMessage(IgmpHostContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostProcessMembershipQuery(IgmpHostContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length)
@@ -840,6 +888,12 @@ void igmpHostProcessMembershipQuery(IgmpHostContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostProcessMembershipQueryV3(IgmpHostContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMembershipQueryV3 *message,
    size_t length)
@@ -1044,6 +1098,12 @@ void igmpHostProcessMembershipQueryV3(IgmpHostContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostProcessMembershipReport(IgmpHostContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length)
@@ -1090,6 +1150,12 @@ void igmpHostProcessMembershipReport(IgmpHostContext *context,
  * @param[in] newFilter New interface state for the affected group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostMergeReports(IgmpHostGroup *group,
    IpFilterMode newFilterMode, const Ipv4SrcAddrList *newFilter)
 {
@@ -1185,6 +1251,12 @@ void igmpHostMergeReports(IgmpHostGroup *group,
  * @return TRUE if additional retransmissions are needed, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t igmpHostGetRetransmitStatus(IgmpHostContext *context)
 {
    uint_t i;
@@ -1223,6 +1295,12 @@ bool_t igmpHostGetRetransmitStatus(IgmpHostContext *context)
  * @return TRUE if additional retransmissions are needed, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t igmpHostGetGroupRetransmitStatus(IgmpHostGroup *group)
 {
    bool_t status;
@@ -1255,6 +1333,12 @@ bool_t igmpHostGetGroupRetransmitStatus(IgmpHostGroup *group)
  * @param[in] group Pointer to the multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostDecGroupRetransmitCounters(IgmpHostGroup *group)
 {
    //Filter mode change?
@@ -1316,6 +1400,12 @@ void igmpHostDecGroupRetransmitCounters(IgmpHostGroup *group)
  * @return Pointer to the newly created multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 IgmpHostGroup *igmpHostCreateGroup(IgmpHostContext *context,
    Ipv4Addr groupAddr)
 {
@@ -1376,6 +1466,12 @@ IgmpHostGroup *igmpHostCreateGroup(IgmpHostContext *context,
  * @return Pointer to the matching multicast group, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 IgmpHostGroup *igmpHostFindGroup(IgmpHostContext *context, Ipv4Addr groupAddr)
 {
    uint_t i;
@@ -1409,6 +1505,12 @@ IgmpHostGroup *igmpHostFindGroup(IgmpHostContext *context, Ipv4Addr groupAddr)
  * @return TRUE if the group matches the specified multicast address, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t igmpHostMatchGroup(IgmpHostGroup *group, Ipv4Addr multicastAddr)
 {
    bool_t match;
@@ -1437,6 +1539,12 @@ bool_t igmpHostMatchGroup(IgmpHostGroup *group, Ipv4Addr multicastAddr)
  * @param[in] group Pointer to the multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostDeleteGroup(IgmpHostGroup *group)
 {
    //Debug message
@@ -1453,6 +1561,12 @@ void igmpHostDeleteGroup(IgmpHostGroup *group)
  * @param[in] context Pointer to the IGMP host context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostFlushUnusedGroups(IgmpHostContext *context)
 {
    uint_t i;
@@ -1491,6 +1605,12 @@ void igmpHostFlushUnusedGroups(IgmpHostContext *context)
  * @param[in] srcAddr Source address to be added
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpHostAddSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
 {
 #if (IPV4_MAX_MULTICAST_SOURCES > 0)
@@ -1539,6 +1659,12 @@ error_t igmpHostAddSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
  * @param[in] srcAddr Source address to be removed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpHostRemoveSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
 {
 #if (IPV4_MAX_MULTICAST_SOURCES > 0)
@@ -1576,6 +1702,12 @@ void igmpHostRemoveSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
  *   returned if the specified IP address cannot be found
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 int_t igmpHostFindSrcAddr(const IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
 {
 #if (IPV4_MAX_MULTICAST_SOURCES > 0)

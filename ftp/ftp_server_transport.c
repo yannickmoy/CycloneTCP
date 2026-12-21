@@ -50,6 +50,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerOpenSecureChannel(FtpServerContext *context,
    FtpServerChannel *channel, size_t txBufferSize, size_t rxBufferSize)
 {
@@ -135,6 +141,12 @@ error_t ftpServerOpenSecureChannel(FtpServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerEstablishSecureChannel(FtpServerChannel *channel)
 {
 #if (FTP_SERVER_TLS_SUPPORT == ENABLED)
@@ -157,6 +169,12 @@ error_t ftpServerEstablishSecureChannel(FtpServerChannel *channel)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerWriteChannel(FtpServerChannel *channel, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -191,6 +209,12 @@ error_t ftpServerWriteChannel(FtpServerChannel *channel, const void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerReadChannel(FtpServerChannel *channel, void *data,
    size_t size, size_t *received, uint_t flags)
 {

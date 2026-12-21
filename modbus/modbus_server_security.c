@@ -53,6 +53,12 @@ const uint8_t MODBUS_ROLE_OID[11] = {0x2B, 0x06, 0x01, 0x04, 0x01, 0x83, 0x89, 0
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerParseCertificate(TlsContext *tlsContext,
    const X509CertInfo *certInfo, uint_t pathLen, void *param)
 {
@@ -120,6 +126,12 @@ error_t modbusServerParseCertificate(TlsContext *tlsContext,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerParseRoleOid(ModbusClientConnection *connection,
    const uint8_t *data, size_t length)
 {
@@ -164,6 +176,12 @@ error_t modbusServerParseRoleOid(ModbusClientConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerOpenSecureConnection(ModbusServerContext *context,
    ModbusClientConnection *connection)
 {
@@ -263,6 +281,12 @@ error_t modbusServerOpenSecureConnection(ModbusServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerEstablishSecureConnection(ModbusClientConnection *connection)
 {
    //Establish a TLS connection

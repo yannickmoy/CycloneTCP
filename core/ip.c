@@ -65,6 +65,12 @@ const IpAddr IP_ADDR_UNSPECIFIED = {0};
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipSendDatagram(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, NetBuffer *buffer, size_t offset,
    NetTxAncillary *ancillary)
@@ -117,6 +123,12 @@ error_t ipSendDatagram(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipSelectSourceAddr(NetContext *context, NetInterface **interface,
    const IpAddr *destAddr, IpAddr *srcAddr)
 {
@@ -165,6 +177,12 @@ error_t ipSelectSourceAddr(NetContext *context, NetInterface **interface,
  * @return TRUE if the IP address is unspecified, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr)
 {
    bool_t result;
@@ -300,6 +318,12 @@ bool_t ipIsMulticastAddr(const IpAddr *ipAddr)
  * @return TRUE if the IP address is a broadcast address, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ipIsBroadcastAddr(const IpAddr *ipAddr)
 {
    bool_t result;
@@ -329,6 +353,12 @@ bool_t ipIsBroadcastAddr(const IpAddr *ipAddr)
  * @return Comparison result
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
 {
    bool_t result;
@@ -382,6 +412,12 @@ bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
  * @return TRUE if the prefixes match each other, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ipCompPrefix(const IpAddr *ipAddr1, const IpAddr *ipAddr2,
    size_t length)
 {
@@ -422,6 +458,12 @@ bool_t ipCompPrefix(const IpAddr *ipAddr1, const IpAddr *ipAddr2,
  * @param[in] groupAddr IP multicast address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipUpdateMulticastFilter(NetContext *context, NetInterface *interface,
    const IpAddr *groupAddr)
 {
@@ -483,6 +525,12 @@ void ipUpdateMulticastFilter(NetContext *context, NetInterface *interface,
  * @return Checksum value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t ipCalcChecksum(const void *data, size_t length)
 {
    uint32_t temp;
@@ -603,6 +651,12 @@ uint16_t ipCalcChecksum(const void *data, size_t length)
  * @return Checksum value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -676,6 +730,12 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
  * @return Checksum value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t ipCalcUpperLayerChecksum(const void *pseudoHeader,
    size_t pseudoHeaderLen, const void *data, size_t dataLen)
 {
@@ -703,6 +763,12 @@ uint16_t ipCalcUpperLayerChecksum(const void *pseudoHeader,
  * @return Checksum value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t ipCalcUpperLayerChecksumEx(const void *pseudoHeader,
    size_t pseudoHeaderLen, const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -728,6 +794,12 @@ uint16_t ipCalcUpperLayerChecksumEx(const void *pseudoHeader,
  *   buffer. If the system is out of resources, NULL is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NetBuffer *ipAllocBuffer(size_t length, size_t *offset)
 {
    size_t headerLen;
@@ -778,6 +850,12 @@ NetBuffer *ipAllocBuffer(size_t length, size_t *offset)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipStringToAddr(const char_t *str, IpAddr *ipAddr)
 {
    error_t error;
@@ -822,6 +900,12 @@ error_t ipStringToAddr(const char_t *str, IpAddr *ipAddr)
  * @return Pointer to the formatted string
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 char_t *ipAddrToString(const IpAddr *ipAddr, char_t *str)
 {
 #if (IPV4_SUPPORT == ENABLED)

@@ -52,6 +52,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketFormatFrameHeader(WebSocket *webSocket,
    bool_t fin, WebSocketFrameType type, size_t payloadLen)
 {
@@ -178,6 +184,12 @@ error_t webSocketFormatFrameHeader(WebSocket *webSocket,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketParseFrameHeader(WebSocket *webSocket,
    const WebSocketFrame *frame, WebSocketFrameType *type)
 {
@@ -476,6 +488,12 @@ error_t webSocketParseFrameHeader(WebSocket *webSocket,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketFormatCloseFrame(WebSocket *webSocket)
 {
    error_t error;

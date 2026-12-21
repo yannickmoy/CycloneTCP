@@ -85,6 +85,12 @@ struct cmsghdr *socketCmsgFirstHdr(struct msghdr *msg)
  * @return Pointer to the next ancillary data header
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg)
 {
    size_t n;

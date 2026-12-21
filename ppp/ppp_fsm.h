@@ -169,45 +169,129 @@ typedef struct
 
 
 //PPP FSM events
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppUpEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppDownEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppOpenEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppCloseEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppTimeoutEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvConfigureReqEvent(PppContext *context, PppFsm *fsm, const PppCallbacks *callbacks,
    const PppConfigurePacket *configureReqPacket, PppCode code);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvConfigureAckEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvConfigureNakEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvTerminateReqEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, const PppTerminatePacket *terminateReqPacket);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvTerminateAckEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvUnknownCodeEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, const PppPacket *packet);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvCodeRejEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, bool_t acceptable);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppRcvEchoReqEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, const PppEchoPacket *echoReqPacket);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppChangeState(PppFsm *fsm, PppState newState);
 
 //C++ guard

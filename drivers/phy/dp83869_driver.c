@@ -57,6 +57,12 @@ const PhyDriver dp83869PhyDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dp83869Init(NetInterface *interface)
 {
    uint16_t temp;
@@ -140,6 +146,12 @@ error_t dp83869Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void dp83869InitHook(NetInterface *interface)
 {
 }
@@ -150,6 +162,12 @@ __weak_func void dp83869InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83869Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -188,6 +206,12 @@ void dp83869Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83869EnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
@@ -203,6 +227,12 @@ void dp83869EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83869DisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
@@ -218,6 +248,12 @@ void dp83869DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83869EventHandler(NetInterface *interface)
 {
    uint16_t status;
@@ -291,6 +327,12 @@ void dp83869EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83869WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -315,6 +357,12 @@ void dp83869WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t dp83869ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -341,6 +389,12 @@ uint16_t dp83869ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83869DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -366,6 +420,12 @@ void dp83869DumpPhyReg(NetInterface *interface)
  * @param[in] data MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dp83869WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -393,6 +453,12 @@ void dp83869WriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t dp83869ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {

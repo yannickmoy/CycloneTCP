@@ -58,6 +58,12 @@ const LldpParamName lldpTxStates[] =
  * @param[in] port Pointer to the port context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpInitTxFsm(LldpPortEntry *port)
 {
    //Enter initial state
@@ -70,6 +76,12 @@ void lldpInitTxFsm(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpTxFsm(LldpPortEntry *port)
 {
    //A global transition can occur from any of the possible states
@@ -156,6 +168,12 @@ void lldpTxFsm(LldpPortEntry *port)
  * @param[in] newState New state to switch to
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpChangeTxState(LldpPortEntry *port, LldpTxState newState)
 {
    LldpAgentContext *context;

@@ -113,6 +113,12 @@ const NicDriver a2fxxxm3EthDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t a2fxxxm3EthInit(NetInterface *interface)
 {
    error_t error;
@@ -193,6 +199,12 @@ error_t a2fxxxm3EthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void a2fxxxm3EthInitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -249,6 +261,12 @@ void a2fxxxm3EthInitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void a2fxxxm3EthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -274,6 +292,12 @@ void a2fxxxm3EthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void a2fxxxm3EthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -302,6 +326,12 @@ void a2fxxxm3EthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void a2fxxxm3EthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -329,6 +359,12 @@ void a2fxxxm3EthDisableIrq(NetInterface *interface)
  * @brief A2FxxxM3 Ethernet MAC interrupt service routine
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void EthernetMAC_IRQHandler(void)
 {
    bool_t flag;
@@ -382,6 +418,12 @@ void EthernetMAC_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void a2fxxxm3EthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -403,6 +445,12 @@ void a2fxxxm3EthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t a2fxxxm3EthSendSetup(NetInterface *interface)
 {
    A2fxxxm3HashTableSetupFrame *setupFrame;
@@ -452,6 +500,12 @@ error_t a2fxxxm3EthSendSetup(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t a2fxxxm3EthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -509,6 +563,12 @@ error_t a2fxxxm3EthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t a2fxxxm3EthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -577,6 +637,12 @@ error_t a2fxxxm3EthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t a2fxxxm3EthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -620,6 +686,12 @@ error_t a2fxxxm3EthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t a2fxxxm3EthUpdateMacConfig(NetInterface *interface)
 {
    //Stop transmission
@@ -670,6 +742,12 @@ error_t a2fxxxm3EthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void a2fxxxm3EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -700,6 +778,12 @@ void a2fxxxm3EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t a2fxxxm3EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -733,6 +817,12 @@ uint16_t a2fxxxm3EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @param[in] length Number of bits to be written
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void a2fxxxm3EthWriteSmi(uint32_t data, uint_t length)
 {
    //Skip the most significant bits since they are meaningless
@@ -773,6 +863,12 @@ void a2fxxxm3EthWriteSmi(uint32_t data, uint_t length)
  * @return Data resulting from the MDIO read operation
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t a2fxxxm3EthReadSmi(uint_t length)
 {
    uint32_t data = 0;
@@ -812,6 +908,12 @@ uint32_t a2fxxxm3EthReadSmi(uint_t length)
  * @return Resulting CRC value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t a2fxxxm3EthCalcCrc(const void *data, size_t length)
 {
    uint_t i;

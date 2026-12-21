@@ -111,6 +111,12 @@ void coapServerGetDefaultSettings(CoapServerSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerInit(CoapServerContext *context,
    const CoapServerSettings *settings)
 {
@@ -277,6 +283,12 @@ error_t coapServerInit(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerSetCookieSecret(CoapServerContext *context,
    const uint8_t *cookieSecret, size_t cookieSecretLen)
 {
@@ -312,6 +324,12 @@ error_t coapServerSetCookieSecret(CoapServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerStart(CoapServerContext *context)
 {
    error_t error;
@@ -420,6 +438,12 @@ error_t coapServerStart(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerStop(CoapServerContext *context)
 {
 #if (COAP_SERVER_DTLS_SUPPORT == ENABLED)
@@ -477,6 +501,12 @@ error_t coapServerStop(CoapServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerCreateResource(CoapServerContext *context, const char_t *uri)
 {
 #if (COAP_SERVER_OBSERVE_SUPPORT == ENABLED)
@@ -559,6 +589,12 @@ error_t coapServerCreateResource(CoapServerContext *context, const char_t *uri)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerUpdateResource(CoapServerContext *context, const char_t *uri,
    const void *data, size_t length)
 {
@@ -645,6 +681,12 @@ error_t coapServerUpdateResource(CoapServerContext *context, const char_t *uri,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapServerDeleteResource(CoapServerContext *context, const char_t *uri)
 {
 #if (COAP_SERVER_OBSERVE_SUPPORT == ENABLED)
@@ -715,6 +757,12 @@ error_t coapServerDeleteResource(CoapServerContext *context, const char_t *uri)
  * @param[in] context Pointer to the CoAP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapServerTask(CoapServerContext *context)
 {
    error_t error;
@@ -817,6 +865,12 @@ void coapServerTask(CoapServerContext *context)
  * @param[in] context Pointer to the CoAP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapServerDeinit(CoapServerContext *context)
 {
    //Make sure the CoAP server context is valid

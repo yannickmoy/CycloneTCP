@@ -48,6 +48,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientOpenConnection(SntpClientContext *context)
 {
    error_t error;
@@ -87,6 +93,12 @@ error_t sntpClientOpenConnection(SntpClientContext *context)
  * @param[in] context Pointer to the SNTP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void sntpClientCloseConnection(SntpClientContext *context)
 {
    //Valid socket?
@@ -105,6 +117,12 @@ void sntpClientCloseConnection(SntpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientSendRequest(SntpClientContext *context)
 {
    error_t error;
@@ -168,6 +186,12 @@ error_t sntpClientSendRequest(SntpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientReceiveResponse(SntpClientContext *context)
 {
    error_t error;
@@ -255,6 +279,12 @@ error_t sntpClientReceiveResponse(SntpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientCheckResponse(SntpClientContext *context,
    const IpAddr *ipAddr, uint16_t port, const uint8_t *message,
    size_t length)
@@ -341,6 +371,12 @@ error_t sntpClientCheckResponse(SntpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientParseResponse(SntpClientContext *context,
    NtpTimestamp *timestamp)
 {
@@ -385,6 +421,12 @@ error_t sntpClientParseResponse(SntpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t sntpClientCheckTimeout(SntpClientContext *context)
 {
    error_t error;

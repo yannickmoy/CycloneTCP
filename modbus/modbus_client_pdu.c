@@ -50,6 +50,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatReadCoilsReq(ModbusClientContext *context,
    uint16_t address, uint_t quantity)
 {
@@ -85,6 +91,12 @@ error_t modbusClientFormatReadCoilsReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatReadDiscreteInputsReq(ModbusClientContext *context,
    uint16_t address, uint_t quantity)
 {
@@ -120,6 +132,12 @@ error_t modbusClientFormatReadDiscreteInputsReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatReadHoldingRegsReq(ModbusClientContext *context,
    uint16_t address, uint_t quantity)
 {
@@ -155,6 +173,12 @@ error_t modbusClientFormatReadHoldingRegsReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatReadInputRegsReq(ModbusClientContext *context,
    uint16_t address, uint_t quantity)
 {
@@ -190,6 +214,12 @@ error_t modbusClientFormatReadInputRegsReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatWriteSingleCoilReq(ModbusClientContext *context,
    uint16_t address, bool_t value)
 {
@@ -235,6 +265,12 @@ error_t modbusClientFormatWriteSingleCoilReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatWriteSingleRegReq(ModbusClientContext *context,
    uint16_t address, uint16_t value)
 {
@@ -271,6 +307,12 @@ error_t modbusClientFormatWriteSingleRegReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatWriteMultipleCoilsReq(ModbusClientContext *context,
    uint16_t address, uint_t quantity, const uint8_t *value)
 {
@@ -319,6 +361,12 @@ error_t modbusClientFormatWriteMultipleCoilsReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatWriteMultipleRegsReq(ModbusClientContext *context,
    uint16_t address, uint_t quantity, const uint16_t *value)
 {
@@ -363,6 +411,12 @@ error_t modbusClientFormatWriteMultipleRegsReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatMaskWriteRegReq(ModbusClientContext *context,
    uint16_t address, uint16_t andMask, uint16_t orMask)
 {
@@ -402,6 +456,12 @@ error_t modbusClientFormatMaskWriteRegReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientFormatReadWriteMultipleRegsReq(ModbusClientContext *context,
    uint16_t readAddress, uint16_t readQuantity, uint16_t writeAddress,
    uint16_t writeQuantity, const uint16_t *writeValue)
@@ -448,6 +508,12 @@ error_t modbusClientFormatReadWriteMultipleRegsReq(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)value)[..];
+*/
 error_t modbusClientParseReadCoilsResp(ModbusClientContext *context,
    uint_t quantity, uint8_t *value)
 {
@@ -495,6 +561,12 @@ error_t modbusClientParseReadCoilsResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)value)[..];
+*/
 error_t modbusClientParseReadDiscreteInputsResp(ModbusClientContext *context,
    uint_t quantity, uint8_t *value)
 {
@@ -542,6 +614,12 @@ error_t modbusClientParseReadDiscreteInputsResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseReadHoldingRegsResp(ModbusClientContext *context,
    uint_t quantity, uint16_t *value)
 {
@@ -594,6 +672,12 @@ error_t modbusClientParseReadHoldingRegsResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseReadInputRegsResp(ModbusClientContext *context,
    uint_t quantity, uint16_t *value)
 {
@@ -646,6 +730,12 @@ error_t modbusClientParseReadInputRegsResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseWriteSingleCoilResp(ModbusClientContext *context,
    uint16_t address, bool_t value)
 {
@@ -692,6 +782,12 @@ error_t modbusClientParseWriteSingleCoilResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseWriteSingleRegResp(ModbusClientContext *context,
    uint16_t address, uint16_t value)
 {
@@ -733,6 +829,12 @@ error_t modbusClientParseWriteSingleRegResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseWriteMultipleCoilsResp(ModbusClientContext *context,
    uint16_t address, uint_t quantity)
 {
@@ -775,6 +877,12 @@ error_t modbusClientParseWriteMultipleCoilsResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseWriteMultipleRegsResp(ModbusClientContext *context,
    uint16_t address, uint_t quantity)
 {
@@ -818,6 +926,12 @@ error_t modbusClientParseWriteMultipleRegsResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseMaskWriteRegResp(ModbusClientContext *context,
    uint16_t address, uint16_t andMask, uint16_t orMask)
 {
@@ -860,6 +974,12 @@ error_t modbusClientParseMaskWriteRegResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusClientParseReadWriteMultipleRegsResp(ModbusClientContext *context,
    uint_t readQuantity, uint16_t *readValue)
 {
@@ -910,6 +1030,12 @@ error_t modbusClientParseReadWriteMultipleRegsResp(ModbusClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->exceptionCode;
+*/
 error_t modbusClientParseExceptionResp(ModbusClientContext *context)
 {
    size_t length;

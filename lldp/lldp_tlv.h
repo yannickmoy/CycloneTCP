@@ -321,26 +321,80 @@ typedef __packed_struct
 #endif
 
 //LLDP related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t *value, size_t length, bool_t replace);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)lldpdu)[..], ((char *)value)[..], ((char *)length)[..];
+*/
 error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t **value, size_t *length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)lldpdu)[..], ((char *)tlv)[..];
+*/
 error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)lldpdu)[..], ((char *)tlv)[..];
+*/
 error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDeleteTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)mgmtAddr1)[..], ((char *)mgmtAddr2)[..];
+*/
 error_t lldpDecodeMgmtAddrTlv(const uint8_t *value, size_t length,
    const LldpMgmtAddrTlv1 **mgmtAddr1, const LldpMgmtAddrTlv2 **mgmtAddr2);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpSetOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
    uint_t index, const uint8_t *value, size_t length, bool_t replace);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)lldpdu)[..], ((char *)value)[..], ((char *)length)[..];
+*/
 error_t lldpGetOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
    uint_t index, const uint8_t **value, size_t *length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDeleteOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
    uint_t index);
 

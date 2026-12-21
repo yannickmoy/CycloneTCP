@@ -77,6 +77,12 @@ error_t udpInit(NetContext *context)
  * @return Ephemeral port
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t udpGetDynamicPort(NetContext *context)
 {
    uint_t i;
@@ -118,6 +124,12 @@ uint16_t udpGetDynamicPort(NetContext *context)
  *   callback, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t udpIsPortInUse(NetContext *context, uint16_t port)
 {
    uint_t i;
@@ -170,6 +182,12 @@ bool_t udpIsPortInUse(NetContext *context, uint16_t port)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t udpProcessDatagram(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const NetBuffer *buffer, size_t offset,
    const NetRxAncillary *ancillary)
@@ -612,6 +630,12 @@ error_t udpProcessDatagram(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t udpSendDatagram(Socket *socket, const SocketMsg *message, uint_t flags)
 {
    error_t error;
@@ -757,6 +781,12 @@ error_t udpSendDatagram(Socket *socket, const SocketMsg *message, uint_t flags)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t udpSendBuffer(NetContext *context, NetInterface *interface,
    const IpAddr *srcIpAddr, uint16_t srcPort, const IpAddr *destIpAddr,
    uint16_t destPort, NetBuffer *buffer, size_t offset,
@@ -949,6 +979,12 @@ error_t udpSendBuffer(NetContext *context, NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t udpReceiveDatagram(Socket *socket, SocketMsg *message, uint_t flags)
 {
    error_t error;
@@ -1056,6 +1092,12 @@ error_t udpReceiveDatagram(Socket *socket, SocketMsg *message, uint_t flags)
  *   buffer. If the system is out of resources, NULL is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NetBuffer *udpAllocBuffer(size_t length, size_t *offset)
 {
    NetBuffer *buffer;
@@ -1081,6 +1123,12 @@ NetBuffer *udpAllocBuffer(size_t length, size_t *offset)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void udpUpdateEvents(Socket *socket)
 {
    //Clear event flags
@@ -1133,6 +1181,12 @@ void udpUpdateEvents(Socket *socket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t udpRegisterRxCallback(NetInterface *interface, uint16_t port,
    UdpRxCallback callback, void *param)
 {
@@ -1186,6 +1240,12 @@ error_t udpRegisterRxCallback(NetInterface *interface, uint16_t port,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t udpUnregisterRxCallback(NetInterface *interface, uint16_t port)
 {
    error_t error;
@@ -1242,6 +1302,12 @@ error_t udpUnregisterRxCallback(NetInterface *interface, uint16_t port)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t udpInvokeRxCallback(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *header,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary)

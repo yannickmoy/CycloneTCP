@@ -51,6 +51,12 @@
  * @param[out] settings Structure that contains Echo server settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->netContext, settings->port, settings->task, settings->task.priority, settings->task.stackSize;
+*/
 void echoServerGetDefaultSettings(EchoServerSettings *settings)
 {
    //Default task parameters
@@ -75,6 +81,12 @@ void echoServerGetDefaultSettings(EchoServerSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t echoServerInit(EchoServerContext *context,
    const EchoServerSettings *settings)
 {
@@ -142,6 +154,12 @@ error_t echoServerInit(EchoServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t echoServerStart(EchoServerContext *context)
 {
    error_t error;
@@ -292,6 +310,12 @@ error_t echoServerStart(EchoServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t echoServerStop(EchoServerContext *context)
 {
 #if (ECHO_SERVER_TCP_SUPPORT == ENABLED)
@@ -353,6 +377,12 @@ error_t echoServerStop(EchoServerContext *context)
  * @param[in] context Pointer to the Echo server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void echoServerTask(EchoServerContext *context)
 {
    error_t error;
@@ -486,6 +516,12 @@ void echoServerTask(EchoServerContext *context)
  * @param[in] context Pointer to the Echo server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void echoServerDeinit(EchoServerContext *context)
 {
    //Make sure the Echo server context is valid

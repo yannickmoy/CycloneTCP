@@ -57,6 +57,12 @@
  * @param[out] settings Structure that contains NAT settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->numPortForwardingRules, settings->numPrivateInterfaces, settings->numSessions, settings->portForwardingRules, settings->publicInterface, settings->publicIpAddrIndex, settings->sessions;
+*/
 void natGetDefaultSettings(NatSettings *settings)
 {
    //Public interface
@@ -84,6 +90,12 @@ void natGetDefaultSettings(NatSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natInit(NatContext *context, const NatSettings *settings)
 {
    uint_t i;
@@ -180,6 +192,12 @@ error_t natInit(NatContext *context, const NatSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natSetPublicInterface(NatContext *context,
    NetInterface *publicInterface)
 {
@@ -224,6 +242,12 @@ error_t natSetPublicInterface(NatContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natSetPortForwardingRule(NatContext *context, uint_t index,
    Ipv4Protocol protocol, uint16_t publicPort, NetInterface *privateInterface,
    Ipv4Addr privateIpAddr, uint16_t privatePort)
@@ -252,6 +276,12 @@ error_t natSetPortForwardingRule(NatContext *context, uint_t index,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natSetPortRangeForwardingRule(NatContext *context, uint_t index,
    Ipv4Protocol protocol, uint16_t publicPortMin, uint16_t publicPortMax,
    NetInterface *privateInterface, Ipv4Addr privateIpAddr,
@@ -307,6 +337,12 @@ error_t natSetPortRangeForwardingRule(NatContext *context, uint_t index,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natClearPortForwardingRule(NatContext *context, uint_t index)
 {
    //Make sure the NAT context is valid
@@ -339,6 +375,12 @@ error_t natClearPortForwardingRule(NatContext *context, uint_t index)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natStart(NatContext *context)
 {
    error_t error;
@@ -384,6 +426,12 @@ error_t natStart(NatContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natStop(NatContext *context)
 {
    uint_t i;
@@ -427,6 +475,12 @@ error_t natStop(NatContext *context)
  * @param[in] context Pointer to the NAT context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void natDeinit(NatContext *context)
 {
    NetContext *netContext;

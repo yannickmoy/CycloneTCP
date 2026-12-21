@@ -226,6 +226,7 @@ def context_wp(command, name, folder, args, env, run_process, blockers, check_re
 
 
 BLOCKING_WARNINGS = ['might be unsound', 'Degenerated', "Neither code nor specification",
+                    'Neither code nor explicit assigns',
                     "No 'assigns' specification", 'Memory model hypotheses',
                     'Unknown callee', "Missing 'calls'"]
 

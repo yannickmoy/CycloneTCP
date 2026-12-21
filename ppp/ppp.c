@@ -92,6 +92,12 @@ static const uint16_t fcsTable[256] =
  * @param[out] settings Structure that contains PPP settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->accm, settings->authCallback, settings->authProtocol, settings->interface, settings->mru, settings->randCallback;
+*/
 void pppGetDefaultSettings(PppSettings *settings)
 {
    //Underlying network interface
@@ -118,6 +124,12 @@ void pppGetDefaultSettings(PppSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppInit(PppContext *context, const PppSettings *settings)
 {
    error_t error;
@@ -205,6 +217,12 @@ error_t pppInit(PppContext *context, const PppSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppSetTimeout(NetInterface *interface, systime_t timeout)
 {
    PppContext *context;
@@ -244,6 +262,12 @@ error_t pppSetTimeout(NetInterface *interface, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppSetAuthInfo(NetInterface *interface, const char_t *username,
    const char_t *password)
 {
@@ -299,6 +323,12 @@ error_t pppSetAuthInfo(NetInterface *interface, const char_t *username,
  * @return TRUE if the password is valid, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t pppCheckPassword(NetInterface *interface, const char_t *password)
 {
    bool_t status;
@@ -346,6 +376,12 @@ bool_t pppCheckPassword(NetInterface *interface, const char_t *password)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppSendAtCommand(NetInterface *interface, const char_t *data)
 {
    error_t error;
@@ -416,6 +452,12 @@ error_t pppSendAtCommand(NetInterface *interface, const char_t *data)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppReceiveAtCommand(NetInterface *interface, char_t *data, size_t size)
 {
    error_t error;
@@ -501,6 +543,12 @@ error_t pppReceiveAtCommand(NetInterface *interface, char_t *data, size_t size)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppConnect(NetInterface *interface)
 {
    error_t error;
@@ -780,6 +828,12 @@ error_t pppConnect(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppClose(NetInterface *interface)
 {
    error_t error;
@@ -904,6 +958,12 @@ error_t pppClose(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppTick(NetInterface *interface)
 {
    PppContext *context;
@@ -949,6 +1009,12 @@ void pppTick(NetInterface *interface)
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void pppProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
    NetRxAncillary *ancillary)
 {
@@ -1077,6 +1143,12 @@ void pppProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t pppSendFrame(NetInterface *interface, NetBuffer *buffer, size_t offset,
    uint16_t protocol)
 {
@@ -1196,6 +1268,12 @@ error_t pppSendFrame(NetInterface *interface, NetBuffer *buffer, size_t offset,
  *   of the PPP header, in bytes. If a parsing error occurred, zero is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)protocol)[..];
+*/
 size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protocol)
 {
    size_t n;
@@ -1268,6 +1346,12 @@ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protoc
  * @return Resulting FCS value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t pppCalcFcs(const uint8_t *data, size_t length)
 {
    size_t i;
@@ -1296,6 +1380,12 @@ uint16_t pppCalcFcs(const uint8_t *data, size_t length)
  * @return Resulting FCS value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -1353,6 +1443,12 @@ uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length)
  *   buffer. If the system is out of resources, NULL is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NetBuffer *pppAllocBuffer(size_t length, size_t *offset)
 {
    NetBuffer *buffer;

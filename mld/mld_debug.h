@@ -55,17 +55,47 @@ typedef struct
 
 //Check current trace level
 #if (MLD_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
-   void mldDumpMessage(const MldMessage *message, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void mldDumpMessage(const MldMessage *message, size_t length);
 #else
    #define mldDumpMessage(message, length)
 #endif
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldDumpQueryV2(const MldListenerQueryV2 *message, size_t length);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldDumpReportV2(const MldListenerReportV2 *message, size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldDumpMulticastAddrRecord(const MldMcastAddrRecord *record,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *mldGetParamName(uint_t value, const MldParamName *paramList,
    size_t paramListLen);
 

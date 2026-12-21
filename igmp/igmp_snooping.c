@@ -59,6 +59,12 @@
  * @param[out] settings Structure that contains IGMP snooping settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->floodReports, settings->floodUnknownMulticastPackets, settings->groups, settings->interface, settings->lastMemberQueryTime, settings->numGroups, settings->numPorts, settings->ports;
+*/
 void igmpSnoopingGetDefaultSettings(IgmpSnoopingSettings *settings)
 {
    //Primary interface on an attached network
@@ -91,6 +97,12 @@ void igmpSnoopingGetDefaultSettings(IgmpSnoopingSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpSnoopingInit(IgmpSnoopingContext *context,
    const IgmpSnoopingSettings *settings)
 {
@@ -169,6 +181,12 @@ error_t igmpSnoopingInit(IgmpSnoopingContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpSnoopingStart(IgmpSnoopingContext *context)
 {
    //Make sure the IGMP snooping switch context is valid
@@ -216,6 +234,12 @@ error_t igmpSnoopingStart(IgmpSnoopingContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpSnoopingStop(IgmpSnoopingContext *context)
 {
    uint_t i;
@@ -271,6 +295,12 @@ error_t igmpSnoopingStop(IgmpSnoopingContext *context)
  * @param[in] context Pointer to the IGMP snooping switch context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingTick(IgmpSnoopingContext *context)
 {
    uint_t i;
@@ -365,6 +395,12 @@ void igmpSnoopingTick(IgmpSnoopingContext *context)
  * @param[in] context Pointer to the IGMP snooping switch context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpSnoopingDeinit(IgmpSnoopingContext *context)
 {
    NetInterface *interface;

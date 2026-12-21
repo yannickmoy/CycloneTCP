@@ -121,6 +121,12 @@ const RndisValueName rndisOidLabel[] =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpMsg(const RndisMsg *message, size_t length)
 {
 //Check current trace level
@@ -219,6 +225,12 @@ error_t rndisDumpMsg(const RndisMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpPacketMsg(const RndisPacketMsg *message, size_t length)
 {
    //Check the length of the message
@@ -250,6 +262,12 @@ error_t rndisDumpPacketMsg(const RndisPacketMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpInitializeMsg(const RndisInitializeMsg *message, size_t length)
 {
    //Check the length of the message
@@ -276,6 +294,12 @@ error_t rndisDumpInitializeMsg(const RndisInitializeMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpHaltMsg(const RndisHaltMsg *message, size_t length)
 {
    //Check the length of the message
@@ -299,6 +323,12 @@ error_t rndisDumpHaltMsg(const RndisHaltMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpQueryMsg(const RndisQueryMsg *message, size_t length)
 {
 //Check current trace level
@@ -346,6 +376,12 @@ error_t rndisDumpQueryMsg(const RndisQueryMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpSetMsg(const RndisSetMsg *message, size_t length)
 {
 //Check current trace level
@@ -393,6 +429,12 @@ error_t rndisDumpSetMsg(const RndisSetMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpResetMsg(const RndisResetMsg *message, size_t length)
 {
    //Check the length of the message
@@ -416,6 +458,12 @@ error_t rndisDumpResetMsg(const RndisResetMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpIndicateStatusMsg(const RndisIndicateStatusMsg *message, size_t length)
 {
 //Check current trace level
@@ -473,6 +521,12 @@ error_t rndisDumpIndicateStatusMsg(const RndisIndicateStatusMsg *message, size_t
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpKeepAliveMsg(const RndisKeepAliveMsg *message, size_t length)
 {
    //Check the length of the message
@@ -496,6 +550,12 @@ error_t rndisDumpKeepAliveMsg(const RndisKeepAliveMsg *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpInitializeCmplt(const RndisInitializeCmplt *message, size_t length)
 {
 //Check current trace level
@@ -538,6 +598,12 @@ error_t rndisDumpInitializeCmplt(const RndisInitializeCmplt *message, size_t len
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpQueryCmplt(const RndisQueryCmplt *message, size_t length)
 {
 //Check current trace level
@@ -584,6 +650,12 @@ error_t rndisDumpQueryCmplt(const RndisQueryCmplt *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpSetCmplt(const RndisSetCmplt *message, size_t length)
 {
 //Check current trace level
@@ -617,6 +689,12 @@ error_t rndisDumpSetCmplt(const RndisSetCmplt *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpResetCmplt(const RndisResetCmplt *message, size_t length)
 {
 //Check current trace level
@@ -650,6 +728,12 @@ error_t rndisDumpResetCmplt(const RndisResetCmplt *message, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t rndisDumpKeepAliveCmplt(const RndisKeepAliveCmplt *message, size_t length)
 {
 //Check current trace level
@@ -684,6 +768,12 @@ error_t rndisDumpKeepAliveCmplt(const RndisKeepAliveCmplt *message, size_t lengt
  * @return Pointer to the matching name, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *rndisFindName(uint32_t value, const RndisValueName *table, size_t size)
 {
    //Local variables

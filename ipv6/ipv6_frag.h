@@ -144,27 +144,75 @@ typedef struct
 
 
 //IPv6 datagram fragmentation and reassembly
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6FragmentDatagram(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *payload,
    size_t payloadOffset, size_t pathMtu, NetTxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6ParseFragmentHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t fragHeaderOffset, size_t nextHeaderOffset,
    NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6ProcessAtomicFragment(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t fragHeaderOffset,
    size_t nextHeaderOffset, size_t length, NetRxAncillary *ancillary);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6CheckFragHeaderChain(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t fragHeaderOffset);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6FragTick(NetInterface *interface);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Ipv6FragDesc *ipv6SearchFragQueue(NetInterface *interface,
    const Ipv6Header *packet, const Ipv6FragmentHeader *header);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6FlushFragQueue(NetInterface *interface);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6DropFragDatagram(NetInterface *interface, Ipv6FragDesc *frag);
 
 error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
@@ -173,6 +221,12 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
 Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
    uint16_t first, uint16_t last);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset);
 void ipv6DumpHoleList(Ipv6FragDesc *frag);
 

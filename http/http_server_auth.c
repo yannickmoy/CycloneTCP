@@ -52,6 +52,12 @@
  * @return TRUE if the password is valid, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t httpCheckPassword(HttpConnection *connection,
    const char_t *password, HttpAuthMode mode)
 {
@@ -197,6 +203,12 @@ bool_t httpCheckPassword(HttpConnection *connection,
  * @param[in] value Authorization field value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpParseAuthorizationField(HttpConnection *connection, char_t *value)
 {
    char_t *p;
@@ -404,6 +416,12 @@ void httpParseAuthorizationField(HttpConnection *connection, char_t *value)
  * @return Total length of the header field
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t httpAddAuthenticateField(HttpConnection *connection, char_t *output)
 {
    size_t n;
@@ -503,6 +521,12 @@ size_t httpAddAuthenticateField(HttpConnection *connection, char_t *output)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpGenerateNonce(HttpServerContext *context,
    char_t *output, size_t *length)
 {
@@ -599,6 +623,12 @@ error_t httpGenerateNonce(HttpServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpVerifyNonce(HttpServerContext *context,
    const char_t *nonce, const char_t *nc)
 {

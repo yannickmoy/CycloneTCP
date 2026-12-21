@@ -43,17 +43,83 @@ extern "C" {
 
 //Check current trace level
 #if (DHCP_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
-   error_t dhcpDumpMessage(const DhcpMessage *message, size_t length);
-   error_t dhcpDumpMessageType(const DhcpOption *option);
-   error_t dhcpDumpParamRequestList(const DhcpOption *option);
-   error_t dhcpDumpBoolean(const DhcpOption *option);
-   error_t dhcpDumpInt8(const DhcpOption *option);
-   error_t dhcpDumpInt16(const DhcpOption *option);
-   error_t dhcpDumpInt32(const DhcpOption *option);
-   error_t dhcpDumpString(const DhcpOption *option);
-   error_t dhcpDumpIpv4Addr(const DhcpOption *option);
-   error_t dhcpDumpIpv4AddrList(const DhcpOption *option);
-   error_t dhcpDumpRawData(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpMessage(const DhcpMessage *message, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpMessageType(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpParamRequestList(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpBoolean(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpInt8(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpInt16(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpInt32(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpString(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpIpv4Addr(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpIpv4AddrList(const DhcpOption *option);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpDumpRawData(const DhcpOption *option);
 #else
    #define dhcpDumpMessage(message, length)
 #endif

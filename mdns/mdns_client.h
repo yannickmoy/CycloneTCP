@@ -86,11 +86,29 @@ extern "C" {
 #endif
 
 //mDNS related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsClientResolve(NetInterface *interface, const char_t *name,
    HostType type, IpAddr *ipAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsClientSendQuery(DnsCacheEntry *entry);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsClientParseAnRecord(NetInterface *interface,
    const MdnsMessage *message, size_t offset, const DnsResourceRecord *record);
 

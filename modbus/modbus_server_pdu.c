@@ -48,6 +48,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessRequest(ModbusClientConnection *connection)
 {
    error_t error;
@@ -239,6 +245,12 @@ error_t modbusServerProcessRequest(ModbusClientConnection *connection)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessReadCoilsReq(ModbusClientConnection *connection,
    const ModbusReadCoilsReq *request, size_t length)
 {
@@ -343,6 +355,12 @@ error_t modbusServerProcessReadCoilsReq(ModbusClientConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessReadDiscreteInputsReq(ModbusClientConnection *connection,
    const ModbusReadDiscreteInputsReq *request, size_t length)
 {
@@ -447,6 +465,12 @@ error_t modbusServerProcessReadDiscreteInputsReq(ModbusClientConnection *connect
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection,
    const ModbusReadHoldingRegsReq *request, size_t length)
 {
@@ -531,6 +555,12 @@ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessReadInputRegsReq(ModbusClientConnection *connection,
    const ModbusReadInputRegsReq *request, size_t length)
 {
@@ -615,6 +645,12 @@ error_t modbusServerProcessReadInputRegsReq(ModbusClientConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessWriteSingleCoilReq(ModbusClientConnection *connection,
    const ModbusWriteSingleCoilReq *request, size_t length)
 {
@@ -696,6 +732,12 @@ error_t modbusServerProcessWriteSingleCoilReq(ModbusClientConnection *connection
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessWriteSingleRegReq(ModbusClientConnection *connection,
    const ModbusWriteSingleRegReq *request, size_t length)
 {
@@ -762,6 +804,12 @@ error_t modbusServerProcessWriteSingleRegReq(ModbusClientConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessWriteMultipleCoilsReq(ModbusClientConnection *connection,
    const ModbusWriteMultipleCoilsReq *request, size_t length)
 {
@@ -869,6 +917,12 @@ error_t modbusServerProcessWriteMultipleCoilsReq(ModbusClientConnection *connect
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessWriteMultipleRegsReq(ModbusClientConnection *connection,
    const ModbusWriteMultipleRegsReq *request, size_t length)
 {
@@ -977,6 +1031,12 @@ error_t modbusServerProcessWriteMultipleRegsReq(ModbusClientConnection *connecti
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessMaskWriteRegReq(ModbusClientConnection *connection,
    const ModbusMaskWriteRegReq *request, size_t length)
 {
@@ -1059,6 +1119,12 @@ error_t modbusServerProcessMaskWriteRegReq(ModbusClientConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *connection,
    const ModbusReadWriteMultipleRegsReq *request, size_t length)
 {
@@ -1182,6 +1248,12 @@ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *conn
  * @return Exception code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t modbusServerFormatExceptionResp(ModbusClientConnection *connection,
    ModbusFunctionCode functionCode, ModbusExceptionCode exceptionCode)
 {

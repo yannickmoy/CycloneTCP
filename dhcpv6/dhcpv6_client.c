@@ -56,6 +56,12 @@
  * @param[out] settings Structure that contains DHCPv6 client settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->addOptionsCallback, settings->interface, settings->linkChangeEvent, settings->manualDnsConfig, settings->parseOptionsCallback, settings->rapidCommit, settings->stateChangeEvent, settings->timeout, settings->timeoutEvent;
+*/
 void dhcpv6ClientGetDefaultSettings(Dhcpv6ClientSettings *settings)
 {
    //Network interface to configure
@@ -89,6 +95,12 @@ void dhcpv6ClientGetDefaultSettings(Dhcpv6ClientSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientInit(Dhcpv6ClientContext *context,
    const Dhcpv6ClientSettings *settings)
 {
@@ -161,6 +173,12 @@ error_t dhcpv6ClientInit(Dhcpv6ClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientStart(Dhcpv6ClientContext *context)
 {
    error_t error;
@@ -237,6 +255,12 @@ error_t dhcpv6ClientStart(Dhcpv6ClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientStop(Dhcpv6ClientContext *context)
 {
    //Make sure the DHCPv6 client context is valid
@@ -277,6 +301,12 @@ error_t dhcpv6ClientStop(Dhcpv6ClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientRelease(Dhcpv6ClientContext *context)
 {
    uint_t i;
@@ -341,6 +371,12 @@ error_t dhcpv6ClientRelease(Dhcpv6ClientContext *context)
  * @return Current DHCPv6 client state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Dhcpv6State dhcpv6ClientGetState(Dhcpv6ClientContext *context)
 {
    Dhcpv6State state;
@@ -362,6 +398,12 @@ Dhcpv6State dhcpv6ClientGetState(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientDeinit(Dhcpv6ClientContext *context)
 {
    NetInterface *interface;

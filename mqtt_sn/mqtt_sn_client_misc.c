@@ -50,6 +50,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnClientProcessEvents(MqttSnClientContext *context,
    systime_t timeout)
 {
@@ -180,6 +186,12 @@ error_t mqttSnClientProcessEvents(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 MqttSnReturnCode mqttSnDeliverPublishMessage(MqttSnClientContext *context,
    MqttSnFlags flags, uint16_t topicId, const uint8_t *data, size_t dataLen)
 {
@@ -250,6 +262,12 @@ MqttSnReturnCode mqttSnDeliverPublishMessage(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnClientAddTopic(MqttSnClientContext *context,
    const char_t *topicName, uint16_t topicId)
 {
@@ -302,6 +320,12 @@ error_t mqttSnClientAddTopic(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnClientDeleteTopic(MqttSnClientContext *context,
    const char_t *topicName)
 {
@@ -333,6 +357,12 @@ error_t mqttSnClientDeleteTopic(MqttSnClientContext *context,
  * @return Topic name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 const char_t *mqttSnClientFindTopicId(MqttSnClientContext *context,
    uint16_t topicId)
 {
@@ -370,6 +400,12 @@ const char_t *mqttSnClientFindTopicId(MqttSnClientContext *context,
  * @return Topic identifier
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t mqttSnClientFindTopicName(MqttSnClientContext *context,
    const char_t *topicName)
 {
@@ -407,6 +443,12 @@ uint16_t mqttSnClientFindTopicName(MqttSnClientContext *context,
  * @return Topic name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 const char_t *mqttSnClientFindPredefTopicId(MqttSnClientContext *context,
    uint16_t topicId)
 {
@@ -444,6 +486,12 @@ const char_t *mqttSnClientFindPredefTopicId(MqttSnClientContext *context,
  * @return Topic identifier
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t mqttSnClientFindPredefTopicName(MqttSnClientContext *context,
    const char_t *topicName)
 {
@@ -480,6 +528,12 @@ uint16_t mqttSnClientFindPredefTopicName(MqttSnClientContext *context,
  * @return 16-bit message identifier
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->msgId;
+*/
 uint16_t mqttSnClientGenerateMessageId(MqttSnClientContext *context)
 {
    //Increment message identifier and wrap around if necessary
@@ -504,6 +558,12 @@ uint16_t mqttSnClientGenerateMessageId(MqttSnClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnClientStoreMessageId(MqttSnClientContext *context,
    uint16_t msgId)
 {
@@ -548,6 +608,12 @@ error_t mqttSnClientStoreMessageId(MqttSnClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSnClientDiscardMessageId(MqttSnClientContext *context,
    uint16_t msgId)
 {
@@ -581,6 +647,12 @@ error_t mqttSnClientDiscardMessageId(MqttSnClientContext *context,
  * @return TRUE if the message ID is a duplicate, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t mqttSnClientIsDuplicateMessageId(MqttSnClientContext *context,
    uint16_t msgId)
 {
@@ -614,6 +686,12 @@ bool_t mqttSnClientIsDuplicateMessageId(MqttSnClientContext *context,
  * @return TRUE if the specified topic name is a short topic name, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t mqttSnClientIsShortTopicName(const char_t *topicName)
 {
    bool_t res;

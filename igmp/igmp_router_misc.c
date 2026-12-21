@@ -48,6 +48,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterSendGeneralQuery(IgmpRouterContext *context)
 {
    //A General Query is addressed to the all-systems multicast group, has a
@@ -65,6 +71,12 @@ error_t igmpRouterSendGeneralQuery(IgmpRouterContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterSendGroupSpecificQuery(IgmpRouterContext *context,
    Ipv4Addr groupAddr)
 {
@@ -84,6 +96,12 @@ error_t igmpRouterSendGroupSpecificQuery(IgmpRouterContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterSendMembershipQuery(IgmpRouterContext *context,
    Ipv4Addr destAddr, Ipv4Addr groupAddr, systime_t maxRespTime)
 {
@@ -149,6 +167,12 @@ error_t igmpRouterSendMembershipQuery(IgmpRouterContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessMessage(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length)
@@ -185,6 +209,12 @@ void igmpRouterProcessMessage(IgmpRouterContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessMembershipQuery(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length)
@@ -293,6 +323,12 @@ void igmpRouterProcessMembershipQuery(IgmpRouterContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessMembershipReport(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length)
@@ -356,6 +392,12 @@ void igmpRouterProcessMembershipReport(IgmpRouterContext *context,
  * @param[in] length Length of the IGMP message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessLeaveGroup(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length)
@@ -434,6 +476,12 @@ void igmpRouterProcessLeaveGroup(IgmpRouterContext *context,
  * @return Pointer to the newly created multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 IgmpRouterGroup *igmpRouterCreateGroup(IgmpRouterContext *context,
    Ipv4Addr groupAddr)
 {
@@ -480,6 +528,12 @@ IgmpRouterGroup *igmpRouterCreateGroup(IgmpRouterContext *context,
  * @return Pointer to the matching multicast group, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 IgmpRouterGroup *igmpRouterFindGroup(IgmpRouterContext *context,
    Ipv4Addr groupAddr)
 {
@@ -514,6 +568,12 @@ IgmpRouterGroup *igmpRouterFindGroup(IgmpRouterContext *context,
  * @param[in] group Multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterDeleteGroup(IgmpRouterContext *context, IgmpRouterGroup *group)
 {
    //Any registered callback?

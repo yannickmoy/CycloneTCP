@@ -41,9 +41,21 @@ extern "C" {
 #endif
 
 //CoAP client related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientProcessNotification(CoapClientRequest *request,
    const CoapMessage *response);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t coapClientCheckSequenceNumber(CoapClientRequest *request,
    uint32_t v2, systime_t t2);
 

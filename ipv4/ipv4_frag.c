@@ -64,6 +64,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4FragmentDatagram(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, uint16_t id, const NetBuffer *payload,
    size_t payloadOffset, NetTxAncillary *ancillary)
@@ -179,6 +185,12 @@ error_t ipv4FragmentDatagram(NetInterface *interface,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4ReassembleDatagram(NetInterface *interface, const Ipv4Header *packet,
    size_t length, NetRxAncillary *ancillary)
 {
@@ -472,6 +484,12 @@ void ipv4ReassembleDatagram(NetInterface *interface, const Ipv4Header *packet,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4FragTick(NetInterface *interface)
 {
    error_t error;
@@ -540,6 +558,12 @@ void ipv4FragTick(NetInterface *interface)
  * @return Matching fragment descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Ipv4FragDesc *ipv4SearchFragQueue(NetInterface *interface,
    const Ipv4Header *packet)
 {
@@ -710,6 +734,12 @@ Ipv4FragDesc *ipv4SearchFragQueue(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4FlushFragQueue(NetInterface *interface)
 {
    uint_t i;
@@ -729,6 +759,12 @@ void ipv4FlushFragQueue(NetInterface *interface)
  * @param[in] frag IPv4 fragment descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4DropFragDatagram(NetInterface *interface, Ipv4FragDesc *frag)
 {
    //Number of failures detected by the IP reassembly algorithm
@@ -861,6 +897,12 @@ Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
  *   offset is valid. Otherwise NULL is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset)
 {
    //Return a pointer to the hole descriptor

@@ -49,6 +49,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t llmnrResponderInit(NetInterface *interface)
 {
    error_t error;
@@ -99,6 +105,12 @@ error_t llmnrResponderInit(NetInterface *interface)
  * @param[in] param Callback function parameter (not used)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void llmnrProcessQuery(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
@@ -261,6 +273,12 @@ void llmnrProcessQuery(NetInterface *interface,
  * @param[in] qclass Resource record class
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t llmnrSendResponse(NetInterface *interface, const IpAddr *destIpAddr,
    uint16_t destPort, uint16_t id, uint16_t qtype, uint16_t qclass)
 {
@@ -442,6 +460,12 @@ error_t llmnrSendResponse(NetInterface *interface, const IpAddr *destIpAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t llmnrFormatIpv4AddrRecord(NetInterface *interface,
    LlmnrHeader *message, size_t *length, Ipv4Addr ipv4Addr)
 {
@@ -506,6 +530,12 @@ error_t llmnrFormatIpv4AddrRecord(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t llmnrFormatIpv6AddrRecord(NetInterface *interface,
    LlmnrHeader *message, size_t *length, const Ipv6Addr *ipv6Addr)
 {

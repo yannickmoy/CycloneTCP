@@ -57,6 +57,12 @@ typedef struct
 
 
 //MIME related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *mimeGetType(const char_t *filename);
 
 //C++ guard

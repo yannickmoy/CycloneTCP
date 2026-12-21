@@ -76,6 +76,12 @@ const PppCallbacks lcpCallbacks =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpOpen(PppContext *context)
 {
    //Debug message
@@ -100,6 +106,12 @@ error_t lcpOpen(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpClose(PppContext *context)
 {
    //Debug message
@@ -122,6 +134,12 @@ error_t lcpClose(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpTick(PppContext *context)
 {
    //Check whether the restart timer is running
@@ -152,6 +170,12 @@ void lcpTick(PppContext *context)
  * @param[in] length Length of the packet, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpProcessPacket(PppContext *context, const PppPacket *packet, size_t length)
 {
    //Ensure the length of the incoming LCP packet is valid
@@ -253,6 +277,12 @@ void lcpProcessPacket(PppContext *context, const PppPacket *packet, size_t lengt
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessConfigureReq(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -349,6 +379,12 @@ error_t lcpProcessConfigureReq(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessConfigureAck(PppContext *context,
    const PppConfigurePacket *configureAckPacket)
 {
@@ -377,6 +413,12 @@ error_t lcpProcessConfigureAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessConfigureNak(PppContext *context,
    const PppConfigurePacket *configureNakPacket)
 {
@@ -511,6 +553,12 @@ error_t lcpProcessConfigureNak(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessConfigureReject(PppContext *context,
    const PppConfigurePacket *configureRejPacket)
 {
@@ -616,6 +664,12 @@ error_t lcpProcessConfigureReject(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessTerminateReq(PppContext *context,
    const PppTerminatePacket *terminateReqPacket)
 {
@@ -638,6 +692,12 @@ error_t lcpProcessTerminateReq(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessTerminateAck(PppContext *context,
    const PppTerminatePacket *terminateAckPacket)
 {
@@ -661,6 +721,12 @@ error_t lcpProcessTerminateAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessCodeRej(PppContext *context,
    const PppCodeRejPacket *codeRejPacket)
 {
@@ -710,6 +776,12 @@ error_t lcpProcessCodeRej(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessProtocolRej(PppContext *context,
    const PppProtocolRejPacket *protocolRejPacket)
 {
@@ -777,6 +849,12 @@ error_t lcpProcessProtocolRej(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessEchoReq(PppContext *context,
    const PppEchoPacket *echoReqPacket)
 {
@@ -800,6 +878,12 @@ error_t lcpProcessEchoReq(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessEchoRep(PppContext *context,
    const PppEchoPacket *echoRepPacket)
 {
@@ -818,6 +902,12 @@ error_t lcpProcessEchoRep(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessDiscardReq(PppContext *context,
    const PppDiscardReqPacket *discardReqPacket)
 {
@@ -836,6 +926,12 @@ error_t lcpProcessDiscardReq(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessUnknownCode(PppContext *context,
    const PppPacket *packet)
 {
@@ -860,6 +956,12 @@ error_t lcpProcessUnknownCode(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpProcessUnknownProtocol(PppContext *context,
    uint16_t protocol, const uint8_t *information, size_t length)
 {
@@ -888,6 +990,12 @@ error_t lcpProcessUnknownProtocol(PppContext *context,
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpThisLayerUp(PppContext *context)
 {
    //Debug message
@@ -959,6 +1067,12 @@ void lcpThisLayerUp(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpThisLayerDown(PppContext *context)
 {
    //Debug message
@@ -993,6 +1107,12 @@ void lcpThisLayerDown(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpThisLayerStarted(PppContext *context)
 {
    //Debug message
@@ -1005,6 +1125,12 @@ void lcpThisLayerStarted(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpThisLayerFinished(PppContext *context)
 {
    //Debug message
@@ -1026,6 +1152,12 @@ void lcpThisLayerFinished(PppContext *context)
  * @param[in] value Restart counter value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpInitRestartCount(PppContext *context, uint_t value)
 {
    //Debug message
@@ -1041,6 +1173,12 @@ void lcpInitRestartCount(PppContext *context, uint_t value)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lcpZeroRestartCount(PppContext *context)
 {
    //Debug message
@@ -1062,6 +1200,12 @@ void lcpZeroRestartCount(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendConfigureReq(PppContext *context)
 {
    error_t error;
@@ -1189,6 +1333,12 @@ error_t lcpSendConfigureReq(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendConfigureAck(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -1208,6 +1358,12 @@ error_t lcpSendConfigureAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendConfigureNak(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -1227,6 +1383,12 @@ error_t lcpSendConfigureNak(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendConfigureRej(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -1245,6 +1407,12 @@ error_t lcpSendConfigureRej(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendTerminateReq(PppContext *context)
 {
    error_t error;
@@ -1279,6 +1447,12 @@ error_t lcpSendTerminateReq(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendTerminateAck(PppContext *context,
    const PppTerminatePacket *terminateReqPacket)
 {
@@ -1313,6 +1487,12 @@ error_t lcpSendTerminateAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendCodeRej(PppContext *context, const PppPacket *packet)
 {
    //Debug message
@@ -1333,6 +1513,12 @@ error_t lcpSendCodeRej(PppContext *context, const PppPacket *packet)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpSendEchoRep(PppContext *context, const PppEchoPacket *echoReqPacket)
 {
    //Debug message
@@ -1352,6 +1538,12 @@ error_t lcpSendEchoRep(PppContext *context, const PppEchoPacket *echoReqPacket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpParseOption(PppContext *context, PppOption *option,
    size_t inPacketLen, PppConfigurePacket *outPacket)
 {
@@ -1431,6 +1623,12 @@ error_t lcpParseOption(PppContext *context, PppOption *option,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpParseMruOption(PppContext *context,
    LcpMruOption *option, PppConfigurePacket *outPacket)
 {
@@ -1497,6 +1695,12 @@ error_t lcpParseMruOption(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpParseAccmOption(PppContext *context,
    LcpAccmOption *option, PppConfigurePacket *outPacket)
 {
@@ -1541,6 +1745,12 @@ error_t lcpParseAccmOption(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpParseAuthProtocolOption(PppContext *context,
    LcpAuthProtocolOption *option, PppConfigurePacket *outPacket)
 {
@@ -1687,6 +1897,12 @@ error_t lcpParseAuthProtocolOption(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpParseMagicNumberOption(PppContext *context,
    LcpMagicNumberOption *option, PppConfigurePacket *outPacket)
 {
@@ -1731,6 +1947,12 @@ error_t lcpParseMagicNumberOption(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpParsePfcOption(PppContext *context,
    LcpPfcOption *option, PppConfigurePacket *outPacket)
 {
@@ -1774,6 +1996,12 @@ error_t lcpParsePfcOption(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpParseAcfcOption(PppContext *context,
    LcpAcfcOption *option, PppConfigurePacket *outPacket)
 {
@@ -1817,6 +2045,12 @@ error_t lcpParseAcfcOption(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lcpAddAuthProtocolOption(PppConfigurePacket *packet, uint16_t protocol,
    uint8_t algo)
 {

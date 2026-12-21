@@ -74,6 +74,12 @@ const PppCallbacks ipv6cpCallbacks =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpOpen(PppContext *context)
 {
    //Debug message
@@ -95,6 +101,12 @@ error_t ipv6cpOpen(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpClose(PppContext *context)
 {
    //Debug message
@@ -119,6 +131,12 @@ error_t ipv6cpClose(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpTick(PppContext *context)
 {
    //Check whether the restart timer is running
@@ -149,6 +167,12 @@ void ipv6cpTick(PppContext *context)
  * @param[in] length Length of the packet, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpProcessPacket(PppContext *context, const PppPacket *packet, size_t length)
 {
    //Ensure the length of the incoming IPV6CP packet is valid
@@ -230,6 +254,12 @@ void ipv6cpProcessPacket(PppContext *context, const PppPacket *packet, size_t le
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessConfigureReq(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -326,6 +356,12 @@ error_t ipv6cpProcessConfigureReq(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessConfigureAck(PppContext *context,
    const PppConfigurePacket *configureAckPacket)
 {
@@ -354,6 +390,12 @@ error_t ipv6cpProcessConfigureAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessConfigureNak(PppContext *context,
    const PppConfigurePacket *configureNakPacket)
 {
@@ -426,6 +468,12 @@ error_t ipv6cpProcessConfigureNak(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessConfigureReject(PppContext *context,
    const PppConfigurePacket *configureRejPacket)
 {
@@ -489,6 +537,12 @@ error_t ipv6cpProcessConfigureReject(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessTerminateReq(PppContext *context,
    const PppTerminatePacket *terminateReqPacket)
 {
@@ -511,6 +565,12 @@ error_t ipv6cpProcessTerminateReq(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessTerminateAck(PppContext *context,
    const PppTerminatePacket *terminateAckPacket)
 {
@@ -534,6 +594,12 @@ error_t ipv6cpProcessTerminateAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessCodeRej(PppContext *context,
    const PppCodeRejPacket *codeRejPacket)
 {
@@ -583,6 +649,12 @@ error_t ipv6cpProcessCodeRej(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpProcessUnknownCode(PppContext *context,
    const PppPacket *packet)
 {
@@ -603,6 +675,12 @@ error_t ipv6cpProcessUnknownCode(PppContext *context,
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpThisLayerUp(PppContext *context)
 {
    NetInterface *interface;
@@ -638,6 +716,12 @@ void ipv6cpThisLayerUp(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpThisLayerDown(PppContext *context)
 {
    NetInterface *interface;
@@ -665,6 +749,12 @@ void ipv6cpThisLayerDown(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpThisLayerStarted(PppContext *context)
 {
    //Debug message
@@ -677,6 +767,12 @@ void ipv6cpThisLayerStarted(PppContext *context)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpThisLayerFinished(PppContext *context)
 {
    //Debug message
@@ -690,6 +786,12 @@ void ipv6cpThisLayerFinished(PppContext *context)
  * @param[in] value Restart counter value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpInitRestartCount(PppContext *context, uint_t value)
 {
    //Debug message
@@ -705,6 +807,12 @@ void ipv6cpInitRestartCount(PppContext *context, uint_t value)
  * @param[in] context PPP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6cpZeroRestartCount(PppContext *context)
 {
    //Debug message
@@ -726,6 +834,12 @@ void ipv6cpZeroRestartCount(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpSendConfigureReq(PppContext *context)
 {
    error_t error;
@@ -801,6 +915,12 @@ error_t ipv6cpSendConfigureReq(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpSendConfigureAck(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -820,6 +940,12 @@ error_t ipv6cpSendConfigureAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpSendConfigureNak(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -839,6 +965,12 @@ error_t ipv6cpSendConfigureNak(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpSendConfigureRej(PppContext *context,
    const PppConfigurePacket *configureReqPacket)
 {
@@ -857,6 +989,12 @@ error_t ipv6cpSendConfigureRej(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpSendTerminateReq(PppContext *context)
 {
    error_t error;
@@ -891,6 +1029,12 @@ error_t ipv6cpSendTerminateReq(PppContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpSendTerminateAck(PppContext *context,
    const PppTerminatePacket *terminateReqPacket)
 {
@@ -925,6 +1069,12 @@ error_t ipv6cpSendTerminateAck(PppContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpSendCodeRej(PppContext *context, const PppPacket *packet)
 {
    //Debug message
@@ -947,6 +1097,12 @@ error_t ipv6cpSendCodeRej(PppContext *context, const PppPacket *packet)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpParseOption(PppContext *context, PppOption *option,
    size_t inPacketLen, PppConfigurePacket *outPacket)
 {
@@ -1006,6 +1162,12 @@ error_t ipv6cpParseOption(PppContext *context, PppOption *option,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6cpParseInterfaceIdOption(PppContext *context,
    Ipv6cpInterfaceIdOption *option, PppConfigurePacket *outPacket)
 {

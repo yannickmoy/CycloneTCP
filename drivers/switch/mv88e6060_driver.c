@@ -91,6 +91,12 @@ const uint32_t mv88e6060IngressTrailer[6] =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mv88e6060Init(NetInterface *interface)
 {
    uint_t port;
@@ -206,6 +212,12 @@ error_t mv88e6060Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void mv88e6060InitHook(NetInterface *interface)
 {
 }
@@ -216,6 +228,12 @@ __weak_func void mv88e6060InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void mv88e6060Tick(NetInterface *interface)
 {
    uint_t port;
@@ -290,6 +308,12 @@ __weak_func void mv88e6060Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mv88e6060EnableIrq(NetInterface *interface)
 {
 }
@@ -300,6 +324,12 @@ void mv88e6060EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mv88e6060DisableIrq(NetInterface *interface)
 {
 }
@@ -310,6 +340,12 @@ void mv88e6060DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void mv88e6060EventHandler(NetInterface *interface)
 {
    uint_t port;
@@ -430,6 +466,12 @@ __weak_func void mv88e6060EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mv88e6060TagFrame(NetInterface *interface, NetBuffer *buffer,
    size_t *offset, NetTxAncillary *ancillary)
 {
@@ -485,6 +527,12 @@ error_t mv88e6060TagFrame(NetInterface *interface, NetBuffer *buffer,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)length)[..], ((char *)ancillary)[..];
+*/
 error_t mv88e6060UntagFrame(NetInterface *interface, uint8_t **frame,
    size_t *length, NetRxAncillary *ancillary)
 {
@@ -532,6 +580,12 @@ error_t mv88e6060UntagFrame(NetInterface *interface, uint8_t **frame,
  * @return Link state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t mv88e6060GetLinkState(NetInterface *interface, uint8_t port)
 {
    uint16_t status;
@@ -564,6 +618,12 @@ bool_t mv88e6060GetLinkState(NetInterface *interface, uint8_t port)
  * @return Link speed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t mv88e6060GetLinkSpeed(NetInterface *interface, uint8_t port)
 {
    uint16_t status;
@@ -603,6 +663,12 @@ uint32_t mv88e6060GetLinkSpeed(NetInterface *interface, uint8_t port)
  * @return Duplex mode
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NicDuplexMode mv88e6060GetDuplexMode(NetInterface *interface, uint8_t port)
 {
    uint16_t status;
@@ -642,6 +708,12 @@ NicDuplexMode mv88e6060GetDuplexMode(NetInterface *interface, uint8_t port)
  * @param[in] state Port state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060SetPortState(NetInterface *interface, uint8_t port,
    SwitchPortState state)
 {
@@ -693,6 +765,12 @@ void mv88e6060SetPortState(NetInterface *interface, uint8_t port,
  * @return Port state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 SwitchPortState mv88e6060GetPortState(NetInterface *interface, uint8_t port)
 {
    uint16_t temp;
@@ -745,6 +823,12 @@ SwitchPortState mv88e6060GetPortState(NetInterface *interface, uint8_t port)
  * @param[in] agingTime Aging time, in seconds
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060SetAgingTime(NetInterface *interface, uint32_t agingTime)
 {
    uint16_t temp;
@@ -773,6 +857,12 @@ void mv88e6060SetAgingTime(NetInterface *interface, uint32_t agingTime)
  * @param[in] enable Enable or disable IGMP snooping
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mv88e6060EnableIgmpSnooping(NetInterface *interface, bool_t enable)
 {
    //Not implemented
@@ -785,6 +875,12 @@ void mv88e6060EnableIgmpSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable MLD snooping
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mv88e6060EnableMldSnooping(NetInterface *interface, bool_t enable)
 {
    //Not implemented
@@ -797,6 +893,12 @@ void mv88e6060EnableMldSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable reserved group addresses
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
 {
    uint_t i;
@@ -839,6 +941,12 @@ void mv88e6060EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mv88e6060AddStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -923,6 +1031,12 @@ error_t mv88e6060AddStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mv88e6060DeleteStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -980,6 +1094,12 @@ error_t mv88e6060DeleteStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mv88e6060GetStaticFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1107,6 +1227,12 @@ error_t mv88e6060GetStaticFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060FlushStaticFdbTable(NetInterface *interface)
 {
    error_t error;
@@ -1142,6 +1268,12 @@ void mv88e6060FlushStaticFdbTable(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mv88e6060GetDynamicFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1294,6 +1426,12 @@ error_t mv88e6060GetDynamicFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] port Port number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
 {
    error_t error;
@@ -1390,6 +1528,12 @@ void mv88e6060FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
  * @param[in] forwardPorts Port map
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void mv88e6060SetUnknownMcastFwdPorts(NetInterface *interface,
    bool_t enable, uint32_t forwardPorts)
 {
@@ -1405,6 +1549,12 @@ void mv88e6060SetUnknownMcastFwdPorts(NetInterface *interface,
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1431,6 +1581,12 @@ void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
    uint8_t regAddr)
 {
@@ -1462,6 +1618,12 @@ uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060WritePhyReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data)
 {
@@ -1487,6 +1649,12 @@ void mv88e6060WritePhyReg(NetInterface *interface, uint8_t port,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t mv88e6060ReadPhyReg(NetInterface *interface, uint8_t port,
    uint8_t address)
 {
@@ -1516,6 +1684,12 @@ uint16_t mv88e6060ReadPhyReg(NetInterface *interface, uint8_t port,
  * @param[in] port Port number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060DumpPhyReg(NetInterface *interface, uint8_t port)
 {
    uint8_t i;
@@ -1541,6 +1715,12 @@ void mv88e6060DumpPhyReg(NetInterface *interface, uint8_t port)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060WriteSwitchPortReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data)
 {
@@ -1567,6 +1747,12 @@ void mv88e6060WriteSwitchPortReg(NetInterface *interface, uint8_t port,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t mv88e6060ReadSwitchPortReg(NetInterface *interface, uint8_t port,
    uint8_t address)
 {
@@ -1598,6 +1784,12 @@ uint16_t mv88e6060ReadSwitchPortReg(NetInterface *interface, uint8_t port,
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mv88e6060WriteSwitchGlobalReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -1614,6 +1806,12 @@ void mv88e6060WriteSwitchGlobalReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t mv88e6060ReadSwitchGlobalReg(NetInterface *interface, uint8_t address)
 {
    //Switch global registers are accessible using SMI device address 0x0F (or

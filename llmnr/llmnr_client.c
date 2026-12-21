@@ -50,6 +50,12 @@
  * @param[out] ipAddr IP address corresponding to the specified host name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t llmnrResolve(NetInterface *interface, const char_t *name,
    HostType type, IpAddr *ipAddr)
 {
@@ -266,6 +272,12 @@ error_t llmnrResolve(NetInterface *interface, const char_t *name,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t llmnrSendQuery(DnsCacheEntry *entry)
 {
    error_t error;
@@ -404,6 +416,12 @@ error_t llmnrSendQuery(DnsCacheEntry *entry)
  * @param[in] param Callback function parameter (not used)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void llmnrProcessResponse(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,

@@ -105,6 +105,12 @@ const NtpParamName ntpExtensionTypeList[] =
  * @param[in] length Length of the packet, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpPacket(const NtpHeader *packet, size_t length)
 {
    uint32_t value;
@@ -211,6 +217,12 @@ void ntpDumpPacket(const NtpHeader *packet, size_t length)
  * @param[in] length Total length of the extension fields, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpExtensions(const uint8_t *extensions, size_t length)
 {
    size_t i;
@@ -249,6 +261,12 @@ void ntpDumpExtensions(const uint8_t *extensions, size_t length)
  * @param[in] length Length of the extension field, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpExtension(const NtpExtension *extension, size_t length)
 {
    uint16_t type;
@@ -300,6 +318,12 @@ void ntpDumpExtension(const NtpExtension *extension, size_t length)
  * @param[in] length Length of the extension field, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpNtsAeadExtension(const NtpNtsAeadExtension *extension, size_t length)
 {
    uint16_t nonceLen;
@@ -340,6 +364,12 @@ void ntpDumpNtsAeadExtension(const NtpNtsAeadExtension *extension, size_t length
  * @param[in] timestamp Pointer to the NTP timestamp
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpTimestamp(const NtpTimestamp *timestamp)
 {
    //Dump seconds
@@ -357,6 +387,12 @@ void ntpDumpTimestamp(const NtpTimestamp *timestamp)
  * @return NULL-terminated string describing the parameter
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *ntpGetParamName(uint_t value, const NtpParamName *paramList,
    size_t paramListLen)
 {

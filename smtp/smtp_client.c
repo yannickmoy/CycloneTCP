@@ -58,6 +58,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientInit(SmtpClientContext *context)
 {
 #if (SMTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -223,6 +229,12 @@ error_t smtpClientBindToInterface(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientConnect(SmtpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort, SmtpConnectionMode mode)
 {
@@ -515,6 +527,12 @@ error_t smtpClientConnect(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientLogin(SmtpClientContext *context, const char_t *username,
    const char_t *password)
 {
@@ -570,6 +588,12 @@ error_t smtpClientLogin(SmtpClientContext *context, const char_t *username,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientSetContentType(SmtpClientContext *context,
    const char_t *contentType)
 {
@@ -610,6 +634,12 @@ error_t smtpClientSetContentType(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientSetMultipartBoundary(SmtpClientContext *context,
    const char_t *boundary)
 {
@@ -653,6 +683,12 @@ error_t smtpClientSetMultipartBoundary(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientWriteMailHeader(SmtpClientContext *context,
    const SmtpMailAddr *from, const SmtpMailAddr *recipients,
    uint_t numRecipients, const char_t *subject)
@@ -823,6 +859,12 @@ error_t smtpClientWriteMailHeader(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientWriteMailBody(SmtpClientContext *context,
    const void *data, size_t length, size_t *written, uint_t flags)
 {
@@ -899,6 +941,12 @@ error_t smtpClientWriteMailBody(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientWriteMultipartHeader(SmtpClientContext *context,
    const char_t *filename, const char_t *contentType,
    const char_t *contentTransferEncoding, bool_t last)
@@ -1038,6 +1086,12 @@ error_t smtpClientWriteMultipartHeader(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientWriteMultipartBody(SmtpClientContext *context,
    const void *data, size_t length, size_t *written, uint_t flags)
 {
@@ -1191,6 +1245,12 @@ error_t smtpClientWriteMultipartBody(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientCloseMailBody(SmtpClientContext *context)
 {
    error_t error;
@@ -1304,6 +1364,12 @@ uint_t smtpClientGetReplyCode(SmtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientDisconnect(SmtpClientContext *context)
 {
    error_t error;
@@ -1398,6 +1464,12 @@ error_t smtpClientDisconnect(SmtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientClose(SmtpClientContext *context)
 {
    //Make sure the SMTP client context is valid
@@ -1421,6 +1493,12 @@ error_t smtpClientClose(SmtpClientContext *context)
  * @param[in] context Pointer to the SMTP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void smtpClientDeinit(SmtpClientContext *context)
 {
    //Make sure the SMTP client context is valid

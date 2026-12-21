@@ -47,6 +47,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientOpenConnection(SmtpClientContext *context)
 {
    error_t error;
@@ -90,6 +96,12 @@ error_t smtpClientOpenConnection(SmtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientEstablishConnection(SmtpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -104,6 +116,12 @@ error_t smtpClientEstablishConnection(SmtpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientOpenSecureConnection(SmtpClientContext *context)
 {
 #if (SMTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -177,6 +195,12 @@ error_t smtpClientOpenSecureConnection(SmtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientEstablishSecureConnection(SmtpClientContext *context)
 {
 #if (SMTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -195,6 +219,12 @@ error_t smtpClientEstablishSecureConnection(SmtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientShutdownConnection(SmtpClientContext *context)
 {
    error_t error;
@@ -232,6 +262,12 @@ error_t smtpClientShutdownConnection(SmtpClientContext *context)
  * @param[in] context Pointer to the SMTP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void smtpClientCloseConnection(SmtpClientContext *context)
 {
 #if (SMTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -262,6 +298,12 @@ void smtpClientCloseConnection(SmtpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientSendData(SmtpClientContext *context, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -296,6 +338,12 @@ error_t smtpClientSendData(SmtpClientContext *context, const void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientReceiveData(SmtpClientContext *context, void *data,
    size_t size, size_t *received, uint_t flags)
 {
@@ -326,6 +374,12 @@ error_t smtpClientReceiveData(SmtpClientContext *context, void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientSaveSession(SmtpClientContext *context)
 {
    error_t error;

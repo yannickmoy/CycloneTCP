@@ -41,36 +41,96 @@ extern "C" {
 #endif
 
 //IGMP router related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterSendGeneralQuery(IgmpRouterContext *context);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterSendGroupSpecificQuery(IgmpRouterContext *context,
    Ipv4Addr groupAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterSendMembershipQuery(IgmpRouterContext *context,
    Ipv4Addr destAddr, Ipv4Addr groupAddr, systime_t maxRespTime);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessMessage(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessMembershipQuery(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessMembershipReport(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterProcessLeaveGroup(IgmpRouterContext *context,
    const Ipv4PseudoHeader *pseudoHeader, const IgmpMessage *message,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 IgmpRouterGroup *igmpRouterCreateGroup(IgmpRouterContext *context,
    Ipv4Addr groupAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 IgmpRouterGroup *igmpRouterFindGroup(IgmpRouterContext *context,
    Ipv4Addr groupAddr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterDeleteGroup(IgmpRouterContext *context, IgmpRouterGroup *group);
 
 //C++ guard

@@ -163,6 +163,12 @@ error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6JoinMulticastGroup(NetInterface *interface,
    const Ipv6Addr *groupAddr)
 {
@@ -275,6 +281,12 @@ error_t ipv6LeaveMulticastGroup(NetInterface *interface,
  * @param[in] groupAddr IPv6 multicast address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6UpdateMulticastFilter(NetInterface *interface,
    const Ipv6Addr *groupAddr)
 {
@@ -557,6 +569,12 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6AcceptMulticastAddr(NetInterface *interface,
    const Ipv6Addr *groupAddr)
 {
@@ -609,6 +627,12 @@ error_t ipv6AcceptMulticastAddr(NetInterface *interface,
  * @param[in] groupAddr IPv6 multicast address to reject
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6DropMulticastAddr(NetInterface *interface,
    const Ipv6Addr *groupAddr)
 {
@@ -642,6 +666,12 @@ void ipv6DropMulticastAddr(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr)
 {
    error_t error;
@@ -683,6 +713,12 @@ error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr)
  * @return Pointer to the newly created multicast filter entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
    const Ipv6Addr *multicastAddr)
 {
@@ -773,6 +809,12 @@ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
  * @param[in] entry Pointer to the multicast filter entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns entry->addr;
+*/
 void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry)
 {
    //Delete the specified entry
@@ -786,6 +828,12 @@ void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry)
  * @param[in] srcAddr Source IP address to be added
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6AddSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
 {
 #if (IPV6_MAX_MULTICAST_SOURCES > 0)
@@ -826,6 +874,12 @@ error_t ipv6AddSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
  * @param[in] srcAddr Source IP address to be removed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
 {
 #if (IPV6_MAX_MULTICAST_SOURCES > 0)

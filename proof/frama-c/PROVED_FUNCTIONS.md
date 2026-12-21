@@ -144,8 +144,8 @@ preconditions; wrapper-call obligations are separate.
 | `core/socket.c:socketSetVlanPcp:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/socket.c:socketSetVmanDei:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/socket.c:socketSetVmanPcp:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
-| `core/socket_misc.c:socketGetEvents:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
-| `core/socket_misc.c:socketUnregisterEvents:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
+| `core/socket_misc.c:socketGetEvents:1` | [socket-refined-contracts-results.json](codebase/socket-refined-contracts-results.json) → `core_regression.results` |
+| `core/socket_misc.c:socketUnregisterEvents:1` | [socket-refined-contracts-results.json](codebase/socket-refined-contracts-results.json) → `core_regression.results` |
 | `core/tcp.c:tcpGetState:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/tcp.c:tcpInit:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/tcp.c:tcpIsPortInUse:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |

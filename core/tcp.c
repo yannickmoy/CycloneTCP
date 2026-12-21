@@ -70,6 +70,12 @@ error_t tcpInit(NetContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto)
 {
    //Check parameters
@@ -102,6 +108,12 @@ error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto)
  * @return Ephemeral port
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t tcpGetDynamicPort(NetContext *context)
 {
    uint_t i;
@@ -202,6 +214,12 @@ bool_t tcpIsPortInUse(NetContext *context, uint16_t port)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpConnect(Socket *socket, const IpAddr *remoteIpAddr,
    uint16_t remotePort)
 {
@@ -356,6 +374,12 @@ error_t tcpConnect(Socket *socket, const IpAddr *remoteIpAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpListen(Socket *socket, uint_t backlog)
 {
    //Socket already connected?
@@ -385,6 +409,12 @@ error_t tcpListen(Socket *socket, uint_t backlog)
  * @return Handle to the socket in which the actual connection is made
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Socket *tcpAccept(Socket *socket, IpAddr *clientIpAddr, uint16_t *clientPort)
 {
    error_t error;
@@ -610,6 +640,12 @@ Socket *tcpAccept(Socket *socket, IpAddr *clientIpAddr, uint16_t *clientPort)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpSend(Socket *socket, const uint8_t *data, size_t length,
    size_t *written, uint_t flags)
 {
@@ -749,6 +785,12 @@ error_t tcpSend(Socket *socket, const uint8_t *data, size_t length,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpReceive(Socket *socket, uint8_t *data, size_t size,
    size_t *received, uint_t flags)
 {
@@ -922,6 +964,12 @@ error_t tcpReceive(Socket *socket, uint8_t *data, size_t size,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpShutdown(Socket *socket, uint_t how)
 {
    error_t error;
@@ -1060,6 +1108,12 @@ error_t tcpShutdown(Socket *socket, uint_t how)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tcpAbort(Socket *socket)
 {
    error_t error;
@@ -1158,6 +1212,12 @@ TcpState tcpGetState(Socket *socket)
  *   NULL is returned if no socket is currently in the TIME-WAIT state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Socket *tcpKillOldestConnection(NetContext *context)
 {
    uint_t i;

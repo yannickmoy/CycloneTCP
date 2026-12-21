@@ -68,6 +68,12 @@ const NicDriver adin1110Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t adin1110Init(NetInterface *interface)
 {
    uint32_t value;
@@ -212,6 +218,12 @@ error_t adin1110Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void adin1110InitHook(NetInterface *interface)
 {
 }
@@ -222,6 +234,12 @@ __weak_func void adin1110InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110Tick(NetInterface *interface)
 {
 #if (ADIN1110_OA_SPI_SUPPORT == ENABLED)
@@ -264,6 +282,12 @@ void adin1110Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
@@ -279,6 +303,12 @@ void adin1110EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
@@ -295,6 +325,12 @@ void adin1110DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t adin1110IrqHandler(NetInterface *interface)
 {
 #if (ADIN1110_OA_SPI_SUPPORT == ENABLED)
@@ -378,6 +414,12 @@ bool_t adin1110IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110EventHandler(NetInterface *interface)
 {
 #if (ADIN1110_OA_SPI_SUPPORT == ENABLED)
@@ -462,6 +504,12 @@ void adin1110EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t adin1110SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -639,6 +687,12 @@ error_t adin1110SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t adin1110ReceivePacket(NetInterface *interface)
 {
 #if (ADIN1110_OA_SPI_SUPPORT == ENABLED)
@@ -809,6 +863,12 @@ error_t adin1110ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t adin1110UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -883,6 +943,12 @@ error_t adin1110UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] data System register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110WriteReg(NetInterface *interface, uint16_t address,
    uint32_t data)
 {
@@ -975,6 +1041,12 @@ void adin1110WriteReg(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t adin1110ReadReg(NetInterface *interface, uint16_t address)
 {
 #if (ADIN1110_OA_SPI_SUPPORT == ENABLED)
@@ -1073,6 +1145,12 @@ uint32_t adin1110ReadReg(NetInterface *interface, uint16_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110DumpReg(NetInterface *interface)
 {
    uint16_t i;
@@ -1097,6 +1175,12 @@ void adin1110DumpReg(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -1132,6 +1216,12 @@ void adin1110WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t adin1110ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint32_t value;
@@ -1165,6 +1255,12 @@ uint16_t adin1110ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -1190,6 +1286,12 @@ void adin1110DumpPhyReg(NetInterface *interface)
  * @param[in] data MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -1238,6 +1340,12 @@ void adin1110WriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t adin1110ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {
@@ -1287,6 +1395,12 @@ uint16_t adin1110ReadMmdReg(NetInterface *interface, uint8_t devAddr,
  * @param[in] length Number of data to write
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110WriteFifo(NetInterface *interface, uint16_t header,
    const uint8_t *data, size_t length)
 {
@@ -1331,6 +1445,12 @@ void adin1110WriteFifo(NetInterface *interface, uint16_t header,
  * @param[in] length Number of data to read
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void adin1110ReadFifo(NetInterface *interface, uint16_t *header,
    uint8_t *data, size_t length)
 {
@@ -1382,6 +1502,12 @@ void adin1110ReadFifo(NetInterface *interface, uint16_t *header,
  * @return Odd parity bit computed over the supplied data
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t adin1110CalcParity(uint32_t data)
 {
    //Calculate the odd parity bit computed over the supplied bit stream
@@ -1405,6 +1531,12 @@ uint32_t adin1110CalcParity(uint32_t data)
  * @return Resulting CRC value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint8_t adin1110CalcCrc(const uint8_t *data, size_t length)
 {
    size_t i;

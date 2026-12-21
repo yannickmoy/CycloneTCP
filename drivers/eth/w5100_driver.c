@@ -68,6 +68,12 @@ const NicDriver w5100Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t w5100Init(NetInterface *interface)
 {
    uint8_t value;
@@ -156,6 +162,12 @@ error_t w5100Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void w5100InitHook(NetInterface *interface)
 {
 }
@@ -166,6 +178,12 @@ __weak_func void w5100InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void w5100Tick(NetInterface *interface)
 {
    //Check link state
@@ -184,6 +202,12 @@ __weak_func void w5100Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
@@ -199,6 +223,12 @@ void w5100EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
@@ -215,6 +245,12 @@ void w5100DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t w5100IrqHandler(NetInterface *interface)
 {
    bool_t flag;
@@ -276,6 +312,12 @@ bool_t w5100IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -301,6 +343,12 @@ void w5100EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t w5100SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -356,6 +404,12 @@ error_t w5100SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t w5100ReceivePacket(NetInterface *interface)
 {
    static uint8_t temp[W5100_ETH_RX_BUFFER_SIZE];
@@ -417,6 +471,12 @@ error_t w5100ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t w5100UpdateMacAddrFilter(NetInterface *interface)
 {
    //Not implemented
@@ -431,6 +491,12 @@ error_t w5100UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100WriteReg8(NetInterface *interface, uint16_t address, uint8_t data)
 {
    //Pull the CS pin low
@@ -458,6 +524,12 @@ void w5100WriteReg8(NetInterface *interface, uint16_t address, uint8_t data)
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t w5100ReadReg8(NetInterface *interface, uint16_t address)
 {
    uint8_t data;
@@ -490,6 +562,12 @@ uint8_t w5100ReadReg8(NetInterface *interface, uint16_t address)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100WriteReg16(NetInterface *interface, uint16_t address, uint16_t data)
 {
    //Write upper byte
@@ -506,6 +584,12 @@ void w5100WriteReg16(NetInterface *interface, uint16_t address, uint16_t data)
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t w5100ReadReg16(NetInterface *interface, uint16_t address)
 {
    uint16_t data;
@@ -540,6 +624,12 @@ uint16_t w5100ReadReg16(NetInterface *interface, uint16_t address)
  * @param[in] length Number of data to write
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100WriteData(NetInterface *interface, const uint8_t *data,
    size_t length)
 {
@@ -606,6 +696,12 @@ void w5100WriteData(NetInterface *interface, const uint8_t *data,
  * @param[in] length Number of data to read
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100ReadData(NetInterface *interface, uint8_t *data, size_t length)
 {
    size_t p;
@@ -672,6 +768,12 @@ void w5100ReadData(NetInterface *interface, uint8_t *data, size_t length)
  * @param[in] length Number of data to write
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100WriteBuffer(NetInterface *interface, uint16_t address,
    const uint8_t *data, size_t length)
 {
@@ -695,6 +797,12 @@ void w5100WriteBuffer(NetInterface *interface, uint16_t address,
  * @param[in] length Number of data to read
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100ReadBuffer(NetInterface *interface, uint16_t address, uint8_t *data,
    size_t length)
 {
@@ -715,6 +823,12 @@ void w5100ReadBuffer(NetInterface *interface, uint16_t address, uint8_t *data,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void w5100DumpReg(NetInterface *interface)
 {
    uint16_t i;

@@ -54,6 +54,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpSetObjectValue(SnmpAgentContext *context,
    const SnmpMessage *message, SnmpVarBind *var, bool_t commit)
 {
@@ -247,6 +253,12 @@ error_t snmpSetObjectValue(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpGetObjectValue(SnmpAgentContext *context,
    const SnmpMessage *message, SnmpVarBind *var)
 {
@@ -456,6 +468,12 @@ error_t snmpGetObjectValue(SnmpAgentContext *context,
  * @return Error pointer
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpGetNextObject(SnmpAgentContext *context,
    const SnmpMessage *message, SnmpVarBind *var)
 {
@@ -716,6 +734,12 @@ error_t snmpGetNextObject(SnmpAgentContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpFindMibObject(SnmpAgentContext *context,
    const uint8_t *oid, size_t oidLen, const MibObject **object)
 {

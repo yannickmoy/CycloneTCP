@@ -92,6 +92,12 @@ const Ipv6Addr IPV6_SOLICITED_NODE_ADDR_PREFIX =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6Init(NetInterface *interface)
 {
    Ipv6Context *context;
@@ -146,6 +152,12 @@ error_t ipv6Init(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SetMtu(NetInterface *interface, size_t mtu)
 {
    error_t error;
@@ -267,6 +279,12 @@ error_t ipv6SetDefaultHopLimit(NetInterface *interface, uint8_t hopLimit)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SetLinkLocalAddr(NetInterface *interface, const Ipv6Addr *addr)
 {
    error_t error;
@@ -311,6 +329,12 @@ error_t ipv6SetLinkLocalAddr(NetInterface *interface, const Ipv6Addr *addr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6GetLinkLocalAddr(NetInterface *interface, Ipv6Addr *addr)
 {
    Ipv6AddrEntry *entry;
@@ -386,6 +410,12 @@ Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr)
 {
@@ -432,6 +462,12 @@ error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
    Ipv6Addr *addr)
 {
@@ -518,6 +554,12 @@ Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SetAnycastAddr(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr)
 {
@@ -735,6 +777,12 @@ error_t ipv6SetPrefix(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6GetPrefix(NetInterface *interface, uint_t index, Ipv6Addr *prefix,
    uint_t *length)
 {
@@ -792,6 +840,12 @@ error_t ipv6GetPrefix(NetInterface *interface, uint_t index, Ipv6Addr *prefix,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SetDefaultRouter(NetInterface *interface, uint_t index,
   const Ipv6Addr *addr)
 {
@@ -856,6 +910,12 @@ error_t ipv6SetDefaultRouter(NetInterface *interface, uint_t index,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6GetDefaultRouter(NetInterface *interface, uint_t index,
    Ipv6Addr *addr)
 {
@@ -1009,6 +1069,12 @@ error_t ipv6GetDnsServer(NetInterface *interface, uint_t index, Ipv6Addr *addr)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6LinkChangeEvent(NetInterface *interface)
 {
    uint_t i;
@@ -1101,6 +1167,12 @@ void ipv6LinkChangeEvent(NetInterface *interface)
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6ProcessPacket(NetInterface *interface, NetBuffer *ipPacket,
    size_t ipPacketOffset, NetRxAncillary *ancillary)
 {
@@ -1459,6 +1531,12 @@ void ipv6ProcessPacket(NetInterface *interface, NetBuffer *ipPacket,
  * @brief Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ParseHopByHopOptHeader(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t *headerOffset,
    size_t *nextHeaderOffset, NetRxAncillary *ancillary)
@@ -1539,6 +1617,12 @@ error_t ipv6ParseHopByHopOptHeader(NetInterface *interface,
  * @brief Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ParseDestOptHeader(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t *headerOffset,
    size_t *nextHeaderOffset)
@@ -1603,6 +1687,12 @@ error_t ipv6ParseDestOptHeader(NetInterface *interface,
  * @brief Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ParseRoutingHeader(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t *headerOffset,
    size_t *nextHeaderOffset)
@@ -1673,6 +1763,12 @@ error_t ipv6ParseRoutingHeader(NetInterface *interface,
  * @brief Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ParseAhHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset)
 {
@@ -1694,6 +1790,12 @@ error_t ipv6ParseAhHeader(NetInterface *interface, const NetBuffer *ipPacket,
  * @brief Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ParseEspHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset)
 {
@@ -1717,6 +1819,12 @@ error_t ipv6ParseEspHeader(NetInterface *interface, const NetBuffer *ipPacket,
  * @brief Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6ParseOptions(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t optionsOffset, size_t optionsLen,
    NetRxAncillary *ancillary)
@@ -1870,6 +1978,12 @@ error_t ipv6ParseOptions(NetInterface *interface, const NetBuffer *ipPacket,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SkipExtensionHeaders(const NetBuffer *ipPacket,
    size_t ipPacketOffset, uint8_t *nextHeader, size_t *offset)
 {
@@ -1968,6 +2082,12 @@ error_t ipv6SkipExtensionHeaders(const NetBuffer *ipPacket,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SendDatagram(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, NetBuffer *buffer, size_t offset,
    NetTxAncillary *ancillary)
@@ -2044,6 +2164,12 @@ error_t ipv6SendDatagram(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6SendPacket(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, uint32_t fragId, size_t fragOffset,
    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
@@ -2338,6 +2464,12 @@ error_t ipv6SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6FormatHopByHopOptHeader(uint8_t *nextHeader, NetBuffer *buffer,
    size_t *offset)
 {
@@ -2405,6 +2537,12 @@ error_t ipv6FormatHopByHopOptHeader(uint8_t *nextHeader, NetBuffer *buffer,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6FormatFragmentHeader(uint32_t fragId, size_t fragOffset,
    uint8_t *nextHeader, NetBuffer *buffer, size_t *offset)
 {
@@ -2449,6 +2587,12 @@ error_t ipv6FormatFragmentHeader(uint32_t fragId, size_t fragOffset,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
 {
    error_t error;
@@ -2631,6 +2775,12 @@ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
  * @return Pointer to the formatted string
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 char_t *ipv6AddrToString(const Ipv6Addr *ipAddr, char_t *str)
 {
    static char_t buffer[40];

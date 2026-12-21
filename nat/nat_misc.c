@@ -48,6 +48,12 @@
  * @param[in] context Pointer to the NAT context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void natTick(NatContext *context)
 {
    uint_t i;
@@ -109,6 +115,12 @@ void natTick(NatContext *context)
  * @return TRUE if the specified interface is the WAN interface, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t natIsPublicInterface(NatContext *context, NetInterface *interface)
 {
    bool_t res;
@@ -138,6 +150,12 @@ bool_t natIsPublicInterface(NatContext *context, NetInterface *interface)
  * @return TRUE if the specified interface is a LAN interface, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t natIsPrivateInterface(NatContext *context, NetInterface *interface)
 {
    uint_t i;
@@ -178,6 +196,12 @@ bool_t natIsPrivateInterface(NatContext *context, NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natProcessPacket(NatContext *context, NetInterface *inInterface,
    const Ipv4PseudoHeader *inPseudoHeader, const NetBuffer *inBuffer,
    size_t inOffset, NetRxAncillary *ancillary)
@@ -332,6 +356,12 @@ error_t natProcessPacket(NatContext *context, NetInterface *inInterface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natTranslateInboundPacket(NatContext *context, NatIpPacket *packet)
 {
    error_t error;
@@ -397,6 +427,12 @@ error_t natTranslateInboundPacket(NatContext *context, NatIpPacket *packet)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natTranslateOutboundPacket(NatContext *context, NatIpPacket *packet)
 {
    error_t error;
@@ -540,6 +576,12 @@ error_t natTranslateOutboundPacket(NatContext *context, NatIpPacket *packet)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natForwardPacket(NatContext *context, const NatIpPacket *packet)
 {
    error_t error;
@@ -620,6 +662,12 @@ error_t natForwardPacket(NatContext *context, const NatIpPacket *packet)
  * @return Pointer to the matching port forwarding rule, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
    const NatIpPacket *packet)
 {
@@ -682,6 +730,12 @@ NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
  * @return Pointer to the matching session, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet)
 {
    uint_t i;
@@ -787,6 +841,12 @@ NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet)
  * @return Pointer to the newly created session
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NatSession *natCreateSession(NatContext *context)
 {
    uint_t i;
@@ -843,6 +903,12 @@ NatSession *natCreateSession(NatContext *context)
  * @return Port number
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t natAllocatePort(NatContext *context)
 {
    uint_t i;
@@ -889,6 +955,12 @@ uint16_t natAllocatePort(NatContext *context)
  * @return ICMP query identifier
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t natAllocateIcmpQueryId(NatContext *context)
 {
    uint_t i;
@@ -934,6 +1006,12 @@ uint16_t natAllocateIcmpQueryId(NatContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natParseTransportHeader(NatIpPacket *packet)
 {
    error_t error;
@@ -1038,6 +1116,12 @@ error_t natParseTransportHeader(NatIpPacket *packet)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t natTranslateTransportHeader(const NatIpPacket *packet,
    const Ipv4PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset)
@@ -1127,6 +1211,12 @@ error_t natTranslateTransportHeader(const NatIpPacket *packet,
  * @param[in] packet IP packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void natDumpPacket(const NatIpPacket *packet)
 {
 #if (NAT_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)

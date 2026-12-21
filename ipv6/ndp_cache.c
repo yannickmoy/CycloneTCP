@@ -76,6 +76,12 @@ void ndpChangeState(NdpNeighborCacheEntry *entry, NdpState newState)
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface)
 {
    uint_t i;
@@ -208,6 +214,12 @@ NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpUpdateNeighborCache(NetInterface *interface)
 {
    uint_t i;
@@ -381,6 +393,12 @@ void ndpFlushNeighborCache(NetInterface *interface)
  * @return The number of packets that have been sent
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint_t ndpSendQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry)
 {
    uint_t i;
@@ -440,6 +458,12 @@ uint_t ndpSendQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entr
  * @param[in] entry Pointer to a Neighbor cache entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpFlushQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry)
 {
    uint_t i;
@@ -483,6 +507,12 @@ void ndpFlushQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NdpDestCacheEntry *ndpCreateDestCacheEntry(NetInterface *interface)
 {
    uint_t i;

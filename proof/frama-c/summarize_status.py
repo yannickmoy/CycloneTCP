@@ -99,6 +99,12 @@ def summarize():
         record = read(name)
         overlay((record[section] if section else record)['results'], name,
                 section + '.results' if section else 'results')
+    # These are fresh regressions of already-counted core functions, not new IDs.
+    name = 'socket-refined-contracts-results.json'
+    if (RECORD_DIR / name).exists():
+        regression = read(name)['core_regression']['results']
+        overlay({f"{r['file']}:{function}:1": r for function, r in regression.items()},
+                name, 'core_regression.results')
     assert len(latest) == initial['inventory_count']
     independent = {k for k, r in latest.items()
                    if r['status'] in ('proved', 'carried_full_contract_proof')}

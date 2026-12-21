@@ -55,6 +55,12 @@
  * @param[out] settings Structure that contains IGMP router settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->addMcastRouteCallback, settings->deleteMcastRouteCallback, settings->groups, settings->interface, settings->numGroups, settings->version;
+*/
 void igmpRouterGetDefaultSettings(IgmpRouterSettings *settings)
 {
    //Primary interface on an attached network
@@ -84,6 +90,12 @@ void igmpRouterGetDefaultSettings(IgmpRouterSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterInit(IgmpRouterContext *context,
    const IgmpRouterSettings *settings)
 {
@@ -159,6 +171,12 @@ error_t igmpRouterInit(IgmpRouterContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterStart(IgmpRouterContext *context)
 {
    //Make sure the IGMP router context is valid
@@ -195,6 +213,12 @@ error_t igmpRouterStart(IgmpRouterContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t igmpRouterStop(IgmpRouterContext *context)
 {
    //Make sure the IGMP router context is valid
@@ -234,6 +258,12 @@ error_t igmpRouterStop(IgmpRouterContext *context)
  * @param[in] context Pointer to the IGMP router context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterTick(IgmpRouterContext *context)
 {
    uint_t i;
@@ -259,6 +289,12 @@ void igmpRouterTick(IgmpRouterContext *context)
  * @param[in] context Pointer to the IGMP router context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterFsm(IgmpRouterContext *context)
 {
    //Check router state
@@ -330,6 +366,12 @@ void igmpRouterFsm(IgmpRouterContext *context)
  * @param[in] group Multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterGroupFsm(IgmpRouterContext *context, IgmpRouterGroup *group)
 {
    //A router may be in one of four possible states with respect to any single
@@ -410,6 +452,12 @@ void igmpRouterGroupFsm(IgmpRouterContext *context, IgmpRouterGroup *group)
  * @param[in] context Pointer to the IGMP router context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void igmpRouterDeinit(IgmpRouterContext *context)
 {
    NetInterface *interface;

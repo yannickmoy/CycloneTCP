@@ -68,6 +68,12 @@ const NicDriver lan9250Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lan9250Init(NetInterface *interface)
 {
    uint32_t value;
@@ -192,6 +198,12 @@ error_t lan9250Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void lan9250InitHook(NetInterface *interface)
 {
 }
@@ -202,6 +214,12 @@ __weak_func void lan9250InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void lan9250Tick(NetInterface *interface)
 {
 }
@@ -212,6 +230,12 @@ void lan9250Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
@@ -227,6 +251,12 @@ void lan9250EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
@@ -243,6 +273,12 @@ void lan9250DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t lan9250IrqHandler(NetInterface *interface)
 {
    bool_t flag;
@@ -316,6 +352,12 @@ bool_t lan9250IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -426,6 +468,12 @@ void lan9250EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lan9250SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -495,6 +543,12 @@ error_t lan9250SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lan9250ReceivePacket(NetInterface *interface)
 {
    static uint8_t temp[LAN9250_ETH_RX_BUFFER_SIZE];
@@ -570,6 +624,12 @@ error_t lan9250ReceivePacket(NetInterface *interface)
  * @param[in] length Length of the packet, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250DropPacket(NetInterface *interface, size_t length)
 {
    size_t i;
@@ -609,6 +669,12 @@ void lan9250DropPacket(NetInterface *interface, size_t length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lan9250UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -664,6 +730,12 @@ error_t lan9250UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] data System register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250WriteSysReg(NetInterface *interface, uint16_t address,
    uint32_t data)
 {
@@ -695,6 +767,12 @@ void lan9250WriteSysReg(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t lan9250ReadSysReg(NetInterface *interface, uint16_t address)
 {
    uint32_t data;
@@ -728,6 +806,12 @@ uint32_t lan9250ReadSysReg(NetInterface *interface, uint16_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250DumpSysReg(NetInterface *interface)
 {
    uint16_t i;
@@ -752,6 +836,12 @@ void lan9250DumpSysReg(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250WriteMacReg(NetInterface *interface, uint8_t address,
    uint32_t data)
 {
@@ -789,6 +879,12 @@ void lan9250WriteMacReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t lan9250ReadMacReg(NetInterface *interface, uint8_t address)
 {
    uint32_t value;
@@ -822,6 +918,12 @@ uint32_t lan9250ReadMacReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250DumpMacReg(NetInterface *interface)
 {
    uint8_t i;
@@ -846,6 +948,12 @@ void lan9250DumpMacReg(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -884,6 +992,12 @@ void lan9250WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t lan9250ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint32_t value;
@@ -918,6 +1032,12 @@ uint16_t lan9250ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -943,6 +1063,12 @@ void lan9250DumpPhyReg(NetInterface *interface)
  * @param[in] data MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -972,6 +1098,12 @@ void lan9250WriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t lan9250ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {
@@ -1000,6 +1132,12 @@ uint16_t lan9250ReadMmdReg(NetInterface *interface, uint8_t devAddr,
  * @param[in] length Number of data to write
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250WriteFifo(NetInterface *interface, const uint8_t *data,
    size_t length)
 {
@@ -1039,6 +1177,12 @@ void lan9250WriteFifo(NetInterface *interface, const uint8_t *data,
  * @param[in] length Number of data to read
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lan9250ReadFifo(NetInterface *interface, uint8_t *data, size_t length)
 {
    size_t i;
@@ -1077,6 +1221,12 @@ void lan9250ReadFifo(NetInterface *interface, uint8_t *data, size_t length)
  * @return Resulting CRC value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t lan9250CalcCrc(const void *data, size_t length)
 {
    uint_t i;

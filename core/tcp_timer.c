@@ -54,6 +54,12 @@
  *
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpTick(NetContext *context)
 {
    uint_t i;
@@ -94,6 +100,12 @@ void tcpTick(NetContext *context)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpCheckRetransmitTimer(Socket *socket)
 {
    //Check current TCP state
@@ -181,6 +193,12 @@ void tcpCheckRetransmitTimer(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpCheckPersistTimer(Socket *socket)
 {
    //Check current TCP state
@@ -240,6 +258,12 @@ void tcpCheckPersistTimer(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpCheckKeepAliveTimer(Socket *socket)
 {
 #if (TCP_KEEP_ALIVE_SUPPORT == ENABLED)
@@ -320,6 +344,12 @@ void tcpCheckKeepAliveTimer(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpCheckOverrideTimer(Socket *socket)
 {
    error_t error;
@@ -397,6 +427,12 @@ void tcpCheckOverrideTimer(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpCheckFinWait2Timer(Socket *socket)
 {
    //Check current TCP state
@@ -434,6 +470,12 @@ void tcpCheckFinWait2Timer(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tcpCheckTimeWaitTimer(Socket *socket)
 {
    //Check current TCP state

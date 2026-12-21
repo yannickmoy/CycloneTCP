@@ -65,6 +65,12 @@ static const uint16_t dhcpv6OptionList[] =
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientTick(Dhcpv6ClientContext *context)
 {
    //Make sure the DHCPv6 client has been properly instantiated
@@ -171,6 +177,12 @@ void dhcpv6ClientTick(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientLinkChangeEvent(Dhcpv6ClientContext *context)
 {
    NetInterface *interface;
@@ -249,6 +261,12 @@ void dhcpv6ClientLinkChangeEvent(Dhcpv6ClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientSendMessage(Dhcpv6ClientContext *context,
    Dhcpv6MessageType type)
 {
@@ -458,6 +476,12 @@ error_t dhcpv6ClientSendMessage(Dhcpv6ClientContext *context,
  * @param[in] param Pointer to the DHCPv6 client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientProcessMessage(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
@@ -521,6 +545,12 @@ void dhcpv6ClientProcessMessage(NetInterface *interface,
  * @param[in] length Length of the incoming message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientParseAdvertise(Dhcpv6ClientContext *context,
    const Dhcpv6Message *message, size_t length)
 {
@@ -719,6 +749,12 @@ void dhcpv6ClientParseAdvertise(Dhcpv6ClientContext *context,
  * @param[in] length Length of the incoming message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
    const Dhcpv6Message *message, size_t length)
 {
@@ -1138,6 +1174,12 @@ void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientParseIaNaOption(Dhcpv6ClientContext *context,
    const Dhcpv6Option *option)
 {
@@ -1259,6 +1301,12 @@ error_t dhcpv6ClientParseIaNaOption(Dhcpv6ClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientParseIaAddrOption(Dhcpv6ClientContext *context,
    const Dhcpv6Option *option)
 {
@@ -1327,6 +1375,12 @@ error_t dhcpv6ClientParseIaAddrOption(Dhcpv6ClientContext *context,
  * @param[in] preferredLifetime Preferred lifetime, in seconds
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientAddAddr(Dhcpv6ClientContext *context, const Ipv6Addr *addr,
    uint32_t validLifetime, uint32_t preferredLifetime)
 {
@@ -1387,6 +1441,12 @@ void dhcpv6ClientAddAddr(Dhcpv6ClientContext *context, const Ipv6Addr *addr,
  * @param[in] addr IPv6 address to be removed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientRemoveAddr(Dhcpv6ClientContext *context, const Ipv6Addr *addr)
 {
    uint_t i;
@@ -1421,6 +1481,12 @@ void dhcpv6ClientRemoveAddr(Dhcpv6ClientContext *context, const Ipv6Addr *addr)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientFlushAddrList(Dhcpv6ClientContext *context)
 {
    uint_t i;
@@ -1452,6 +1518,12 @@ void dhcpv6ClientFlushAddrList(Dhcpv6ClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientGenerateDuid(Dhcpv6ClientContext *context)
 {
    Dhcpv6DuidLl *duid;
@@ -1491,6 +1563,12 @@ error_t dhcpv6ClientGenerateDuid(Dhcpv6ClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpv6ClientGenerateLinkLocalAddr(Dhcpv6ClientContext *context)
 {
    error_t error;
@@ -1542,6 +1620,12 @@ error_t dhcpv6ClientGenerateLinkLocalAddr(Dhcpv6ClientContext *context)
  * @return TRUE if the option matches the server's DUID, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t dhcpv6ClientCheckServerId(Dhcpv6ClientContext *context,
    Dhcpv6Option *serverIdOption)
 {
@@ -1568,6 +1652,12 @@ bool_t dhcpv6ClientCheckServerId(Dhcpv6ClientContext *context,
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientCheckTimeout(Dhcpv6ClientContext *context)
 {
    systime_t time;
@@ -1605,6 +1695,12 @@ void dhcpv6ClientCheckTimeout(Dhcpv6ClientContext *context)
  * @return The elapsed time expressed in hundredths of a second
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t dhcpv6ClientComputeElapsedTime(Dhcpv6ClientContext *context)
 {
    systime_t time;
@@ -1638,6 +1734,12 @@ uint16_t dhcpv6ClientComputeElapsedTime(Dhcpv6ClientContext *context)
  * @param[in] delay Initial delay
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientChangeState(Dhcpv6ClientContext *context,
    Dhcpv6State newState, systime_t delay)
 {
@@ -1699,6 +1801,12 @@ void dhcpv6ClientChangeState(Dhcpv6ClientContext *context,
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpv6ClientDumpConfig(Dhcpv6ClientContext *context)
 {
 #if (DHCPV6_TRACE_LEVEL >= TRACE_LEVEL_INFO)

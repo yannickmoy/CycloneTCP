@@ -106,6 +106,12 @@ void netGetDefaultSettings(NetSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netInit(NetContext *context, const NetSettings *settings)
 {
    error_t error;
@@ -363,6 +369,12 @@ void netUnlock(NetContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netStart(NetContext *context)
 {
    error_t error;
@@ -424,6 +436,12 @@ error_t netStart(NetContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netSeedRand(NetContext *context, const uint8_t *seed, size_t length)
 {
    size_t i;
@@ -474,6 +492,12 @@ error_t netSeedRand(NetContext *context, const uint8_t *seed, size_t length)
  * @return Random value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t netGetRand(NetContext *context)
 {
    uint32_t value;
@@ -506,6 +530,12 @@ uint32_t netGetRand(NetContext *context)
  * @return Random value in the specified range
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint32_t netGetRandRange(NetContext *context, uint32_t min, uint32_t max)
 {
    uint32_t value;
@@ -537,6 +567,12 @@ uint32_t netGetRandRange(NetContext *context, uint32_t min, uint32_t max)
  * @param[in] length Number of random bytes to generate
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void netGetRandData(NetContext *context, uint8_t *data, size_t length)
 {
    //Get exclusive access
@@ -617,6 +653,12 @@ NetInterface *netGetDefaultInterface(NetContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netSetMacAddr(NetInterface *interface, const MacAddr *macAddr)
 {
 #if (ETH_SUPPORT == ENABLED)
@@ -654,6 +696,12 @@ error_t netSetMacAddr(NetInterface *interface, const MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netGetMacAddr(NetInterface *interface, MacAddr *macAddr)
 {
 #if (ETH_SUPPORT == ENABLED)
@@ -729,6 +777,12 @@ error_t netSetEui64(NetInterface *interface, const Eui64 *eui64)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netGetEui64(NetInterface *interface, Eui64 *eui64)
 {
    NetInterface *logicalInterface;
@@ -797,6 +851,12 @@ error_t netSetInterfaceId(NetInterface *interface, uint32_t id)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netSetInterfaceName(NetInterface *interface, const char_t *name)
 {
    //Check parameters
@@ -830,6 +890,12 @@ error_t netSetInterfaceName(NetInterface *interface, const char_t *name)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netSetHostname(NetInterface *interface, const char_t *name)
 {
    //Check parameters
@@ -954,6 +1020,12 @@ error_t netSetVmanId(NetInterface *interface, uint16_t vmanId)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netSetParentInterface(NetInterface *interface,
    NetInterface *physicalInterface)
 {
@@ -1332,6 +1404,12 @@ error_t netSetExtIntDriver(NetInterface *interface, const ExtIntDriver *driver)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netSetLinkState(NetInterface *interface, bool_t linkState)
 {
    //Make sure the network interface is valid
@@ -1519,6 +1597,12 @@ error_t netEnablePromiscuousMode(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netConfigInterface(NetInterface *interface)
 {
    error_t error;
@@ -1731,6 +1815,12 @@ error_t netConfigInterface(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netStartInterface(NetInterface *interface)
 {
    error_t error;
@@ -1815,6 +1905,12 @@ error_t netStartInterface(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t netStopInterface(NetInterface *interface)
 {
    NetInterface *physicalInterface;
@@ -1876,6 +1972,12 @@ error_t netStopInterface(NetInterface *interface)
  * @param[in] context Pointer to the TCP/IP stack context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void netTask(NetContext *context)
 {
    uint_t i;

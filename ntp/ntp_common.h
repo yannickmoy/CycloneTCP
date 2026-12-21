@@ -248,6 +248,12 @@ typedef __packed_struct
 #endif
 
 //NTP related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const NtpExtension *ntpGetExtension(const uint8_t *extensions, size_t length,
    uint16_t type, uint_t index);
 

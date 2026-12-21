@@ -53,6 +53,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientInit(NtsClientContext *context)
 {
    error_t error;
@@ -246,6 +252,12 @@ error_t ntsClientBindToInterface(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientSetServerAddr(NtsClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -279,6 +291,12 @@ error_t ntsClientSetServerAddr(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientGetTimestamp(NtsClientContext *context,
    NtpTimestamp *timestamp)
 {
@@ -530,6 +548,12 @@ uint32_t ntsClientGetKissCode(NtsClientContext *context)
  * @param[in] context Pointer to the NTS client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsClientDeinit(NtsClientContext *context)
 {
    //Make sure the NTS client context is valid

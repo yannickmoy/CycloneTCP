@@ -51,6 +51,12 @@
  * @param[out] ipAddr IP address corresponding to the specified host name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsResolve(NetInterface *interface, const char_t *name,
    HostType type, IpAddr *ipAddr)
 {
@@ -270,6 +276,12 @@ error_t dnsResolve(NetInterface *interface, const char_t *name,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSendQuery(DnsCacheEntry *entry)
 {
    error_t error;
@@ -448,6 +460,12 @@ error_t dnsSendQuery(DnsCacheEntry *entry)
  * @param[in] param Callback function parameter (not used)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsProcessResponse(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
@@ -693,6 +711,12 @@ void dnsProcessResponse(NetInterface *interface,
  *   to, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t dnsCheckSourceAddr(const DnsCacheEntry *entry,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader)
 {
@@ -751,6 +775,12 @@ bool_t dnsCheckSourceAddr(const DnsCacheEntry *entry,
  * @param[in] entry Pointer to a valid DNS cache entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSelectNextServer(DnsCacheEntry *entry)
 {
    error_t error;

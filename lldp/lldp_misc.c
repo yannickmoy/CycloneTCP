@@ -55,6 +55,12 @@ const MacAddr LLDP_MULTICAST_ADDR = {{{0x01, 0x80, 0xC2, 0x00, 0x00, 0x0E}}};
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpTick(LldpAgentContext *context)
 {
    uint_t i;
@@ -167,6 +173,12 @@ void lldpTick(LldpAgentContext *context)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpProcessFrame(LldpAgentContext *context)
 {
    error_t error;
@@ -239,6 +251,12 @@ void lldpProcessFrame(LldpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpCheckDataUnit(LldpPortEntry *port, LldpDataUnit *lldpdu)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -441,6 +459,12 @@ error_t lldpCheckDataUnit(LldpPortEntry *port, LldpDataUnit *lldpdu)
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 LldpNeighborEntry *lldpCreateNeighborEntry(LldpAgentContext *context)
 {
    uint_t i;
@@ -473,6 +497,12 @@ LldpNeighborEntry *lldpCreateNeighborEntry(LldpAgentContext *context)
  * @return Pointer to the matching entry, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 LldpNeighborEntry *lldpFindNeighborEntry(LldpAgentContext *context,
    LldpDataUnit *lldpdu)
 {
@@ -525,6 +555,12 @@ LldpNeighborEntry *lldpFindNeighborEntry(LldpAgentContext *context,
  * @param[in] entry Pointer to a given entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns entry->portIndex, entry->rxInfo.length, entry->rxInfoTTL;
+*/
 void lldpDeleteNeighborEntry(LldpNeighborEntry *entry)
 {
    //Invalidate the current entry
@@ -541,6 +577,12 @@ void lldpDeleteNeighborEntry(LldpNeighborEntry *entry)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t lldpGetLinkState(LldpAgentContext *context, uint_t portIndex)
 {
    bool_t linkState;
@@ -577,6 +619,12 @@ bool_t lldpGetLinkState(LldpAgentContext *context, uint_t portIndex)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpAcceptMulticastAddr(LldpAgentContext *context)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -632,6 +680,12 @@ error_t lldpAcceptMulticastAddr(LldpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDropMulticastAddr(LldpAgentContext *context)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -686,6 +740,12 @@ error_t lldpDropMulticastAddr(LldpAgentContext *context)
  * @param[in] port Pointer to the port context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpGeneratePortAddr(LldpPortEntry *port)
 {
    int_t i;
@@ -737,6 +797,12 @@ void lldpGeneratePortAddr(LldpPortEntry *port)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns lldpdu->pos, ((char *)msapId)[..];
+*/
 error_t lldpGetMsapId(LldpDataUnit *lldpdu, LldpMsapId *msapId)
 {
    error_t error;
@@ -765,6 +831,12 @@ error_t lldpGetMsapId(LldpDataUnit *lldpdu, LldpMsapId *msapId)
  * @return TRUE if the MSAP identifiers match, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t lldpCompareMsapId(const LldpMsapId *msapId1, const LldpMsapId *msapId2)
 {
    bool_t res;
@@ -803,6 +875,12 @@ bool_t lldpCompareMsapId(const LldpMsapId *msapId1, const LldpMsapId *msapId2)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpSomethingChangedLocal(LldpAgentContext *context)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -822,6 +900,12 @@ void lldpSomethingChangedLocal(LldpAgentContext *context)
  * @param[in,out] x Actual timer value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)x)[..];
+*/
 void lldpDecrementTimer(uint_t *x)
 {
    //If the variable has a non-zero value, this procedure decrements the value

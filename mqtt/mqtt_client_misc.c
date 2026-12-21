@@ -49,6 +49,12 @@
  * @param[in] newState New state to switch to
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->state;
+*/
 void mqttClientChangeState(MqttClientContext *context,
    MqttClientState newState)
 {
@@ -64,6 +70,12 @@ void mqttClientChangeState(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout)
 {
    error_t error;
@@ -162,6 +174,12 @@ error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientCheckKeepAlive(MqttClientContext *context)
 {
    error_t error;
@@ -227,6 +245,12 @@ error_t mqttClientCheckKeepAlive(MqttClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen)
 {
@@ -310,6 +334,12 @@ error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)buffer)[..], ((char *)pos)[..];
+*/
 error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
    size_t *pos, uint8_t value)
 {
@@ -344,6 +374,12 @@ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)buffer)[..], ((char *)pos)[..];
+*/
 error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
    size_t *pos, uint16_t value)
 {
@@ -380,6 +416,12 @@ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)buffer)[..], ((char *)pos)[..];
+*/
 error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
    size_t *pos, const void *string, size_t stringLen)
 {
@@ -419,6 +461,12 @@ error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)buffer)[..], ((char *)pos)[..];
+*/
 error_t mqttSerializeData(uint8_t *buffer, size_t bufferLen,
    size_t *pos, const void *data, size_t dataLen)
 {
@@ -457,6 +505,12 @@ error_t mqttSerializeData(uint8_t *buffer, size_t bufferLen,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)pos)[..], ((char *)type)[..], ((char *)dup)[..], ((char *)qos)[..], ((char *)retain)[..], ((char *)remainingLen)[..];
+*/
 error_t mqttDeserializeHeader(uint8_t *buffer, size_t bufferLen, size_t *pos,
    MqttPacketType *type, bool_t *dup, MqttQosLevel *qos, bool_t *retain, size_t *remainingLen)
 {
@@ -541,6 +595,12 @@ error_t mqttDeserializeHeader(uint8_t *buffer, size_t bufferLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)pos)[..], ((char *)value)[..];
+*/
 error_t mqttDeserializeByte(uint8_t *buffer, size_t bufferLen,
    size_t *pos, uint8_t *value)
 {
@@ -575,6 +635,12 @@ error_t mqttDeserializeByte(uint8_t *buffer, size_t bufferLen,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)pos)[..], ((char *)value)[..];
+*/
 error_t mqttDeserializeShort(uint8_t *buffer, size_t bufferLen,
    size_t *pos, uint16_t *value)
 {
@@ -610,6 +676,12 @@ error_t mqttDeserializeShort(uint8_t *buffer, size_t bufferLen,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)pos)[..], ((char *)string)[..], ((char *)stringLen)[..];
+*/
 error_t mqttDeserializeString(uint8_t *buffer, size_t bufferLen,
    size_t *pos, char_t **string, size_t *stringLen)
 {
@@ -650,6 +722,12 @@ error_t mqttDeserializeString(uint8_t *buffer, size_t bufferLen,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientCheckTimeout(MqttClientContext *context)
 {
 #if (NET_RTOS_SUPPORT == DISABLED)

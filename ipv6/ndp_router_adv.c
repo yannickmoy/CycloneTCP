@@ -130,6 +130,12 @@ void ndpRouterAdvGetDefaultSettings(NdpRouterAdvSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpRouterAdvInit(NdpRouterAdvContext *context,
    const NdpRouterAdvSettings *settings)
 {
@@ -202,6 +208,12 @@ error_t ndpRouterAdvInit(NdpRouterAdvContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpRouterAdvStart(NdpRouterAdvContext *context)
 {
    error_t error;
@@ -282,6 +294,12 @@ error_t ndpRouterAdvStart(NdpRouterAdvContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpRouterAdvStop(NdpRouterAdvContext *context)
 {
    error_t error;
@@ -340,6 +358,12 @@ error_t ndpRouterAdvStop(NdpRouterAdvContext *context)
  * @param[in] context Pointer to the RA service context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpRouterAdvDeinit(NdpRouterAdvContext *context)
 {
    NetInterface *interface;

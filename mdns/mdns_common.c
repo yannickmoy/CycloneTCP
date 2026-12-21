@@ -66,6 +66,12 @@ const Ipv6Addr MDNS_IPV6_MULTICAST_ADDR =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsInit(NetInterface *interface)
 {
    error_t error;
@@ -116,6 +122,12 @@ error_t mdnsInit(NetInterface *interface)
  * @param[in] param Callback function parameter (not used)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsProcessMessage(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
@@ -192,6 +204,12 @@ void mdnsProcessMessage(NetInterface *interface,
  * @param[in] response Incoming mDNS response message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsProcessResponse(NetInterface *interface, MdnsMessage *response)
 {
    uint_t i;
@@ -303,6 +321,12 @@ void mdnsProcessResponse(NetInterface *interface, MdnsMessage *response)
  * @return TRUE if the source address is valid, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t mdnsCheckSourceAddr(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader)
 {
@@ -386,6 +410,12 @@ bool_t mdnsCheckSourceAddr(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsCreateMessage(MdnsMessage *message, bool_t queryResponse)
 {
    error_t error;
@@ -463,6 +493,12 @@ error_t mdnsCreateMessage(MdnsMessage *message, bool_t queryResponse)
  * @param[in] message mDNS message to be released
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mdnsDeleteMessage(MdnsMessage *message)
 {
    //Valid mDNS message?
@@ -487,6 +523,12 @@ void mdnsDeleteMessage(MdnsMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mdnsSendMessage(NetInterface *interface, const MdnsMessage *message,
    const IpAddr *destIpAddr, uint_t destPort)
 {
@@ -573,6 +615,12 @@ error_t mdnsSendMessage(NetInterface *interface, const MdnsMessage *message,
  * @return Length of the encoded domain name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t mdnsEncodeName(const char_t *instance, const char_t *service,
    const char_t *domain, uint8_t *dest)
 {
@@ -683,6 +731,12 @@ size_t mdnsEncodeName(const char_t *instance, const char_t *service,
  *   second domain name lexicographically precedes the first name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 int_t mdnsCompareName(const DnsHeader *message, size_t length, size_t pos,
    const char_t *instance, const char_t *service, const char_t *domain, uint_t level)
 {
@@ -876,6 +930,12 @@ int_t mdnsCompareName(const DnsHeader *message, size_t length, size_t pos,
  *   second resource record lexicographically precedes the first one
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t mdnsCompareRecord(const MdnsMessage *message1,
    const DnsResourceRecord *record1, const MdnsMessage *message2,
    const DnsResourceRecord *record2)
@@ -989,6 +1049,12 @@ int_t mdnsCompareRecord(const MdnsMessage *message1,
  *   duplicate. Otherwise FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t mdnsCheckDuplicateRecord(const MdnsMessage *message,
    const char_t *instance, const char_t *service, const char_t *domain,
    uint16_t rtype, const uint8_t *rdata, size_t rdlength)

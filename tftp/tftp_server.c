@@ -56,6 +56,12 @@
  * @param[out] settings Structure that contains TFTP server settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->closeFileCallback, settings->interface, settings->netContext, settings->openFileCallback, settings->port, settings->readFileCallback, settings->task, settings->task.priority, settings->task.stackSize, settings->writeFileCallback;
+*/
 void tftpServerGetDefaultSettings(TftpServerSettings *settings)
 {
    //Default task parameters
@@ -89,6 +95,12 @@ void tftpServerGetDefaultSettings(TftpServerSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpServerInit(TftpServerContext *context,
    const TftpServerSettings *settings)
 {
@@ -160,6 +172,12 @@ error_t tftpServerInit(TftpServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpServerStart(TftpServerContext *context)
 {
    error_t error;
@@ -248,6 +266,12 @@ error_t tftpServerStart(TftpServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t tftpServerStop(TftpServerContext *context)
 {
    uint_t i;
@@ -299,6 +323,12 @@ error_t tftpServerStop(TftpServerContext *context)
  * @param[in] context Pointer to the TFTP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tftpServerTask(TftpServerContext *context)
 {
    error_t error;
@@ -394,6 +424,12 @@ void tftpServerTask(TftpServerContext *context)
  * @param[in] context Pointer to the TFTP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void tftpServerDeinit(TftpServerContext *context)
 {
    //Make sure the TFTP server context is valid

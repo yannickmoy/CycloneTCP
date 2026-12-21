@@ -49,6 +49,12 @@
  * @param[in] delay Initial delay
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderChangeState(DnsSdResponderService *service,
    MdnsState newState, systime_t delay)
 {
@@ -84,6 +90,12 @@ void dnsSdResponderChangeState(DnsSdResponderService *service,
  * @param[in] service Pointer to a DNS-SD service
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderChangeInstanceName(DnsSdResponderService *service)
 {
    size_t i;
@@ -163,6 +175,12 @@ void dnsSdResponderChangeInstanceName(DnsSdResponderService *service)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderSendProbe(DnsSdResponderService *service)
 {
    error_t error;
@@ -252,6 +270,12 @@ error_t dnsSdResponderSendProbe(DnsSdResponderService *service)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderSendAnnouncement(DnsSdResponderService *service)
 {
    error_t error;
@@ -332,6 +356,12 @@ error_t dnsSdResponderSendAnnouncement(DnsSdResponderService *service)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderSendGoodbye(DnsSdResponderService *service)
 {
    error_t error;
@@ -414,6 +444,12 @@ error_t dnsSdResponderSendGoodbye(DnsSdResponderService *service)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderParseQuestion(NetInterface *interface,
    const MdnsMessage *query, size_t offset, const DnsQuestion *question,
    MdnsMessage *response)
@@ -576,6 +612,12 @@ error_t dnsSdResponderParseQuestion(NetInterface *interface,
  * @param[in] offset Offset to first byte of the resource record
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderParseNsRecords(NetInterface *interface,
    const MdnsMessage *query, size_t offset)
 {
@@ -688,6 +730,12 @@ void dnsSdResponderParseNsRecords(NetInterface *interface,
  * @param[in] record Pointer to the resource record
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderParseAnRecord(NetInterface *interface,
    const MdnsMessage *response, size_t offset, const DnsResourceRecord *record)
 {
@@ -770,6 +818,12 @@ void dnsSdResponderParseAnRecord(NetInterface *interface,
  * @param[in] legacyUnicast This flag is set for legacy unicast responses
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsSdResponderGenerateAdditionalRecords(NetInterface *interface,
    MdnsMessage *response, bool_t legacyUnicast)
 {
@@ -925,6 +979,12 @@ void dnsSdResponderGenerateAdditionalRecords(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderFormatServiceEnumPtrRecord(NetInterface *interface,
    MdnsMessage *message, const DnsSdResponderService *service, uint32_t ttl)
 {
@@ -1027,6 +1087,12 @@ error_t dnsSdResponderFormatServiceEnumPtrRecord(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderFormatPtrRecord(NetInterface *interface,
    MdnsMessage *message, const DnsSdResponderService *service, uint32_t ttl)
 {
@@ -1129,6 +1195,12 @@ error_t dnsSdResponderFormatPtrRecord(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderFormatSrvRecord(NetInterface *interface,
    MdnsMessage *message, const DnsSdResponderService *service,
    bool_t cacheFlush, uint32_t ttl)
@@ -1233,6 +1305,12 @@ error_t dnsSdResponderFormatSrvRecord(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderFormatTxtRecord(NetInterface *interface,
    MdnsMessage *message, const DnsSdResponderService *service,
    bool_t cacheFlush, uint32_t ttl)
@@ -1322,6 +1400,12 @@ error_t dnsSdResponderFormatTxtRecord(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsSdResponderFormatNsecRecord(NetInterface *interface,
    MdnsMessage *message, const DnsSdResponderService *service,
    bool_t cacheFlush, uint32_t ttl)
@@ -1441,6 +1525,12 @@ error_t dnsSdResponderFormatNsecRecord(NetInterface *interface,
  * @return Pointer to the next record, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 DnsResourceRecord *dnsSdResponderGetNextTiebreakerRecord(
    DnsSdResponderService *service, const MdnsMessage *query, size_t offset,
    DnsResourceRecord *record)
@@ -1529,6 +1619,12 @@ DnsResourceRecord *dnsSdResponderGetNextTiebreakerRecord(
  *   it, or 1 if the resource record lexicographically precedes it
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t dnsSdResponderCompareSrvRecord(NetInterface *interface,
    DnsSdResponderService *service, const MdnsMessage *message,
    const DnsResourceRecord *record)
@@ -1649,6 +1745,12 @@ int_t dnsSdResponderCompareSrvRecord(NetInterface *interface,
  *   it, or 1 if the resource record lexicographically precedes it
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t dnsSdResponderCompareTxtRecord(DnsSdResponderService *service,
    const MdnsMessage *message, const DnsResourceRecord *record)
 {

@@ -129,6 +129,12 @@ const NicDriver bcm43362ApDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t bcm43362Init(NetInterface *interface)
 {
    wwd_result_t ret;
@@ -227,6 +233,12 @@ error_t bcm43362Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void bcm43362Tick(NetInterface *interface)
 {
 }
@@ -237,6 +249,12 @@ void bcm43362Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void bcm43362EnableIrq(NetInterface *interface)
 {
 }
@@ -247,6 +265,12 @@ void bcm43362EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void bcm43362DisableIrq(NetInterface *interface)
 {
 }
@@ -257,6 +281,12 @@ void bcm43362DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t bcm43362IrqHandler(void)
 {
    bool_t flag;
@@ -288,6 +318,12 @@ bool_t bcm43362IrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void bcm43362EventHandler(NetInterface *interface)
 {
 }
@@ -303,6 +339,12 @@ void bcm43362EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t bcm43362SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -370,6 +412,12 @@ error_t bcm43362SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t bcm43362UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -418,6 +466,12 @@ error_t bcm43362UpdateMacAddrFilter(NetInterface *interface)
  * @brief Callback function that handles Wi-Fi events
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void *app_wifi_event_handler(const wwd_event_header_t *event_header, const uint8_t *event_data, void *handler_user_data)
 {
    //Check event type
@@ -506,6 +560,12 @@ void *app_wifi_event_handler(const wwd_event_header_t *event_header, const uint8
  * @brief Callback function that handles incoming packets
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void host_network_process_ethernet_data(wiced_buffer_t buffer, wwd_interface_t interface)
 {
    size_t n;
@@ -562,12 +622,24 @@ void host_network_process_ethernet_data(wiced_buffer_t buffer, wwd_interface_t i
 
 
 //Miscellaneous WICED dependencies
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 signed int xTaskIsTaskFinished(void *xTask)
 {
    TRACE_INFO("### xTaskIsTaskFinished\r\n");
    return pdTRUE;
 }
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 portBASE_TYPE vTaskFreeTerminated(TaskHandle_t xTask)
 {
    TRACE_INFO("### vTaskFreeTerminated\r\n");

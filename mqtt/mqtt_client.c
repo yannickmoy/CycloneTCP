@@ -52,6 +52,12 @@ const MqttPublishInfo MQTT_DEFAULT_PUBLISH_INFO = {0};
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientInit(MqttClientContext *context)
 {
 #if (MQTT_CLIENT_TLS_SUPPORT == ENABLED)
@@ -391,6 +397,12 @@ error_t mqttClientSetKeepAlive(MqttClientContext *context, uint16_t keepAlive)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientSetHost(MqttClientContext *context, const char_t *host)
 {
    //Check parameters
@@ -422,6 +434,12 @@ error_t mqttClientSetHost(MqttClientContext *context, const char_t *host)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientSetUri(MqttClientContext *context, const char_t *uri)
 {
    //Check parameters
@@ -453,6 +471,12 @@ error_t mqttClientSetUri(MqttClientContext *context, const char_t *uri)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientSetIdentifier(MqttClientContext *context,
    const char_t *clientId)
 {
@@ -484,6 +508,12 @@ error_t mqttClientSetIdentifier(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientSetAuthInfo(MqttClientContext *context,
    const char_t *username, const char_t *password)
 {
@@ -526,6 +556,12 @@ error_t mqttClientSetAuthInfo(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic,
    const void *message, size_t length, MqttQosLevel qos, bool_t retain)
 {
@@ -629,6 +665,12 @@ error_t mqttClientBindToInterface(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientConnect(MqttClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort, bool_t cleanSession)
 {
@@ -771,6 +813,12 @@ error_t mqttClientConnect(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->packetId;
+*/
 error_t mqttClientSetPacketId(MqttClientContext *context, uint16_t packetId)
 {
    //Check parameters
@@ -806,6 +854,12 @@ error_t mqttClientSetPacketId(MqttClientContext *context, uint16_t packetId)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientPublish(MqttClientContext *context, const char_t *topic,
    const void *message, size_t length, MqttQosLevel qos, bool_t retain,
    uint16_t *packetId)
@@ -841,6 +895,12 @@ error_t mqttClientPublish(MqttClientContext *context, const char_t *topic,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientPublishEx(MqttClientContext *context,
    MqttPublishInfo *publishInfo)
 {
@@ -1074,6 +1134,12 @@ error_t mqttClientPublishEx(MqttClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientSubscribe(MqttClientContext *context, const char_t *topic,
    MqttQosLevel qos, uint16_t *packetId)
 {
@@ -1200,6 +1266,12 @@ error_t mqttClientSubscribe(MqttClientContext *context, const char_t *topic,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientUnsubscribe(MqttClientContext *context, const char_t *topic,
    uint16_t *packetId)
 {
@@ -1316,6 +1388,12 @@ error_t mqttClientUnsubscribe(MqttClientContext *context, const char_t *topic,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientPing(MqttClientContext *context, systime_t *rtt)
 {
    error_t error;
@@ -1432,6 +1510,12 @@ error_t mqttClientPing(MqttClientContext *context, systime_t *rtt)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientTask(MqttClientContext *context, systime_t timeout)
 {
    error_t error;
@@ -1463,6 +1547,12 @@ error_t mqttClientTask(MqttClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientDisconnect(MqttClientContext *context)
 {
    error_t error;
@@ -1568,6 +1658,12 @@ error_t mqttClientDisconnect(MqttClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mqttClientClose(MqttClientContext *context)
 {
    //Make sure the MQTT client context is valid
@@ -1591,6 +1687,12 @@ error_t mqttClientClose(MqttClientContext *context)
  * @param[in] context Pointer to the MQTT client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mqttClientDeinit(MqttClientContext *context)
 {
    //Make sure the MQTT client context is valid

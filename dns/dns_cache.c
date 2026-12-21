@@ -52,6 +52,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dnsInit(NetContext *context)
 {
    //Initialize DNS cache
@@ -67,6 +73,12 @@ error_t dnsInit(NetContext *context)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsFlushCache(NetInterface *interface)
 {
    uint_t i;
@@ -101,6 +113,12 @@ void dnsFlushCache(NetInterface *interface)
  * @return Pointer to the newly created entry
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 DnsCacheEntry *dnsCreateEntry(NetContext *context)
 {
    uint_t i;
@@ -151,6 +169,12 @@ DnsCacheEntry *dnsCreateEntry(NetContext *context)
  * @param[in] entry Pointer to the DNS cache entry to be deleted
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsDeleteEntry(DnsCacheEntry *entry)
 {
    //Make sure the specified entry is valid
@@ -183,6 +207,12 @@ void dnsDeleteEntry(DnsCacheEntry *entry)
  *   if the specified domain name could not be found in the DNS cache
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 DnsCacheEntry *dnsFindEntry(NetInterface *interface,
    const char_t *name, HostType type, HostnameResolver protocol)
 {
@@ -242,6 +272,12 @@ DnsCacheEntry *dnsFindEntry(NetInterface *interface,
  *
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dnsTick(NetContext *context)
 {
    error_t error;

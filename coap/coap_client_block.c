@@ -49,6 +49,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetTxBlockSize(CoapClientRequest *request, uint_t blockSize)
 {
    //Make sure the CoAP request handle is valid
@@ -111,6 +117,12 @@ error_t coapClientSetTxBlockSize(CoapClientRequest *request, uint_t blockSize)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSetRxBlockSize(CoapClientRequest *request, uint_t blockSize)
 {
    //Make sure the CoAP request handle is valid
@@ -176,6 +188,12 @@ error_t coapClientSetRxBlockSize(CoapClientRequest *request, uint_t blockSize)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientWriteBody(CoapClientRequest *request,
    const void *data, size_t length, size_t *written, bool_t last)
 {
@@ -423,6 +441,12 @@ error_t coapClientWriteBody(CoapClientRequest *request,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientReadBody(CoapClientRequest *request, void *data,
    size_t size, size_t *received)
 {
@@ -631,6 +655,12 @@ error_t coapClientReadBody(CoapClientRequest *request, void *data,
  * @return Block size
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 CoapBlockSize coapClientGetMaxBlockSize(void)
 {
    CoapBlockSize blockSize;

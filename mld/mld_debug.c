@@ -67,6 +67,12 @@ const MldParamName mldMulticastAddrRecordTypeList[] =
  * @param[in] length Length of the MLD message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldDumpMessage(const MldMessage *message, size_t length)
 {
    uint_t maxRespDelay;
@@ -140,6 +146,12 @@ void mldDumpMessage(const MldMessage *message, size_t length)
  * @param[in] length Length of the MLD message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldDumpQueryV2(const MldListenerQueryV2 *message, size_t length)
 {
    uint_t i;
@@ -236,6 +248,12 @@ void mldDumpQueryV2(const MldListenerQueryV2 *message, size_t length)
  * @param[in] length Length of the MLD message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldDumpReportV2(const MldListenerReportV2 *message, size_t length)
 {
    size_t i;
@@ -302,6 +320,12 @@ void mldDumpReportV2(const MldListenerReportV2 *message, size_t length)
  * @param[in] length Length of the multicast address record, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldDumpMulticastAddrRecord(const MldMcastAddrRecord *record,
    size_t length)
 {
@@ -360,6 +384,12 @@ void mldDumpMulticastAddrRecord(const MldMcastAddrRecord *record,
  * @return NULL-terminated string describing the parameter
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *mldGetParamName(uint_t value, const MldParamName *paramList,
    size_t paramListLen)
 {

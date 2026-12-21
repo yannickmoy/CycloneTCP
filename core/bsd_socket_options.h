@@ -59,12 +59,24 @@ int_t socketSetSoSndBufOption(Socket *socket, const int_t *optval,
 int_t socketSetSoRcvBufOption(Socket *socket, const int_t *optval,
    socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetSoKeepAliveOption(Socket *socket, const int_t *optval,
    socklen_t optlen);
 
 int_t socketSetSoNoCheckOption(Socket *socket, const int_t *optval,
    socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetSoBindToDeviceOption(Socket *socket, const char_t *optval,
    socklen_t optlen);
 
@@ -74,6 +86,12 @@ int_t socketSetIpTosOption(Socket *socket, const int_t *optval,
 int_t socketSetIpTtlOption(Socket *socket, const int_t *optval,
    socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpMulticastIfOption(Socket *socket,
    const struct in_addr *optval, socklen_t optlen);
 
@@ -83,39 +101,111 @@ int_t socketSetIpMulticastTtlOption(Socket *socket, const int_t *optval,
 int_t socketSetIpMulticastLoopOption(Socket *socket, const int_t *optval,
    socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpAddMembershipOption(Socket *socket,
    const struct ip_mreq *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpDropMembershipOption(Socket *socket,
    const struct ip_mreq *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpBlockSourceOption(Socket *socket,
    const struct ip_mreq_source *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpUnblockSourceOption(Socket *socket,
    const struct ip_mreq_source *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpAddSourceMembershipOption(Socket *socket,
    const struct ip_mreq_source *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpDropSourceMembershipOption(Socket *socket,
    const struct ip_mreq_source *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetMcastJoinGroupOption(Socket *socket,
    const struct group_req *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetMcastLeaveGroupOption(Socket *socket,
    const struct group_req *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetMcastBlockSourceOption(Socket *socket,
    const struct group_source_req *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetMcastUnblockSourceOption(Socket *socket,
    const struct group_source_req *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetMcastJoinSourceGroupOption(Socket *socket,
    const struct group_source_req *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetMcastLeaveSourceGroupOption(Socket *socket,
    const struct group_source_req *optval, socklen_t optlen);
 
@@ -137,6 +227,12 @@ int_t socketSetIpv6TrafficClassOption(Socket *socket, const int_t *optval,
 int_t socketSetIpv6UnicastHopsOption(Socket *socket, const int_t *optval,
    socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpv6MulticastIfOption(Socket *socket,
    const struct in_addr *optval, socklen_t optlen);
 
@@ -146,9 +242,21 @@ int_t socketSetIpv6MulticastHopsOption(Socket *socket, const int_t *optval,
 int_t socketSetIpv6MulticastLoopOption(Socket *socket, const int_t *optval,
    socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpv6AddMembershipOption(Socket *socket,
    const struct ipv6_mreq *optval, socklen_t optlen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 int_t socketSetIpv6DropMembershipOption(Socket *socket,
    const struct ipv6_mreq *optval, socklen_t optlen);
 

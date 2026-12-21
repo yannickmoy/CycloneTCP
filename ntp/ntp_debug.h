@@ -55,20 +55,56 @@ typedef struct
 
 //Check current trace level
 #if (NTP_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
-   void ntpDumpPacket(const NtpHeader *packet, size_t length);
-   void ntpDumpExtensions(const uint8_t *extension, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void ntpDumpPacket(const NtpHeader *packet, size_t length);
+   /*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void ntpDumpExtensions(const uint8_t *extension, size_t length);
 #else
    #define ntpDumpPacket(packet, length)
    #define ntpDumpExtensions(extension, length)
 #endif
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpExtension(const NtpExtension *extension, size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpNtsAeadExtension(const NtpNtsAeadExtension *extension,
    size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntpDumpTimestamp(const NtpTimestamp *timestamp);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 const char_t *ntpGetParamName(uint_t value, const NtpParamName *paramList,
    size_t paramListLen);
 

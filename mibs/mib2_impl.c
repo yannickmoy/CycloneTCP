@@ -50,6 +50,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mib2Init(void)
 {
    //Debug message
@@ -88,6 +94,12 @@ error_t mib2Init(void)
  * @param[in] sysGroup Pointer to the System group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mib2InitSysGroup(Mib2SysGroup *sysGroup)
 {
 #if (MIB2_SYS_DESCR_SIZE > 0)
@@ -130,6 +142,12 @@ void mib2InitSysGroup(Mib2SysGroup *sysGroup)
  * @param[in] ipGroup Pointer to the IP group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ipGroup->ipDefaultTTL, ipGroup->ipForwarding, ipGroup->ipReasmTimeout;
+*/
 void mib2InitIpGroup(Mib2IpGroup *ipGroup)
 {
    //ipForwarding object
@@ -146,6 +164,12 @@ void mib2InitIpGroup(Mib2IpGroup *ipGroup)
  * @param[in] tcpGroup Pointer to the TCP group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns tcpGroup->tcpMaxConn, tcpGroup->tcpRtoAlgorithm, tcpGroup->tcpRtoMax, tcpGroup->tcpRtoMin;
+*/
 void mib2InitTcpGroup(Mib2TcpGroup *tcpGroup)
 {
    //tcpRtoAlgorithm object
@@ -164,6 +188,12 @@ void mib2InitTcpGroup(Mib2TcpGroup *tcpGroup)
  * @param[in] snmpGroup Pointer to the SNMP group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns snmpGroup->snmpEnableAuthenTraps;
+*/
 void mib2InitSnmpGroup(Mib2SnmpGroup *snmpGroup)
 {
    //snmpEnableAuthenTraps object

@@ -50,6 +50,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t nbnsInit(NetInterface *interface)
 {
    error_t error;
@@ -80,6 +86,12 @@ error_t nbnsInit(NetInterface *interface)
  * @param[in] param Callback function parameter (not used)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void nbnsProcessMessage(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
@@ -158,6 +170,12 @@ void nbnsProcessMessage(NetInterface *interface,
  * @return Length of the encoded NetBIOS name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)dest)[..];
+*/
 size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
 {
    size_t i;
@@ -232,6 +250,12 @@ size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
  *   NetBIOS name
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
    char_t *dest)
 {
@@ -334,6 +358,12 @@ size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
  * @return TRUE if the NetBIOS names match, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t nbnsCompareName(const NbnsHeader *message, size_t length, size_t pos,
    const char_t *name)
 {

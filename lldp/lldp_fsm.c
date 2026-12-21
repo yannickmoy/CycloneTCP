@@ -49,6 +49,12 @@
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpInitFsm(LldpAgentContext *context)
 {
    uint_t i;
@@ -81,6 +87,12 @@ void lldpInitFsm(LldpAgentContext *context)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpFsm(LldpAgentContext *context)
 {
    uint_t i;
@@ -125,6 +137,12 @@ void lldpFsm(LldpAgentContext *context)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lldpFsmError(LldpAgentContext *context)
 {
    //Debug message

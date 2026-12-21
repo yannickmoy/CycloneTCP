@@ -53,6 +53,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpAddOption(DhcpMessage *message, size_t *messageLen,
    uint8_t optionCode, const void *optionValue, size_t optionLen)
 {
@@ -129,6 +135,12 @@ error_t dhcpAddOption(DhcpMessage *message, size_t *messageLen,
  *   option is returned. Otherwise NULL pointer is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 DhcpOption *dhcpGetOption(const DhcpMessage *message, size_t length,
    uint8_t optionCode)
 {

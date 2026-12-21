@@ -60,6 +60,12 @@ const uint8_t snmpUnknownContextsObject[9] = {43, 6, 1, 6, 3, 12, 1, 5, 0};
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpProcessPdu(SnmpAgentContext *context)
 {
    error_t error;
@@ -138,6 +144,12 @@ error_t snmpProcessPdu(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpProcessGetRequestPdu(SnmpAgentContext *context)
 {
    error_t error;
@@ -371,6 +383,12 @@ error_t snmpProcessGetRequestPdu(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpProcessGetBulkRequestPdu(SnmpAgentContext *context)
 {
 #if (SNMP_V2C_SUPPORT == ENABLED || SNMP_V3_SUPPORT == ENABLED)
@@ -613,6 +631,12 @@ error_t snmpProcessGetBulkRequestPdu(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpProcessSetRequestPdu(SnmpAgentContext *context)
 {
    error_t error;
@@ -749,6 +773,12 @@ error_t snmpProcessSetRequestPdu(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpFormatReportPdu(SnmpAgentContext *context, error_t errorIndication)
 {
    error_t error;

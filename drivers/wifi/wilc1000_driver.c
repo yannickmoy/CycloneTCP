@@ -104,6 +104,12 @@ const NicDriver wilc1000ApDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t wilc1000Init(NetInterface *interface)
 {
    int8_t status;
@@ -296,6 +302,12 @@ error_t wilc1000Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void wilc1000Tick(NetInterface *interface)
 {
 }
@@ -306,6 +318,12 @@ void wilc1000Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void wilc1000EnableIrq(NetInterface *interface)
 {
 }
@@ -316,6 +334,12 @@ void wilc1000EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void wilc1000DisableIrq(NetInterface *interface)
 {
 }
@@ -326,6 +350,12 @@ void wilc1000DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t wilc1000IrqHandler(void)
 {
    bool_t flag;
@@ -357,6 +387,12 @@ bool_t wilc1000IrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void wilc1000EventHandler(NetInterface *interface)
 {
    //Process Wi-Fi events
@@ -374,6 +410,12 @@ void wilc1000EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t wilc1000SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -451,6 +493,12 @@ error_t wilc1000SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t wilc1000UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -511,6 +559,12 @@ error_t wilc1000UpdateMacAddrFilter(NetInterface *interface)
  * @return Reference count
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t wilc1000GetAddrRefCount(NetInterface *interface, const MacAddr *macAddr)
 {
    uint_t i;
@@ -556,6 +610,12 @@ bool_t wilc1000GetAddrRefCount(NetInterface *interface, const MacAddr *macAddr)
  * @param[in] msg Pointer to the buffer containing the notification parameters
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void wilc1000AppWifiEvent(uint8_t msgType, void *msg)
 {
    tstrM2mWifiStateChanged *stateChangedMsg;
@@ -668,6 +728,12 @@ void wilc1000AppWifiEvent(uint8_t msgType, void *msg)
  * @param[in] ctrlBuf Pointer to the control buffer
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void wilc1000AppEthEvent(uint8_t msgType, void *msg, void *ctrlBuf)
 {
    size_t length;
@@ -765,6 +831,12 @@ void wilc1000AppEthEvent(uint8_t msgType, void *msg, void *ctrlBuf)
  * @brief Get exclusive access to the Wi-Fi controller
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void wilc1000Lock(void)
 {
    //Get exclusive access
@@ -786,6 +858,12 @@ void wilc1000Lock(void)
  * @brief Release exclusive access to the Wi-Fi controller
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void wilc1000Unlock(void)
 {
    //Release exclusive access

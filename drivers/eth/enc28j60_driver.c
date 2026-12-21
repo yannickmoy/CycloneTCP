@@ -68,6 +68,12 @@ const NicDriver enc28j60Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc28j60Init(NetInterface *interface)
 {
    uint8_t revisionId;
@@ -237,6 +243,12 @@ error_t enc28j60Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void enc28j60InitHook(NetInterface *interface)
 {
 }
@@ -247,6 +259,12 @@ __weak_func void enc28j60InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void enc28j60Tick(NetInterface *interface)
 {
 }
@@ -257,6 +275,12 @@ void enc28j60Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
@@ -272,6 +296,12 @@ void enc28j60EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
@@ -288,6 +318,12 @@ void enc28j60DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t enc28j60IrqHandler(NetInterface *interface)
 {
    bool_t flag;
@@ -351,6 +387,12 @@ bool_t enc28j60IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -428,6 +470,12 @@ void enc28j60EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc28j60SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -492,6 +540,12 @@ error_t enc28j60SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc28j60ReceivePacket(NetInterface *interface)
 {
    static uint8_t temp[ENC28J60_ETH_RX_BUFFER_SIZE];
@@ -583,6 +637,12 @@ error_t enc28j60ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc28j60UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -646,6 +706,12 @@ error_t enc28j60UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60SoftReset(NetInterface *interface)
 {
    //Pull the CS pin low
@@ -665,6 +731,12 @@ void enc28j60SoftReset(NetInterface *interface)
  * @param[in] address Register address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60SelectBank(NetInterface *interface, uint16_t address)
 {
    uint16_t bank;
@@ -718,6 +790,12 @@ void enc28j60SelectBank(NetInterface *interface, uint16_t address)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60WriteReg(NetInterface *interface, uint16_t address, uint8_t data)
 {
    //Make sure the corresponding bank is selected
@@ -743,6 +821,12 @@ void enc28j60WriteReg(NetInterface *interface, uint16_t address, uint8_t data)
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint8_t enc28j60ReadReg(NetInterface *interface, uint16_t address)
 {
    uint16_t data;
@@ -780,6 +864,12 @@ uint8_t enc28j60ReadReg(NetInterface *interface, uint16_t address)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60WritePhyReg(NetInterface *interface, uint16_t address,
    uint16_t data)
 {
@@ -805,6 +895,12 @@ void enc28j60WritePhyReg(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t enc28j60ReadPhyReg(NetInterface *interface, uint16_t address)
 {
    uint16_t data;
@@ -839,6 +935,12 @@ uint16_t enc28j60ReadPhyReg(NetInterface *interface, uint16_t address)
  * @param[in] offset Offset to the first data byte
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60WriteBuffer(NetInterface *interface,
    const NetBuffer *buffer, size_t offset)
 {
@@ -894,6 +996,12 @@ void enc28j60WriteBuffer(NetInterface *interface,
  * @param[in] length Number of data to read
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60ReadBuffer(NetInterface *interface,
    uint8_t *data, size_t length)
 {
@@ -923,6 +1031,12 @@ void enc28j60ReadBuffer(NetInterface *interface,
  * @param[in] mask Bits to set in the target register
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60SetBit(NetInterface *interface, uint16_t address, uint16_t mask)
 {
    //Pull the CS pin low
@@ -945,6 +1059,12 @@ void enc28j60SetBit(NetInterface *interface, uint16_t address, uint16_t mask)
  * @param[in] mask Bits to clear in the target register
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask)
 {
    //Pull the CS pin low
@@ -967,6 +1087,12 @@ void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask)
  * @return Resulting CRC value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t enc28j60CalcCrc(const void *data, size_t length)
 {
    uint_t i;
@@ -1007,6 +1133,12 @@ uint32_t enc28j60CalcCrc(const void *data, size_t length)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60DumpReg(NetInterface *interface)
 {
 #if (TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
@@ -1062,6 +1194,12 @@ void enc28j60DumpReg(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc28j60DumpPhyReg(NetInterface *interface)
 {
 #if (TRACE_LEVEL >= TRACE_LEVEL_DEBUG)

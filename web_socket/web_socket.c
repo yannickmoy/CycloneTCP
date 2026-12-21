@@ -57,6 +57,12 @@ WebSocketRandCallback webSockRandCallback;
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketInit(void)
 {
    //Initialize WebSockets
@@ -107,6 +113,12 @@ error_t webSocketRegisterRandCallback(WebSocketRandCallback callback)
  * @return Handle referencing the new WebSocket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 WebSocket *webSocketOpen(void)
 {
    error_t error;
@@ -171,6 +183,12 @@ WebSocket *webSocketOpen(void)
  * @return Handle referencing the new WebSocket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 WebSocket *webSocketUpgradeSocket(Socket *socket)
 {
    WebSocket *webSocket;
@@ -210,6 +228,12 @@ WebSocket *webSocketUpgradeSocket(Socket *socket)
  * @return Handle referencing the new WebSocket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 WebSocket *webSocketUpgradeSecureSocket(Socket *socket, TlsContext *tlsContext)
 {
    WebSocket *webSocket;
@@ -289,6 +313,12 @@ error_t webSocketRegisterTlsInitCallback(WebSocket *webSocket,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSetTimeout(WebSocket *webSocket, systime_t timeout)
 {
    //Make sure the WebSocket handle is valid
@@ -318,6 +348,12 @@ error_t webSocketSetTimeout(WebSocket *webSocket, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSetHost(WebSocket *webSocket, const char_t *host)
 {
    //Check parameters
@@ -347,6 +383,12 @@ error_t webSocketSetHost(WebSocket *webSocket, const char_t *host)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSetOrigin(WebSocket *webSocket, const char_t *origin)
 {
    //Check parameters
@@ -376,6 +418,12 @@ error_t webSocketSetOrigin(WebSocket *webSocket, const char_t *origin)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSetSubProtocol(WebSocket *webSocket, const char_t *subProtocol)
 {
    //Check parameters
@@ -407,6 +455,12 @@ error_t webSocketSetSubProtocol(WebSocket *webSocket, const char_t *subProtocol)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSetAuthInfo(WebSocket *webSocket, const char_t *username,
    const char_t *password, uint_t allowedAuthModes)
 {
@@ -492,6 +546,12 @@ error_t webSocketBindToInterface(WebSocket *webSocket, NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketConnect(WebSocket *webSocket, const IpAddr *serverIpAddr,
    uint16_t serverPort, const char_t *uri)
 {
@@ -751,6 +811,12 @@ error_t webSocketConnect(WebSocket *webSocket, const IpAddr *serverIpAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSetClientKey(WebSocket *webSocket, const char_t *clientKey)
 {
    error_t error;
@@ -827,6 +893,12 @@ error_t webSocketSetClientKey(WebSocket *webSocket, const char_t *clientKey)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketParseClientHandshake(WebSocket *webSocket)
 {
    error_t error;
@@ -920,6 +992,12 @@ error_t webSocketParseClientHandshake(WebSocket *webSocket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSendServerHandshake(WebSocket *webSocket)
 {
    error_t error;
@@ -987,6 +1065,12 @@ error_t webSocketSendServerHandshake(WebSocket *webSocket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSendErrorResponse(WebSocket *webSocket,
    uint_t statusCode, const char_t *message)
 {
@@ -1066,6 +1150,12 @@ error_t webSocketSendErrorResponse(WebSocket *webSocket,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSend(WebSocket *webSocket, const void *data,
    size_t length, WebSocketFrameType type, size_t *written)
 {
@@ -1087,6 +1177,12 @@ error_t webSocketSend(WebSocket *webSocket, const void *data,
  * @param[in] lastFrag Last fragment of the message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSendEx(WebSocket *webSocket, const void *data, size_t length,
    WebSocketFrameType type, size_t *written, bool_t firstFrag, bool_t lastFrag)
 {
@@ -1264,6 +1360,12 @@ error_t webSocketSendEx(WebSocket *webSocket, const void *data, size_t length,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketReceive(WebSocket *webSocket, void *data,
    size_t size, WebSocketFrameType *type, size_t *received)
 {
@@ -1287,6 +1389,12 @@ error_t webSocketReceive(WebSocket *webSocket, void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketReceiveEx(WebSocket *webSocket, void *data, size_t size,
    WebSocketFrameType *type, size_t *received, bool_t *firstFrag, bool_t *lastFrag)
 {
@@ -1576,6 +1684,12 @@ error_t webSocketReceiveEx(WebSocket *webSocket, void *data, size_t size,
  *   immediately without blocking. Otherwise, FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t webSocketIsRxReady(WebSocket *webSocket)
 {
    bool_t ready;
@@ -1603,6 +1717,12 @@ bool_t webSocketIsRxReady(WebSocket *webSocket)
  * @param[in] webSocket Handle to a WebSocket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketShutdown(WebSocket *webSocket)
 {
    error_t error;
@@ -1727,6 +1847,12 @@ error_t webSocketShutdown(WebSocket *webSocket)
  * @param[in] webSocket Handle identifying the WebSocket to close
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void webSocketClose(WebSocket *webSocket)
 {
    //Make sure the WebSocket handle is valid

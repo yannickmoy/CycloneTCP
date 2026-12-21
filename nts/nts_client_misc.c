@@ -52,6 +52,12 @@
  * @param[in] newState New state to switch to
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsClientChangeState(NtsClientContext *context,
    NtsClientState newState)
 {
@@ -69,6 +75,12 @@ void ntsClientChangeState(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientOpenNtsKeConnection(NtsClientContext *context)
 {
    error_t error;
@@ -182,6 +194,12 @@ error_t ntsClientOpenNtsKeConnection(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientEstablishNtsKeConnection(NtsClientContext *context)
 {
    error_t error;
@@ -208,6 +226,12 @@ error_t ntsClientEstablishNtsKeConnection(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientFormatNtsKeRequest(NtsClientContext *context)
 {
    size_t length;
@@ -276,6 +300,12 @@ error_t ntsClientFormatNtsKeRequest(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientSendNtsKeRequest(NtsClientContext *context)
 {
    error_t error;
@@ -336,6 +366,12 @@ error_t ntsClientSendNtsKeRequest(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientReceiveNtsKeResponse(NtsClientContext *context)
 {
    error_t error;
@@ -474,6 +510,12 @@ error_t ntsClientReceiveNtsKeResponse(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientParseEndOfMessageRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -558,6 +600,12 @@ error_t ntsClientParseEndOfMessageRecord(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->ntsNextProtoNegoRecordReceived;
+*/
 error_t ntsClientParseNtsNextProtoNegoRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -645,6 +693,12 @@ error_t ntsClientParseWarningRecord(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->aeadAlgoNegoRecordReceived;
+*/
 error_t ntsClientParseAeadAlgoNegoRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -785,6 +839,12 @@ error_t ntsClientParseNtpv4ServerRecord(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns context->ntpServerPort;
+*/
 error_t ntsClientParseNtpv4PortRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -809,6 +869,12 @@ error_t ntsClientParseNtpv4PortRecord(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientShutdownNtsKeConnection(NtsClientContext *context)
 {
    error_t error;
@@ -838,6 +904,12 @@ error_t ntsClientShutdownNtsKeConnection(NtsClientContext *context)
  * @param[in] context Pointer to the NTS client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsClientCloseNtsKeConnection(NtsClientContext *context)
 {
    //Valid TLS context?
@@ -864,6 +936,12 @@ void ntsClientCloseNtsKeConnection(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientCheckNtsKeTimeout(NtsClientContext *context)
 {
 #if (NET_RTOS_SUPPORT == DISABLED)
@@ -900,6 +978,12 @@ error_t ntsClientCheckNtsKeTimeout(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientOpenNtpConnection(NtsClientContext *context)
 {
    error_t error;
@@ -948,6 +1032,12 @@ error_t ntsClientOpenNtpConnection(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientSendNtpRequest(NtsClientContext *context)
 {
    error_t error;
@@ -1081,6 +1171,12 @@ error_t ntsClientSendNtpRequest(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientReceiveNtpResponse(NtsClientContext *context)
 {
    error_t error;
@@ -1168,6 +1264,12 @@ error_t ntsClientReceiveNtpResponse(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientDecryptNtpResponse(NtsClientContext *context,
    const IpAddr *ipAddr, uint16_t port, const uint8_t *message,
    size_t length)
@@ -1372,6 +1474,12 @@ error_t ntsClientDecryptNtpResponse(NtsClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientParseNtpResponse(NtsClientContext *context,
    NtpTimestamp *timestamp)
 {
@@ -1415,6 +1523,12 @@ error_t ntsClientParseNtpResponse(NtsClientContext *context,
  * @param[in] context Pointer to the NTS client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsClientCloseNtpConnection(NtsClientContext *context)
 {
    //Valid socket?
@@ -1433,6 +1547,12 @@ void ntsClientCloseNtpConnection(NtsClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ntsClientCheckNtpTimeout(NtsClientContext *context)
 {
    error_t error;

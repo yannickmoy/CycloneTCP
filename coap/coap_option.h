@@ -242,35 +242,101 @@ typedef struct
 
 
 //CoAP option related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)consumed)[..];
+*/
 error_t coapParseOptions(const uint8_t *p, size_t length, size_t *consumed);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)option)[..], ((char *)consumed)[..];
+*/
 error_t coapParseOption(const uint8_t *p, size_t length,
    uint16_t prevOptionNum, CoapOption *option, size_t *consumed);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapFormatOption(uint8_t *p, uint16_t prevOptionNum,
    CoapOption *option, size_t *written);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapSetOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const uint8_t *optionValue, size_t optionLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapSetUintOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, uint32_t optionValue);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
+*/
 error_t coapGetOption(const CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const uint8_t **optionValue, size_t *optionLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..];
+*/
 error_t coapGetUintOption(const CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, uint32_t *optionValue);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapDeleteOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapSplitRepeatableOption(CoapMessage *message, uint16_t optionNum,
    const char_t *optionValue, char_t separator);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..];
+*/
 error_t coapJoinRepeatableOption(const CoapMessage *message,
    uint16_t optionNum, char_t *optionValue, size_t maxLen, char_t separator);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 const CoapOptionParameters *coapGetOptionParameters(uint16_t optionNum);
 
 //C++ guard

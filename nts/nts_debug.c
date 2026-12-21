@@ -80,6 +80,12 @@ const NtsParamName ntsErrorCodeList[] =
  * @param[in] length Total length of the records, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtsKeRecords(const uint8_t *records, size_t length)
 {
    size_t i;
@@ -122,6 +128,12 @@ void ntsDumpNtsKeRecords(const uint8_t *records, size_t length)
  * @param[in] length Length of the record, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtsKeRecord(const NtsKeRecord *record, size_t length)
 {
    bool_t critical;
@@ -209,6 +221,12 @@ void ntsDumpNtsKeRecord(const NtsKeRecord *record, size_t length)
  * @param[in] length Length of the record body, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtsNextProtoNegoRecord(const uint8_t *body, size_t length)
 {
    size_t i;
@@ -238,6 +256,12 @@ void ntsDumpNtsNextProtoNegoRecord(const uint8_t *body, size_t length)
  * @param[in] length Length of the record body, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpErrorRecord(const uint8_t *body, size_t length)
 {
    uint16_t errorCode;
@@ -269,6 +293,12 @@ void ntsDumpErrorRecord(const uint8_t *body, size_t length)
  * @param[in] length Length of the record body, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpWarningRecord(const uint8_t *body, size_t length)
 {
    uint16_t warningCode;
@@ -295,6 +325,12 @@ void ntsDumpWarningRecord(const uint8_t *body, size_t length)
  * @param[in] length Length of the record body, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpAeadAlgoNegoRecord(const uint8_t *body, size_t length)
 {
    size_t i;
@@ -324,6 +360,12 @@ void ntsDumpAeadAlgoNegoRecord(const uint8_t *body, size_t length)
  * @param[in] length Length of the record body, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtpv4ServerNegoRecord(const uint8_t *body, size_t length)
 {
    size_t i;
@@ -350,6 +392,12 @@ void ntsDumpNtpv4ServerNegoRecord(const uint8_t *body, size_t length)
  * @param[in] length Length of the record body, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ntsDumpNtpv4PortNegoRecord(const uint8_t *body, size_t length)
 {
    uint16_t port;

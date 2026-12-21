@@ -54,6 +54,12 @@
  * @param[out] settings Structure that contains DHCP client settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns settings->addOptionsCallback, settings->interface, settings->ipAddrIndex, settings->linkChangeEvent, settings->manualDnsConfig, settings->parseOptionsCallback, settings->rapidCommit, settings->stateChangeEvent, settings->timeout, settings->timeoutEvent;
+*/
 void dhcpClientGetDefaultSettings(DhcpClientSettings *settings)
 {
    //Network interface to configure
@@ -89,6 +95,12 @@ void dhcpClientGetDefaultSettings(DhcpClientSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientInit(DhcpClientContext *context,
    const DhcpClientSettings *settings)
 {
@@ -153,6 +165,12 @@ error_t dhcpClientInit(DhcpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientStart(DhcpClientContext *context)
 {
    error_t error;
@@ -210,6 +228,12 @@ error_t dhcpClientStart(DhcpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientStop(DhcpClientContext *context)
 {
    //Make sure the DHCP client context is valid
@@ -250,6 +274,12 @@ error_t dhcpClientStop(DhcpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpClientRelease(DhcpClientContext *context)
 {
    //Check parameter
@@ -306,6 +336,12 @@ error_t dhcpClientRelease(DhcpClientContext *context)
  * @return Current DHCP client state
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 DhcpState dhcpClientGetState(DhcpClientContext *context)
 {
    DhcpState state;
@@ -327,6 +363,12 @@ DhcpState dhcpClientGetState(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpClientDeinit(DhcpClientContext *context)
 {
    NetInterface *interface;

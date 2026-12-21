@@ -52,6 +52,12 @@
  * @param[in] context Pointer to the RA service context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpRouterAdvTick(NdpRouterAdvContext *context)
 {
    systime_t time;
@@ -114,6 +120,12 @@ void ndpRouterAdvTick(NdpRouterAdvContext *context)
  * @param[in] context Pointer to the RA service context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpRouterAdvLinkChangeEvent(NdpRouterAdvContext *context)
 {
    NetInterface *interface;
@@ -162,6 +174,12 @@ void ndpRouterAdvLinkChangeEvent(NdpRouterAdvContext *context)
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ndpProcessRouterSol(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -367,6 +385,12 @@ void ndpProcessRouterSol(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ndpSendRouterAdv(NdpRouterAdvContext *context, uint16_t routerLifetime)
 {
    error_t error;

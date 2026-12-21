@@ -68,6 +68,12 @@ const NicDriver enc624j600Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc624j600Init(NetInterface *interface)
 {
    uint16_t temp;
@@ -190,6 +196,12 @@ error_t enc624j600Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 __weak_func void enc624j600InitHook(NetInterface *interface)
 {
 }
@@ -200,6 +212,12 @@ __weak_func void enc624j600InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void enc624j600Tick(NetInterface *interface)
 {
 }
@@ -210,6 +228,12 @@ void enc624j600Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
@@ -225,6 +249,12 @@ void enc624j600EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
@@ -241,6 +271,12 @@ void enc624j600DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t enc624j600IrqHandler(NetInterface *interface)
 {
    bool_t flag;
@@ -304,6 +340,12 @@ bool_t enc624j600IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -395,6 +437,12 @@ void enc624j600EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc624j600SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -455,6 +503,12 @@ error_t enc624j600SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc624j600ReceivePacket(NetInterface *interface)
 {
    static uint8_t temp[ENC624J600_ETH_RX_BUFFER_SIZE];
@@ -547,6 +601,12 @@ error_t enc624j600ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc624j600UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -602,6 +662,12 @@ error_t enc624j600UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600UpdateMacConfig(NetInterface *interface)
 {
    uint16_t duplexMode;
@@ -642,6 +708,12 @@ void enc624j600UpdateMacConfig(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t enc624j600SoftReset(NetInterface *interface)
 {
    //Wait for the SPI interface to be ready
@@ -685,6 +757,12 @@ error_t enc624j600SoftReset(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600WriteReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -711,6 +789,12 @@ void enc624j600WriteReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t enc624j600ReadReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -742,6 +826,12 @@ uint16_t enc624j600ReadReg(NetInterface *interface, uint8_t address)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -771,6 +861,12 @@ void enc624j600WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t enc624j600ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t status;
@@ -809,6 +905,12 @@ uint16_t enc624j600ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] offset Offset to the first data byte
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600WriteBuffer(NetInterface *interface,
    uint8_t opcode, const NetBuffer *buffer, size_t offset)
 {
@@ -863,6 +965,12 @@ void enc624j600WriteBuffer(NetInterface *interface,
  * @param[in] length Number of data to read
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600ReadBuffer(NetInterface *interface,
    uint8_t opcode, uint8_t *data, size_t length)
 {
@@ -892,6 +1000,12 @@ void enc624j600ReadBuffer(NetInterface *interface,
  * @param[in] mask Bits to set in the target register
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600SetBit(NetInterface *interface, uint8_t address,
    uint16_t mask)
 {
@@ -918,6 +1032,12 @@ void enc624j600SetBit(NetInterface *interface, uint8_t address,
  * @param[in] mask Bits to clear in the target register
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600ClearBit(NetInterface *interface, uint8_t address,
    uint16_t mask)
 {
@@ -944,6 +1064,12 @@ void enc624j600ClearBit(NetInterface *interface, uint8_t address,
  * @return Resulting CRC value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint32_t enc624j600CalcCrc(const void *data, size_t length)
 {
    uint_t i;
@@ -984,6 +1110,12 @@ uint32_t enc624j600CalcCrc(const void *data, size_t length)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600DumpReg(NetInterface *interface)
 {
 #if (TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
@@ -1024,6 +1156,12 @@ void enc624j600DumpReg(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void enc624j600DumpPhyReg(NetInterface *interface)
 {
 #if (TRACE_LEVEL >= TRACE_LEVEL_DEBUG)

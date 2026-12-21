@@ -104,6 +104,12 @@ const NicDriver lm3sEthDriver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lm3sEthInit(NetInterface *interface)
 {
    uint_t div;
@@ -177,6 +183,12 @@ error_t lm3sEthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 __weak_func void lm3sEthInitGpio(NetInterface *interface)
 {
 //EK-LM3S6965 evaluation board?
@@ -199,6 +211,12 @@ __weak_func void lm3sEthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void lm3sEthTick(NetInterface *interface)
 {
 }
@@ -209,6 +227,12 @@ void lm3sEthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lm3sEthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet interrupts
@@ -221,6 +245,12 @@ void lm3sEthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lm3sEthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet interrupts
@@ -232,6 +262,12 @@ void lm3sEthDisableIrq(NetInterface *interface)
  * @brief Stellaris LM3S Ethernet interrupt service routine
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ETH_IRQHandler(void)
 {
    bool_t flag;
@@ -294,6 +330,12 @@ void ETH_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lm3sEthEventHandler(NetInterface *interface)
 {
    uint32_t status;
@@ -393,6 +435,12 @@ void lm3sEthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lm3sEthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -449,6 +497,12 @@ error_t lm3sEthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lm3sEthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -547,6 +601,12 @@ error_t lm3sEthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lm3sEthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -597,6 +657,12 @@ error_t lm3sEthUpdateMacAddrFilter(NetInterface *interface)
  * @param[in] data Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lm3sEthWritePhyReg(uint8_t address, uint16_t data)
 {
    //Data to be written in the PHY register
@@ -617,6 +683,12 @@ void lm3sEthWritePhyReg(uint8_t address, uint16_t data)
  * @return Register value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 uint16_t lm3sEthReadPhyReg(uint8_t address)
 {
    //Start a read operation
@@ -636,6 +708,12 @@ uint16_t lm3sEthReadPhyReg(uint8_t address)
  * @brief Dump PHY registers for debugging purpose
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void lm3sEthDumpPhyReg(void)
 {
    uint8_t i;

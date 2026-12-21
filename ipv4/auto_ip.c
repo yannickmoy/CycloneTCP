@@ -83,6 +83,12 @@ void autoIpGetDefaultSettings(AutoIpSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t autoIpInit(AutoIpContext *context, const AutoIpSettings *settings)
 {
    NetInterface *interface;
@@ -145,6 +151,12 @@ error_t autoIpInit(AutoIpContext *context, const AutoIpSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t autoIpStart(AutoIpContext *context)
 {
    //Make sure the Auto-IP context is valid
@@ -183,6 +195,12 @@ error_t autoIpStart(AutoIpContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t autoIpStop(AutoIpContext *context)
 {
    //Make sure the Auto-IP context is valid
@@ -245,6 +263,12 @@ AutoIpState autoIpGetState(AutoIpContext *context)
  * @param[in] context Pointer to the Auto-IP context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void autoIpDeinit(AutoIpContext *context)
 {
    NetInterface *interface;

@@ -87,6 +87,12 @@ error_t arpInit(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpEnable(NetInterface *interface, bool_t enable)
 {
    //Check parameters
@@ -249,6 +255,12 @@ error_t arpSetProbeTimout(NetInterface *interface, systime_t probeTimeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpAddStaticEntry(NetInterface *interface, Ipv4Addr ipAddr,
    const MacAddr *macAddr)
 {
@@ -324,6 +336,12 @@ error_t arpAddStaticEntry(NetInterface *interface, Ipv4Addr ipAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpRemoveStaticEntry(NetInterface *interface, Ipv4Addr ipAddr)
 {
    error_t error;
@@ -371,6 +389,12 @@ error_t arpRemoveStaticEntry(NetInterface *interface, Ipv4Addr ipAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpResolve(NetInterface *interface, Ipv4Addr ipAddr, MacAddr *macAddr)
 {
    error_t error;
@@ -469,6 +493,12 @@ error_t arpResolve(NetInterface *interface, Ipv4Addr ipAddr, MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpEnqueuePacket(NetInterface *interface, Ipv4Addr ipAddr,
    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -557,6 +587,12 @@ error_t arpEnqueuePacket(NetInterface *interface, Ipv4Addr ipAddr,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void arpTick(NetInterface *interface)
 {
    uint_t i;
@@ -682,6 +718,12 @@ void arpTick(NetInterface *interface)
  * @param[in] length Packet length
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void arpProcessPacket(NetInterface *interface, ArpPacket *arpPacket,
    size_t length)
 {
@@ -814,6 +856,12 @@ void arpProcessPacket(NetInterface *interface, ArpPacket *arpPacket,
  * @param[in] arpRequest Incoming ARP request
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void arpProcessRequest(NetInterface *interface, ArpPacket *arpRequest)
 {
    uint_t i;
@@ -885,6 +933,12 @@ void arpProcessRequest(NetInterface *interface, ArpPacket *arpRequest)
  * @param[in] arpReply Incoming ARP reply
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void arpProcessReply(NetInterface *interface, ArpPacket *arpReply)
 {
    ArpCacheEntry *entry;
@@ -969,6 +1023,12 @@ void arpProcessReply(NetInterface *interface, ArpPacket *arpReply)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpSendProbe(NetInterface *interface, Ipv4Addr targetIpAddr)
 {
    error_t error;
@@ -1031,6 +1091,12 @@ error_t arpSendProbe(NetInterface *interface, Ipv4Addr targetIpAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpSendRequest(NetInterface *interface, Ipv4Addr targetIpAddr,
    const MacAddr *destMacAddr)
 {
@@ -1105,6 +1171,12 @@ error_t arpSendRequest(NetInterface *interface, Ipv4Addr targetIpAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t arpSendReply(NetInterface *interface, Ipv4Addr senderIpAddr,
    Ipv4Addr targetIpAddr, const MacAddr *targetMacAddr)
 {

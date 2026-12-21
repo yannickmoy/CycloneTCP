@@ -41,6 +41,12 @@ extern "C" {
 #endif
 
 //IPv4 related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4AddRouterAlertOption(NetBuffer *buffer, size_t *offset);
 
 error_t ipv4CheckSourceAddr(NetInterface *interface, Ipv4Addr ipAddr);
@@ -65,6 +71,12 @@ uint_t ipv4GetPrefixLength(Ipv4Addr mask);
 
 error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ipv4TrapIgmpPacket(Ipv4Header *header);
 
 void ipv4UpdateInStats(NetInterface *interface, Ipv4Addr destIpAddr,

@@ -78,6 +78,12 @@ const NicDriver winc1500Driver =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t winc1500Init(NetInterface *interface)
 {
    int8_t status;
@@ -179,6 +185,12 @@ error_t winc1500Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void winc1500Tick(NetInterface *interface)
 {
 }
@@ -189,6 +201,12 @@ void winc1500Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void winc1500EnableIrq(NetInterface *interface)
 {
 }
@@ -199,6 +217,12 @@ void winc1500EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 void winc1500DisableIrq(NetInterface *interface)
 {
 }
@@ -209,6 +233,12 @@ void winc1500DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t winc1500IrqHandler(void)
 {
    bool_t flag;
@@ -231,6 +261,12 @@ bool_t winc1500IrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void winc1500EventHandler(NetInterface *interface)
 {
    //Process Wi-Fi events
@@ -248,6 +284,12 @@ void winc1500EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t winc1500SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -302,6 +344,12 @@ error_t winc1500SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t winc1500UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -346,6 +394,12 @@ error_t winc1500UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] msg Pointer to the buffer containing the notification parameters
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void winc1500AppWifiEvent(uint8_t msgType, void *msg)
 {
    tstrM2mWifiStateChanged *stateChangedMsg;
@@ -396,6 +450,12 @@ void winc1500AppWifiEvent(uint8_t msgType, void *msg)
  * @param[in] ctrlBuf Pointer to the control buffer
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void winc1500AppEthEvent(uint8_t msgType, void *msg, void *ctrlBuf)
 {
    size_t n;
@@ -435,6 +495,12 @@ void winc1500AppEthEvent(uint8_t msgType, void *msg, void *ctrlBuf)
  * @brief Get exclusive access to the Wi-Fi controller
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void winc1500Lock(void)
 {
    //Get exclusive access
@@ -449,6 +515,12 @@ void winc1500Lock(void)
  * @brief Release exclusive access to the Wi-Fi controller
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void winc1500Unlock(void)
 {
    //Release exclusive access

@@ -53,6 +53,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientProcessEvents(CoapClientContext *context, systime_t timeout)
 {
    error_t error;
@@ -199,6 +205,12 @@ error_t coapClientProcessEvents(CoapClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientProcessRequestEvents(CoapClientRequest *request)
 {
    error_t error;
@@ -343,6 +355,12 @@ error_t coapClientProcessRequestEvents(CoapClientRequest *request)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientChangeRequestState(CoapClientRequest *request,
    CoapRequestState newState)
 {
@@ -433,6 +451,12 @@ error_t coapClientChangeRequestState(CoapClientRequest *request,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 error_t coapClientMatchResponse(const CoapClientRequest *request,
    const CoapMessage *response)
 {
@@ -571,6 +595,12 @@ error_t coapClientMatchResponse(const CoapClientRequest *request,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientProcessResponse(CoapClientRequest *request,
    const CoapMessage *response)
 {
@@ -659,6 +689,12 @@ error_t coapClientProcessResponse(CoapClientRequest *request,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientRejectResponse(CoapClientContext *context,
    const CoapMessage *response)
 {
@@ -704,6 +740,12 @@ error_t coapClientRejectResponse(CoapClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSendAck(CoapClientContext *context, uint16_t mid)
 {
    CoapMessageHeader message = {0};
@@ -737,6 +779,12 @@ error_t coapClientSendAck(CoapClientContext *context, uint16_t mid)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t coapClientSendReset(CoapClientContext *context, uint16_t mid)
 {
    CoapMessageHeader message = {0};
@@ -769,6 +817,12 @@ error_t coapClientSendReset(CoapClientContext *context, uint16_t mid)
  * @param[in] header Pointer to the CoAP message header
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapClientGenerateMessageId(CoapClientContext *context,
    CoapMessageHeader *header)
 {
@@ -787,6 +841,12 @@ void coapClientGenerateMessageId(CoapClientContext *context,
  * @param[in] header Pointer to the CoAP message header
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void coapClientGenerateToken(CoapClientContext *context,
    CoapMessageHeader *header)
 {

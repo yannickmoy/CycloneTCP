@@ -48,6 +48,12 @@
  * @return Pointer to the physical interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 NetInterface *nicGetLogicalInterface(NetInterface *interface)
 {
 #if (ETH_VLAN_SUPPORT == ENABLED)
@@ -88,6 +94,12 @@ NetInterface *nicGetLogicalInterface(NetInterface *interface)
  * @return Pointer to the physical interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 NetInterface *nicGetPhysicalInterface(NetInterface *interface)
 {
 #if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || \
@@ -123,6 +135,12 @@ NetInterface *nicGetPhysicalInterface(NetInterface *interface)
  * @return Switch port identifier
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint8_t nicGetSwitchPort(NetInterface *interface)
 {
 #if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
@@ -160,6 +178,12 @@ uint8_t nicGetSwitchPort(NetInterface *interface)
  * @return VLAN identifier
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t nicGetVlanId(NetInterface *interface)
 {
 #if (ETH_VLAN_SUPPORT == ENABLED)
@@ -197,6 +221,12 @@ uint16_t nicGetVlanId(NetInterface *interface)
  * @return VMAN identifier
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 uint16_t nicGetVmanId(NetInterface *interface)
 {
 #if (ETH_VMAN_SUPPORT == ENABLED)
@@ -235,6 +265,12 @@ uint16_t nicGetVmanId(NetInterface *interface)
  * @return TRUE is an existing parent/child relationship is found, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent)
 {
 #if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || \
@@ -284,6 +320,12 @@ bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent)
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void nicTick(NetInterface *interface)
 {
    //Valid NIC driver?
@@ -314,6 +356,12 @@ void nicTick(NetInterface *interface)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
    size_t offset, NetTxAncillary *ancillary)
 {
@@ -390,6 +438,12 @@ error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t nicUpdateMacAddrFilter(NetInterface *interface)
 {
    error_t error;
@@ -429,6 +483,12 @@ error_t nicUpdateMacAddrFilter(NetInterface *interface)
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void nicProcessPacket(NetInterface *interface, uint8_t *packet, size_t length,
    NetRxAncillary *ancillary)
 {
@@ -612,6 +672,12 @@ void nicProcessPacket(NetInterface *interface, uint8_t *packet, size_t length,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void nicNotifyLinkChange(NetInterface *interface)
 {
    uint_t i;

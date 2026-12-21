@@ -84,6 +84,12 @@ error_t ethInit(NetInterface *interface)
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ethProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
    NetRxAncillary *ancillary)
 {
@@ -424,6 +430,12 @@ void ethProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
    uint16_t type, NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -631,6 +643,12 @@ error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
 {
    uint_t i;
@@ -703,6 +721,12 @@ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr)
 {
    uint_t i;
@@ -758,6 +782,12 @@ error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)interface)[..];
+*/
 error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
    void *param)
 {
@@ -788,6 +818,12 @@ error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)interface)[..];
+*/
 error_t ethDetachLlcRxCallback(NetInterface *interface)
 {
 #if (ETH_LLC_SUPPORT == ENABLED)
@@ -818,6 +854,12 @@ error_t ethDetachLlcRxCallback(NetInterface *interface)
  *   buffer. If the system is out of resources, NULL is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 NetBuffer *ethAllocBuffer(size_t length, size_t *offset)
 {
    size_t n;
@@ -864,6 +906,12 @@ NetBuffer *ethAllocBuffer(size_t length, size_t *offset)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t macStringToAddr(const char_t *str, MacAddr *macAddr)
 {
    error_t error;
@@ -964,6 +1012,12 @@ error_t macStringToAddr(const char_t *str, MacAddr *macAddr)
  * @return Pointer to the formatted string
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 char_t *macAddrToString(const MacAddr *macAddr, char_t *str)
 {
    static char_t buffer[24];
@@ -1068,6 +1122,12 @@ const Eui64 EUI64_UNSPECIFIED_ADDR = {{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t eui64StringToAddr(const char_t *str, Eui64 *eui64)
 {
    error_t error;
@@ -1168,6 +1228,12 @@ error_t eui64StringToAddr(const char_t *str, Eui64 *eui64)
  * @return Pointer to the formatted string
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 char_t *eui64AddrToString(const Eui64 *eui64, char_t *str)
 {
    static char_t buffer[32];

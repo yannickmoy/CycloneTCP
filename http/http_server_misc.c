@@ -80,6 +80,12 @@ static const HttpStatusCodeDesc statusCodeList[] =
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpReadRequestHeader(HttpConnection *connection)
 {
    error_t error;
@@ -209,6 +215,12 @@ error_t httpReadRequestHeader(HttpConnection *connection)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpParseRequestLine(HttpConnection *connection, char_t *requestLine)
 {
    error_t error;
@@ -341,6 +353,12 @@ error_t httpParseRequestLine(HttpConnection *connection, char_t *requestLine)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpReadHeaderField(HttpConnection *connection,
    char_t *buffer, size_t size, char_t *firstChar)
 {
@@ -449,6 +467,12 @@ error_t httpReadHeaderField(HttpConnection *connection,
  * @param[in] value Value of the header field
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpParseHeaderField(HttpConnection *connection,
    const char_t *name, char_t *value)
 {
@@ -538,6 +562,12 @@ void httpParseHeaderField(HttpConnection *connection,
  * @param[in] value Connection field value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpParseConnectionField(HttpConnection *connection,
    char_t *value)
 {
@@ -584,6 +614,12 @@ void httpParseConnectionField(HttpConnection *connection,
  * @param[in] value Content-Type field value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpParseContentTypeField(HttpConnection *connection,
    char_t *value)
 {
@@ -669,6 +705,12 @@ void httpParseContentTypeField(HttpConnection *connection,
  * @param[in] value Accept-Encoding field value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpParseAcceptEncodingField(HttpConnection *connection,
    char_t *value)
 {
@@ -705,6 +747,12 @@ void httpParseAcceptEncodingField(HttpConnection *connection,
  * @param[in] value Accept-Encoding field value
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpParseCookieField(HttpConnection *connection, char_t *value)
 {
 #if (HTTP_SERVER_COOKIE_SUPPORT == ENABLED)
@@ -720,6 +768,12 @@ void httpParseCookieField(HttpConnection *connection, char_t *value)
  * @param[in] connection Structure representing an HTTP connection
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpReadChunkSize(HttpConnection *connection)
 {
    error_t error;
@@ -813,6 +867,12 @@ error_t httpReadChunkSize(HttpConnection *connection)
  * @param[in] connection Structure representing an HTTP connection
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpInitResponseHeader(HttpConnection *connection)
 {
    //Default HTTP header fields
@@ -846,6 +906,12 @@ void httpInitResponseHeader(HttpConnection *connection)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpFormatResponseHeader(HttpConnection *connection, char_t *buffer)
 {
    uint_t i;
@@ -1020,6 +1086,12 @@ error_t httpFormatResponseHeader(HttpConnection *connection, char_t *buffer)
  * @param[in] flags Set of flags that influences the behavior of this function
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpSend(HttpConnection *connection,
    const void *data, size_t length, uint_t flags)
 {
@@ -1070,6 +1142,12 @@ error_t httpSend(HttpConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpReceive(HttpConnection *connection,
    void *data, size_t size, size_t *received, uint_t flags)
 {
@@ -1154,6 +1232,12 @@ error_t httpReceive(HttpConnection *connection,
  * @param[in] maxLen Maximum acceptable path length
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpGetAbsolutePath(HttpConnection *connection,
    const char_t *relative, char_t *absolute, size_t maxLen)
 {
@@ -1175,6 +1259,12 @@ void httpGetAbsolutePath(HttpConnection *connection,
  * @return TRUE is the filename matches the given extension, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t httpCompExtension(const char_t *filename, const char_t *extension)
 {
    uint_t n;
@@ -1211,6 +1301,12 @@ bool_t httpCompExtension(const char_t *filename, const char_t *extension)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpDecodePercentEncodedString(const char_t *input,
    char_t *output, size_t outputSize)
 {

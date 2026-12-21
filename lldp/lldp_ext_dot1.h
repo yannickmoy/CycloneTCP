@@ -137,18 +137,48 @@ typedef __packed_struct
 #endif
 
 //IEEE 802.1 related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot1SetLocalPortVlanId(LldpAgentContext *context,
    uint_t portIndex, uint16_t pvid);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot1SetLocalPortProtoVlanId(LldpAgentContext *context,
    uint_t portIndex, uint8_t flags, uint16_t ppvid);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot1SetLocalVlanName(LldpAgentContext *context,
    uint_t portIndex, uint16_t vlanId, const char_t *vlanName);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot1SetLocalProtocolId(LldpAgentContext *context,
    uint_t portIndex, const uint8_t *protocolId, size_t protocolIdLen);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t lldpDot1DeleteLocalTlv(LldpAgentContext *context,
    LldpDot1Subtype subtype);
 

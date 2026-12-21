@@ -50,10 +50,22 @@ extern "C" {
 #endif
 
 //NBNS related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void nbnsProcessQuery(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NbnsHeader *message, size_t length);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t nbnsSendResponse(NetInterface *interface, const IpAddr *destIpAddr,
    uint16_t destPort, uint16_t id, uint16_t qtype);
 

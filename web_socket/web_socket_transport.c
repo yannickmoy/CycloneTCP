@@ -47,6 +47,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketOpenConnection(WebSocket *webSocket)
 {
    error_t error;
@@ -155,6 +161,12 @@ error_t webSocketOpenConnection(WebSocket *webSocket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketEstablishConnection(WebSocket *webSocket,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -187,6 +199,12 @@ error_t webSocketEstablishConnection(WebSocket *webSocket,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketShutdownConnection(WebSocket *webSocket)
 {
    error_t error;
@@ -235,6 +253,12 @@ error_t webSocketShutdownConnection(WebSocket *webSocket)
  * @param[in] webSocket Handle to a WebSocket
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void webSocketCloseConnection(WebSocket *webSocket)
 {
 #if (WEB_SOCKET_TLS_SUPPORT == ENABLED)
@@ -269,6 +293,12 @@ void webSocketCloseConnection(WebSocket *webSocket)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketSendData(WebSocket *webSocket, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -303,6 +333,12 @@ error_t webSocketSendData(WebSocket *webSocket, const void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t webSocketReceiveData(WebSocket *webSocket, void *data,
    size_t size, size_t *received, uint_t flags)
 {

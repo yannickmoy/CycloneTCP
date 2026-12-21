@@ -47,6 +47,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientOpenConnection(HttpClientContext *context)
 {
    error_t error;
@@ -147,6 +153,12 @@ error_t httpClientOpenConnection(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientEstablishConnection(HttpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -185,6 +197,12 @@ error_t httpClientEstablishConnection(HttpClientContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientShutdownConnection(HttpClientContext *context)
 {
    error_t error;
@@ -222,6 +240,12 @@ error_t httpClientShutdownConnection(HttpClientContext *context)
  * @param[in] context Pointer to the HTTP client context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void httpClientCloseConnection(HttpClientContext *context)
 {
 #if (HTTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -252,6 +276,12 @@ void httpClientCloseConnection(HttpClientContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientSendData(HttpClientContext *context, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -286,6 +316,12 @@ error_t httpClientSendData(HttpClientContext *context, const void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientReceiveData(HttpClientContext *context, void *data,
    size_t size, size_t *received, uint_t flags)
 {
@@ -316,6 +352,12 @@ error_t httpClientReceiveData(HttpClientContext *context, void *data,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t httpClientSaveSession(HttpClientContext *context)
 {
    error_t error;

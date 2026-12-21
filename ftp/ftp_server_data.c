@@ -50,6 +50,12 @@
  * @param[in] eventDesc Socket events to be registered
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerRegisterDataChannelEvents(FtpClientConnection *connection,
    SocketEventDesc *eventDesc)
 {
@@ -135,6 +141,12 @@ void ftpServerRegisterDataChannelEvents(FtpClientConnection *connection,
  * @param[in] eventFlags Event to be processed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerProcessDataChannelEvents(FtpClientConnection *connection,
    uint_t eventFlags)
 {
@@ -267,6 +279,12 @@ void ftpServerProcessDataChannelEvents(FtpClientConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerOpenDataChannel(FtpClientConnection *connection)
 {
    error_t error;
@@ -378,6 +396,12 @@ error_t ftpServerOpenDataChannel(FtpClientConnection *connection)
  * @param[in] connection Pointer to the client connection
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerAcceptDataChannel(FtpClientConnection *connection)
 {
    error_t error;
@@ -492,6 +516,12 @@ void ftpServerAcceptDataChannel(FtpClientConnection *connection)
  * @param[in] connection Pointer to the client connection
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerWriteDataChannel(FtpClientConnection *connection)
 {
    error_t error;
@@ -686,6 +716,12 @@ void ftpServerWriteDataChannel(FtpClientConnection *connection)
  * @param[in] connection Pointer to the client connection
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerReadDataChannel(FtpClientConnection *connection)
 {
    error_t error;
@@ -795,6 +831,12 @@ void ftpServerReadDataChannel(FtpClientConnection *connection)
  * @param[in] connection Pointer to the client connection
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerCloseDataChannel(FtpClientConnection *connection)
 {
    IpAddr clientIpAddr;

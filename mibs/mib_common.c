@@ -44,6 +44,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIndex(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint_t index)
 {
@@ -61,6 +67,12 @@ error_t mibEncodeIndex(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIndex(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint_t *index)
 {
@@ -91,6 +103,12 @@ error_t mibDecodeIndex(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeUnsigned32(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint32_t value)
 {
@@ -108,6 +126,12 @@ error_t mibEncodeUnsigned32(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeUnsigned32(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint32_t *value)
 {
@@ -126,6 +150,12 @@ error_t mibDecodeUnsigned32(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeString(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const char_t *string, bool_t implied)
 {
@@ -146,6 +176,12 @@ error_t mibEncodeString(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeString(const uint8_t *oid, size_t oidLen, size_t *pos,
    char_t *string, size_t maxStringLen, bool_t implied)
 {
@@ -179,6 +215,12 @@ error_t mibDecodeString(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const uint8_t *data, size_t dataLen, bool_t implied)
 {
@@ -226,6 +268,12 @@ error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeOctetString(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint8_t *data, size_t maxDataLen, size_t *dataLen, bool_t implied)
 {
@@ -310,6 +358,12 @@ error_t mibDecodeOctetString(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeObjectIdentifier(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const uint8_t *objectId, size_t objectIdLen, bool_t implied)
 {
@@ -400,6 +454,12 @@ error_t mibEncodeObjectIdentifier(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeObjectIdentifier(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint8_t *objectId, size_t maxObjectIdLen, size_t *objectIdLen, bool_t implied)
 {
@@ -519,6 +579,12 @@ error_t mibDecodeObjectIdentifier(const uint8_t *oid, size_t oidLen, size_t *pos
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodePort(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint16_t port)
 {
@@ -536,6 +602,12 @@ error_t mibEncodePort(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodePort(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint16_t *port)
 {
@@ -573,6 +645,12 @@ error_t mibDecodePort(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeMacAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const MacAddr *macAddr)
 {
@@ -605,6 +683,12 @@ error_t mibEncodeMacAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeMacAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
    MacAddr *macAddr)
 {
@@ -647,6 +731,12 @@ error_t mibDecodeMacAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodePhysAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const MacAddr *macAddr)
 {
@@ -676,6 +766,12 @@ error_t mibEncodePhysAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodePhysAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
    MacAddr *macAddr)
 {
@@ -715,6 +811,12 @@ error_t mibDecodePhysAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIpv4Addr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    Ipv4Addr ipAddr)
 {
@@ -751,6 +853,12 @@ error_t mibEncodeIpv4Addr(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIpv4Addr(const uint8_t *oid, size_t oidLen, size_t *pos,
    Ipv4Addr *ipAddr)
 {
@@ -797,6 +905,12 @@ error_t mibDecodeIpv4Addr(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIpv6Addr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const Ipv6Addr *ipAddr)
 {
@@ -829,6 +943,12 @@ error_t mibEncodeIpv6Addr(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIpv6Addr(const uint8_t *oid, size_t oidLen, size_t *pos,
    Ipv6Addr *ipAddr)
 {
@@ -871,6 +991,12 @@ error_t mibDecodeIpv6Addr(const uint8_t *oid, size_t oidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibEncodeIpAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const IpAddr *ipAddr)
 {
@@ -949,6 +1075,12 @@ error_t mibEncodeIpAddr(uint8_t *oid, size_t maxOidLen, size_t *pos,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mibDecodeIpAddr(const uint8_t *oid, size_t oidLen, size_t *pos,
    IpAddr *ipAddr)
 {
@@ -1038,6 +1170,12 @@ int_t mibCompMacAddr(const MacAddr *macAddr1, const MacAddr *macAddr2)
  * @return Comparison result
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 int_t mibCompIpAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
 {
    int_t res;

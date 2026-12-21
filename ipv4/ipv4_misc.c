@@ -48,6 +48,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4AddRouterAlertOption(NetBuffer *buffer, size_t *offset)
 {
    error_t error;
@@ -960,6 +966,12 @@ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
  * @return TRUE if the IPv4 packet contains an IGMP message, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 bool_t ipv4TrapIgmpPacket(Ipv4Header *header)
 {
    bool_t flag;

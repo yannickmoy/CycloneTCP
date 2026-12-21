@@ -54,6 +54,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpProcessMessage(SnmpAgentContext *context)
 {
    error_t error;
@@ -164,6 +170,12 @@ error_t snmpProcessMessage(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpv1ProcessMessage(SnmpAgentContext *context)
 {
 #if (SNMP_V1_SUPPORT == ENABLED)
@@ -231,6 +243,12 @@ error_t snmpv1ProcessMessage(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpv2cProcessMessage(SnmpAgentContext *context)
 {
 #if (SNMP_V2C_SUPPORT == ENABLED)
@@ -298,6 +316,12 @@ error_t snmpv2cProcessMessage(SnmpAgentContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpv3ProcessMessage(SnmpAgentContext *context)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)

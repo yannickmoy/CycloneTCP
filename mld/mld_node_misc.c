@@ -50,6 +50,12 @@
  * @param[in] compatibilityMode New host compatibility mode
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeChangeCompatibilityMode(MldNodeContext *context,
    MldVersion compatibilityMode)
 {
@@ -105,6 +111,12 @@ void mldNodeChangeCompatibilityMode(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the multicast address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeSendUnsolicitedReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -141,6 +153,12 @@ void mldNodeSendUnsolicitedReport(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the multicast address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeSendListenerReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -182,6 +200,12 @@ void mldNodeSendListenerReport(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the multicast address being left
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeSendListenerDone(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -224,6 +248,12 @@ void mldNodeSendListenerDone(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the group address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeSendCurrentStateReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -456,6 +486,12 @@ void mldNodeSendCurrentStateReport(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the group address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeSendStateChangeReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -663,6 +699,12 @@ void mldNodeSendStateChangeReport(MldNodeContext *context,
  * @param[in,out] length Length of the report message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeFlushReportRecords(MldNodeContext *context, NetBuffer *buffer,
    size_t offset, size_t *length)
 {
@@ -706,6 +748,12 @@ void mldNodeFlushReportRecords(MldNodeContext *context, NetBuffer *buffer,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeProcessMessage(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldMessage *message,
    size_t length)
@@ -752,6 +800,12 @@ void mldNodeProcessMessage(MldNodeContext *context,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeProcessListenerQuery(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldMessage *message,
    size_t length)
@@ -846,6 +900,12 @@ void mldNodeProcessListenerQuery(MldNodeContext *context,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeProcessListenerQueryV2(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldListenerQueryV2 *message,
    size_t length)
@@ -1057,6 +1117,12 @@ void mldNodeProcessListenerQueryV2(MldNodeContext *context,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeProcessListenerReport(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldMessage *message,
    size_t length)
@@ -1103,6 +1169,12 @@ void mldNodeProcessListenerReport(MldNodeContext *context,
  * @param[in] newFilter New interface state for the affected group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeMergeReports(MldNodeGroup *group,
    IpFilterMode newFilterMode, const Ipv6SrcAddrList *newFilter)
 {
@@ -1198,6 +1270,12 @@ void mldNodeMergeReports(MldNodeGroup *group,
  * @return TRUE if additional retransmissions are needed, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t mldNodeGetRetransmitStatus(MldNodeContext *context)
 {
    uint_t i;
@@ -1236,6 +1314,12 @@ bool_t mldNodeGetRetransmitStatus(MldNodeContext *context)
  * @return TRUE if additional retransmissions are needed, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t mldNodeGetGroupRetransmitStatus(MldNodeGroup *group)
 {
    bool_t status;
@@ -1268,6 +1352,12 @@ bool_t mldNodeGetGroupRetransmitStatus(MldNodeGroup *group)
  * @param[in] group Pointer to the multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeDecGroupRetransmitCounters(MldNodeGroup *group)
 {
    //Filter mode change?
@@ -1329,6 +1419,12 @@ void mldNodeDecGroupRetransmitCounters(MldNodeGroup *group)
  * @return Pointer to the newly created multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 MldNodeGroup *mldNodeCreateGroup(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -1390,6 +1486,12 @@ MldNodeGroup *mldNodeCreateGroup(MldNodeContext *context,
  * @return Pointer to the matching multicast group, if any
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 MldNodeGroup *mldNodeFindGroup(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -1424,6 +1526,12 @@ MldNodeGroup *mldNodeFindGroup(MldNodeContext *context,
  * @return TRUE if the group matches the specified multicast address, else FALSE
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
 bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr)
 {
    bool_t match;
@@ -1452,6 +1560,12 @@ bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr)
  * @param[in] group Pointer to the multicast group
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeDeleteGroup(MldNodeGroup *group)
 {
    //Debug message
@@ -1468,6 +1582,12 @@ void mldNodeDeleteGroup(MldNodeGroup *group)
  * @param[in] context Pointer to the MLD node context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeFlushUnusedGroups(MldNodeContext *context)
 {
    uint_t i;
@@ -1506,6 +1626,12 @@ void mldNodeFlushUnusedGroups(MldNodeContext *context)
  * @param[in] srcAddr Source address to be added
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t mldNodeAddSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
 {
 #if (IPV6_MAX_MULTICAST_SOURCES > 0)
@@ -1554,6 +1680,12 @@ error_t mldNodeAddSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
  * @param[in] srcAddr Source address to be removed
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void mldNodeRemoveSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
 {
 #if (IPV6_MAX_MULTICAST_SOURCES > 0)
@@ -1591,6 +1723,12 @@ void mldNodeRemoveSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
  *   returned if the specified IP address cannot be found
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 int_t mldNodeFindSrcAddr(const MldNodeSrcAddrList *list,
    const Ipv6Addr *srcAddr)
 {

@@ -57,6 +57,12 @@
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6FragmentDatagram(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *payload,
    size_t payloadOffset, size_t pathMtu, NetTxAncillary *ancillary)
@@ -181,6 +187,12 @@ error_t ipv6FragmentDatagram(NetInterface *interface,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6ParseFragmentHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t fragHeaderOffset, size_t nextHeaderOffset,
    NetRxAncillary *ancillary)
@@ -600,6 +612,12 @@ void ipv6ParseFragmentHeader(NetInterface *interface, const NetBuffer *ipPacket,
  *   the packet
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6ProcessAtomicFragment(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t fragHeaderOffset,
    size_t nextHeaderOffset, size_t length, NetRxAncillary *ancillary)
@@ -731,6 +749,12 @@ void ipv6ProcessAtomicFragment(NetInterface *interface,
  *   fragmentable part, ERROR_INVALID_PACKET if the packet is malformed)
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv6CheckFragHeaderChain(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t fragHeaderOffset)
 {
@@ -904,6 +928,12 @@ error_t ipv6CheckFragHeaderChain(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6FragTick(NetInterface *interface)
 {
    error_t error;
@@ -973,6 +1003,12 @@ void ipv6FragTick(NetInterface *interface)
  * @return Matching fragment descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 Ipv6FragDesc *ipv6SearchFragQueue(NetInterface *interface,
    const Ipv6Header *packet, const Ipv6FragmentHeader *header)
 {
@@ -1140,6 +1176,12 @@ Ipv6FragDesc *ipv6SearchFragQueue(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6FlushFragQueue(NetInterface *interface)
 {
    uint_t i;
@@ -1159,6 +1201,12 @@ void ipv6FlushFragQueue(NetInterface *interface)
  * @param[in] frag IPv6 fragment descriptor
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv6DropFragDatagram(NetInterface *interface, Ipv6FragDesc *frag)
 {
    //Number of failures detected by the IP reassembly algorithm
@@ -1293,6 +1341,12 @@ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
  *   specified offset is valid. Otherwise NULL is returned
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+*/
 Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset)
 {
    //Return a pointer to the hole descriptor

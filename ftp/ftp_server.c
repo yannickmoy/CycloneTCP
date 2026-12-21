@@ -126,6 +126,12 @@ void ftpServerGetDefaultSettings(FtpServerSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerInit(FtpServerContext *context,
    const FtpServerSettings *settings)
 {
@@ -255,6 +261,12 @@ error_t ftpServerInit(FtpServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerStart(FtpServerContext *context)
 {
    error_t error;
@@ -377,6 +389,12 @@ error_t ftpServerStart(FtpServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerStop(FtpServerContext *context)
 {
    uint_t i;
@@ -430,6 +448,12 @@ error_t ftpServerStop(FtpServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerSetRootDir(FtpClientConnection *connection,
    const char_t *rootDir)
 {
@@ -468,6 +492,12 @@ error_t ftpServerSetRootDir(FtpClientConnection *connection,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ftpServerSetHomeDir(FtpClientConnection *connection,
    const char_t *homeDir)
 {
@@ -500,6 +530,12 @@ error_t ftpServerSetHomeDir(FtpClientConnection *connection,
  * @param[in] context Pointer to the FTP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerTask(FtpServerContext *context)
 {
    error_t error;
@@ -644,6 +680,12 @@ void ftpServerTask(FtpServerContext *context)
  * @param[in] context Pointer to the FTP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ftpServerDeinit(FtpServerContext *context)
 {
    //Make sure the FTP server context is valid

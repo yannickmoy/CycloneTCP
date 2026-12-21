@@ -41,12 +41,30 @@ extern "C" {
 #endif
 
 //SMTP client related functions
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientLoginAuth(SmtpClientContext *context,
    const char_t *username, const char_t *password);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientPlainAuth(SmtpClientContext *context,
    const char_t *username, const char_t *password);
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t smtpClientCramMd5Auth(SmtpClientContext *context,
    const char_t *username, const char_t *password);
 

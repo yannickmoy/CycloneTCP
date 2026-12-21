@@ -263,6 +263,12 @@ error_t ipv4LeaveMulticastGroup(NetInterface *interface, Ipv4Addr groupAddr)
  * @param[in] groupAddr IPv4 multicast address
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4UpdateMulticastFilter(NetInterface *interface, Ipv4Addr groupAddr)
 {
    error_t error;
@@ -543,6 +549,12 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t ipv4AcceptMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
 {
    error_t error;
@@ -594,6 +606,12 @@ error_t ipv4AcceptMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
  * @param[in] groupAddr IPv4 multicast address to reject
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
 {
 #if (ETH_SUPPORT == ENABLED)

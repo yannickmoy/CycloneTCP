@@ -55,6 +55,12 @@
  * @param[out] settings Structure that contains DHCP server settings
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpServerGetDefaultSettings(DhcpServerSettings *settings)
 {
    uint_t i;
@@ -99,6 +105,12 @@ void dhcpServerGetDefaultSettings(DhcpServerSettings *settings)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpServerInit(DhcpServerContext *context,
    const DhcpServerSettings *settings)
 {
@@ -187,6 +199,12 @@ error_t dhcpServerInit(DhcpServerContext *context,
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpServerStart(DhcpServerContext *context)
 {
    error_t error;
@@ -238,6 +256,12 @@ error_t dhcpServerStart(DhcpServerContext *context)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t dhcpServerStop(DhcpServerContext *context)
 {
    //Make sure the DHCP server context is valid
@@ -275,6 +299,12 @@ error_t dhcpServerStop(DhcpServerContext *context)
  * @param[in] context Pointer to the DHCP server context
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 void dhcpServerDeinit(DhcpServerContext *context)
 {
    NetInterface *interface;

@@ -49,6 +49,12 @@
  * @param[in] message Pointer to the SNMP message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)message)[..];
+*/
 void snmpInitMessage(SnmpMessage *message)
 {
    //Current position in the message
@@ -125,6 +131,12 @@ void snmpInitMessage(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpInitResponse(SnmpAgentContext *context)
 {
    error_t error;
@@ -198,6 +210,12 @@ error_t snmpInitResponse(SnmpAgentContext *context)
  * @param[in] message Pointer to the SNMP message
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpComputeMessageOverhead(SnmpMessage *message)
 {
    size_t n;
@@ -266,6 +284,12 @@ error_t snmpComputeMessageOverhead(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpParseMessageHeader(SnmpMessage *message)
 {
    error_t error;
@@ -323,6 +347,12 @@ error_t snmpParseMessageHeader(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWriteMessageHeader(SnmpMessage *message)
 {
    error_t error;
@@ -411,6 +441,12 @@ error_t snmpWriteMessageHeader(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpParseCommunity(SnmpMessage *message)
 {
 #if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
@@ -457,6 +493,12 @@ error_t snmpParseCommunity(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWriteCommunity(SnmpMessage *message)
 {
 #if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
@@ -499,6 +541,12 @@ error_t snmpWriteCommunity(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpParseGlobalData(SnmpMessage *message)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -635,6 +683,12 @@ error_t snmpParseGlobalData(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWriteGlobalData(SnmpMessage *message)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -743,6 +797,12 @@ error_t snmpWriteGlobalData(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpParseSecurityParameters(SnmpMessage *message)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -941,6 +1001,12 @@ error_t snmpParseSecurityParameters(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWriteSecurityParameters(SnmpMessage *message)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -1140,6 +1206,12 @@ error_t snmpWriteSecurityParameters(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpParseScopedPdu(SnmpMessage *message)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -1224,6 +1296,12 @@ error_t snmpParseScopedPdu(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWriteScopedPdu(SnmpMessage *message)
 {
 #if (SNMP_V3_SUPPORT == ENABLED)
@@ -1313,6 +1391,12 @@ error_t snmpWriteScopedPdu(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpParsePduHeader(SnmpMessage *message)
 {
    error_t error;
@@ -1449,6 +1533,12 @@ error_t snmpParsePduHeader(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpWritePduHeader(SnmpMessage *message)
 {
    error_t error;
@@ -1668,6 +1758,12 @@ error_t snmpWritePduHeader(SnmpMessage *message)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpEncodeInt32(int32_t value, uint8_t *dest, size_t *length)
 {
    size_t i;
@@ -1721,6 +1817,12 @@ error_t snmpEncodeInt32(int32_t value, uint8_t *dest, size_t *length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpEncodeUnsignedInt32(uint32_t value, uint8_t *dest, size_t *length)
 {
    size_t i;
@@ -1779,6 +1881,12 @@ error_t snmpEncodeUnsignedInt32(uint32_t value, uint8_t *dest, size_t *length)
  * @return Error code
  **/
 
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
 error_t snmpEncodeUnsignedInt64(uint64_t value, uint8_t *dest, size_t *length)
 {
    size_t i;

@@ -61,7 +61,7 @@ def check_source(common):
     checked = {'http/http_common.c', 'http/http_common.h'} | set(changed.splitlines())
     for name in sorted(checked):
         original = approved_baseline.expected_source(ROOT, name)
-        current = (ROOT / name).read_text()
+        current = (ROOT / name).read_text(errors='surrogateescape')
         if tokens(original) != tokens(current):
             raise RuntimeError(f'Executable tokens changed in {name}')
     print('PASS: production C tokens match upstream plus pinned fixes and annotation-only guards', flush=True)
