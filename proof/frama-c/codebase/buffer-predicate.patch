@@ -1,0 +1,103 @@
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -81,6 +81,31 @@
+ } ChunkDesc;
+ 
+ 
++/*@
++   //Descriptor metadata and payload properties are separate: a buffer may
++   //describe read-only storage or storage whose contents are not initialized.
++   //Keep validity and initialization in separate predicates so WP can use
++   //the validity fact in obligations that do not track initialization.
++   predicate netBufferChunkMetadataReadable{L}(ChunkDesc *chunks, integer count) =
++      0 <= count && \valid_read(chunks + (0 .. count-1));
++
++   predicate netBufferChunkMetadataInitialized{L}(ChunkDesc *chunks, integer count) =
++      \initialized(chunks + (0 .. count-1));
++
++   predicate netBufferChunksReadable{L}(ChunkDesc *chunks, integer count) =
++      \forall integer k; 0 <= k < count ==>
++         \valid_read((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
++
++   predicate netBufferChunksWritable{L}(ChunkDesc *chunks, integer count) =
++      \forall integer k; 0 <= k < count ==>
++         \valid((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
++
++   predicate netBufferChunksInitialized{L}(ChunkDesc *chunks, integer count) =
++      \forall integer k; 0 <= k < count ==>
++         \initialized((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
++*/
++
++
+ /**
+  * @brief Structure describing a buffer that spans multiple chunks
+  **/
+@@ -146,20 +171,17 @@
+ /*@
+    requires \valid_read(buffer);
+    requires \initialized(&buffer->chunkCount);
+-   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
+-   requires \initialized(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
++   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+    requires offset <= SIZE_MAX-length;
+-   requires \forall integer k; 0 <= k < buffer->chunkCount ==>
+-    \valid_read((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1));
++   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+    ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
+-   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
+-    \valid((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++   ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
+     (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
+-   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
+-    \initialized((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++   ensures netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount) ==>
+     (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+ */
+ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length);
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -489,20 +489,17 @@
+ /*@
+    requires \valid_read(buffer);
+    requires \initialized(&buffer->chunkCount);
+-   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
+-   requires \initialized(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
++   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+    requires offset <= SIZE_MAX-length;
+-   requires \forall integer k; 0 <= k < buffer->chunkCount ==>
+-    \valid_read((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1));
++   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+    ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
+-   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
+-    \valid((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++   ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
+     (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
+-   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
+-    \initialized((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++   ensures netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount) ==>
+     (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+ */
+ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
+--- a/ipv4/ipv4_frag.c
++++ b/ipv4/ipv4_frag.c
+@@ -929,10 +929,8 @@
+    requires \initialized(&frag->buffer);
+    requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
+    requires frag->headerLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv4HoleDesc);
+-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+-    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+-    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires netBufferChunksWritable(&frag->buffer.chunk[0], frag->buffer.chunkCount);
++   requires netBufferChunksInitialized(&frag->buffer.chunk[0], frag->buffer.chunkCount);
+    requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+     \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+    terminates \true;

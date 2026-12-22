@@ -66,7 +66,10 @@ error_t coapClientChangeRequestState(CoapClientRequest *request,
    CoapRequestState newState);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(request) && \valid_read(response);
+   requires \initialized(&request->state);
+   requires \initialized(request->message.buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
+   requires \initialized(response->buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
    terminates \true;
    exits \false;
    assigns \nothing;

@@ -223,10 +223,14 @@ error_t modbusClientParseReadWriteMultipleRegsResp(ModbusClientContext *context,
    uint_t readQuantity, uint16_t *readValue);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
+   requires \initialized(&context->responseAduLen);
+   requires context->responseAduLen <= sizeof(context->responseAdu);
+   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
    terminates \true;
    exits \false;
-   assigns ((char *)context)[..];
+   assigns context->exceptionCode;
+   ensures \result == ERROR_EXCEPTION_RECEIVED ==> \initialized(&context->exceptionCode);
 */
 error_t modbusClientParseExceptionResp(ModbusClientContext *context);
 

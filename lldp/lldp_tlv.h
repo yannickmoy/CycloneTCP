@@ -330,28 +330,10 @@ typedef __packed_struct
 error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t *value, size_t length, bool_t replace);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)lldpdu)[..], ((char *)value)[..], ((char *)length)[..];
-*/
 error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t **value, size_t *length);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)lldpdu)[..], ((char *)tlv)[..];
-*/
 error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)lldpdu)[..], ((char *)tlv)[..];
-*/
 error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
 
 /*@

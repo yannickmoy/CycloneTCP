@@ -1,5 +1,57 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [completed broad retry](BROAD_RETRY_RESULTS.md) attempted all 6,250 selected
+functions and passed the final integrity checks. Reviewed cumulative totals are
+366 independent WP proofs and 201 additional context-only successes. The
+[completion pass](COMPLETION_PASS.md) retains the annotation patch, CLI/GUI replay
+commands and the earlier refinement evidence.
+
+The [LLDP context investigation](LLDP_FIELD_INITIALIZATION.md) explains why
+whole-structure initialization discarded Eva's non-null context: its padding
+was uninitialized. The corrected field-only requirements restore both caller
+paths. Independent WP improves to 17/18; combined WP closes 7/7 but remains
+unaccepted because of memory-model separation hypotheses. No proof count changes.
+
+The latest [explicit dependency contracts](EXPLICIT_FROM.md) remove the Eva
+missing-`\from` errors in the LLDP/Modbus helpers. Both helpers retain their
+independent WP proofs. `modbusClientParseExceptionResp` gains an Eva+WP context
+success; the LLDP MIB caller remains unresolved. At that stage, cumulative counts were
+363 independent WP proofs and six additional context-only successes.
+
+The initialized [IPv4](IPV4_HOLE_EVA_CONTEXT.md) and
+[IPv6](IPV6_HOLE_EVA_CONTEXT.md) Eva contexts construct fragment and chunk
+storage and include the real `netBufferAt` body. Eva+WP validates all 23 target
+properties for `ipv4FindHole` and all 14 for `ipv6FindHole`. Independent WP
+remains at 21/23 and 14/15 respectively; `netBufferAt` reproves 43/43.
+At that stage the cumulative totals were 363 independent WP proofs and five
+additional context-only successes. Both reports include replay and GUI commands.
+
+The earlier [IPv4 hole assertion diagnostic](IPV4_HOLE_ASSERTIONS.md) separates the two
+chunk-property assertions and returned-pointer postconditions. Both assertions
+and `result_valid` prove; only `result_initialized` remains unproved (17/18).
+Executable C is unchanged, and that report retains its earlier GUI command.
+
+The earlier [buffer-predicate follow-up](BUFFER_PREDICATES.md) introduces shared descriptor
+and payload predicates. `netBufferAt` proves 43/43 obligations; `ipv4FindHole`
+was at 14/15 in that earlier run. The report includes the predicate design, a WP caveat about
+combining validity and initialization, and fresh GUI/replay commands.
+
+The [contract refinement](CONTRACT_REFINEMENT.md) adds validity/initialization
+requirements, initialized-output postconditions, precise frames and loop
+annotations to 36 functions. The 37-function replay closes 18 modular WP proofs;
+14 have their selected callee dependencies closed, including 13 new accepted
+successes. Four caller proofs remain conditional, and 19 functions remain
+independently unresolved. At that stage the cumulative counts were 363 independent
+WP and three additional generated-context Eva+WP successes. The report includes
+an incremental patch, remaining obstacles and batch/GUI replay commands.
+
+The earlier [targeted contract retry](TARGETED_CONTRACT_RETRY.md) examines 16 previously
+unproved callers and 21 new callee specifications. It records a conditional
+15/15-goal caller success for `ipCalcUpperLayerChecksum` and identifies generated
+infinite-range frames that WP cannot use. The caller still depends on an
+unproved callee specification. A separately reviewed, constant-return helper,
+`mqttSnParsePingResp`, passed then, raising the independent total from 349 to 350.
+
 The [all-function contract expansion](ALL_FUNCTION_CONTRACTS.md) covers all
 6,613 production definitions: 380 preserved contracts, 483 new read-only
 candidates, 230 parameter-frame candidates and 5,520 partial specifications with
@@ -38,7 +90,7 @@ Independent full-contract WP remains unresolved.
 
 The [two IPv6 getter proofs](IPV6_GETTER_PRECONDITIONS.md) add explicit separation
 preconditions and prove both functions without waiving model warnings. The
-[current IPv4/IPv6 GUI index](GUI_UNRESOLVED_IP.md) lists the 177 functions
+[earlier IPv4/IPv6 GUI index](GUI_UNRESOLVED_IP.md) lists the then-177 functions
 without recorded independent proofs, with individual GUI commands.
 
 The [three runtime fixes and targeted replay](RUNTIME_FIXES.md) apply the spin-lock,

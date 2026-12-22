@@ -121,12 +121,6 @@ void ipv6FlushDnsServerList(NetInterface *interface);
 error_t ipv6CheckSourceAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
 error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)interface)[..], ((char *)srcAddr)[..];
-*/
 error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr);
 
@@ -144,19 +138,7 @@ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr);
 bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
    size_t length);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
 uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
 uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr);
 
 uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,

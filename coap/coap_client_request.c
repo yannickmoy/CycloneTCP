@@ -526,10 +526,16 @@ error_t coapClientSetType(CoapMessage *message, CoapMessageType type)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)type)[..];
+   requires (message != \null && type != \null) ==> (\valid_read(message));
+      requires (message != \null && type != \null) ==> (\initialized(&message->length));
+      requires (message != \null && type != \null) ==> (message->length <= sizeof(message->buffer));
+      requires (message != \null && type != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
+      requires (message != \null && type != \null) ==> (\valid(type));
+      requires (message != \null && type != \null) ==> (\separated(message,type));
+      terminates \true;
+      exits \false;
+      assigns *type;
+      ensures \result == NO_ERROR ==> \initialized(type);
 */
 error_t coapClientGetType(const CoapMessage *message, CoapMessageType *type)
 {
@@ -1054,10 +1060,17 @@ error_t coapClientSetPayload(CoapMessage *message, const void *payload,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
+   requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid_read(message));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(&message->length));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (message->length <= sizeof(message->buffer));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid(payload) && \valid(payloadLen));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\separated(message, payload, payloadLen));
+      terminates \true;
+      exits \false;
+      assigns *payload, *payloadLen;
+      ensures \result == NO_ERROR ==> \initialized(payload) && \initialized(payloadLen);
+      ensures \result == NO_ERROR ==> *payloadLen <= message->length;
 */
 error_t coapClientGetPayload(const CoapMessage *message, const uint8_t **payload,
    size_t *payloadLen)

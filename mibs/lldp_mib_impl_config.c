@@ -105,10 +105,19 @@ error_t lldpMibSetLldpMessageTxInterval(const MibObject *object, const uint8_t *
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(value);
+   requires \separated(value, &lldpMibBase);
+   requires \initialized(&lldpMibBase.lldpAgentContext);
+   requires lldpMibBase.lldpAgentContext == \null ||
+    \valid_read(lldpMibBase.lldpAgentContext);
+#if (LLDP_TX_MODE_SUPPORT == ENABLED)
+   requires lldpMibBase.lldpAgentContext == \null ||
+    \initialized(&lldpMibBase.lldpAgentContext->msgTxInterval);
+#endif
    terminates \true;
    exits \false;
    assigns value->integer;
+   ensures \result == NO_ERROR ==> \initialized(&value->integer);
 */
 error_t lldpMibGetLldpMessageTxInterval(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)

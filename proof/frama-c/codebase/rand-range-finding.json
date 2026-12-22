@@ -1,0 +1,52 @@
+{
+  "build": [
+    0,
+    [],
+    false
+  ],
+  "run": [
+    1,
+    [],
+    false
+  ],
+  "source_sha256": "96726d8cd33d871f1b5268156686b3959d4f75054fed9ffa715acafd2405d842",
+  "harness_sha256": "1fe6bee593c51d7a979f7329c959cfbb4c42b28e1562e0dd564ccb63ffe14dd1",
+  "scope": "Confirmed runtime defect in the current production implementation; proposed patch is NOT applied.",
+  "diagnostic": "core/net_misc.c:1086:47: runtime error: division by zero\n",
+  "build_command": "gcc -std=c11 -g -O1 -fsanitize=undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -U__linux__ -U__FreeBSD__ -I/home/moy/framac_by_llm_project/Common -I. -I/home/moy/framac_by_llm_project/CycloneTCP/core -I/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/config -Iproof/frama-c/config -I/home/moy/framac_by_llm_project/CycloneTCP/config -I/home/moy/framac_by_llm_project/CycloneCRYPTO -I/home/moy/framac_by_llm_project/CycloneCRYPTO/config -I/home/moy/framac_by_llm_project/CycloneSSL -I/home/moy/framac_by_llm_project/CycloneSSL/config proof/frama-c/codebase/repro_rand_range.c -Wl,--gc-sections -o /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-rand-range-repro/repro",
+  "proposed_fix_trial": {
+    "scope": "Temporary patched copy only; production source remains unchanged. One full-range UBSan reproduction, not exhaustive validation.",
+    "build_command": [
+      "gcc",
+      "-std=c11",
+      "-g",
+      "-O1",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-U__linux__",
+      "-U__FreeBSD__",
+      "-I/home/moy/framac_by_llm_project/Common",
+      "-I.",
+      "-I/home/moy/framac_by_llm_project/CycloneTCP/core",
+      "-I/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/config",
+      "-Iproof/frama-c/config",
+      "-I/home/moy/framac_by_llm_project/CycloneTCP/config",
+      "-I/home/moy/framac_by_llm_project/CycloneCRYPTO",
+      "-I/home/moy/framac_by_llm_project/CycloneCRYPTO/config",
+      "-I/home/moy/framac_by_llm_project/CycloneSSL",
+      "-I/home/moy/framac_by_llm_project/CycloneSSL/config",
+      "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-rand-range-proposed-fix/repro.c",
+      "-Wl,--gc-sections",
+      "-o",
+      "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-rand-range-proposed-fix/repro"
+    ],
+    "build_exit_code": 0,
+    "run_exit_code": 0,
+    "diagnostic": "",
+    "source_sha256": "be2ea2428ef6942d2c6ef9ea7f79b565ecce48dfa32222a0a19338de7940ffaf",
+    "harness": "/* SPDX-License-Identifier: GPL-2.0-or-later */\n/* Runtime-safety reproduction using the unchanged production implementation. */\n#include \"/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-rand-range-proposed-fix/core/net_misc.c\"\n\nint main(void)\n{\n   NetContext context = {0};\n   (void) netGenerateRandRange(&context, 0, UINT32_MAX);\n   return 0;\n}\n",
+    "patch_sha256": "5c62d78a1582e8374d22c5646a3e468f47629d2a61f9f9d9635221a43e22bfd8"
+  }
+}

@@ -50,12 +50,6 @@ extern "C" {
 error_t lldpMibSetLldpMessageTxInterval(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)value)[..];
-*/
 error_t lldpMibGetLldpMessageTxInterval(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 

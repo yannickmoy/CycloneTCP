@@ -659,7 +659,8 @@ error_t coapClientReadBody(CoapClientRequest *request, void *data,
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from \nothing;
+   ensures COAP_BLOCK_SIZE_16 <= \result <= COAP_BLOCK_SIZE_1024;
 */
 CoapBlockSize coapClientGetMaxBlockSize(void)
 {

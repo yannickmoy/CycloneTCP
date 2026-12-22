@@ -221,12 +221,6 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
 Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
    uint16_t first, uint16_t last);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset);
 void ipv6DumpHoleList(Ipv6FragDesc *frag);
 

@@ -1,5 +1,11 @@
 # Contracts across the production source tree
 
+The subsequent [targeted proof retry](TARGETED_CONTRACT_RETRY.md) found that
+some generated open-ended byte frames parse successfully but are rejected by WP
+at calls, notably when an output points to a local scalar (`Invalid infinite
+range`). Those frames need refinement before wider proof attempts. The original
+parsing results below remain valid; they did not establish WP usability.
+
 Every one of the **6,613 inventoried function definitions** now has either an
 existing contract or a new, unconditional ACSL candidate contract. Executable C
 and pre-existing annotations are unchanged by this expansion. No opt-in macro is

@@ -81,6 +81,37 @@ typedef struct
 } ChunkDesc;
 
 
+/*@
+   //Descriptor metadata and payload properties are separate: a buffer may
+   //describe read-only storage or storage whose contents are not initialized.
+   //Keep validity and initialization in separate predicates so WP can use
+   //the validity fact in obligations that do not track initialization.
+   predicate netBufferChunkMetadataReadable{L}(ChunkDesc *chunks, integer count) =
+      0 <= count && \valid_read(chunks + (0 .. count-1));
+
+   predicate netBufferChunkMetadataInitialized{L}(ChunkDesc *chunks, integer count) =
+      \initialized(chunks + (0 .. count-1));
+
+   predicate netBufferChunksReadable{L}(ChunkDesc *chunks, integer count) =
+      \forall integer k; 0 <= k < count ==>
+         \valid_read((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
+
+   predicate netBufferChunksWritable{L}(ChunkDesc *chunks, integer count) =
+      \forall integer k; 0 <= k < count ==>
+         \valid((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
+
+   predicate netBufferChunksInitialized{L}(ChunkDesc *chunks, integer count) =
+      \forall integer k; 0 <= k < count ==>
+         \initialized((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
+
+   predicate netBufferContainsRange{L}(ChunkDesc *chunks, integer count,
+      void *pointer, integer length) =
+      \exists integer k, j; 0 <= k < count && 0 <= j &&
+         j + length <= chunks[k].length &&
+         (uint8_t *)pointer == (uint8_t *)chunks[k].address + j;
+*/
+
+
 /**
  * @brief Structure describing a buffer that spans multiple chunks
  **/
@@ -144,10 +175,22 @@ size_t netBufferGetLength(const NetBuffer *buffer);
 error_t netBufferSetLength(NetBuffer *buffer, size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+   requires offset <= SIZE_MAX-length;
+   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+   terminates \true;
    exits \false;
    assigns \nothing;
+   ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
+   ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
+    (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
+   ensures netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount) ==>
+    (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+   ensures \result == \null ||
+      netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, \result, length);
 */
 void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length);
 

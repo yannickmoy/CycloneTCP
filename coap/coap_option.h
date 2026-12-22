@@ -243,18 +243,46 @@ typedef struct
 
 //CoAP option related functions
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires length <= PTRDIFF_MAX;
+   requires \valid_read(p + (0 .. length-1));
+   requires \initialized(p + (0 .. length-1));
+   requires \valid(consumed);
+   requires \separated(consumed, p + (0 .. length-1));
+   terminates \true;
    exits \false;
-   assigns ((char *)consumed)[..];
+   assigns *consumed \from length, p[0 .. length-1],
+      indirect:p, indirect:length, indirect:p[0 .. length-1], indirect:consumed;
+   assigns \result \from indirect:p, indirect:length, indirect:p[0 .. length-1];
+   ensures \initialized(consumed);
+   ensures *consumed <= length;
 */
 error_t coapParseOptions(const uint8_t *p, size_t length, size_t *consumed);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires length <= PTRDIFF_MAX;
+   requires \valid_read(p + (0 .. length-1));
+   requires \initialized(p + (0 .. length-1));
+   requires \valid(option) && \valid(consumed);
+   requires \separated(option, consumed, p + (0 .. length-1));
    terminates \true;
    exits \false;
-   assigns ((char *)option)[..], ((char *)consumed)[..];
+   assigns option->delta, option->number, option->length
+      \from option->delta, option->number, option->length, *consumed,
+      length, prevOptionNum, p[0 .. length-1],
+      indirect:p, indirect:length, indirect:prevOptionNum,
+      indirect:p[0 .. length-1], indirect:option, indirect:consumed;
+   assigns *consumed \from *consumed, p, length, prevOptionNum,
+      p[0 .. length-1], indirect:p, indirect:length, indirect:prevOptionNum,
+      indirect:p[0 .. length-1], indirect:option, indirect:consumed;
+   assigns option->value \from option->value, p, indirect:p, indirect:length, indirect:prevOptionNum,
+      indirect:p[0 .. length-1], indirect:option;
+   assigns \result \from indirect:p, indirect:length, indirect:prevOptionNum,
+      indirect:option, indirect:consumed,
+      indirect:p[0 .. length-1];
+   ensures \result == NO_ERROR ==> \initialized(&option->delta) &&
+      \initialized(&option->number) && \initialized(&option->length) &&
+      \initialized(&option->value) && \initialized(consumed);
+   ensures \result == NO_ERROR ==> 0 < *consumed <= length;
 */
 error_t coapParseOption(const uint8_t *p, size_t length,
    uint16_t prevOptionNum, CoapOption *option, size_t *consumed);

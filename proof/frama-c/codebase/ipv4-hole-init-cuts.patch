@@ -1,0 +1,18 @@
+--- a/ipv4/ipv4_frag.c
++++ b/ipv4/ipv4_frag.c
+@@ -956,11 +956,15 @@
+    //Return a pointer to the hole descriptor
+    tmp = netBufferAt((NetBuffer *) &frag->buffer, frag->headerLen + offset,
+       sizeof(Ipv4HoleDesc));
++   /*@ assert tmp_initialized: \initialized(&tmp); */
+ 
+    /*@ assert result_bytes_initialized:
+       tmp == \null || \initialized((uint8_t *)tmp + (0 .. sizeof(Ipv4HoleDesc)-1));
+    */
+ 
++   /*@ assert result_typed_initialized:
++      tmp == \null || \initialized(tmp);
++   */
+    return tmp;
+ }
+ 

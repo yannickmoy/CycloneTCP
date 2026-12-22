@@ -141,14 +141,16 @@ void igmpHostMergeReports(IgmpHostGroup *group,
    IpFilterMode newFilterMode, const Ipv4SrcAddrList *newFilter);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \initialized(context);
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
 bool_t igmpHostGetRetransmitStatus(IgmpHostContext *context);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(group);
+   requires \initialized(group);
    terminates \true;
    exits \false;
    assigns \nothing;

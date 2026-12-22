@@ -21,6 +21,55 @@ STRING_MODEL = HERE / 'models/string-no-non-escaping/string.h'
 STANDARD_STRING_SHA256 = '172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0'
 INPUTS = ['proof/frama-c/proof_policy.py', str(STRING_MODEL.relative_to(ROOT))]
 
+# These entries construct concrete storage shapes instead of asking Eva to
+# synthesize nested pointer graphs. They remain context-scoped, never full
+# contract certificates. Additional bodies are linked only into Eva's project.
+EVA_CONTEXTS = {
+    ('ipv6/ipv6_frag.c', 'ipv6FindHole'): {
+        'path': 'proof/frama-c/codebase/contexts/ipv6_find_hole.c',
+        'units': ['core/net_mem.c'],
+        'coverage': ('Initialized local IPv6 fragment; distinct slices of one '
+                     'payload array, each NET_MEM_POOL_BUFFER_SIZE bytes; '
+                     'arbitrary initialized payload values, chunk count and '
+                     'lengths; all uint16_t offsets and unfragmentable-part '
+                     'lengths satisfying the overflow precondition. Other '
+                     'storage/aliasing shapes and larger chunks are not covered.'),
+    },
+    ('ipv4/ipv4_frag.c', 'ipv4FindHole'): {
+        'path': 'proof/frama-c/codebase/contexts/ipv4_find_hole.c',
+        'units': ['core/net_mem.c'],
+        'coverage': ('Initialized local fragment; distinct slices of one payload '
+                     'array, each NET_MEM_POOL_BUFFER_SIZE bytes; arbitrary '
+                     'initialized payload values, chunk count and lengths; '
+                     'all uint16_t offsets and header lengths satisfying the '
+                     'overflow precondition. Other storage/aliasing shapes '
+                     'and larger chunks are not covered.'),
+    },
+}
+
+EVA_CONTEXTS.update({
+    ('coap/coap_message.c', 'coapGetType'): {'path': 'proof/frama-c/codebase/contexts/coap_get_type.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+    ('coap/coap_message.c', 'coapGetPayload'): {'path': 'proof/frama-c/codebase/contexts/coap_get_payload.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+    ('coap/coap_client_request.c', 'coapClientGetType'): {'path': 'proof/frama-c/codebase/contexts/coap_client_get_type.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+    ('coap/coap_client_request.c', 'coapClientGetPayload'): {'path': 'proof/frama-c/codebase/contexts/coap_client_get_payload.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+    ('coap/coap_message.c', 'coapParseMessageHeader'): {'path': 'proof/frama-c/codebase/contexts/coap_parse_message_header.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+    ('coap/coap_option.c', 'coapParseOption'): {'path': 'proof/frama-c/codebase/contexts/coap_parse_option.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+    ('coap/coap_option.c', 'coapParseOptions'): {'path': 'proof/frama-c/codebase/contexts/coap_parse_options.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+})
+EVA_CONTEXTS.update({('core/ip.c', 'ipCalcChecksum'): {'path': 'proof/frama-c/codebase/contexts/ip_checksum.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcUpperLayerChecksum'): {'path': 'proof/frama-c/codebase/contexts/ip_upper_checksum.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcChecksumEx'): {'path': 'proof/frama-c/codebase/contexts/ip_checksum_ex.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcUpperLayerChecksumEx'): {'path': 'proof/frama-c/codebase/contexts/ip_upper_checksum_ex.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}})
+EVA_CONTEXTS.update({('ipv4/ipv4_frag.c', 'ipv4InsertHole'): {'path': 'proof/frama-c/codebase/contexts/ipv4_insert_hole.c', 'units': ['core/net_mem.c'], 'coverage': 'Initialized local fragment and configured bounded payload chunks with arbitrary bytes and lengths; all scalar offsets and header lengths satisfying the overflow precondition. Previous hole is null or a separate initialized local object. Previous-hole aliases into payload and other storage layouts are not covered.'}, ('ipv6/ipv6_frag.c', 'ipv6InsertHole'): {'path': 'proof/frama-c/codebase/contexts/ipv6_insert_hole.c', 'units': ['core/net_mem.c'], 'coverage': 'Initialized local fragment and configured bounded payload chunks with arbitrary bytes and lengths; all scalar offsets and header lengths satisfying the overflow precondition. Previous hole is null or a separate initialized local object. Previous-hole aliases into payload and other storage layouts are not covered.'}})
+INPUTS += [context['path'] for context in EVA_CONTEXTS.values()]
+INPUTS += ['proof/frama-c/codebase/contexts/ip_checksum_chunks.h']
+
+# Real callee bodies needed by Eva for return/output correlations. These are
+# deliberately absent from the fresh, modular WP command.
+EVA_EXTRA_UNITS = {
+    ('coap/coap_message.c', 'coapGetPayload'): ['coap/coap_option.c'],
+    ('coap/coap_client_request.c', 'coapClientGetPayload'):
+        ['coap/coap_message.c', 'coap/coap_option.c'],
+    ('coap/coap_client_request.c', 'coapClientGetType'): ['coap/coap_message.c'],
+}
+
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -153,9 +202,21 @@ def run_eva(command, source, name, folder, args, env, run_process):
     result = {'status': 'not_started', 'scope': 'generated-entry-context',
               'full_contract_certificate': False, 'context_depth': 1, 'context_width': 1}
     try:
-        entry, copied_contract = wrapper(ROOT / source, name, folder / 'entry.c')
+        context = EVA_CONTEXTS.get((source, name))
+        if context:
+            path = ROOT / context['path']
+            (folder / 'entry.c').write_bytes(path.read_bytes())
+            entry, copied_contract = 'proofEvaGeneratedEntry', False
+            result.update(entry_kind='constructed-storage', entry_context=context,
+                          entry_context_sha256=digest(path))
+        else:
+            entry, copied_contract = wrapper(ROOT / source, name, folder / 'entry.c')
         base = command[:command.index('-then')]
         base = [str(folder / 'entry.c') if x == source else x for x in base]
+        extra_units = list(context['units'] if context else [])
+        extra_units += EVA_EXTRA_UNITS.get((source, name), [])
+        result['extra_units'] = list(dict.fromkeys(extra_units))
+        base += [unit for unit in result['extra_units'] if unit not in base]
         targets = command[command.index('-rte-initialized') + 1]
         eva = base + ['-main', entry, '-lib-entry', '-then', '-warn-invalid-pointer',
                       '-rte', '-rte-select', name, '-rte-initialized', targets,
@@ -230,6 +291,11 @@ BLOCKING_WARNINGS = ['might be unsound', 'Degenerated', "Neither code nor specif
                     "No 'assigns' specification", 'Memory model hypotheses',
                     'Unknown callee', "Missing 'calls'"]
 
+# Allow generated frames to reach WP, while keeping their assumptions visible
+# to the acceptance checks. Other categorical model blockers still stop a run.
+GENERATED_ASSIGNS_WARNING = 'Neither code nor explicit assigns'
+ANALYSIS_BLOCKERS = [w for w in BLOCKING_WARNINGS if w != GENERATED_ASSIGNS_WARNING]
+
 
 def run_process(cmd, root, env, log, limit, fail_fast=False):
     """Stop only our own process group; categorical blockers can never pass."""
@@ -244,7 +310,7 @@ def run_process(cmd, root, env, log, limit, fail_fast=False):
             while proc.poll() is None:
                 if fail_fast or '-wp' in cmd:
                     text = log.read_text(errors='replace')
-                    blocked = [needle for needle in BLOCKING_WARNINGS if needle in text]
+                    blocked = [needle for needle in ANALYSIS_BLOCKERS if needle in text]
                 timed_out = time.monotonic() >= deadline
                 if blocked or timed_out:
                     try: os.killpg(proc.pid, signal.SIGKILL)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Pinned upstream plus the explicitly authorized runtime fixes."""
+"""Pinned upstream plus authorized runtime fixes and the diagnostic return temporary."""
 from functools import lru_cache
 import hashlib
 from pathlib import Path
@@ -14,9 +14,12 @@ PREFIX_PATCH = 'proof/frama-c/codebase/ipv4-prefix-fix.patch'
 PREFIX_PATCH_SHA256 = '9093f497148e1c242e40f140f302f91c34f5275d2a60c4f35c5ada6bb1f2bad3'
 RUNTIME_PATCH = 'proof/frama-c/codebase/runtime-fixes.patch'
 RUNTIME_PATCH_SHA256 = '292e7c7b1f0c59d1b4474d6a2949760812f51c44fb73977e13e65eff6a645323'
+RETURN_TEMPORARY_PATCH = 'proof/frama-c/codebase/ipv4-hole-return-temporary.patch'
+RETURN_TEMPORARY_PATCH_SHA256 = '788437713ec68c3b1ff50cf59ee72868ed3e5fb3d252c3907d7a39be6ad5705e'
 FILES = ('core/bsd_socket_options.c', 'core/tcp_misc.c', 'ipv4/ipv4_misc.c',
-         'mibs/mib_common.c', 'http/http_client.c', 'snmp/snmp_agent_message.c')
-INPUTS = ['proof/frama-c/approved_baseline.py', PATCH, PREFIX_PATCH, RUNTIME_PATCH]
+         'mibs/mib_common.c', 'http/http_client.c', 'snmp/snmp_agent_message.c',
+         'ipv4/ipv4_frag.c')
+INPUTS = ['proof/frama-c/approved_baseline.py', PATCH, PREFIX_PATCH, RUNTIME_PATCH, RETURN_TEMPORARY_PATCH]
 CONFIG_SHA256 = {
     'config/fs_port_config.h': 'ca31568f7c1207914bb566c043f3168d68e2a985e98900c2a418a818b1ea4b9b',
     'config/fs_port_custom.h': '7ca9a8eef540176f43af8c8b2aafb4cf015aca4f57db79fbf9e065ac19eb83aa',
@@ -52,8 +55,11 @@ def expected_source(root, name):
     runtime_bytes = (root / RUNTIME_PATCH).read_bytes()
     if hashlib.sha256(runtime_bytes).hexdigest() != RUNTIME_PATCH_SHA256:
         raise RuntimeError('Authorized runtime patch differs from its reviewed digest')
+    temporary_bytes = (root / RETURN_TEMPORARY_PATCH).read_bytes()
+    if hashlib.sha256(temporary_bytes).hexdigest() != RETURN_TEMPORARY_PATCH_SHA256:
+        raise RuntimeError('Authorized return-temporary refactoring differs from its reviewed digest')
     if name in FILES:
-        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes)[name]
+        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes + temporary_bytes)[name]
     # Some upstream driver comments use legacy encodings. Preserve every byte
     # while comparing C tokens instead of rejecting an otherwise unchanged file.
     return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root).decode(

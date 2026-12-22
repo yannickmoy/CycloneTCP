@@ -22,6 +22,7 @@ spec=importlib.util.spec_from_file_location('codebase_inventory',HERE/'inventory
 invmod=importlib.util.module_from_spec(spec);spec.loader.exec_module(invmod)
 ROOT=invmod.ROOT
 import proof_policy as policy
+import checkpoints
 from proof_policy import STRING_MODEL, STANDARD_STRING_SHA256, check_local_string_model
 
 
@@ -32,6 +33,12 @@ def check_profile_hashes(out,profiles):
     for file,p in profiles.items():
         if digest(out/file.replace('/','__')/'config/net_config.h')!=p['config_sha256']:
             raise ValueError('Generated profile changed: '+file)
+        for name,expected in p.get('sdk',{}).get('configuration_sha256',{}).items():
+            if digest(Path(name))!=expected:
+                raise ValueError('Generated SDK configuration changed: '+name)
+        for item in p.get('contract_interfaces',[]):
+            if digest(Path(item['path']))!=item['sha256']:
+                raise ValueError('Generated callee interface changed: '+item['path'])
 
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def check_input_set(expected,current):
@@ -68,6 +75,11 @@ def entry_overrides(file,text,first_definition=None):
     if file=='http/http_client_auth.c':
         switches.discard('HTTP_CLIENT_AUTH_SUPPORT')
         switches.update(['HTTP_CLIENT_BASIC_AUTH_SUPPORT','HTTP_CLIENT_DIGEST_AUTH_SUPPORT'])
+    if file=='snmp/snmp_agent_usm.c':
+        # Exercise every branch of the algorithm/length selectors. This is
+        # configuration coverage, not a claim about cryptographic security.
+        switches.update('SNMP_'+name+'_SUPPORT' for name in
+                        ['MD5','SHA1','SHA224','SHA256','SHA384','SHA512'])
     result={s:'ENABLED' for s in sorted(switches)}
     if Path(file).stem.endswith('_debug'):
         trace=re.search(r'^\s*#define\s+TRACE_LEVEL\s+(\w+_TRACE_LEVEL)',text,re.M)
@@ -145,9 +157,18 @@ def main():
     policy.add_arguments(ap)
     ap.add_argument('--selection-file',type=Path,help='JSON array of exact inventory IDs')
     ap.add_argument('--individual',action='store_true',help='attempt every selected function separately')
+    ap.add_argument('--sdk-root',type=Path,
+                    help='use pinned successful sdk-profiles.json configurations from this existing SDK cache')
+    ap.add_argument('--sdk-manifest',type=Path,help='reviewed SDK build-profile manifest; requires --sdk-root')
+    ap.add_argument('--context-after-proved',action='store_true',
+                    help='also obtain context certificates for modular successes with outstanding callee proofs')
+    ap.add_argument('--contract-interfaces',action='store_true',
+                    help='import existing definition contracts through generated declaration-only units')
+    ap.add_argument('--resume',action='store_true',help='reuse checked attempts with exactly the original inputs and settings')
     args=ap.parse_args()
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
-    summary=out/'summary.json';summary.unlink(missing_ok=True)
+    output_lock=checkpoints.lock_output(out)
+    summary=out/'summary.json'
     common=ROOT.parent/'Common';verify.check_source(common)
     common_hashes=verify.common_snapshot(common)
     whole=invmod.source_inventory();hashes=source_hashes(whole)
@@ -161,33 +182,76 @@ def main():
         selected=[f for f in selected if f['id'] in set(requested)]
     if not selected:raise ValueError('Empty function selection')
     if args.functions and not set(args.functions)<={f['name'] for f in selected}:raise ValueError('Unknown requested function')
+    if args.sdk_manifest and not args.sdk_root:raise ValueError('--sdk-manifest requires --sdk-root')
+    sdk=None
+    if args.sdk_root:
+        from sdk_support import SdkProfiles
+        sdk=SdkProfiles(ROOT,args.sdk_root,{f['file'] for f in selected},
+                        args.sdk_manifest.resolve() if args.sdk_manifest else None)
+    interfaces=None
+    if args.contract_interfaces:
+        from contract_interfaces import ContractInterfaces
+        interfaces=ContractInterfaces(ROOT,whole,HERE/'contract-interface-selection.json')
     declared={(t['file'],t['name']):t for t in json.loads((HERE/'targets.json').read_text())}
     env=os.environ.copy();env['PATH']=str(ROOT.parent/'.proof-tools/bin')+os.pathsep+str(Path.home()/'.opam/default/bin')+os.pathsep+env['PATH']
     if verify.output(['frama-c','-version'],env=env)!='33.0 (Arsenic)':raise ValueError('Frama-C 33 required')
     string_model=policy.model(args,env)
     cvc5_version=verify.output(['cvc5','--version'],env=env).splitlines()[0]
-    why3=out/'why3.conf';why3.write_text('[main]\nmagic = 14\n')
-    with (out/'prover-detection.log').open('w') as stream:verify.run(['why3','config','detect','-C',str(why3)],env=env,stdout=stream)
+    why3=out/'why3.conf'
+    if args.resume:
+        if not why3.is_file():raise ValueError('Resume requires the original why3.conf')
+    else:
+        if (out/'run-inputs.json').exists():raise ValueError('Existing run; use --resume')
+        why3.write_text('[main]\nmagic = 14\n')
+        with (out/'prover-detection.log').open('w') as stream:verify.run(['why3','config','detect','-C',str(why3)],env=env,stdout=stream)
     gccversion=verify.output(['gcc','-dumpversion'],env=env).split('.')[0]
     units=collections.defaultdict(list)
     for f in selected:units[f['file']].append(f)
 
+    tool_flags=[('frama-c','-version'),('gcc','-dumpfullversion'),('why3','--version'),('alt-ergo','--version'),('z3','-version'),('cvc5','--version')]
+    def tool_versions():return {n:verify.output([n,flag],env=env) for n,flag in tool_flags}
+    versions=tool_versions()
+    binaries=checkpoints.executable_inputs(env,[n for n,_ in tool_flags])
+    settings={k:str(v.resolve()) if isinstance(v,Path) else v for k,v in vars(args).items()
+              if k not in {'resume','out','selection_file','functions','dirs','all_codebase'}}
+    fingerprint={'selected':selected,'inventory':whole['functions'],'sha256':hashes,
+                 'common_sha256':common_hashes,'sdk_input_sha256':sdk.inputs if sdk else {},
+                 'contract_interface_manifest_sha256':interfaces.manifest_hash if interfaces else None,
+                 'string_model':string_model,'tools':versions,'executables':binaries,
+                 'why3_config_sha256':digest(why3),'settings':settings,'provers':verify.WP_PROVERS}
+    saved=checkpoints.Checkpoints(out,fingerprint,units,args.resume)
+    summary.unlink(missing_ok=True)
+
     def run_unit(file,functions):
+        cached=saved.load(file)
+        if cached and set(cached['results'])=={f['id'] for f in functions}:
+            checkpoints.atomic_json(out/file.replace('/','__')/'profile.json',cached['profile'])
+            print(file+': reused '+str(len(cached['results']))+' checked attempts',flush=True)
+            return cached['profile'],cached['results']
         folder=out/file.replace('/','__');folder.mkdir(exist_ok=True)
         config=folder/'config';config.mkdir(exist_ok=True)
         # Per-unit entry feature overrides for other modules. IP profile is fixed.
         text=invmod.read_source(ROOT/file)
         overrides=entry_overrides(file,text)
+        sdk_profile=sdk.prepare(file,folder) if sdk else None
+        if sdk_profile:
+            overrides=sdk_profile['feature_overrides']
         configtext='#include "'+str(HERE/'config/net_config.h')+'"\n'
         configtext+=''.join('#undef '+s+'\n#define '+s+' '+value+'\n' for s,value in overrides.items())
         (config/'net_config.h').write_text(configtext)
         flags=native_flags(file,common,config)
+        if sdk_profile:
+            flags+=sdk_profile['extra_args']
         cpp=shlex.join(['-D__GNUC__='+gccversion,*flags,'-include',str(common/'error.h'),'-include','strings.h'])
+        if sdk_profile:
+            cpp+=' -D__GNUC_MINOR__='+verify.output(['gcc','-dumpfullversion'],env=env).split('.')[1]
         cpp=policy.cpp_arguments(cpp,args)
         parsed=folder/'parsed.c';parsed.unlink(missing_ok=True)
         profile={'file':file,'feature_overrides':overrides,'config_sha256':digest(config/'net_config.h'),
                  'string_model':string_model,
                  'dependency_include_dirs':[str(p) for p in dependency_include_dirs()]}
+        if sdk_profile:
+            profile['sdk']=sdk_profile
         local={f['id']:{'file':file,'name':f['name'],'variant':f['variant'],'status':'not_attempted'} for f in functions}
         if file.endswith('.h'):
             for r in local.values():r.update(status='header_context_required',reason='Header definition requires a reviewed including translation unit')
@@ -225,13 +289,29 @@ def main():
                             if args.individual or (file,f['name']) in declared or file.startswith(('ipv4/','ipv6/')):batches.append([f])
                     rest=[f for f in active if args.baseline or (not args.individual and (file,f['name']) not in declared and not file.startswith(('ipv4/','ipv6/')))]
                     if rest:batches.append(rest)
+                    evidence=saved.base_evidence(folder)
+                    if cached:
+                        checkpoints.check_rebuilt_profile(cached['profile'],profile)
+                        profile['contract_interfaces']=cached['profile'].get('contract_interfaces',[])
+                        local.update(cached['results'])
+                        # Rebuilt prerequisite logs may contain new timings.
+                        evidence={**cached['evidence_sha256'],**evidence}
                     for batch in batches:
+                        done=[f['id'] in (cached['results'] if cached else {}) for f in batch]
+                        if any(done):
+                            if not all(done):raise ValueError('Partially cached batch: '+file)
+                            continue
                         names=sorted({f['name'] for f in batch})
                         item=declared.get((file,names[0])) if len(batch)==1 and not args.baseline else None
                         bdir=folder/(names[0] if len(batch)==1 else 'unreviewed');bdir.mkdir(exist_ok=True)
                         report=bdir/'report.json';report.unlink(missing_ok=True)
                         log=bdir/'proof.log';units=[file]+(item.get('units',[]) if item else [])
                         units=list(dict.fromkeys(str(common/Path(u).name) if u.startswith('../Common/') else u for u in units))
+                        if interfaces:
+                            declarations=interfaces.generate(units,bdir/'interfaces')
+                            if declarations:
+                                units.append(declarations['path'])
+                                profile.setdefault('contract_interfaces',[]).append(declarations)
                         inline=item.get('inline',[]) if item else []
                         cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+cpp,*units,
                              'proof/frama-c/strategies.c','proof/frama-c/core/strategies.c']
@@ -250,6 +330,9 @@ def main():
                                 'command':str((bdir/'command.txt').relative_to(out)), 'attempt_scope':'function' if len(batch)==1 else 'translation_unit_batch',
                                 'string_model':string_model,'eva':eva_results,'proof_scope':'full-contract-WP-independent-of-Eva'}
                         warnings=blocking_warnings(log.read_text(errors='replace'))
+                        generated_effects = policy.GENERATED_ASSIGNS_WARNING in warnings
+                        result['assumed_generated_assigns'] = generated_effects
+                        warnings = [w for w in warnings if w != policy.GENERATED_ASSIGNS_WARNING]
                         if blocked:result.update(status='blocked',warnings=warnings)
                         elif timedout:result['status']='wall_timeout'
                         elif code:result['status']='tool_error'
@@ -262,17 +345,24 @@ def main():
                                 result.update(goals=counts,rte_subgoals=rte,unproved_goals=failures)
                                 if not failures and not warnings:
                                     cert=bool(item) and eligible({'present':True,'variants_in_file':batch[0]['variants_in_file'],'reviewed':item.get('reviewed')})
-                                    result['status']='proved' if cert else 'unreviewed_target'
+                                    result['status']=('generated_effects_conditional' if generated_effects else
+                                                      'proved' if cert else 'unreviewed_target')
                             except (ValueError,KeyError) as e:result.update(status='invalid_report',error=str(e))
                         else:result['status']='missing_report'
-                        if len(names)==1 and result['status']!='proved' and args.eva_before_wp:
+                        if len(names)==1 and (result['status']!='proved' or args.context_after_proved) and args.eva_before_wp:
                             result['context_proof']=policy.context_wp(cmd,names[0],bdir/'eva'/names[0],args,env,gates.run_proof_process,blocking_warnings,gates.check_report)
-                        (bdir/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+                        checkpoints.atomic_json(bdir/'result.json',result)
                         for f in batch:local[f['id']].update(result)
+                        evidence.update(saved.batch_evidence(bdir))
+                        saved.save(file,profile,local,evidence)
                         print(file+':'+','.join(names if len(batch)==1 else ['batch '+str(len(batch))])+': '+result['status'],flush=True)
             if profile['status']!='parsed':
                 for r in local.values():r.update(status=profile['status'],reason='Compilation/profile prerequisite failed; see unit logs')
-        (folder/'profile.json').write_text(json.dumps(profile,indent=2)+'\n')
+        if cached and profile['status']!='parsed':
+            raise ValueError('Cached unit prerequisites no longer parse: '+file)
+        if profile['status']!='parsed':evidence=saved.base_evidence(folder)
+        saved.save(file,profile,local,evidence)
+        checkpoints.atomic_json(folder/'profile.json',profile)
         print(file+': profile '+profile['status'],flush=True)
         return profile,local
 
@@ -287,19 +377,28 @@ def main():
     if current['functions']!=whole['functions']:
         raise ValueError('Production function inventory changed during verification')
     check_hashes(ROOT,hashes);check_profile_hashes(out,profiles);verify.check_common_snapshot(common,common_hashes)
+    if sdk:
+        sdk.check()
+    if interfaces and digest(interfaces.manifest_path)!=interfaces.manifest_hash:
+        raise ValueError('Callee interface selection changed during verification')
     if policy.model(args,env)!=string_model:
         raise ValueError('String library model changed during verification')
+    saved.check(profiles,results)
+    if digest(why3)!=fingerprint['why3_config_sha256'] or tool_versions()!=versions or checkpoints.executable_inputs(env,[n for n,_ in tool_flags])!=binaries:
+        raise ValueError('Proof tools or prover configuration changed')
     ids=[f['id'] for f in selected]
     assert set(ids)==set(results)
     record={'selected_count':len(selected),'codebase_function_count':whole['function_count'],'complete_selected':complete_scope(ids,results),
             'complete_codebase':complete_scope([f['id'] for f in whole['functions']],results),
             'configuration':'IPv4/IPv6 feature profile plus recorded per-unit entry overrides elsewhere',
-            'tools':dict({n:verify.output([n,flag],env=env) for n,flag in [('frama-c','-version'),('gcc','-dumpfullversion'),('why3','--version'),('alt-ergo','--version'),('z3','-version')]},cvc5=cvc5_version),
+            'tools':versions,'run_inputs_sha256':saved.manifest_hash,
             'provers':verify.WP_PROVERS,'eva_before_wp':args.eva_before_wp,
             'string_model':string_model,
             'base':verify.BASE,'common_base':verify.COMMON_BASE,'common_sha256':common_hashes,'sha256':hashes,
+            'sdk_input_sha256':sdk.inputs if sdk else {},
+            'contract_interface_manifest_sha256':interfaces.manifest_hash if interfaces else None,
             'selected':selected,'profiles':profiles,'results':results,'status_counts':dict(collections.Counter(r['status'] for r in results.values()))}
-    summary.write_text(json.dumps(record,indent=2)+'\n')
+    checkpoints.atomic_json(summary,record)
     print(json.dumps(record['status_counts'],sort_keys=True),flush=True)
     return 0 if record['complete_selected'] else 1
 

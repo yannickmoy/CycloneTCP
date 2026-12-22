@@ -25,11 +25,12 @@ class ProcessGateTests(unittest.TestCase):
         self.assertEqual(blocked,['might be unsound'])
         self.assertFalse(timed)
 
-    def test_partial_contract_cannot_hide_guessed_callee_effects(self):
-        code = "import time; print('Neither code nor explicit assigns for function callee, generating default clauses.', flush=True); time.sleep(10)"
+    def test_generated_assigns_continues_analysis_but_remains_an_acceptance_warning(self):
+        code = "import time; print('Neither code nor explicit assigns for function callee, generating default clauses.', flush=True); time.sleep(0.2); print('report ready')"
         status, blocked, timed = self.run_command(code)
-        self.assertNotEqual(status, 0)
-        self.assertEqual(blocked, ['Neither code nor explicit assigns'])
+        self.assertEqual(status, 0)
+        self.assertEqual(blocked, [])
+        self.assertIn('Neither code nor explicit assigns', verify_core.BLOCKING_WARNINGS)
         self.assertFalse(timed)
 
     def test_clean_process_completes(self):

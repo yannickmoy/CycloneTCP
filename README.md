@@ -5,33 +5,75 @@ Dual IPv4/IPv6 Stack
 
 This branch explores proving **absence of runtime errors (RTE)** with ACSL
 contracts, Frama-C Eva and WP. The inventory contains **6,613 production function
-definitions in 479 C files**. The cumulative records contain **349 independent
-WP proofs** and **two additional Eva+WP successes in generated entry contexts**.
+definitions in 479 C files**. The cumulative records contain **366 independent
+WP proofs** and **201 additional Eva+WP successes in generated entry contexts**.
 Verification remains incomplete.
 
-All 6,613 definitions now have an existing or newly added candidate contract:
+<!-- completion-pass-current -->
+The [broad retry](proof/frama-c/codebase/BROAD_RETRY_RESULTS.md) completed all
+**6,250 selected attempts**, with final input and artifact checks passing.
+Review adds **178 context-only successes and no new independent proofs**.
+Of those new contexts, 160 exercise empty callbacks or constant-return bodies;
+the other 18 cover arithmetic helpers and field accessors/setters. These are
+proofs for the recorded configurations and entry contexts, not full driver or
+protocol verification. The earlier [completion refinements](proof/frama-c/codebase/COMPLETION_PASS.md)
+added three independent proofs and 17 context-only successes.
+<!-- /completion-pass-current -->
+
+The initial all-function expansion gave all 6,613 definitions an existing or newly added candidate contract:
 380 existing contracts were preserved, 483 new candidates have empty write
 frames, 230 have parameter write frames, and 5,520 explicitly leave effects
 unresolved. These are unconditional annotations, not new proof certificates.
 See the [all-function contract report](proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md)
 for the inference limits, validation and replay commands.
 
-This summary covers records through commit `11cf0deb` and the subsequent socket-contract
-regressions. It combines source-bound
+The [targeted contract refinement](proof/frama-c/codebase/CONTRACT_REFINEMENT.md)
+adds parameter validity/initialization requirements, initialized-output guarantees,
+bounded write frames and loop annotations to 36 functions. Among 37 replayed
+functions, 18 close their own independent WP goals; 14 also have their selected
+callee dependencies proved, including 13 new accepted successes. Four caller
+results remain conditional. `coapGetType` adds a generated-context Eva+WP success.
+Executable C is unchanged by this refinement. The earlier
+[targeted retry](proof/frama-c/codebase/TARGETED_CONTRACT_RETRY.md) is retained
+as historical evidence.
+
+A [buffer-predicate follow-up](proof/frama-c/codebase/BUFFER_PREDICATES.md)
+factors shared chunk properties into five predicates. `netBufferAt` still proves
+all 43 selected obligations. A subsequent [assertion diagnostic](proof/frama-c/codebase/IPV4_HOLE_ASSERTIONS.md)
+proved 17/18 obligations for `ipv4FindHole`. The latest [initialized Eva context](proof/frama-c/codebase/IPV4_HOLE_EVA_CONTEXT.md)
+constructs the fragment and chunk storage and lets Eva analyze the real
+`netBufferAt` body. Eva proves both initialization assertions, and Eva+WP
+validates all 23 target properties. Independent WP remains at 21/23 for
+`ipv4FindHole`; `netBufferAt` reproves 43/43. This adds one context-only success.
+The analogous [IPv6 context](proof/frama-c/codebase/IPV6_HOLE_EVA_CONTEXT.md)
+validates all 14 target properties for `ipv6FindHole` with Eva+WP; independent
+WP remains at 14/15. Neither context changes production C or contracts.
+The [explicit dependency follow-up](proof/frama-c/codebase/EXPLICIT_FROM.md)
+adds `\from` clauses to two LLDP/Modbus helper contracts. Their independent
+proofs remain complete, and `modbusClientParseExceptionResp` gains an Eva+WP
+context success. The [LLDP context investigation](proof/frama-c/codebase/LLDP_FIELD_INITIALIZATION.md)
+then replaces whole-structure initialization requirements with initialization
+of the field read. Eva now reaches both paths; independent WP improves to
+17/18. That historical combined run required unestablished separation hypotheses.
+The completion pass adds the separation precondition and records an accepted
+Eva+WP context proof for the LLDP MIB caller.
+
+This summary covers records through commit `11cf0deb`, the subsequent socket-contract
+regressions, the targeted retry, contract refinement, buffer predicates and the IPv4/IPv6 hole initialized-context replays and explicit dependency follow-up, followed by the completed completion-pass cohorts and the reviewed broad retry. It combines source-bound
 results from successive, sometimes differently configured runs; it is **not a
 fresh verification of the entire checkout or a composed whole-stack theorem**.
-Later targeted results replace earlier outcomes only for the functions retried.
+The broad retry updates failure diagnostics; earlier source-bound successes are retained when a bounded replay is inconclusive, with their original evidence identified.
 The [complete function index](proof/frama-c/PROVED_FUNCTIONS.md) identifies every
 recorded success and its evidence. The [machine-readable summary](proof/frama-c/proof-status.json)
 records provenance, counts and the annotation census.
 
 | Scope | Inventoried functions | Independent WP | Additional Eva+WP only | Neither independent WP nor combined proof |
 |---|---:|---:|---:|---:|
-| `core` | 395 | 135 | 0 | 260 |
-| `ipv4` | 110 | 55 | 0 | 55 |
-| `ipv6` | 172 | 50 | 2 | 120 |
-| Other directories | 5,936 | 109 | 0 | 5,827 |
-| **Total** | **6,613** | **349** | **2** | **6,262** |
+| `core` | 395 | 136 | 0 | 259 |
+| `ipv4` | 110 | 55 | 2 | 53 |
+| `ipv6` | 172 | 52 | 4 | 116 |
+| Other directories | 5,936 | 123 | 195 | 5,618 |
+| **Total** | **6,613** | **366** | **201** | **6,046** |
 
 **Independent WP** means a fresh WP process proves the function under its
 contracts without importing Eva's results. Qed, Alt-Ergo, Z3 and CVC5 are used;
@@ -39,41 +81,51 @@ contracts without importing Eva's results. Qed, Alt-Ergo, Z3 and CVC5 are used;
 Examples include socket option accessors, `macAddrToEui64`, `ipv4CompPrefix`,
 `ipv4CheckDestAddr`, `ipv6GetCommonPrefixLength`, `ipv6CompPrefix`,
 `ipv6FindSrcAddr`, `ndpAddOption`, `mibTestAndIncSpinLock` and `snmpDecodeInt32`.
-The 109 successes outside core/IP comprise 35 MIB, 12 HTTP, 10 NTS, nine Modbus,
-nine MQTT, eight MQTT-SN, six CoAP, five FTP, five SNMP, five WebSocket, four SMTP
-and one driver function. These include small accessors and selected disabled-trace
-bodies, not complete implementations of those protocols.
+The 123 successes outside core/IP comprise 35 MIB, 12 HTTP, 12 MQTT-SN,
+10 NTS, 10 Modbus, nine MQTT, seven CoAP, five FTP, seven SNMP, five WebSocket,
+four SMTP, two each IGMP/MLD/LLDP and one driver function. These include small
+accessors and selected disabled-trace bodies, not complete implementations of
+those protocols.
 
-**Additional Eva+WP successes** are `ipv6SetPrefix` and `ipv6MulticastFilter`.
-WP loads the saved Eva state and closes the remaining function obligations.
-These results cover the recorded generated entry contexts, which restrict
-pointer graphs and aliasing; independent full-contract proofs remain unresolved.
+**Additional Eva+WP successes** now comprise 201 functions, including 149 driver
+helpers/callbacks, 13 MQTT-SN, eight CoAP, eight MIB and six IPv4/IPv6 functions.
+The [function index](proof/frama-c/PROVED_FUNCTIONS.md) lists all identities and
+records. WP loads the saved Eva state and closes the remaining function
+obligations. These results cover the recorded entry contexts, which restrict
+storage layouts, pointer graphs and aliasing; independent full-contract proofs
+remain unresolved. Feature-disabled bodies and empty hardware hooks do not
+establish correctness of enabled implementations or hardware behavior.
 Function entry requirements and generated wrapper-call obligations are reported
 separately. Context success is not a proof that every caller satisfies the contract.
 
 Three further functions—`tcpGetOption`, `tcpAddOption` and
 `tcpUpdateSackBlocks`—have **Eva-only RTE results in specialized TCP harnesses**.
 Those checks exclude frame and termination obligations. They remain in the
-260 core functions without an independent or combined proof and are not added
+259 core functions without an independent or combined proof and are not added
 to either success column. See the [scope distinctions](proof/frama-c/codebase/EVA_LOCAL_REPLAY.md).
 
 ### Remaining proof work
 
-**6,264 functions lack an independent WP proof**, including the two context-only
-successes. Their latest recorded independent outcomes, supplemented by the SDK
-compilation checks, fall into these broad categories:
+**6,247 functions lack an independent WP proof**, including the 201 context-only
+successes. The completed broad retry gives the following independent-proof
+outcomes after review of callee dependencies:
 
 | Category | Functions | What prevents an accepted proof |
 |---|---:|---|
-| Callee/model blockers (`blocked`) | 2,821 | Missing callee contracts or effects, unknown callbacks, unsupported memory reasoning, or model hypotheses requiring justification |
+| Callee/model blockers (`blocked`) | 2,638 | Missing callee contracts or effects, unknown callbacks, or model hypotheses requiring justification |
 | Compilation prerequisites still missing | 1,302 | Vendor SDK files, device definitions, interrupt/compiler settings or other target-environment requirements |
-| SDK compilation/parsing succeeds; no subsequent proof attempt | 792 | Real target ABI, MMIO/DMA/interrupt models and external-call contracts still need preparation |
-| Wall-clock timeout | 867 | The attempt exhausted its budget; loop/frame contracts, assertions or more tractable memory reasoning may help |
-| Incomplete/invalid proof report | 440 | Missing or empty schedules, absent selected-function/RTE coverage, or another report-acceptance failure |
-| Completed attempt with unproved goals | 33 | At least one required obligation remains unresolved |
-| Excluded by the selected configuration | 8 | The function was not present in the compiled profile |
-| Tool error | 1 | Analysis did not complete successfully |
-| **Total without independent proof** | **6,264** | |
+| Wall-clock timeout | 1,718 | The attempt exhausted its budget; this does not establish that the obligations are false |
+| Incomplete/invalid proof report | 516 | 407 lack required function/RTE coverage; 109 lack a unique WP schedule |
+| Completed attempt with unproved goals or warnings | 24 | Obligations or frame/model warnings remain |
+| Excluded by the selected configuration | 9 | The function was not present in the compiled profile |
+| Tool error | 33 | Analysis did not complete successfully; open-ended frames are among the causes |
+| Conditional modular caller proof | 7 | All local WP goals close, but selected callee contracts remain unproved |
+| **Total without independent proof** | **6,247** | |
+
+All 792 functions in the 55 previously prepared SDK profiles were included in
+the retry. They are no longer classified as awaiting a first proof attempt.
+See the [completed retry report](proof/frama-c/codebase/BROAD_RETRY_RESULTS.md)
+for raw counts, acceptance decisions and remaining work.
 
 These are analysis outcomes, **not counts of bugs**. Historical blockers have not
 all been rerun under the latest warning policy. In particular, a “not yet
@@ -101,8 +153,10 @@ proved 24 of 41 selected functions independently, including 20 new successes.
 Its 17 remaining independent failures are individually explained there: cache
 flushing, fragment-hole operations, multicast membership/state derivation,
 IPv6 address removal, string conversion and the two context-only successes.
-Across all IP records, **177 of 282** still lack independent proofs; the
-[IP GUI index](proof/frama-c/codebase/GUI_UNRESOLVED_IP.md) lists all 177.
+Across all IP records, **175 of 282** still lack independent proofs; the
+[IP GUI index](proof/frama-c/codebase/GUI_UNRESOLVED_IP.md) is the earlier
+177-function snapshot. `ipv6GetAddrScope` and `ipv6GetMulticastAddrScope` have
+since been proved by the contract refinement.
 
 ### Executable fixes made during verification
 
@@ -122,6 +176,12 @@ the need for numeric input restrictions; pointer and storage requirements remain
 | `snmpDecodeInt32` | Accumulate in `uint32_t`, then convert with a representable signed expression, avoiding shifts of negative signed values | Independent WP and ASan/UBSan boundary/reference regressions |
 | `httpClientSetContentLength` | Replace the 11-byte buffer with `sizeof(size_t) * CHAR_BIT + 1` bytes | Native ASan/UBSan regression passes; proof remains unresolved |
 
+A separate proof-oriented [refactoring of `ipv4FindHole`](proof/frama-c/codebase/IPV4_HOLE_BYTE_ASSERT.md)
+names the `netBufferAt` result in a local `tmp` so assertions can inspect it
+before the return. The call and returned value are unchanged, and the recorded
+GCC `-O2` function assembly is identical. This refactoring is pinned separately
+from the runtime-error fixes above.
+
 Exact changes and replay instructions are in the [six core fixes](proof/frama-c/core/FINDINGS.md),
 [IPv4 prefix fix](proof/frama-c/codebase/PREFIX_FIX.md) and
 [three later runtime fixes](proof/frama-c/codebase/RUNTIME_FIXES.md).
@@ -132,34 +192,42 @@ filesystem backend for compilation. The pinned
 [approved baseline](proof/frama-c/approved_baseline.py) distinguishes these
 authorized changes from annotation-only edits.
 
+The completion pass also reproduces division by zero for
+`netGenerateRandRange(context, 0, UINT32_MAX)`. The
+[reproduction and finding](proof/frama-c/codebase/rand-range-finding.json) and
+[proposed fix](proof/frama-c/codebase/proposed-rand-range-fix.patch) are recorded;
+this newly proposed executable change has **not** been applied.
+
 ### Annotations added
 
 Relative to upstream `28b61194`, which contains no ACSL comment markers, the
-production C/header sources now contain **12,705 annotation comments across 912 files**
-(76,536 physical comment lines), with **28,239 clause/declaration/directive occurrences**:
+production C/header sources now contain **12,736 annotation comments across 912 files**
+(77,226 physical comment lines), with **28,853 clause/declaration/directive occurrences**:
 
 | Category | Added |
 |---|---:|
-| Preconditions (`requires`) | 1,062 |
-| Write frames (`assigns`, excluding loop frames) | 1,818 |
-| Postconditions (`ensures`) | 328 |
-| Loop invariants | 151 |
-| Loop write frames (`loop assigns`) | 76 |
-| Loop variants | 90 |
-| Intermediate assertions (`assert`) | 78 |
-| Termination clauses (`terminates`) | 12,209 |
-| Program-exit clauses (`exits`) | 12,170 |
-| Named behavior declarations | 85 |
-| Behavior assumptions (`assumes`) | 87 |
-| Complete-behavior declarations | 42 |
-| Disjoint-behavior declarations | 42 |
+| Preconditions (`requires`) | 1,405 |
+| Write frames (`assigns`, excluding loop frames) | 1,875 |
+| Postconditions (`ensures`) | 467 |
+| Loop invariants | 178 |
+| Loop write frames (`loop assigns`) | 87 |
+| Loop variants | 99 |
+| Intermediate assertions (`assert`) | 104 |
+| Termination clauses (`terminates`) | 12,200 |
+| Program-exit clauses (`exits`) | 12,163 |
+| Named behavior declarations | 89 |
+| Behavior assumptions (`assumes`) | 91 |
+| Complete-behavior declarations | 44 |
+| Disjoint-behavior declarations | 44 |
 | Eva partition directive (`split`) | 1 |
-| **Total** | **28,239** |
+| Predicate definitions (`predicate`) | 6 |
+| **Total** | **28,853** |
 
 This is a lexical source census before preprocessing: each clause keyword or
 declaration counts once, including separate header declarations, conditional
 branches and candidate contracts in unproved functions. It is not a count of
-proved properties or annotated functions. It excludes generated RTE checks,
+proved properties or annotated functions. Dependency (`\from`) parts are
+counted with their `assigns` clauses. It excludes generated RTE checks,
 `proof/` harnesses/strategies/library models, and external dependencies. No axioms
 or lemmas were added to these production annotations. Per-file counts and hashes
 are in [proof-status.json](proof/frama-c/proof-status.json).

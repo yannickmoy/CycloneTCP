@@ -1,0 +1,27 @@
+--- a/ipv4/ipv4_frag.c
++++ b/ipv4/ipv4_frag.c
+@@ -941,6 +941,8 @@
+ */
+ Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset)
+ {
++   Ipv4HoleDesc *tmp;
++
+    //Check the two conditional guarantees of netBufferAt independently.
+    /*@ assert writable_chunks_at_call:
+       netBufferChunksWritable(&((NetBuffer *) &frag->buffer)->chunk[0],
+@@ -952,8 +954,14 @@
+    */
+ 
+    //Return a pointer to the hole descriptor
+-   return netBufferAt((NetBuffer *) &frag->buffer, frag->headerLen + offset,
++   tmp = netBufferAt((NetBuffer *) &frag->buffer, frag->headerLen + offset,
+       sizeof(Ipv4HoleDesc));
++
++   /*@ assert result_bytes_valid:
++      tmp == \null || \valid((uint8_t *)tmp + (0 .. sizeof(Ipv4HoleDesc)-1));
++   */
++
++   return tmp;
+ }
+ 
+ 

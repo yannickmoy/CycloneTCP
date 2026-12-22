@@ -1229,10 +1229,20 @@ void ipv6DropFragDatagram(NetInterface *interface, Ipv6FragDesc *frag)
 
 /*@
    requires \valid(frag);
-   requires \initialized(&frag->firstHole);
+   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
    requires \initialized(&frag->buffer);
+   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
+   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
    requires \valid(interface);
+   requires \initialized(interface);
    terminates \true;
+   //Drop/deallocation effects and hole-list termination remain explicit obligations.
 */
 error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
    uint16_t dataFirst, uint16_t dataLast)
@@ -1245,6 +1255,10 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
    hole = ipv6FindHole(frag, frag->firstHole);
 
    //Search for a hole the fragment interacts with
+   /*@
+      loop invariant hole == \null || (\valid_read(hole) && \initialized(hole));
+      loop assigns hole;
+   */
    while(hole != NULL && (dataFirst >= hole->last ||
       dataLast <= hole->first))
    {
@@ -1295,10 +1309,29 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
 
 /*@
    requires \valid(frag);
-   requires \initialized(&frag->firstHole);
+   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
    requires \initialized(&frag->buffer);
+   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
+   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
    requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
+   requires prevHole == \null || \separated(frag,prevHole);
    terminates \true;
+   exits \false;
+   assigns frag->firstHole, prevHole->next,
+      { *(Ipv6HoleDesc *)((uint8_t *)frag->buffer.chunk[k].address + j) |
+        integer k, j; 0 <= k < frag->buffer.chunkCount && 0 <= j &&
+        j + sizeof(Ipv6HoleDesc) <= frag->buffer.chunk[k].length };
+   assigns \result \from first, frag->unfragPartLen, frag->buffer.chunkCount,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
+      indirect:frag;
+   ensures \result == \null || (\valid(\result) && \initialized(\result));
 */
 Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
    uint16_t first, uint16_t last)
@@ -1307,6 +1340,16 @@ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
 
    //Point to the location of the new hole descriptor
    hole = ipv6FindHole(frag, first);
+
+   /*@ assert returned_pointer_initialized: \initialized(&hole); */
+   /*@ assert returned_hole_initialized:
+      hole == \null || \initialized(hole);
+   */
+
+   /*@ assert returned_hole_range:
+      hole == \null || netBufferContainsRange(&frag->buffer.chunk[0],
+         frag->buffer.chunkCount, hole, sizeof(Ipv6HoleDesc));
+   */
 
    //Make sure the hole descriptor is valid
    if(hole != NULL)
@@ -1342,10 +1385,27 @@ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(frag);
+   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
+   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from offset, frag->unfragPartLen, frag->buffer.chunkCount,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
+      indirect:frag;
+   ensures \result == \null || (\valid(\result) && \initialized(\result));
+   ensures \result == \null ||
+      netBufferContainsRange(&frag->buffer.chunk[0], frag->buffer.chunkCount,
+         \result, sizeof(Ipv6HoleDesc));
 */
 Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset)
 {

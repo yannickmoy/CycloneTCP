@@ -1027,10 +1027,20 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \initialized(&context->numInterfaces) && \initialized(&context->interfaces);
+   requires \valid_read(context->interfaces + (0 .. context->numInterfaces-1));
+   requires \forall integer k; 0 <= k < context->numInterfaces ==>
+    \initialized(&context->interfaces[k].linkState) && \initialized(&context->interfaces[k].ipv6Context.addrList);
+   requires \valid(interface) && \initialized(interface);
+   requires \valid_read(destAddr) && \initialized(destAddr);
+   requires \valid(srcAddr);
+   requires \initialized(&IPV6_LOOPBACK_ADDR);
+   requires \separated(interface,srcAddr,destAddr,context,context->interfaces + (0 .. context->numInterfaces-1));
+   terminates \true;
    exits \false;
-   assigns ((char *)interface)[..], ((char *)srcAddr)[..];
+   assigns *interface, *srcAddr;
+   ensures \result == NO_ERROR ==> \initialized(interface) && \initialized(srcAddr);
 */
 error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr)
@@ -1048,6 +1058,13 @@ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
    bestAddr = NULL;
 
    //Loop through network interfaces
+   /*@
+      loop invariant i <= context->numInterfaces;
+      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
+      loop invariant bestAddr == \null || \valid_read(bestInterface);
+      loop assigns i, j, currentInterface, currentAddr, bestAddr, bestInterface;
+      loop variant context->numInterfaces-i;
+   */
    for(i = 0; i < context->numInterfaces; i++)
    {
       //Point to the current interface
@@ -1069,6 +1086,13 @@ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
 
       //A sort of the candidate source addresses is being performed, where a
       //set of rules define the ordering among addresses (refer to RFC 6724)
+      /*@
+      loop invariant j <= IPV6_ADDR_LIST_SIZE;
+      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
+      loop invariant bestAddr == \null || \valid_read(bestInterface);
+      loop assigns j, currentAddr, bestAddr, bestInterface;
+      loop variant IPV6_ADDR_LIST_SIZE-j;
+   */
       for(j = 0; j < IPV6_ADDR_LIST_SIZE; j++)
       {
          //Point to the current entry
@@ -1506,7 +1530,9 @@ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr);
+   requires \initialized(&IPV6_LOOPBACK_ADDR);
    terminates \true;
    exits \false;
    assigns \nothing;
@@ -1559,7 +1585,9 @@ uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr);
+
    terminates \true;
    exits \false;
    assigns \nothing;

@@ -291,23 +291,34 @@ void ipUpdateMulticastFilter(NetContext *context, NetInterface *interface,
    const IpAddr *groupAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires length <= PTRDIFF_MAX;
+   requires \valid_read((const uint8_t *)data + (0 .. length-1));
+   requires \initialized((const uint8_t *)data + (0 .. length-1));
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
 uint16_t ipCalcChecksum(const void *data, size_t length);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
 uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires pseudoHeaderLen <= PTRDIFF_MAX && dataLen <= PTRDIFF_MAX;
+   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \valid_read((const uint8_t *)data + (0 .. dataLen-1));
+   requires \initialized((const uint8_t *)data + (0 .. dataLen-1));
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
@@ -315,8 +326,16 @@ uint16_t ipCalcUpperLayerChecksum(const void *pseudoHeader,
    size_t pseudoHeaderLen, const void *data, size_t dataLen);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires pseudoHeaderLen <= PTRDIFF_MAX;
+   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+   terminates \true;
    exits \false;
    assigns \nothing;
 */

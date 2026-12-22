@@ -1031,10 +1031,14 @@ error_t modbusClientParseReadWriteMultipleRegsResp(ModbusClientContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
+   requires \initialized(&context->responseAduLen);
+   requires context->responseAduLen <= sizeof(context->responseAdu);
+   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
    terminates \true;
    exits \false;
    assigns context->exceptionCode;
+   ensures \result == ERROR_EXCEPTION_RECEIVED ==> \initialized(&context->exceptionCode);
 */
 error_t modbusClientParseExceptionResp(ModbusClientContext *context)
 {

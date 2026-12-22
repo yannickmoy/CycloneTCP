@@ -1271,8 +1271,9 @@ void mldNodeMergeReports(MldNodeGroup *group,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \initialized(context);
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
@@ -1286,6 +1287,11 @@ bool_t mldNodeGetRetransmitStatus(MldNodeContext *context)
    status = FALSE;
 
    //Loop through multicast groups
+   /*@
+      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
+      loop assigns i, status, group;
+      loop variant IPV6_MULTICAST_FILTER_SIZE-i;
+   */
    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
    {
       //Point to the current group
@@ -1315,7 +1321,8 @@ bool_t mldNodeGetRetransmitStatus(MldNodeContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(group);
+   requires \initialized(group);
    terminates \true;
    exits \false;
    assigns \nothing;

@@ -1,0 +1,25 @@
+--- a/ipv4/ipv4_frag.c
++++ b/ipv4/ipv4_frag.c
+@@ -936,10 +936,21 @@
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+-   ensures \result == \null || (\valid(\result) && \initialized(\result));
++   ensures result_valid: \result == \null || \valid(\result);
++   ensures result_initialized: \result == \null || \initialized(\result);
+ */
+ Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset)
+ {
++   //Check the two conditional guarantees of netBufferAt independently.
++   /*@ assert writable_chunks_at_call:
++      netBufferChunksWritable(&((NetBuffer *) &frag->buffer)->chunk[0],
++         ((NetBuffer *) &frag->buffer)->chunkCount);
++   */
++   /*@ assert initialized_chunks_at_call:
++      netBufferChunksInitialized(&((NetBuffer *) &frag->buffer)->chunk[0],
++         ((NetBuffer *) &frag->buffer)->chunkCount);
++   */
++
+    //Return a pointer to the hole descriptor
+    return netBufferAt((NetBuffer *) &frag->buffer, frag->headerLen + offset,
+       sizeof(Ipv4HoleDesc));

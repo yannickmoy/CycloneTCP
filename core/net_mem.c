@@ -487,10 +487,22 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+   requires offset <= SIZE_MAX-length;
+   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+   terminates \true;
    exits \false;
    assigns \nothing;
+   ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
+   ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
+    (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
+   ensures netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount) ==>
+    (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+   ensures \result == \null ||
+      netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, \result, length);
 */
 void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -501,6 +513,13 @@ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
    data = NULL;
 
    //Loop through data chunks
+   /*@
+      loop invariant 0 <= i <= buffer->chunkCount;
+      loop invariant offset <= \at(offset,Pre);
+      loop invariant data == \null;
+      loop assigns i, offset, data;
+      loop variant buffer->chunkCount-i;
+   */
    for(i = 0; i < buffer->chunkCount; i++)
    {
       //Does the data segment reside in the current chunk?
@@ -510,6 +529,9 @@ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
          if((offset + length) <= buffer->chunk[i].length)
          {
             data = (uint8_t *) buffer->chunk[i].address + offset;
+            /*@ assert returned_chunk_range:
+               netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, data, length);
+            */
          }
 
          //Exit immediately

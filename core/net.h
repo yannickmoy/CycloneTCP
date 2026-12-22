@@ -485,7 +485,19 @@ void netGetDefaultSettings(NetSettings *settings);
 */
 error_t netInit(NetContext *context, const NetSettings *settings);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid(context);
+   assigns \nothing;
+*/
+#endif
 void netLock(NetContext *context);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid(context);
+   assigns \nothing;
+*/
+#endif
 void netUnlock(NetContext *context);
 
 /*@

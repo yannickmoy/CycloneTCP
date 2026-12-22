@@ -204,10 +204,16 @@ error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(lldpdu);
+   requires \initialized(lldpdu);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires lldpdu->pos <= lldpdu->length;
+   requires \valid(value) && \valid(length);
+   requires \separated(lldpdu,value,length);
+   terminates \true;
    exits \false;
-   assigns lldpdu->pos, ((char *)value)[..], ((char *)length)[..];
+   assigns lldpdu->pos, *value, *length;
+   ensures \result == NO_ERROR ==> \initialized(value) && \initialized(length);
 */
 error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t **value, size_t *length)
@@ -223,6 +229,12 @@ error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    error = lldpGetFirstTlv(lldpdu, &tlv);
 
    //Parse the LLDP data unit
+   /*@
+      loop invariant lldpdu->pos <= lldpdu->length;
+      loop invariant \initialized(&tlv);
+      loop assigns error, k, tlv, lldpdu->pos, *value, *length;
+      loop variant lldpdu->length-lldpdu->pos;
+   */
    while(!error)
    {
       //Check TLV type
@@ -257,10 +269,18 @@ error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(lldpdu);
+   requires \initialized(lldpdu);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires lldpdu->pos <= lldpdu->length;
+   requires \valid(tlv);
+   requires \separated(lldpdu,tlv);
    terminates \true;
    exits \false;
-   assigns lldpdu->pos, tlv->length, tlv->pos, tlv->type, tlv->value;
+   assigns lldpdu->pos, *tlv;
+   ensures \initialized(tlv);
+   ensures lldpdu->pos <= lldpdu->length;
+   ensures \result == NO_ERROR ==> tlv->length <= lldpdu->length;
 */
 error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
 {
@@ -280,10 +300,19 @@ error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(lldpdu);
+   requires \initialized(lldpdu);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires lldpdu->pos <= lldpdu->length;
+   requires \valid(tlv);
+   requires \separated(lldpdu,tlv);
    terminates \true;
    exits \false;
-   assigns lldpdu->pos, tlv->length, tlv->pos, tlv->type, tlv->value;
+   assigns lldpdu->pos, *tlv;
+   ensures \initialized(tlv);
+   ensures lldpdu->pos <= lldpdu->length;
+   ensures \result == NO_ERROR ==> tlv->length <= lldpdu->length;
+   ensures \result == NO_ERROR ==> lldpdu->pos > \old(lldpdu->pos);
 */
 error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
 {

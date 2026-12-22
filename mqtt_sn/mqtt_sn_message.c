@@ -50,10 +50,21 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+   requires \initialized(message->buffer + (0 .. length-1));
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. length +
+      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+      message->length
+      \from length, type, message->buffer[0 .. length-1],
+      indirect:message, indirect:length;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(&message->length);
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
    size_t length)
@@ -120,10 +131,16 @@ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. sizeof(MqttSnSearchGw) + sizeof(MqttSnHeader)],
+      message->length \from indirect:message;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(&message->length);
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatSearchGw(MqttSnMessage *message,
    uint8_t radius)
@@ -139,6 +156,8 @@ error_t mqttSnFormatSearchGw(MqttSnMessage *message,
 
    //Compute the length of the message
    length = sizeof(MqttSnSearchGw);
+
+   /*@ assert payload_initialized: \initialized(message->buffer + (0 .. sizeof(MqttSnSearchGw)-1)); */
 
    //Format MQTT-SN message header
    return mqttSnFormatHeader(message, MQTT_SN_MSG_TYPE_SEARCHGW, length);
@@ -310,10 +329,16 @@ error_t mqttSnFormatRegister(MqttSnMessage *message,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. sizeof(MqttSnRegAck) + sizeof(MqttSnHeader)],
+      message->length \from msgId, topicId, returnCode, indirect:message;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(&message->length);
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatRegAck(MqttSnMessage *message, uint16_t msgId,
    uint16_t topicId, MqttSnReturnCode returnCode)
@@ -331,6 +356,8 @@ error_t mqttSnFormatRegAck(MqttSnMessage *message, uint16_t msgId,
 
    //Compute the length of the message
    length = sizeof(MqttSnRegAck);
+
+   /*@ assert payload_initialized: \initialized(message->buffer + (0 .. sizeof(MqttSnRegAck)-1)); */
 
    //Format MQTT-SN message header
    return mqttSnFormatHeader(message, MQTT_SN_MSG_TYPE_REGACK, length);
@@ -430,10 +457,16 @@ error_t mqttSnFormatPublish(MqttSnMessage *message, MqttSnFlags flags,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. sizeof(MqttSnPubAck) + sizeof(MqttSnHeader)],
+      message->length \from msgId, topicId, returnCode, indirect:message;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(&message->length);
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatPubAck(MqttSnMessage *message, uint16_t msgId,
    uint16_t topicId, MqttSnReturnCode returnCode)
@@ -452,6 +485,8 @@ error_t mqttSnFormatPubAck(MqttSnMessage *message, uint16_t msgId,
    //Compute the length of the message
    length = sizeof(MqttSnPubAck);
 
+   /*@ assert payload_initialized: \initialized(message->buffer + (0 .. sizeof(MqttSnPubAck)-1)); */
+
    //Format MQTT-SN message header
    return mqttSnFormatHeader(message, MQTT_SN_MSG_TYPE_PUBACK, length);
 }
@@ -465,10 +500,16 @@ error_t mqttSnFormatPubAck(MqttSnMessage *message, uint16_t msgId,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. sizeof(MqttSnPubRec) + sizeof(MqttSnHeader)],
+      message->length \from msgId, indirect:message;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(&message->length);
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatPubRec(MqttSnMessage *message, uint16_t msgId)
 {
@@ -484,6 +525,8 @@ error_t mqttSnFormatPubRec(MqttSnMessage *message, uint16_t msgId)
    //Compute the length of the message
    length = sizeof(MqttSnPubRec);
 
+   /*@ assert payload_initialized: \initialized(message->buffer + (0 .. sizeof(MqttSnPubRec)-1)); */
+
    //Format MQTT-SN message header
    return mqttSnFormatHeader(message, MQTT_SN_MSG_TYPE_PUBREC, length);
 }
@@ -497,10 +540,16 @@ error_t mqttSnFormatPubRec(MqttSnMessage *message, uint16_t msgId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. sizeof(MqttSnPubRel) + sizeof(MqttSnHeader)],
+      message->length \from msgId, indirect:message;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(&message->length);
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatPubRel(MqttSnMessage *message, uint16_t msgId)
 {
@@ -516,6 +565,8 @@ error_t mqttSnFormatPubRel(MqttSnMessage *message, uint16_t msgId)
    //Compute the length of the message
    length = sizeof(MqttSnPubRel);
 
+   /*@ assert payload_initialized: \initialized(message->buffer + (0 .. sizeof(MqttSnPubRel)-1)); */
+
    //Format MQTT-SN message header
    return mqttSnFormatHeader(message, MQTT_SN_MSG_TYPE_PUBREL, length);
 }
@@ -529,10 +580,16 @@ error_t mqttSnFormatPubRel(MqttSnMessage *message, uint16_t msgId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. sizeof(MqttSnPubComp) + sizeof(MqttSnHeader)],
+      message->length \from msgId, indirect:message;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(&message->length);
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatPubComp(MqttSnMessage *message, uint16_t msgId)
 {
@@ -547,6 +604,8 @@ error_t mqttSnFormatPubComp(MqttSnMessage *message, uint16_t msgId)
 
    //Compute the length of the message
    length = sizeof(MqttSnPubComp);
+
+   /*@ assert payload_initialized: \initialized(message->buffer + (0 .. sizeof(MqttSnPubComp)-1)); */
 
    //Format MQTT-SN message header
    return mqttSnFormatHeader(message, MQTT_SN_MSG_TYPE_PUBCOMP, length);
@@ -774,10 +833,16 @@ error_t mqttSnFormatPingReq(MqttSnMessage *message, const char_t *clientId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   terminates \true;
+   exits \false;
+   assigns message->buffer[0 .. sizeof(MqttSnHeader)], message->length
+      \from indirect:message;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized(&message->length);
+   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+   ensures \initialized(message->buffer + (0 .. message->length));
 */
 error_t mqttSnFormatPingResp(MqttSnMessage *message)
 {
@@ -1048,10 +1113,16 @@ error_t mqttSnParseGwInfo(const MqttSnMessage *message, uint8_t *gwId,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= message->length <= sizeof(message->buffer);
+   requires \initialized(message->buffer + (0 .. message->length-1));
+   requires \valid(returnCode);
+   requires \separated(message, returnCode);
    terminates \true;
    exits \false;
-   assigns ((char *)returnCode)[..];
+   assigns *returnCode;
+   ensures \result == NO_ERROR ==> \initialized(returnCode);
 */
 error_t mqttSnParseConnAck(const MqttSnMessage *message,
    MqttSnReturnCode *returnCode)

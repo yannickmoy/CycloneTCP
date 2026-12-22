@@ -526,8 +526,10 @@ void ipUpdateMulticastFilter(NetContext *context, NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires length <= PTRDIFF_MAX;
+   requires \valid_read((const uint8_t *)data + (0 .. length-1));
+   requires \initialized((const uint8_t *)data + (0 .. length-1));
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
@@ -578,6 +580,14 @@ uint16_t ipCalcChecksum(const void *data, size_t length)
    }
 
    //Process the data 4 bytes at a time
+   /*@
+      loop invariant length <= \at(length,Pre);
+      loop invariant p == (const uint8_t *)data + (\at(length,Pre)-length);
+      loop invariant \valid_read(p + (0 .. length-1));
+      loop invariant \initialized(p + (0 .. length-1));
+      loop assigns length, p, checksum, temp;
+      loop variant length;
+   */
    while(length >= 4)
    {
       //Update checksum value
@@ -652,8 +662,13 @@ uint16_t ipCalcChecksum(const void *data, size_t length)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
@@ -672,6 +687,11 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
    pos = 0;
 
    //Loop through data chunks
+   /*@ loop invariant 0 <= i <= buffer->chunkCount;
+       loop invariant \initialized(&checksum) && \initialized(&pos) && \initialized(&offset);
+       loop assigns i, n, pos, data, checksum, offset;
+       loop variant buffer->chunkCount - i;
+   */
    for(i = 0; i < buffer->chunkCount && pos < length; i++)
    {
       //Is there any data to process in the current chunk?
@@ -684,6 +704,8 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
          n = buffer->chunk[i].length - offset;
          //Limit the number of byte to process
          n = MIN(n, length - pos);
+         /*@ assert part_readable: \valid_read(data + (0 .. n-1)); */
+         /*@ assert part_initialized: \initialized(data + (0 .. n-1)); */
 
          //Take care of alignment issues
          if((pos & 1) != 0)
@@ -731,8 +753,12 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires pseudoHeaderLen <= PTRDIFF_MAX && dataLen <= PTRDIFF_MAX;
+   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \valid_read((const uint8_t *)data + (0 .. dataLen-1));
+   requires \initialized((const uint8_t *)data + (0 .. dataLen-1));
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
@@ -764,8 +790,16 @@ uint16_t ipCalcUpperLayerChecksum(const void *pseudoHeader,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires pseudoHeaderLen <= PTRDIFF_MAX;
+   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+   terminates \true;
    exits \false;
    assigns \nothing;
 */

@@ -428,17 +428,18 @@ error_t snmpEncryptData(const SnmpUserEntry *user, SnmpMessage *message,
 error_t snmpDecryptData(const SnmpUserEntry *user, SnmpMessage *message);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == \null || \valid_read(\result);
 */
 const HashAlgo *snmpGetHashAlgo(SnmpAuthProtocol authProtocol);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   terminates \true;
+   exits \false;
+   assigns \result \from authProtocol;
+   ensures \result == 0 || \result == 12 || \result == 16 ||
+      \result == 24 || \result == 32 || \result == 48;
 */
 size_t snmpGetMacLength(SnmpAuthProtocol authProtocol);
 

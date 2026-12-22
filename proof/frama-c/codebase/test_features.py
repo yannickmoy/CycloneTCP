@@ -48,3 +48,9 @@ class FeatureTests(unittest.TestCase):
         later=next(f for f in all_functions if f['name']=='httpClientSetTimeout')
         incorrect=m.entry_overrides('http/http_client.c',text,later['start'])
         self.assertIn('HTTP_CLIENT_AUTH_SUPPORT',incorrect)
+
+    def test_snmp_selector_profile_exercises_all_declared_choices(self):
+        flags = self.module().entry_overrides(
+            'snmp/snmp_agent_usm.c', '#if SNMP_AGENT_SUPPORT == ENABLED', 100)
+        for name in ['MD5', 'SHA1', 'SHA224', 'SHA256', 'SHA384', 'SHA512']:
+            self.assertEqual(flags['SNMP_' + name + '_SUPPORT'], 'ENABLED')

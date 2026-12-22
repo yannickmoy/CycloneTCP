@@ -200,12 +200,6 @@ error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
 Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
    uint16_t first, uint16_t last);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset);
 void ipv4DumpHoleList(Ipv4FragDesc *frag);
 

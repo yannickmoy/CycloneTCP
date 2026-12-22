@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Eva context only: this constructs storage, not a full-contract WP entry.
+ * Link core/net_mem.c as well, so Eva analyzes the real netBufferAt body.
+ */
+#include "ipv4/ipv4_frag.c"
+#include "__fc_builtin.h"
+
+#define PROOF_CHUNK_COUNT (N(IPV4_MAX_FRAG_DATAGRAM_SIZE) + 1)
+
+void proofEvaGeneratedEntry(size_t headerLen, uint16_t offset)
+{
+   Ipv4FragDesc frag = {0};
+   uint8_t payload[PROOF_CHUNK_COUNT][NET_MEM_POOL_BUFFER_SIZE];
+   uint_t i;
+
+   /* Restrict the scalar entry state to the target's overflow precondition. */
+   if(headerLen > SIZE_MAX - UINT16_MAX - sizeof(Ipv4HoleDesc))
+      return;
+
+   /* Arbitrary initialized bytes, rather than a single all-zero payload. */
+   Frama_C_make_unknown((char *)payload, sizeof(payload));
+   frag.headerLen = headerLen;
+   frag.buffer.maxChunkCount = PROOF_CHUNK_COUNT;
+   frag.buffer.chunkCount = Frama_C_interval(0, PROOF_CHUNK_COUNT);
+
+   for(i = 0; i < PROOF_CHUNK_COUNT; i++)
+   {
+      frag.buffer.chunk[i].address = payload[i];
+      frag.buffer.chunk[i].length = Frama_C_interval(0, NET_MEM_POOL_BUFFER_SIZE);
+      frag.buffer.chunk[i].size = NET_MEM_POOL_BUFFER_SIZE;
+   }
+
+   /* These are checked assertions, not assumptions of the target's result. */
+   /*@ assert context_metadata_initialized: \initialized(&frag.buffer); */
+   /*@ assert context_payload_initialized:
+      \initialized((uint8_t *)payload + (0 .. sizeof(payload)-1));
+   */
+   (void) ipv4FindHole(&frag, offset);
+}

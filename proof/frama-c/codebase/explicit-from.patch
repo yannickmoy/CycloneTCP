@@ -1,0 +1,84 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -530,8 +530,25 @@
+    requires msgTxInterval == \null || \valid(msgTxInterval);
+    terminates \true;
+    exits \false;
+-   assigns *msgTxInterval;
+    ensures \result == NO_ERROR ==> \initialized(msgTxInterval);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   behavior null_parameter:
++      assumes context == \null || msgTxInterval == \null;
++      assigns \result \from indirect:context, indirect:msgTxInterval;
++      ensures \result == ERROR_READ_FAILED;
++   behavior valid_parameters:
++      assumes context != \null && msgTxInterval != \null;
++      assigns *msgTxInterval \from context->msgTxInterval,
++         indirect:context, indirect:msgTxInterval;
++      assigns \result \from indirect:context, indirect:msgTxInterval;
++      ensures \result == NO_ERROR;
++      ensures *msgTxInterval == \old(context->msgTxInterval);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetMsgTxInterval(LldpAgentContext *context,
+    uint_t *msgTxInterval)
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -134,8 +134,25 @@
+    requires msgTxInterval == \null || \valid(msgTxInterval);
+    terminates \true;
+    exits \false;
+-   assigns *msgTxInterval;
+    ensures \result == NO_ERROR ==> \initialized(msgTxInterval);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   behavior null_parameter:
++      assumes context == \null || msgTxInterval == \null;
++      assigns \result \from indirect:context, indirect:msgTxInterval;
++      ensures \result == ERROR_READ_FAILED;
++   behavior valid_parameters:
++      assumes context != \null && msgTxInterval != \null;
++      assigns *msgTxInterval \from context->msgTxInterval,
++         indirect:context, indirect:msgTxInterval;
++      assigns \result \from indirect:context, indirect:msgTxInterval;
++      ensures \result == NO_ERROR;
++      ensures *msgTxInterval == \old(context->msgTxInterval);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetMsgTxInterval(LldpAgentContext *context,
+    uint_t *msgTxInterval);
+--- a/modbus/modbus_client_misc.c
++++ b/modbus/modbus_client_misc.c
+@@ -447,7 +447,9 @@
+    requires \separated(context, length);
+    terminates \true;
+    exits \false;
+-   assigns *length;
++   assigns *length \from context->responseAduLen,
++      indirect:context->responseAduLen, indirect:context, indirect:length;
++   assigns \result \from context;
+    ensures \initialized(length);
+    ensures \result == context->responseAdu + sizeof(ModbusHeader);
+    ensures *length == (context->responseAduLen >= sizeof(ModbusHeader) ?
+--- a/modbus/modbus_client_misc.h
++++ b/modbus/modbus_client_misc.h
+@@ -95,7 +95,9 @@
+    requires \separated(context, length);
+    terminates \true;
+    exits \false;
+-   assigns *length;
++   assigns *length \from context->responseAduLen,
++      indirect:context->responseAduLen, indirect:context, indirect:length;
++   assigns \result \from context;
+    ensures \initialized(length);
+    ensures \result == context->responseAdu + sizeof(ModbusHeader);
+    ensures *length == (context->responseAduLen >= sizeof(ModbusHeader) ?

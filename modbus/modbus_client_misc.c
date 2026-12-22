@@ -215,7 +215,13 @@ error_t modbusClientTransaction(ModbusClientContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
+   requires \initialized(&context->responseAduLen);
+   requires context->responseAduLen <= sizeof(context->responseAdu);
+   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+   requires \initialized(&context->requestAduLen);
+   requires context->requestAduLen <= sizeof(context->requestAdu);
+   requires \initialized(context->requestAdu + (0 .. context->requestAduLen-1));
    terminates \true;
    exits \false;
    assigns context->exceptionCode;
@@ -433,10 +439,21 @@ void *modbusClientGetRequestPdu(ModbusClientContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
+   requires \initialized(&context->responseAduLen);
+   requires context->responseAduLen <= sizeof(context->responseAdu);
+   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+   requires \valid(length);
+   requires \separated(context, length);
    terminates \true;
    exits \false;
-   assigns ((char *)length)[..];
+   assigns *length \from context->responseAduLen,
+      indirect:context->responseAduLen, indirect:context, indirect:length;
+   assigns \result \from context;
+   ensures \initialized(length);
+   ensures \result == context->responseAdu + sizeof(ModbusHeader);
+   ensures *length == (context->responseAduLen >= sizeof(ModbusHeader) ?
+    context->responseAduLen-sizeof(ModbusHeader) : 0);
 */
 void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length)
 {

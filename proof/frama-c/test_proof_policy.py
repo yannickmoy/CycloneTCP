@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import proof_policy as policy
 
@@ -120,6 +121,50 @@ class PolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             result = policy.context_wp([], 'f', Path(temporary), None, {}, None, None, None)
             self.assertEqual(result['status'], 'unavailable')
+            self.assertFalse(result['full_contract_certificate'])
+
+    def test_constructed_context_keeps_extra_bodies_out_of_independent_wp(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            command = ['frama-c', 'ipv4/ipv4_frag.c', '-then', '-wp',
+                       '-wp-rte', '-wp-fct', 'ipv4FindHole',
+                       '-rte-initialized', 'ipv4FindHole']
+            original = list(command)
+            parser = argparse.ArgumentParser(); policy.add_arguments(parser)
+            args = parser.parse_args([])
+            def inspect(cmd, cwd, env, log, limit):
+                self.assertIn('core/net_mem.c', cmd)
+                self.assertIn(str(folder / 'entry.c'), cmd)
+                self.assertNotIn('-wp', cmd)
+                log.write_text('timeout')
+                return -9, [], True
+            result = policy.run_eva(command, 'ipv4/ipv4_frag.c', 'ipv4FindHole',
+                                    folder, args, {}, inspect)
+            self.assertEqual(command, original)
+            self.assertNotIn('core/net_mem.c', command)
+            self.assertEqual(result['entry_kind'], 'constructed-storage')
+            self.assertFalse(result['full_contract_certificate'])
+            self.assertFalse(result['copied_entry_contract'])
+            self.assertEqual(result['entry_context_sha256'], policy.digest(folder / 'entry.c'))
+
+    def test_automatic_context_keeps_extra_bodies_out_of_independent_wp(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            command = ['frama-c', 'coap/coap_message.c', '-then', '-wp',
+                       '-wp-fct', 'coapGetPayload', '-rte-initialized', 'coapGetPayload']
+            original = list(command)
+            parser = argparse.ArgumentParser(); policy.add_arguments(parser)
+            def inspect(cmd, cwd, env, log, limit):
+                self.assertIn('coap/coap_option.c', cmd)
+                self.assertNotIn('-wp', cmd)
+                log.write_text('timeout')
+                return -9, [], True
+            with patch.dict(policy.EVA_CONTEXTS, {}, clear=True):
+                result = policy.run_eva(command, 'coap/coap_message.c', 'coapGetPayload',
+                                        folder, parser.parse_args([]), {}, inspect)
+            self.assertEqual(command, original)
+            self.assertEqual(result['extra_units'], ['coap/coap_option.c'])
+            self.assertTrue(result['copied_entry_contract'])
             self.assertFalse(result['full_contract_certificate'])
 
     def test_failed_eva_rerun_cannot_reuse_previous_snapshot(self):

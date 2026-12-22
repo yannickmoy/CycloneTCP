@@ -60,10 +60,16 @@ error_t mqttSnClientProcessGwInfo(MqttSnClientContext *context,
    const MqttSnMessage *message, const IpAddr *ipAddr, uint16_t port);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
+   requires \initialized(&context->state) && \initialized(&context->msgType);
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= message->length <= sizeof(message->buffer);
+   requires \initialized(message->buffer + (0 .. message->length-1));
+   requires \separated(context, message);
    terminates \true;
    exits \false;
-   assigns ((char *)context)[..];
+   assigns context->state, context->msgType, context->returnCode, context->keepAliveCounter;
 */
 error_t mqttSnClientProcessConnAck(MqttSnClientContext *context,
    const MqttSnMessage *message);
@@ -177,10 +183,11 @@ error_t mqttSnClientProcessPingReq(MqttSnClientContext *context,
    const MqttSnMessage *message);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
+   requires \initialized(&context->state) && \initialized(&context->msgType);
    terminates \true;
    exits \false;
-   assigns ((char *)context)[..];
+   assigns context->state, context->msgType, context->keepAliveCounter;
 */
 error_t mqttSnClientProcessPingResp(MqttSnClientContext *context,
    const MqttSnMessage *message);

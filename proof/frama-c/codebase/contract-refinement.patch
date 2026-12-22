@@ -1,0 +1,1370 @@
+--- a/coap/coap_client_misc.c
++++ b/coap/coap_client_misc.c
+@@ -452,7 +452,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(request) && \valid_read(response);
++   requires \initialized(&request->state);
++   requires \initialized(request->message.buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
++   requires \initialized(response->buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/coap/coap_client_misc.h
++++ b/coap/coap_client_misc.h
+@@ -66,7 +66,10 @@
+    CoapRequestState newState);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(request) && \valid_read(response);
++   requires \initialized(&request->state);
++   requires \initialized(request->message.buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
++   requires \initialized(response->buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/coap/coap_client_request.c
++++ b/coap/coap_client_request.c
+@@ -526,10 +526,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)type)[..];
++   requires (message != \null && type != \null) ==> (\valid_read(message));
++      requires (message != \null && type != \null) ==> (\initialized(&message->length));
++      requires (message != \null && type != \null) ==> (message->length <= sizeof(message->buffer));
++      requires (message != \null && type != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
++      requires (message != \null && type != \null) ==> (\valid(type));
++      requires (message != \null && type != \null) ==> (\separated(message,type));
++      terminates \true;
++      exits \false;
++      assigns *type;
++      ensures \result == NO_ERROR ==> \initialized(type);
+ */
+ error_t coapClientGetType(const CoapMessage *message, CoapMessageType *type)
+ {
+@@ -1054,10 +1060,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
++   requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid_read(message));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(&message->length));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (message->length <= sizeof(message->buffer));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid(payload) && \valid(payloadLen));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\separated(message, payload, payloadLen));
++      terminates \true;
++      exits \false;
++      assigns *payload, *payloadLen;
++      ensures \result == NO_ERROR ==> \initialized(payload) && \initialized(payloadLen);
++      ensures \result == NO_ERROR ==> *payloadLen <= message->length;
+ */
+ error_t coapClientGetPayload(const CoapMessage *message, const uint8_t **payload,
+    size_t *payloadLen)
+--- a/coap/coap_client_request.h
++++ b/coap/coap_client_request.h
+@@ -174,10 +174,16 @@
+ */
+ error_t coapClientSetType(CoapMessage *message, CoapMessageType type);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)type)[..];
++   requires (message != \null && type != \null) ==> (\valid_read(message));
++      requires (message != \null && type != \null) ==> (\initialized(&message->length));
++      requires (message != \null && type != \null) ==> (message->length <= sizeof(message->buffer));
++      requires (message != \null && type != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
++      requires (message != \null && type != \null) ==> (\valid(type));
++      requires (message != \null && type != \null) ==> (\separated(message,type));
++      terminates \true;
++      exits \false;
++      assigns *type;
++      ensures \result == NO_ERROR ==> \initialized(type);
+ */
+ error_t coapClientGetType(const CoapMessage *message, CoapMessageType *type);
+ 
+@@ -329,10 +335,17 @@
+    size_t payloadLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
++   requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid_read(message));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(&message->length));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (message->length <= sizeof(message->buffer));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid(payload) && \valid(payloadLen));
++      requires (message != \null && payload != \null && payloadLen != \null) ==> (\separated(message, payload, payloadLen));
++      terminates \true;
++      exits \false;
++      assigns *payload, *payloadLen;
++      ensures \result == NO_ERROR ==> \initialized(payload) && \initialized(payloadLen);
++      ensures \result == NO_ERROR ==> *payloadLen <= message->length;
+ */
+ error_t coapClientGetPayload(const CoapMessage *message, const uint8_t **payload,
+    size_t *payloadLen);
+--- a/coap/coap_message.c
++++ b/coap/coap_message.c
+@@ -122,10 +122,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read(p + (0 .. length-1));
++   requires \initialized(p + (0 .. length-1));
++   requires \valid(consumed);
++   requires \separated(consumed, p + (0 .. length-1));
+    terminates \true;
+    exits \false;
+-   assigns ((char *)consumed)[..];
++   assigns *consumed;
++   ensures \result == NO_ERROR ==> \initialized(consumed);
++   ensures \result == NO_ERROR ==> sizeof(CoapMessageHeader) <= *consumed <= length;
+ */
+ error_t coapParseMessageHeader(const uint8_t *p, size_t length,
+    size_t *consumed)
+@@ -140,6 +146,8 @@
+ 
+    //Point to the CoAP message header
+    header = (CoapMessageHeader *) p;
++
++   //@ assert \initialized((const uint8_t *)header + (0 .. sizeof(CoapMessageHeader)-1));
+ 
+    //Check version field
+    if(header->version != COAP_VERSION_1)
+@@ -208,10 +216,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->length);
++   requires message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \valid(type);
++   requires \separated(message,type);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)type)[..];
++   assigns *type;
++   ensures \result == NO_ERROR ==> \initialized(type);
+ */
+ error_t coapGetType(const CoapMessage *message, CoapMessageType *type)
+ {
+@@ -225,6 +239,7 @@
+ 
+    //Point to the CoAP message header
+    header = (CoapMessageHeader *) message->buffer;
++   //@ assert \initialized((const uint8_t *)header + (0 .. sizeof(CoapMessageHeader)-1));
+    //Retrieve message type
+    *type = (CoapMessageType) header->type;
+ 
+@@ -393,10 +408,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
++   requires \valid_read(message);
++   requires \initialized(&message->length);
++   requires message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \valid(payload) && \valid(payloadLen);
++   requires \separated(message, payload, payloadLen);
++   terminates \true;
++   exits \false;
++   assigns *payload, *payloadLen;
++   ensures \result == NO_ERROR ==> \initialized(payload) && \initialized(payloadLen);
++   ensures \result == NO_ERROR ==> *payloadLen <= message->length;
+ */
+ error_t coapGetPayload(const CoapMessage *message, const uint8_t **payload,
+    size_t *payloadLen)
+@@ -652,7 +674,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(header1) && \valid_read(header2);
++   requires \initialized((const uint8_t *)header1 + (0 .. sizeof(CoapMessageHeader)-1));
++   requires \initialized((const uint8_t *)header2 + (0 .. sizeof(CoapMessageHeader)-1));
++   requires \valid_read(header1->token + (0 .. header1->tokenLen-1));
++   requires \valid_read(header2->token + (0 .. header2->tokenLen-1));
++   requires \initialized(header1->token + (0 .. header1->tokenLen-1));
++   requires \initialized(header2->token + (0 .. header2->tokenLen-1));
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/coap/coap_message.h
++++ b/coap/coap_message.h
+@@ -70,10 +70,16 @@
+ error_t coapParseMessage(const CoapMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read(p + (0 .. length-1));
++   requires \initialized(p + (0 .. length-1));
++   requires \valid(consumed);
++   requires \separated(consumed, p + (0 .. length-1));
+    terminates \true;
+    exits \false;
+-   assigns ((char *)consumed)[..];
++   assigns *consumed;
++   ensures \result == NO_ERROR ==> \initialized(consumed);
++   ensures \result == NO_ERROR ==> sizeof(CoapMessageHeader) <= *consumed <= length;
+ */
+ error_t coapParseMessageHeader(const uint8_t *p, size_t length,
+    size_t *consumed);
+@@ -86,10 +92,16 @@
+ */
+ error_t coapSetType(CoapMessage *message, CoapMessageType type);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->length);
++   requires message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \valid(type);
++   requires \separated(message,type);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)type)[..];
++   assigns *type;
++   ensures \result == NO_ERROR ==> \initialized(type);
+ */
+ error_t coapGetType(const CoapMessage *message, CoapMessageType *type);
+ 
+@@ -118,10 +130,17 @@
+    size_t payloadLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(message);
++   requires \initialized(&message->length);
++   requires message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \valid(payload) && \valid(payloadLen);
++   requires \separated(message, payload, payloadLen);
++   terminates \true;
+    exits \false;
+-   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
++   assigns *payload, *payloadLen;
++   ensures \result == NO_ERROR ==> \initialized(payload) && \initialized(payloadLen);
++   ensures \result == NO_ERROR ==> *payloadLen <= message->length;
+ */
+ error_t coapGetPayload(const CoapMessage *message, const uint8_t **payload,
+    size_t *payloadLen);
+@@ -145,7 +164,13 @@
+    size_t *length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(header1) && \valid_read(header2);
++   requires \initialized((const uint8_t *)header1 + (0 .. sizeof(CoapMessageHeader)-1));
++   requires \initialized((const uint8_t *)header2 + (0 .. sizeof(CoapMessageHeader)-1));
++   requires \valid_read(header1->token + (0 .. header1->tokenLen-1));
++   requires \valid_read(header2->token + (0 .. header2->tokenLen-1));
++   requires \initialized(header1->token + (0 .. header1->tokenLen-1));
++   requires \initialized(header2->token + (0 .. header2->tokenLen-1));
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/coap/coap_option.c
++++ b/coap/coap_option.c
+@@ -79,10 +79,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read(p + (0 .. length-1));
++   requires \initialized(p + (0 .. length-1));
++   requires \valid(consumed);
++   requires \separated(consumed, p + (0 .. length-1));
++   terminates \true;
+    exits \false;
+-   assigns ((char *)consumed)[..];
++   assigns *consumed;
++   ensures \initialized(consumed);
++   ensures *consumed <= length;
+ */
+ error_t coapParseOptions(const uint8_t *p, size_t length, size_t *consumed)
+ {
+@@ -101,6 +107,16 @@
+    option.number = 0;
+ 
+    //Loop through CoAP options
++   /*@
++      loop invariant length <= \at(length,Pre);
++      loop invariant *consumed + length == \at(length,Pre);
++      loop invariant p == \at(p,Pre) + *consumed;
++      loop invariant \initialized(consumed) && \initialized(&option.number);
++      loop invariant \valid_read(p + (0 .. length-1));
++      loop invariant \initialized(p + (0 .. length-1));
++      loop assigns p, length, error, n, option, *consumed;
++      loop variant length;
++   */
+    while(length > 0)
+    {
+       //Payload marker found?
+@@ -141,10 +157,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read(p + (0 .. length-1));
++   requires \initialized(p + (0 .. length-1));
++   requires \valid(option) && \valid(consumed);
++   requires \separated(option, consumed, p + (0 .. length-1));
+    terminates \true;
+    exits \false;
+-   assigns option->delta, option->length, option->number, option->value, ((char *)consumed)[..];
++   assigns *option, *consumed;
++   ensures \result == NO_ERROR ==> \initialized(option) && \initialized(consumed);
++   ensures \result == NO_ERROR ==> 0 < *consumed <= length;
+ */
+ error_t coapParseOption(const uint8_t *p, size_t length,
+    uint16_t prevOptionNum, CoapOption *option, size_t *consumed)
+--- a/coap/coap_option.h
++++ b/coap/coap_option.h
+@@ -243,18 +243,30 @@
+ 
+ //CoAP option related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)consumed)[..];
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read(p + (0 .. length-1));
++   requires \initialized(p + (0 .. length-1));
++   requires \valid(consumed);
++   requires \separated(consumed, p + (0 .. length-1));
++   terminates \true;
++   exits \false;
++   assigns *consumed;
++   ensures \initialized(consumed);
++   ensures *consumed <= length;
+ */
+ error_t coapParseOptions(const uint8_t *p, size_t length, size_t *consumed);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read(p + (0 .. length-1));
++   requires \initialized(p + (0 .. length-1));
++   requires \valid(option) && \valid(consumed);
++   requires \separated(option, consumed, p + (0 .. length-1));
+    terminates \true;
+    exits \false;
+-   assigns ((char *)option)[..], ((char *)consumed)[..];
++   assigns *option, *consumed;
++   ensures \result == NO_ERROR ==> \initialized(option) && \initialized(consumed);
++   ensures \result == NO_ERROR ==> 0 < *consumed <= length;
+ */
+ error_t coapParseOption(const uint8_t *p, size_t length,
+    uint16_t prevOptionNum, CoapOption *option, size_t *consumed);
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -526,8 +526,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read((const uint8_t *)data + (0 .. length-1));
++   requires \initialized((const uint8_t *)data + (0 .. length-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+@@ -578,6 +580,14 @@
+    }
+ 
+    //Process the data 4 bytes at a time
++   /*@
++      loop invariant length <= \at(length,Pre);
++      loop invariant p == (const uint8_t *)data + (\at(length,Pre)-length);
++      loop invariant \valid_read(p + (0 .. length-1));
++      loop invariant \initialized(p + (0 .. length-1));
++      loop assigns length, p, checksum, temp;
++      loop variant length;
++   */
+    while(length >= 4)
+    {
+       //Update checksum value
+@@ -731,8 +741,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires pseudoHeaderLen <= PTRDIFF_MAX && dataLen <= PTRDIFF_MAX;
++   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
++   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
++   requires \valid_read((const uint8_t *)data + (0 .. dataLen-1));
++   requires \initialized((const uint8_t *)data + (0 .. dataLen-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+--- a/core/ip.h
++++ b/core/ip.h
+@@ -291,8 +291,10 @@
+    const IpAddr *groupAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= PTRDIFF_MAX;
++   requires \valid_read((const uint8_t *)data + (0 .. length-1));
++   requires \initialized((const uint8_t *)data + (0 .. length-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+@@ -306,8 +308,12 @@
+ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires pseudoHeaderLen <= PTRDIFF_MAX && dataLen <= PTRDIFF_MAX;
++   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
++   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
++   requires \valid_read((const uint8_t *)data + (0 .. dataLen-1));
++   requires \initialized((const uint8_t *)data + (0 .. dataLen-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -487,10 +487,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(buffer);
++   requires \initialized(&buffer->chunkCount);
++   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires \initialized(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires offset <= SIZE_MAX-length;
++   requires \forall integer k; 0 <= k < buffer->chunkCount ==>
++    \valid_read((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
++   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
++    \valid((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++    (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
++   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
++    \initialized((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++    (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+ */
+ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
+ {
+@@ -501,6 +514,13 @@
+    data = NULL;
+ 
+    //Loop through data chunks
++   /*@
++      loop invariant 0 <= i <= buffer->chunkCount;
++      loop invariant offset <= \at(offset,Pre);
++      loop invariant data == \null;
++      loop assigns i, offset, data;
++      loop variant buffer->chunkCount-i;
++   */
+    for(i = 0; i < buffer->chunkCount; i++)
+    {
+       //Does the data segment reside in the current chunk?
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -144,10 +144,23 @@
+ error_t netBufferSetLength(NetBuffer *buffer, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(buffer);
++   requires \initialized(&buffer->chunkCount);
++   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires \initialized(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires offset <= SIZE_MAX-length;
++   requires \forall integer k; 0 <= k < buffer->chunkCount ==>
++    \valid_read((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
++   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
++    \valid((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++    (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
++   ensures (\forall integer k; 0 <= k < buffer->chunkCount ==>
++    \initialized((uint8_t *)buffer->chunk[k].address + (0 .. buffer->chunk[k].length-1))) ==>
++    (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+ */
+ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length);
+ 
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -1252,8 +1252,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(context);
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+@@ -1267,6 +1268,11 @@
+    status = FALSE;
+ 
+    //Loop through multicast groups
++   /*@
++      loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
++      loop assigns i, status, group;
++      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
++   */
+    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE; i++)
+    {
+       //Point to the current group
+@@ -1296,7 +1302,8 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(group);
++   requires \initialized(group);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -141,14 +141,16 @@
+    IpFilterMode newFilterMode, const Ipv4SrcAddrList *newFilter);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(context);
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+ bool_t igmpHostGetRetransmitStatus(IgmpHostContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(group);
++   requires \initialized(group);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/ipv4/ipv4_frag.c
++++ b/ipv4/ipv4_frag.c
+@@ -787,10 +787,20 @@
+ 
+ /*@
+    requires \valid(frag);
+-   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->headerLen) && \initialized(&frag->firstHole);
+    requires \initialized(&frag->buffer);
++   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
++   requires frag->headerLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv4HoleDesc);
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+    requires \valid(interface);
++   requires \initialized(interface);
+    terminates \true;
++   //Drop/deallocation effects and hole-list termination remain explicit obligations.
+ */
+ error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
+    uint16_t dataFirst, uint16_t dataLast)
+@@ -803,6 +813,10 @@
+    hole = ipv4FindHole(frag, frag->firstHole);
+ 
+    //Search for a hole the fragment interacts with
++   /*@
++      loop invariant hole == \null || (\valid_read(hole) && \initialized(hole));
++      loop assigns hole;
++   */
+    while(hole != NULL && (dataFirst >= hole->last ||
+       dataLast <= hole->first))
+    {
+@@ -851,10 +865,22 @@
+ 
+ /*@
+    requires \valid(frag);
+-   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->headerLen) && \initialized(&frag->firstHole);
+    requires \initialized(&frag->buffer);
++   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
++   requires frag->headerLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv4HoleDesc);
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+    requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
++   requires prevHole == \null || \separated(frag,prevHole);
+    terminates \true;
++   exits \false;
++   //The returned hole is selected dynamically; leave assigns to Frama-C.
++   ensures \result == \null || (\valid(\result) && \initialized(\result));
+ */
+ Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
+    uint16_t first, uint16_t last)
+@@ -898,10 +924,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(frag);
++   requires \initialized(&frag->headerLen) && \initialized(&frag->firstHole);
++   requires \initialized(&frag->buffer);
++   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
++   requires frag->headerLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv4HoleDesc);
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \result == \null || (\valid(\result) && \initialized(\result));
+ */
+ Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset)
+ {
+--- a/ipv4/ipv4_frag.h
++++ b/ipv4/ipv4_frag.h
+@@ -200,12 +200,6 @@
+ Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
+    uint16_t first, uint16_t last);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
+ Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset);
+ void ipv4DumpHoleList(Ipv4FragDesc *frag);
+ 
+--- a/ipv6/ipv6_frag.c
++++ b/ipv6/ipv6_frag.c
+@@ -1229,10 +1229,20 @@
+ 
+ /*@
+    requires \valid(frag);
+-   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
+    requires \initialized(&frag->buffer);
++   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
++   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+    requires \valid(interface);
++   requires \initialized(interface);
+    terminates \true;
++   //Drop/deallocation effects and hole-list termination remain explicit obligations.
+ */
+ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
+    uint16_t dataFirst, uint16_t dataLast)
+@@ -1245,6 +1255,10 @@
+    hole = ipv6FindHole(frag, frag->firstHole);
+ 
+    //Search for a hole the fragment interacts with
++   /*@
++      loop invariant hole == \null || (\valid_read(hole) && \initialized(hole));
++      loop assigns hole;
++   */
+    while(hole != NULL && (dataFirst >= hole->last ||
+       dataLast <= hole->first))
+    {
+@@ -1295,10 +1309,22 @@
+ 
+ /*@
+    requires \valid(frag);
+-   requires \initialized(&frag->firstHole);
++   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
+    requires \initialized(&frag->buffer);
++   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
++   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+    requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
++   requires prevHole == \null || \separated(frag,prevHole);
+    terminates \true;
++   exits \false;
++   //The returned hole is selected dynamically; leave assigns to Frama-C.
++   ensures \result == \null || (\valid(\result) && \initialized(\result));
+ */
+ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
+    uint16_t first, uint16_t last)
+@@ -1342,10 +1368,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(frag);
++   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
++   requires \initialized(&frag->buffer);
++   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
++   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
++    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \result == \null || (\valid(\result) && \initialized(\result));
+ */
+ Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset)
+ {
+--- a/ipv6/ipv6_frag.h
++++ b/ipv6/ipv6_frag.h
+@@ -221,12 +221,6 @@
+ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
+    uint16_t first, uint16_t last);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
+ Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset);
+ void ipv6DumpHoleList(Ipv6FragDesc *frag);
+ 
+--- a/ipv6/ipv6_misc.c
++++ b/ipv6/ipv6_misc.c
+@@ -1027,10 +1027,20 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(&context->numInterfaces) && \initialized(&context->interfaces);
++   requires \valid_read(context->interfaces + (0 .. context->numInterfaces-1));
++   requires \forall integer k; 0 <= k < context->numInterfaces ==>
++    \initialized(&context->interfaces[k].linkState) && \initialized(&context->interfaces[k].ipv6Context.addrList);
++   requires \valid(interface) && \initialized(interface);
++   requires \valid_read(destAddr) && \initialized(destAddr);
++   requires \valid(srcAddr);
++   requires \initialized(&IPV6_LOOPBACK_ADDR);
++   requires \separated(interface,srcAddr,destAddr,context,context->interfaces + (0 .. context->numInterfaces-1));
++   terminates \true;
+    exits \false;
+-   assigns ((char *)interface)[..], ((char *)srcAddr)[..];
++   assigns *interface, *srcAddr;
++   ensures \result == NO_ERROR ==> \initialized(interface) && \initialized(srcAddr);
+ */
+ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
+    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr)
+@@ -1048,6 +1058,13 @@
+    bestAddr = NULL;
+ 
+    //Loop through network interfaces
++   /*@
++      loop invariant i <= context->numInterfaces;
++      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
++      loop invariant bestAddr == \null || \valid_read(bestInterface);
++      loop assigns i, j, currentInterface, currentAddr, bestAddr, bestInterface;
++      loop variant context->numInterfaces-i;
++   */
+    for(i = 0; i < context->numInterfaces; i++)
+    {
+       //Point to the current interface
+@@ -1069,6 +1086,13 @@
+ 
+       //A sort of the candidate source addresses is being performed, where a
+       //set of rules define the ordering among addresses (refer to RFC 6724)
++      /*@
++      loop invariant j <= IPV6_ADDR_LIST_SIZE;
++      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
++      loop invariant bestAddr == \null || \valid_read(bestInterface);
++      loop assigns j, currentAddr, bestAddr, bestInterface;
++      loop variant IPV6_ADDR_LIST_SIZE-j;
++   */
+       for(j = 0; j < IPV6_ADDR_LIST_SIZE; j++)
+       {
+          //Point to the current entry
+@@ -1506,7 +1530,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr);
++   requires \initialized(&IPV6_LOOPBACK_ADDR);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+@@ -1559,7 +1585,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr);
++
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/ipv6/ipv6_misc.h
++++ b/ipv6/ipv6_misc.h
+@@ -121,12 +121,6 @@
+ error_t ipv6CheckSourceAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
+ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)interface)[..], ((char *)srcAddr)[..];
+-*/
+ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
+    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr);
+ 
+@@ -144,19 +138,7 @@
+ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
+    size_t length);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
+-*/
+ uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
+-*/
+ uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr);
+ 
+ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -525,10 +525,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid_read(context);
++   requires context == \null || \initialized(context);
++   requires msgTxInterval == \null || \valid(msgTxInterval);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)msgTxInterval)[..];
++   assigns *msgTxInterval;
++   ensures \result == NO_ERROR ==> \initialized(msgTxInterval);
+ */
+ error_t lldpMgmtGetMsgTxInterval(LldpAgentContext *context,
+    uint_t *msgTxInterval)
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -129,10 +129,13 @@
+    uint8_t mask, bool_t commit);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)msgTxInterval)[..];
++   requires context == \null || \valid_read(context);
++   requires context == \null || \initialized(context);
++   requires msgTxInterval == \null || \valid(msgTxInterval);
++   terminates \true;
++   exits \false;
++   assigns *msgTxInterval;
++   ensures \result == NO_ERROR ==> \initialized(msgTxInterval);
+ */
+ error_t lldpMgmtGetMsgTxInterval(LldpAgentContext *context,
+    uint_t *msgTxInterval);
+--- a/lldp/lldp_tlv.c
++++ b/lldp/lldp_tlv.c
+@@ -204,10 +204,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(lldpdu);
++   requires \initialized(lldpdu);
++   requires lldpdu->length <= sizeof(lldpdu->data);
++   requires lldpdu->pos <= lldpdu->length;
++   requires \valid(value) && \valid(length);
++   requires \separated(lldpdu,value,length);
++   terminates \true;
+    exits \false;
+-   assigns lldpdu->pos, ((char *)value)[..], ((char *)length)[..];
++   assigns lldpdu->pos, *value, *length;
++   ensures \result == NO_ERROR ==> \initialized(value) && \initialized(length);
+ */
+ error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
+    const uint8_t **value, size_t *length)
+@@ -223,6 +229,12 @@
+    error = lldpGetFirstTlv(lldpdu, &tlv);
+ 
+    //Parse the LLDP data unit
++   /*@
++      loop invariant lldpdu->pos <= lldpdu->length;
++      loop invariant \initialized(&tlv);
++      loop assigns error, k, tlv, lldpdu->pos, *value, *length;
++      loop variant lldpdu->length-lldpdu->pos;
++   */
+    while(!error)
+    {
+       //Check TLV type
+@@ -257,10 +269,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(lldpdu);
++   requires \initialized(lldpdu);
++   requires lldpdu->length <= sizeof(lldpdu->data);
++   requires lldpdu->pos <= lldpdu->length;
++   requires \valid(tlv);
++   requires \separated(lldpdu,tlv);
+    terminates \true;
+    exits \false;
+-   assigns lldpdu->pos, tlv->length, tlv->pos, tlv->type, tlv->value;
++   assigns lldpdu->pos, *tlv;
++   ensures \initialized(tlv);
++   ensures lldpdu->pos <= lldpdu->length;
++   ensures \result == NO_ERROR ==> tlv->length <= lldpdu->length;
+ */
+ error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
+ {
+@@ -280,10 +300,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(lldpdu);
++   requires \initialized(lldpdu);
++   requires lldpdu->length <= sizeof(lldpdu->data);
++   requires lldpdu->pos <= lldpdu->length;
++   requires \valid(tlv);
++   requires \separated(lldpdu,tlv);
+    terminates \true;
+    exits \false;
+-   assigns lldpdu->pos, tlv->length, tlv->pos, tlv->type, tlv->value;
++   assigns lldpdu->pos, *tlv;
++   ensures \initialized(tlv);
++   ensures lldpdu->pos <= lldpdu->length;
++   ensures \result == NO_ERROR ==> tlv->length <= lldpdu->length;
++   ensures \result == NO_ERROR ==> lldpdu->pos > \old(lldpdu->pos);
+ */
+ error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
+ {
+--- a/lldp/lldp_tlv.h
++++ b/lldp/lldp_tlv.h
+@@ -330,28 +330,10 @@
+ error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
+    const uint8_t *value, size_t length, bool_t replace);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)lldpdu)[..], ((char *)value)[..], ((char *)length)[..];
+-*/
+ error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
+    const uint8_t **value, size_t *length);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)lldpdu)[..], ((char *)tlv)[..];
+-*/
+ error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)lldpdu)[..], ((char *)tlv)[..];
+-*/
+ error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
+ 
+ /*@
+--- a/mibs/lldp_mib_impl_config.c
++++ b/mibs/lldp_mib_impl_config.c
+@@ -105,10 +105,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(value);
++   requires \initialized(&lldpMibBase.lldpAgentContext);
++   requires lldpMibBase.lldpAgentContext == \null ||
++    (\valid_read(lldpMibBase.lldpAgentContext) && \initialized(lldpMibBase.lldpAgentContext));
+    terminates \true;
+    exits \false;
+    assigns value->integer;
++   ensures \result == NO_ERROR ==> \initialized(&value->integer);
+ */
+ error_t lldpMibGetLldpMessageTxInterval(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+--- a/mibs/lldp_mib_impl_config.h
++++ b/mibs/lldp_mib_impl_config.h
+@@ -50,12 +50,6 @@
+ error_t lldpMibSetLldpMessageTxInterval(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)value)[..];
+-*/
+ error_t lldpMibGetLldpMessageTxInterval(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen);
+ 
+--- a/mld/mld_node_misc.c
++++ b/mld/mld_node_misc.c
+@@ -1271,8 +1271,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(context);
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+@@ -1286,6 +1287,11 @@
+    status = FALSE;
+ 
+    //Loop through multicast groups
++   /*@
++      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
++      loop assigns i, status, group;
++      loop variant IPV6_MULTICAST_FILTER_SIZE-i;
++   */
+    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
+    {
+       //Point to the current group
+@@ -1315,7 +1321,8 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(group);
++   requires \initialized(group);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/mld/mld_node_misc.h
++++ b/mld/mld_node_misc.h
+@@ -154,14 +154,16 @@
+    IpFilterMode newFilterMode, const Ipv6SrcAddrList *newFilter);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(context);
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+ bool_t mldNodeGetRetransmitStatus(MldNodeContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(group);
++   requires \initialized(group);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/modbus/modbus_client_misc.c
++++ b/modbus/modbus_client_misc.c
+@@ -215,7 +215,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->responseAduLen);
++   requires context->responseAduLen <= sizeof(context->responseAdu);
++   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
++   requires \initialized(&context->requestAduLen);
++   requires context->requestAduLen <= sizeof(context->requestAdu);
++   requires \initialized(context->requestAdu + (0 .. context->requestAduLen-1));
+    terminates \true;
+    exits \false;
+    assigns context->exceptionCode;
+@@ -433,10 +439,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->responseAduLen);
++   requires context->responseAduLen <= sizeof(context->responseAdu);
++   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
++   requires \valid(length);
++   requires \separated(context, length);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)length)[..];
++   assigns *length;
++   ensures \initialized(length);
++   ensures \result == context->responseAdu + sizeof(ModbusHeader);
++   ensures *length == (context->responseAduLen >= sizeof(ModbusHeader) ?
++    context->responseAduLen-sizeof(ModbusHeader) : 0);
+ */
+ void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length)
+ {
+--- a/modbus/modbus_client_misc.h
++++ b/modbus/modbus_client_misc.h
+@@ -49,10 +49,16 @@
+ */
+ error_t modbusClientTransaction(ModbusClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->responseAduLen);
++   requires context->responseAduLen <= sizeof(context->responseAdu);
++   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
++   requires \initialized(&context->requestAduLen);
++   requires context->requestAduLen <= sizeof(context->requestAdu);
++   requires \initialized(context->requestAdu + (0 .. context->requestAduLen-1));
+    terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   assigns context->exceptionCode;
+ */
+ error_t modbusClientCheckResp(ModbusClientContext *context);
+ 
+@@ -81,10 +87,19 @@
+ */
+ void *modbusClientGetRequestPdu(ModbusClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->responseAduLen);
++   requires context->responseAduLen <= sizeof(context->responseAdu);
++   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
++   requires \valid(length);
++   requires \separated(context, length);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)length)[..];
++   assigns *length;
++   ensures \initialized(length);
++   ensures \result == context->responseAdu + sizeof(ModbusHeader);
++   ensures *length == (context->responseAduLen >= sizeof(ModbusHeader) ?
++    context->responseAduLen-sizeof(ModbusHeader) : 0);
+ */
+ void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length);
+ 
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -1031,10 +1031,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->responseAduLen);
++   requires context->responseAduLen <= sizeof(context->responseAdu);
++   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+    terminates \true;
+    exits \false;
+    assigns context->exceptionCode;
++   ensures \result == ERROR_EXCEPTION_RECEIVED ==> \initialized(&context->exceptionCode);
+ */
+ error_t modbusClientParseExceptionResp(ModbusClientContext *context)
+ {
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -223,10 +223,14 @@
+    uint_t readQuantity, uint16_t *readValue);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->responseAduLen);
++   requires context->responseAduLen <= sizeof(context->responseAdu);
++   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+    terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   assigns context->exceptionCode;
++   ensures \result == ERROR_EXCEPTION_RECEIVED ==> \initialized(&context->exceptionCode);
+ */
+ error_t modbusClientParseExceptionResp(ModbusClientContext *context);
+ 
+--- a/mqtt_sn/mqtt_sn_client_message.c
++++ b/mqtt_sn/mqtt_sn_client_message.c
+@@ -264,10 +264,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->state) && \initialized(&context->msgType);
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \separated(context, message);
+    terminates \true;
+    exits \false;
+-   assigns context->keepAliveCounter, context->msgType, context->returnCode, context->state;
++   assigns context->state, context->msgType, context->returnCode, context->keepAliveCounter;
+ */
+ error_t mqttSnClientProcessConnAck(MqttSnClientContext *context,
+    const MqttSnMessage *message)
+@@ -883,10 +889,11 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->state) && \initialized(&context->msgType);
+    terminates \true;
+    exits \false;
+-   assigns context->keepAliveCounter, context->msgType, context->state;
++   assigns context->state, context->msgType, context->keepAliveCounter;
+ */
+ error_t mqttSnClientProcessPingResp(MqttSnClientContext *context,
+    const MqttSnMessage *message)
+--- a/mqtt_sn/mqtt_sn_client_message.h
++++ b/mqtt_sn/mqtt_sn_client_message.h
+@@ -60,10 +60,16 @@
+    const MqttSnMessage *message, const IpAddr *ipAddr, uint16_t port);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++   requires \valid(context);
++   requires \initialized(&context->state) && \initialized(&context->msgType);
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \separated(context, message);
++   terminates \true;
++   exits \false;
++   assigns context->state, context->msgType, context->returnCode, context->keepAliveCounter;
+ */
+ error_t mqttSnClientProcessConnAck(MqttSnClientContext *context,
+    const MqttSnMessage *message);
+@@ -177,10 +183,11 @@
+    const MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++   requires \valid(context);
++   requires \initialized(&context->state) && \initialized(&context->msgType);
++   terminates \true;
++   exits \false;
++   assigns context->state, context->msgType, context->keepAliveCounter;
+ */
+ error_t mqttSnClientProcessPingResp(MqttSnClientContext *context,
+    const MqttSnMessage *message);
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1048,10 +1048,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \valid(returnCode);
++   requires \separated(message, returnCode);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)returnCode)[..];
++   assigns *returnCode;
++   ensures \result == NO_ERROR ==> \initialized(returnCode);
+ */
+ error_t mqttSnParseConnAck(const MqttSnMessage *message,
+    MqttSnReturnCode *returnCode)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -243,10 +243,16 @@
+    const uint8_t **gwAdd, size_t *gwAddLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)returnCode)[..];
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= message->length <= sizeof(message->buffer);
++   requires \initialized(message->buffer + (0 .. message->length-1));
++   requires \valid(returnCode);
++   requires \separated(message, returnCode);
++   terminates \true;
++   exits \false;
++   assigns *returnCode;
++   ensures \result == NO_ERROR ==> \initialized(returnCode);
+ */
+ error_t mqttSnParseConnAck(const MqttSnMessage *message,
+    MqttSnReturnCode *returnCode);

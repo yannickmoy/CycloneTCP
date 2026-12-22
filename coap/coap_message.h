@@ -70,10 +70,18 @@ typedef struct
 error_t coapParseMessage(const CoapMessage *message);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires length <= PTRDIFF_MAX;
+   requires \valid_read(p + (0 .. length-1));
+   requires \initialized(p + (0 .. length-1));
+   requires \valid(consumed);
+   requires \separated(consumed, p + (0 .. length-1));
    terminates \true;
    exits \false;
-   assigns ((char *)consumed)[..];
+   assigns *consumed \from *consumed, length, p[0 .. length-1],
+      indirect:p, indirect:length, indirect:p[0 .. length-1], indirect:consumed;
+   assigns \result \from indirect:p, indirect:length, indirect:p[0 .. length-1];
+   ensures \result == NO_ERROR ==> \initialized(consumed);
+   ensures \result == NO_ERROR ==> sizeof(CoapMessageHeader) <= *consumed <= length;
 */
 error_t coapParseMessageHeader(const uint8_t *p, size_t length,
    size_t *consumed);
@@ -86,10 +94,18 @@ error_t coapParseMessageHeader(const uint8_t *p, size_t length,
 */
 error_t coapSetType(CoapMessage *message, CoapMessageType type);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->length);
+   requires message->length <= sizeof(message->buffer);
+   requires \initialized(message->buffer + (0 .. message->length-1));
+   requires \valid(type);
+   requires \separated(message,type);
    terminates \true;
    exits \false;
-   assigns ((char *)type)[..];
+   assigns *type \from *type, message->buffer[0 .. message->length-1],
+      indirect:message, indirect:message->length, indirect:type;
+   assigns \result \from indirect:message, indirect:message->length;
+   ensures \result == NO_ERROR ==> \initialized(type);
 */
 error_t coapGetType(const CoapMessage *message, CoapMessageType *type);
 
@@ -118,10 +134,24 @@ error_t coapSetPayload(CoapMessage *message, const void *payload,
    size_t payloadLen);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(message);
+   requires \initialized(&message->length);
+   requires message->length <= sizeof(message->buffer);
+   requires \initialized(message->buffer + (0 .. message->length-1));
+   requires \valid(payload) && \valid(payloadLen);
+   requires \separated(message, payload, payloadLen);
+   terminates \true;
    exits \false;
-   assigns ((char *)payload)[..], ((char *)payloadLen)[..];
+   assigns *payload \from *payload, message, indirect:message, indirect:message->length,
+      indirect:message->buffer[0 .. message->length-1], indirect:payload;
+   assigns *payloadLen \from *payloadLen, message->length,
+      message->buffer[0 .. message->length-1], indirect:message,
+      indirect:message->length, indirect:message->buffer[0 .. message->length-1],
+      indirect:payloadLen;
+   assigns \result \from indirect:message, indirect:message->length,
+      indirect:message->buffer[0 .. message->length-1];
+   ensures \result == NO_ERROR ==> \initialized(payload) && \initialized(payloadLen);
+   ensures \result == NO_ERROR ==> *payloadLen <= message->length;
 */
 error_t coapGetPayload(const CoapMessage *message, const uint8_t **payload,
    size_t *payloadLen);
@@ -145,7 +175,13 @@ error_t coapReadPayload(CoapMessage *message, void *data, size_t size,
    size_t *length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(header1) && \valid_read(header2);
+   requires \initialized((const uint8_t *)header1 + (0 .. sizeof(CoapMessageHeader)-1));
+   requires \initialized((const uint8_t *)header2 + (0 .. sizeof(CoapMessageHeader)-1));
+   requires \valid_read(header1->token + (0 .. header1->tokenLen-1));
+   requires \valid_read(header2->token + (0 .. header2->tokenLen-1));
+   requires \initialized(header1->token + (0 .. header1->tokenLen-1));
+   requires \initialized(header2->token + (0 .. header2->tokenLen-1));
    terminates \true;
    exits \false;
    assigns \nothing;

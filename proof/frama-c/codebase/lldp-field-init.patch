@@ -1,0 +1,41 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -526,7 +526,9 @@
+ 
+ /*@
+    requires context == \null || \valid_read(context);
+-   requires context == \null || \initialized(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context == \null || \initialized(&context->msgTxInterval);
++#endif
+    requires msgTxInterval == \null || \valid(msgTxInterval);
+    terminates \true;
+    exits \false;
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -130,7 +130,9 @@
+ 
+ /*@
+    requires context == \null || \valid_read(context);
+-   requires context == \null || \initialized(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context == \null || \initialized(&context->msgTxInterval);
++#endif
+    requires msgTxInterval == \null || \valid(msgTxInterval);
+    terminates \true;
+    exits \false;
+--- a/mibs/lldp_mib_impl_config.c
++++ b/mibs/lldp_mib_impl_config.c
+@@ -108,7 +108,11 @@
+    requires \valid(value);
+    requires \initialized(&lldpMibBase.lldpAgentContext);
+    requires lldpMibBase.lldpAgentContext == \null ||
+-    (\valid_read(lldpMibBase.lldpAgentContext) && \initialized(lldpMibBase.lldpAgentContext));
++    \valid_read(lldpMibBase.lldpAgentContext);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires lldpMibBase.lldpAgentContext == \null ||
++    \initialized(&lldpMibBase.lldpAgentContext->msgTxInterval);
++#endif
+    terminates \true;
+    exits \false;
+    assigns value->integer;

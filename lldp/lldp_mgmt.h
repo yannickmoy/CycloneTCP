@@ -129,10 +129,32 @@ error_t lldpMgmtSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
    uint8_t mask, bool_t commit);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid_read(context);
+#if (LLDP_TX_MODE_SUPPORT == ENABLED)
+   requires context == \null || \initialized(&context->msgTxInterval);
+#endif
+   requires msgTxInterval == \null || \valid(msgTxInterval);
    terminates \true;
    exits \false;
-   assigns ((char *)msgTxInterval)[..];
+   ensures \result == NO_ERROR ==> \initialized(msgTxInterval);
+#if (LLDP_TX_MODE_SUPPORT == ENABLED)
+   behavior null_parameter:
+      assumes context == \null || msgTxInterval == \null;
+      assigns \result \from indirect:context, indirect:msgTxInterval;
+      ensures \result == ERROR_READ_FAILED;
+   behavior valid_parameters:
+      assumes context != \null && msgTxInterval != \null;
+      assigns *msgTxInterval \from context->msgTxInterval,
+         indirect:context, indirect:msgTxInterval;
+      assigns \result \from indirect:context, indirect:msgTxInterval;
+      ensures \result == NO_ERROR;
+      ensures *msgTxInterval == \old(context->msgTxInterval);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   assigns \result \from \nothing;
+   ensures \result == ERROR_READ_FAILED;
+#endif
 */
 error_t lldpMgmtGetMsgTxInterval(LldpAgentContext *context,
    uint_t *msgTxInterval);
