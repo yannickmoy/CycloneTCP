@@ -172,6 +172,8 @@ NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface)
    requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
    terminates \true;
    assigns \nothing;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE && \result == &interface->ndpContext.neighborCache[k]);
 */
 NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
    const Ipv6Addr *ipAddr)
@@ -571,6 +573,8 @@ NdpDestCacheEntry *ndpCreateDestCacheEntry(NetInterface *interface)
    requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==> \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15));
    terminates \true;
    assigns \nothing;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < NDP_DEST_CACHE_SIZE && \result == &interface->ndpContext.destCache[k]);
 */
 NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
    const Ipv6Addr *destAddr)

@@ -1,0 +1,48 @@
+--- a/ipv4/ipv4.c
++++ b/ipv4/ipv4.c
+@@ -1750,12 +1750,17 @@
+ 
+ /*@
+    requires str == \null || \valid(str + (0 .. 15));
++   requires str == \null || \separated(&ipAddr, str + (0 .. 15));
+    terminates \true;
++   ensures \result != \null;
++   ensures \separated(\result, &ipAddr);
+ */
+ char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
+ {
+    uint8_t *p;
+    static char_t buffer[16];
++
++   //@ assert \separated(&ipAddr, buffer + (0 .. 15));
+ 
+    //If the NULL pointer is given as parameter, then the internal buffer is used
+    if(str == NULL)
+--- a/ipv4/ipv4.h
++++ b/ipv4/ipv4.h
+@@ -580,6 +580,13 @@
+    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
+ 
+ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr);
++/*@
++   requires str == \null || \valid(str + (0 .. 15));
++   requires str == \null || \separated(&ipAddr, str + (0 .. 15));
++   terminates \true;
++   ensures \result != \null;
++   ensures \separated(\result, &ipAddr);
++*/
+ char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str);
+ 
+ void ipv4DumpHeader(const Ipv4Header *ipHeader);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1908,7 +1908,8 @@
+     "inline": [],
+     "units": [],
+     "reviewed": true,
+-    "model": "Bytes"
++    "model": "Bytes",
++    "strategy": "SMT"
+   },
+   {
+     "name": "ipv4StringToAddr",

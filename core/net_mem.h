@@ -183,7 +183,10 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length);
    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from buffer->chunkCount,
+      buffer->chunk[0 .. buffer->chunkCount - 1].length,
+      buffer->chunk[0 .. buffer->chunkCount - 1].address,
+      offset, length, indirect:buffer;
    ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
    ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
     (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));

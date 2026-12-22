@@ -5,9 +5,17 @@ Dual IPv4/IPv6 Stack
 
 This branch explores proving **absence of runtime errors (RTE)** with ACSL
 contracts, Frama-C Eva and WP. The inventory contains **6,613 production function
-definitions in 479 C files**. The cumulative records contain **366 independent
+definitions in 479 C files**. The cumulative records contain **369 independent
 WP proofs** and **201 additional Eva+WP successes in generated entry contexts**.
 Verification remains incomplete.
+
+The newer [IPv4/IPv6 proof-pattern replay](proof/frama-c/codebase/IP_LESSONS_RETRY.md)
+adds **nine independent WP successes** (including two feature-disabled fallback
+bodies) and **23 additional Eva+WP context successes** among 164 previously
+unresolved entries. **132 remain unresolved: 45 IPv4 and 87 IPv6.** The report
+includes the incremental annotation patch, context/callee limits and GUI commands.
+Executable production C is unchanged by this pass. These source-bound results
+are reported separately from the historical cumulative index and tables below.
 
 <!-- completion-pass-current -->
 The [broad retry](proof/frama-c/codebase/BROAD_RETRY_RESULTS.md) completed all
@@ -19,6 +27,18 @@ proofs for the recorded configurations and entry contexts, not full driver or
 protocol verification. The earlier [completion refinements](proof/frama-c/codebase/COMPLETION_PASS.md)
 added three independent proofs and 17 context-only successes.
 <!-- /completion-pass-current -->
+
+The [propagated-precondition follow-up](proof/frama-c/codebase/IPV4_PROPAGATED_PRECONDITIONS.md)
+proves `autoIpStop` (22/22 WP goals) and `ipv4TrapIgmpPacket` (24/24), with
+Eva+WP confirmation. It preserves the null-context path, specifies the fields
+actually accessed, and checks the real lock/endian helper bodies. At that stage IPv4 had
+51 functions without either accepted proof. Executable C is unchanged.
+
+The [recursive parent-chain follow-up](proof/frama-c/codebase/NIC_PARENT_PREDICATE.md)
+proves `nicGetPhysicalInterface` (63/63 independent WP obligations; 41/41 target
+properties Valid with Eva+WP). Its contract keeps reachable parents in the original
+interface pool and requires null-or-object pointers. Cyclic chains remain allowed
+because the loop is bounded by the interface count. Executable C is unchanged.
 
 The initial all-function expansion gave all 6,613 definitions an existing or newly added candidate contract:
 380 existing contracts were preserved, 483 new candidates have empty write
@@ -69,11 +89,11 @@ records provenance, counts and the annotation census.
 
 | Scope | Inventoried functions | Independent WP | Additional Eva+WP only | Neither independent WP nor combined proof |
 |---|---:|---:|---:|---:|
-| `core` | 395 | 136 | 0 | 259 |
-| `ipv4` | 110 | 55 | 2 | 53 |
+| `core` | 395 | 137 | 0 | 258 |
+| `ipv4` | 110 | 57 | 2 | 51 |
 | `ipv6` | 172 | 52 | 4 | 116 |
 | Other directories | 5,936 | 123 | 195 | 5,618 |
-| **Total** | **6,613** | **366** | **201** | **6,046** |
+| **Total** | **6,613** | **369** | **201** | **6,043** |
 
 **Independent WP** means a fresh WP process proves the function under its
 contracts without importing Eva's results. Qed, Alt-Ergo, Z3 and CVC5 are used;
@@ -101,26 +121,26 @@ separately. Context success is not a proof that every caller satisfies the contr
 Three further functions—`tcpGetOption`, `tcpAddOption` and
 `tcpUpdateSackBlocks`—have **Eva-only RTE results in specialized TCP harnesses**.
 Those checks exclude frame and termination obligations. They remain in the
-259 core functions without an independent or combined proof and are not added
+258 core functions without an independent or combined proof and are not added
 to either success column. See the [scope distinctions](proof/frama-c/codebase/EVA_LOCAL_REPLAY.md).
 
 ### Remaining proof work
 
-**6,247 functions lack an independent WP proof**, including the 201 context-only
-successes. The completed broad retry gives the following independent-proof
-outcomes after review of callee dependencies:
+**6,244 functions lack an independent WP proof**, including the 201 context-only
+successes. The completed broad retry, two-function precondition follow-up and
+recursive parent-chain proof give the following independent-proof outcomes after dependency review:
 
 | Category | Functions | What prevents an accepted proof |
 |---|---:|---|
-| Callee/model blockers (`blocked`) | 2,638 | Missing callee contracts or effects, unknown callbacks, or model hypotheses requiring justification |
+| Callee/model blockers (`blocked`) | 2,637 | Missing callee contracts or effects, unknown callbacks, or model hypotheses requiring justification |
 | Compilation prerequisites still missing | 1,302 | Vendor SDK files, device definitions, interrupt/compiler settings or other target-environment requirements |
-| Wall-clock timeout | 1,718 | The attempt exhausted its budget; this does not establish that the obligations are false |
+| Wall-clock timeout | 1,716 | The attempt exhausted its budget; this does not establish that the obligations are false |
 | Incomplete/invalid proof report | 516 | 407 lack required function/RTE coverage; 109 lack a unique WP schedule |
 | Completed attempt with unproved goals or warnings | 24 | Obligations or frame/model warnings remain |
 | Excluded by the selected configuration | 9 | The function was not present in the compiled profile |
 | Tool error | 33 | Analysis did not complete successfully; open-ended frames are among the causes |
 | Conditional modular caller proof | 7 | All local WP goals close, but selected callee contracts remain unproved |
-| **Total without independent proof** | **6,247** | |
+| **Total without independent proof** | **6,244** | |
 
 All 792 functions in the 55 previously prepared SDK profiles were included in
 the retry. They are no longer classified as awaiting a first proof attempt.
@@ -133,6 +153,12 @@ implemented” warning alone no longer rejects a run; goal status, coverage and
 other substantive diagnostics still matter. The 792 SDK functions previously
 belonged to the compilation-error category; parsing them does not establish RTE
 safety. See the [SDK report](proof/frama-c/codebase/SDK_DEPENDENCIES.md).
+
+The [Auto-IP state-change attempt](proof/frama-c/codebase/AUTO_IP_CHANGE_STATE.md)
+adds conditional lock/context requirements and a no-callback effect contract;
+the application callback remains unspecified. The [Bytes+raw multicast retry](proof/frama-c/codebase/IPV4_DROP_BYTES_RAW_RETRY.md)
+completes 17/26 independent goals but leaves the parent-chain call requirement
+Unknown with Eva+WP. Neither result adds a complete proof.
 
 The main specification work clusters around:
 
@@ -200,28 +226,34 @@ this newly proposed executable change has **not** been applied.
 
 ### Annotations added
 
-Relative to upstream `28b61194`, which contains no ACSL comment markers, the
-production C/header sources now contain **12,736 annotation comments across 912 files**
-(77,226 physical comment lines), with **28,853 clause/declaration/directive occurrences**:
+In the cumulative index's census, relative to upstream `28b61194` (which contains
+no ACSL comment markers), the production C/header sources contained
+**12,742 annotation comments across 912 files**
+(77,467 physical comment lines), with **29,020 clause/declaration/directive occurrences**:
 
 | Category | Added |
 |---|---:|
-| Preconditions (`requires`) | 1,405 |
-| Write frames (`assigns`, excluding loop frames) | 1,875 |
-| Postconditions (`ensures`) | 467 |
-| Loop invariants | 178 |
-| Loop write frames (`loop assigns`) | 87 |
-| Loop variants | 99 |
-| Intermediate assertions (`assert`) | 104 |
-| Termination clauses (`terminates`) | 12,200 |
-| Program-exit clauses (`exits`) | 12,163 |
-| Named behavior declarations | 89 |
-| Behavior assumptions (`assumes`) | 91 |
-| Complete-behavior declarations | 44 |
-| Disjoint-behavior declarations | 44 |
+| Preconditions (`requires`) | 1,473 |
+| Write frames (`assigns`, excluding loop frames) | 1,885 |
+| Postconditions (`ensures`) | 489 |
+| Loop invariants | 187 |
+| Loop write frames (`loop assigns`) | 89 |
+| Loop variants | 101 |
+| Intermediate assertions (`assert`) | 109 |
+| Termination clauses (`terminates`) | 12,203 |
+| Program-exit clauses (`exits`) | 12,169 |
+| Named behavior declarations | 101 |
+| Behavior assumptions (`assumes`) | 103 |
+| Complete-behavior declarations | 50 |
+| Disjoint-behavior declarations | 50 |
 | Eva partition directive (`split`) | 1 |
-| Predicate definitions (`predicate`) | 6 |
-| **Total** | **28,853** |
+| Predicate definitions (`predicate`) | 7 |
+| Inductive predicate definitions (`inductive`) | 1 |
+| Inductive cases (`case`) | 2 |
+| **Total** | **29,020** |
+
+The newer [IPv4/IPv6 pass](proof/frama-c/codebase/IP_LESSONS_RETRY.md#patch-and-annotation-counts)
+reports its annotation changes separately from this historical census.
 
 This is a lexical source census before preprocessing: each clause keyword or
 declaration counts once, including separate header declarations, conditional

@@ -88,6 +88,9 @@ error_t arpInit(NetInterface *interface)
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -256,6 +259,9 @@ error_t arpSetProbeTimout(NetInterface *interface, systime_t probeTimeout)
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -337,6 +343,9 @@ error_t arpAddStaticEntry(NetInterface *interface, Ipv4Addr ipAddr,
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;

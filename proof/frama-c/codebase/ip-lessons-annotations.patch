@@ -1,0 +1,2141 @@
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -644,10 +644,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(interface);
++   requires \valid_read(macAddr);
++   requires \initialized(macAddr->b + (0 .. 5));
++   requires \initialized(&interface->nicDriver);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[k].refCount);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[k].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
++   // Hardware callback effects require a driver-specific contract.
++   terminates interface->nicDriver == \null;
++   behavior no_driver:
++      assumes interface->nicDriver == \null;
++      exits \false;
++      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         \result
++         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++         macAddr->b[0 .. 5], indirect:interface, indirect:macAddr;
++      ensures \result == NO_ERROR || \result == ERROR_FAILURE;
++   behavior driver:
++      assumes interface->nicDriver != \null;
++      exits \true;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
+ {
+@@ -659,6 +682,19 @@
+    firstFreeEntry = NULL;
+ 
+    //Go through the MAC filter table
++   /*@
++      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++      loop invariant firstFreeEntry == \null ||
++         (\exists integer k; 0 <= k < i && firstFreeEntry == &interface->macAddrFilter[k]);
++      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
++         \initialized(&interface->macAddrFilter[k].refCount);
++      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
++         interface->macAddrFilter[k].refCount > 0 ==>
++         \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
++      loop assigns i, entry, firstFreeEntry,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount;
++      loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -693,6 +729,7 @@
+       return ERROR_FAILURE;
+    }
+ 
++   //@ assert \valid(firstFreeEntry);
+    //Add a new entry to the table
+    firstFreeEntry->addr = *macAddr;
+    //Initialize the reference count
+--- a/core/ethernet.h
++++ b/core/ethernet.h
+@@ -303,12 +303,7 @@
+ error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
+    uint16_t type, NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: core/ethernet.c; imported after complete types. */
+ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr);
+ /* Full field-level behaviors are on the definition in core/ethernet.c and are
+  * exported by the proof contract-interface generator after types are complete. */
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -349,7 +349,8 @@
+    requires chunks: \valid_read(buffer->chunk + (0 .. buffer->chunkCount - 1));
+    requires initialized: \forall integer k; 0 <= k < buffer->chunkCount ==>
+       \initialized(&buffer->chunk[k].length);
+-   assigns \nothing;
++   assigns \result \from buffer->chunkCount,
++      buffer->chunk[0 .. buffer->chunkCount - 1].length, indirect:buffer;
+ */
+ size_t netBufferGetLength(const NetBuffer *buffer)
+ {
+@@ -495,7 +496,10 @@
+    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from buffer->chunkCount,
++      buffer->chunk[0 .. buffer->chunkCount - 1].length,
++      buffer->chunk[0 .. buffer->chunkCount - 1].address,
++      offset, length, indirect:buffer;
+    ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
+    ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
+     (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -183,7 +183,10 @@
+    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from buffer->chunkCount,
++      buffer->chunk[0 .. buffer->chunkCount - 1].length,
++      buffer->chunk[0 .. buffer->chunkCount - 1].address,
++      offset, length, indirect:buffer;
+    ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
+    ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
+     (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
+--- a/ipv4/arp.c
++++ b/ipv4/arp.c
+@@ -88,6 +88,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -256,6 +259,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -337,6 +343,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+--- a/ipv4/arp_cache.c
++++ b/ipv4/arp_cache.c
+@@ -171,6 +171,8 @@
+    requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state));
+    requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].ipAddr));
+    assigns \nothing;
++   ensures \result == \null ||
++      (\exists integer k; 0 <= k < ARP_CACHE_SIZE && \result == &interface->arpCache[k]);
+ */
+ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
+ {
+--- a/ipv4/auto_ip.c
++++ b/ipv4/auto_ip.c
+@@ -84,10 +84,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || settings == \null || \valid_read(settings);
++   requires context == \null || settings == \null || \initialized(&settings->interface);
++   requires context == \null || settings == \null || \initialized(&settings->ipAddrIndex);
++   requires context == \null || settings == \null || \initialized(&settings->linkChangeEvent);
++   requires context == \null || settings == \null || \initialized(&settings->linkLocalAddr);
++   requires context == \null || settings == \null || \initialized(&settings->stateChangeEvent);
++   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface);
++   requires context == \null || settings == \null || settings->interface == \null || \initialized(&settings->interface->netContext);
++   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface->netContext);
++   requires context == \null || settings == \null || settings->interface == \null || \separated(context, settings, settings->interface);
++#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
++   terminates \true;
++   exits \false;
++   behavior null_parameters:
++      assumes context == \null || settings == \null;
++      assigns \nothing;
++   behavior null_interface:
++      assumes context != \null && settings != \null && settings->interface == \null;
++      assigns \nothing;
++   behavior initialized_interface:
++      assumes context != \null && settings != \null && settings->interface != \null;
++      assigns *context, settings->interface->autoIpContext;
++      ensures \result == NO_ERROR ==> \initialized(context);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t autoIpInit(AutoIpContext *context, const AutoIpSettings *settings)
+ {
+@@ -152,10 +178,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
++   requires context == \null || \initialized(&context->interface);
++   requires context == \null || \valid(context->interface);
++   requires context == \null || \initialized(&context->ipAddrIndex);
++   requires context == \null || context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
++   requires context == \null || \separated(context, context->interface);
++#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++   behavior active_context:
++      assumes context != \null;
++      assigns context->state, context->conflictCount, context->running,
++         context->interface->ipv4Context.addrList[context->ipAddrIndex].addr,
++         context->interface->ipv4Context.addrList[context->ipAddrIndex].state,
++         context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask,
++         context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway;
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t autoIpStart(AutoIpContext *context)
+ {
+@@ -279,10 +328,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
++   requires context == \null || \initialized(&context->interface);
++   requires context == \null || \valid(context->interface);
++   requires context == \null || \separated(context, context->interface);
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++   behavior active_context:
++      assumes context != \null;
++      assigns *context, context->interface->autoIpContext;
++      ensures \initialized(context);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void autoIpDeinit(AutoIpContext *context)
+ {
+@@ -304,7 +371,9 @@
+ 
+       //Clear Auto-IP context
+       osMemset(context, 0, sizeof(AutoIpContext));
+-   }
+-}
+-
+-#endif
++      //@ assert cleared_bytes: \initialized((unsigned char *)context + (0 .. sizeof(*context) - 1));
++      //@ assert cleared_context: \initialized(context);
++   }
++}
++
++#endif
+--- a/ipv4/auto_ip.h
++++ b/ipv4/auto_ip.h
+@@ -211,20 +211,12 @@
+ 
+ //Auto-IP related functions
+ void autoIpGetDefaultSettings(AutoIpSettings *settings);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv4/auto_ip.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t autoIpInit(AutoIpContext *context, const AutoIpSettings *settings);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv4/auto_ip.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t autoIpStart(AutoIpContext *context);
+ /*@
+    requires context == \null || \valid(context);
+@@ -251,12 +243,8 @@
+ 
+ AutoIpState autoIpGetState(AutoIpContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv4/auto_ip.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void autoIpDeinit(AutoIpContext *context);
+ 
+ //C++ guard
+--- a/ipv4/auto_ip_misc.c
++++ b/ipv4/auto_ip_misc.c
+@@ -461,7 +461,8 @@
+    requires context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
+    requires \separated(context, context->interface);
+    terminates \true;
+-   assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway;
++   assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway
++      \from indirect:context, indirect:context->interface, indirect:context->ipAddrIndex;
+ */
+ void autoIpResetConfig(AutoIpContext *context)
+ {
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -550,63 +550,6 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+-error_t ipv4AcceptMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
+-{
+-   error_t error;
+-#if (ETH_SUPPORT == ENABLED)
+-   NetInterface *physicalInterface;
+-   MacAddr macAddr;
+-#endif
+-
+-   //Initialize status code
+-   error = NO_ERROR;
+-
+-#if (ETH_SUPPORT == ENABLED)
+-   //Point to the physical interface
+-   physicalInterface = nicGetPhysicalInterface(interface);
+-
+-   //Map the IPv4 multicast address to a MAC-layer address
+-   ipv4MapMulticastAddrToMac(groupAddr, &macAddr);
+-
+-   //Add the corresponding address to the MAC filter table
+-   error = ethAcceptMacAddr(interface, &macAddr);
+-
+-   //Check status code
+-   if(!error)
+-   {
+-      //Virtual interface?
+-      if(interface != physicalInterface)
+-      {
+-         //Configure the physical interface to accept the MAC address
+-         error = ethAcceptMacAddr(physicalInterface, &macAddr);
+-
+-         //Any error to report?
+-         if(error)
+-         {
+-            //Clean up side effects
+-            ethDropMacAddr(interface, &macAddr);
+-         }
+-      }
+-   }
+-#endif
+-
+-   //Return status code
+-   return error;
+-}
+-
+-
+-/**
+- * @brief Reconfigure the MAC layer to reject multicast traffic
+- * @param[in] interface Underlying network interface
+- * @param[in] groupAddr IPv4 multicast address to reject
+- **/
+-
+-/*@
+ #if (ETH_SUPPORT == ENABLED)
+    requires \valid(interface);
+    requires \initialized(interface);
+@@ -625,6 +568,83 @@
+    requires interface->netContext->numInterfaces == 0 ||
+       nicParentPointersSafe(interface);
+ #endif
++#endif
++   requires ipv4IsMulticastAddr(groupAddr);
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t ipv4AcceptMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
++{
++   error_t error;
++#if (ETH_SUPPORT == ENABLED)
++   NetInterface *physicalInterface;
++   MacAddr macAddr;
++#endif
++
++   //Initialize status code
++   error = NO_ERROR;
++
++#if (ETH_SUPPORT == ENABLED)
++   //Point to the physical interface
++   physicalInterface = nicGetPhysicalInterface(interface);
++
++   //Map the IPv4 multicast address to a MAC-layer address
++   ipv4MapMulticastAddrToMac(groupAddr, &macAddr);
++
++   //Add the corresponding address to the MAC filter table
++   error = ethAcceptMacAddr(interface, &macAddr);
++
++   //Check status code
++   if(!error)
++   {
++      //Virtual interface?
++      if(interface != physicalInterface)
++      {
++         //Configure the physical interface to accept the MAC address
++         error = ethAcceptMacAddr(physicalInterface, &macAddr);
++
++         //Any error to report?
++         if(error)
++         {
++            //Clean up side effects
++            ethDropMacAddr(interface, &macAddr);
++         }
++      }
++   }
++#endif
++
++   //Return status code
++   return error;
++}
++
++
++/**
++ * @brief Reconfigure the MAC layer to reject multicast traffic
++ * @param[in] interface Underlying network interface
++ * @param[in] groupAddr IPv4 multicast address to reject
++ **/
++
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires \valid(interface);
++   requires \initialized(interface);
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires \initialized(&interface->netContext);
++   requires \valid_read(interface->netContext);
++   requires \initialized(&interface->netContext->interfaces);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires \valid(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires \initialized(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires interface->netContext->numInterfaces == 0 ||
++      nicParentChain(interface, interface->netContext->interfaces,
++         interface->netContext->numInterfaces);
++   requires interface->netContext->numInterfaces == 0 ||
++      nicParentPointersSafe(interface);
++#endif
+    requires ipv4IsMulticastAddr(groupAddr);
+ #endif
+    terminates \false;
+@@ -781,6 +801,8 @@
+    requires \valid_read(interface);
+    requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr));
+    assigns \nothing;
++   ensures \result == \null ||
++      (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result == &interface->ipv4Context.multicastFilter[k]);
+ */
+ Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
+    Ipv4Addr multicastAddr)
+@@ -793,6 +815,8 @@
+ 
+    //Go through the multicast filter table
+    /*@ loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
++      loop invariant entry == \null ||
++         (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && entry == &interface->ipv4Context.multicastFilter[k]);
+        loop assigns i, entry;
+        loop variant IPV4_MULTICAST_FILTER_SIZE - i;
+    */
+--- a/ipv6/ipv6.c
++++ b/ipv6/ipv6.c
+@@ -153,6 +153,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -280,6 +283,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -330,10 +336,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires interface == \null || addr == \null || \valid(interface);
++   requires addr == \null || \valid(addr);
++   requires interface == \null || addr == \null || \initialized(&interface->netContext);
++   requires interface == \null || addr == \null || \valid(interface->netContext);
++   requires interface == \null || addr == \null || \separated(interface, addr);
++   requires interface == \null || addr == \null ||
++      (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.addrList[k].state) &&
++         \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15)));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior invalid_parameters:
++      assumes interface == \null || addr == \null;
++      assigns \nothing;
++   behavior active:
++      assumes interface != \null && addr != \null;
++      assigns *addr;
++      ensures \initialized(addr->b + (0 .. 15));
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6GetLinkLocalAddr(NetInterface *interface, Ipv6Addr *addr)
+ {
+@@ -411,6 +440,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -463,10 +495,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires interface == \null || addr == \null || \valid(interface);
++   requires addr == \null || \valid(addr);
++   requires interface == \null || addr == \null || \initialized(&interface->netContext);
++   requires interface == \null || addr == \null || \valid(interface->netContext);
++   requires interface == \null || addr == \null || \separated(interface, addr);
++   requires interface == \null || addr == \null ||
++      (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.addrList[k].state) &&
++         \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15)));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior invalid_parameters:
++      assumes interface == \null || addr == \null;
++      assigns \nothing;
++   behavior active:
++      assumes interface != \null && addr != \null;
++      assigns *addr;
++      ensures \initialized(addr->b + (0 .. 15));
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
+    Ipv6Addr *addr)
+@@ -778,10 +833,38 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires interface == \null || prefix == \null || \valid(interface);
++   requires prefix == \null || \valid(prefix);
++   requires interface == \null || prefix == \null || \initialized(&interface->netContext);
++   requires interface == \null || prefix == \null || \valid(interface->netContext);
++   requires interface == \null || prefix == \null || \separated(interface, prefix);
++   requires interface == \null || prefix == \null ||
++      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15)));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(prefix + (..), &IPV6_UNSPECIFIED_ADDR);
++   requires interface == \null || prefix == \null || \valid(length);
++   requires interface == \null || prefix == \null || \separated(interface, prefix, length);
++   requires interface == \null || prefix == \null ||
++      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.prefixList[k].prefixLen));
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior invalid_parameters:
++      assumes interface == \null || prefix == \null;
++      assigns \nothing;
++   behavior active:
++      assumes interface != \null && prefix != \null;
++      assigns *prefix, *length;
++      ensures \initialized(prefix->b + (0 .. 15));
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6GetPrefix(NetInterface *interface, uint_t index, Ipv6Addr *prefix,
+    uint_t *length)
+@@ -911,10 +994,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires interface == \null || addr == \null || \valid(interface);
++   requires addr == \null || \valid(addr);
++   requires interface == \null || addr == \null || \initialized(&interface->netContext);
++   requires interface == \null || addr == \null || \valid(interface->netContext);
++   requires interface == \null || addr == \null || \separated(interface, addr);
++   requires interface == \null || addr == \null ||
++      (\forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
++         \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15)));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior invalid_parameters:
++      assumes interface == \null || addr == \null;
++      assigns \nothing;
++   behavior active:
++      assumes interface != \null && addr != \null;
++      assigns *addr;
++      ensures \initialized(addr->b + (0 .. 15));
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6GetDefaultRouter(NetInterface *interface, uint_t index,
+    Ipv6Addr *addr)
+@@ -1764,10 +1870,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if IPV6_TRACE_LEVEL == 0
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_FAILURE;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6ParseAhHeader(NetInterface *interface, const NetBuffer *ipPacket,
+    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset)
+@@ -1791,10 +1902,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if IPV6_TRACE_LEVEL == 0
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_FAILURE;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6ParseEspHeader(NetInterface *interface, const NetBuffer *ipPacket,
+    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset)
+--- a/ipv6/ipv6.h
++++ b/ipv6/ipv6.h
+@@ -581,12 +581,8 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t ipv6SetLinkLocalAddr(NetInterface *interface, const Ipv6Addr *addr);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6GetLinkLocalAddr(NetInterface *interface, Ipv6Addr *addr);
+ Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface);
+ 
+@@ -599,12 +595,8 @@
+ error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
+    const Ipv6Addr *addr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
+    Ipv6Addr *addr);
+ 
+@@ -625,12 +617,8 @@
+ error_t ipv6SetPrefix(NetInterface *interface, uint_t index,
+    const Ipv6Addr *prefix, uint_t length);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6GetPrefix(NetInterface *interface, uint_t index, Ipv6Addr *prefix,
+    uint_t *length);
+ 
+@@ -643,12 +631,8 @@
+ error_t ipv6SetDefaultRouter(NetInterface *interface, uint_t index,
+    const Ipv6Addr *addr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6GetDefaultRouter(NetInterface *interface, uint_t index,
+    Ipv6Addr *addr);
+ 
+@@ -704,21 +688,13 @@
+    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t *headerOffset,
+    size_t *nextHeaderOffset);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6ParseAhHeader(NetInterface *interface, const NetBuffer *ipPacket,
+    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6ParseEspHeader(NetInterface *interface, const NetBuffer *ipPacket,
+    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset);
+ 
+--- a/ipv6/ipv6_misc.c
++++ b/ipv6/ipv6_misc.c
+@@ -575,10 +575,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(interface);
++   requires \valid_read(prefix);
++   requires \initialized(prefix->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++      \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
++      \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
++      \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
+ */
+ void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
+    uint_t length)
+@@ -587,6 +596,16 @@
+    Ipv6PrefixEntry *entry;
+ 
+    //Loop through the Prefix List
++   /*@
++      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
++      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
++         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
++         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
++      loop assigns i, entry, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
++      loop variant IPV6_PREFIX_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -804,10 +823,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++      \initialized(&interface->ipv6Context.prefixList[k].permanent);
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
+ */
+ void ipv6FlushPrefixList(NetInterface *interface)
+ {
+@@ -815,6 +839,14 @@
+    Ipv6PrefixEntry *entry;
+ 
+    //Go through the Prefix List
++   /*@
++      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
++      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++         \initialized(&interface->ipv6Context.prefixList[k].permanent);
++      loop assigns i, entry, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
++      loop variant IPV6_PREFIX_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -842,10 +874,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
++      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
++      \initialized(&interface->ipv6Context.routerList[k].permanent);
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
+ */
+ void ipv6FlushDefaultRouterList(NetInterface *interface)
+ {
+@@ -853,6 +890,14 @@
+    Ipv6RouterEntry *entry;
+ 
+    //Go through the Default Router List
++   /*@
++      loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
++      loop invariant \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
++         \initialized(&interface->ipv6Context.routerList[k].permanent);
++      loop assigns i, entry, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
++      loop variant IPV6_ROUTER_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ROUTER_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -1214,8 +1259,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(interface);
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++      \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
++      \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
++      \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+@@ -1234,6 +1286,16 @@
+    }
+ 
+    //Loop through the Prefix List
++   /*@
++      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
++      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
++         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
++         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
++      loop assigns i, entry;
++      loop variant IPV6_PREFIX_LIST_SIZE - i;
++   */
+    for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -1448,9 +1510,13 @@
+  **/
+ 
+ /*@
++
+    requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+    requires \initialized(ipAddr1->b + (0 .. 15)) && \initialized(ipAddr2->b + (0 .. 15));
++   terminates \true;
++   exits \false;
+    assigns \nothing;
++
+ */
+ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
+    size_t length)
+@@ -1692,10 +1758,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \initialized(IPV6_SOLICITED_NODE_ADDR_PREFIX.b + (0 .. 15));
++   requires \separated(solicitedNodeAddr + (..), &IPV6_SOLICITED_NODE_ADDR_PREFIX);
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \valid(solicitedNodeAddr);
++   terminates \true;
++   exits \false;
++   assigns solicitedNodeAddr->b[0 .. 15];
++   ensures \result == NO_ERROR ==> \initialized(solicitedNodeAddr->b + (0 .. 15));
+ */
+ error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
+    Ipv6Addr *solicitedNodeAddr)
+@@ -1765,10 +1836,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(destIpAddr);
++   requires \initialized(destIpAddr->b + (0 .. 15));
++#if (IPV6_STATS_SUPPORT == ENABLED)
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \valid(interface);
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext);
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \valid(interface->netContext);
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \separated(interface, interface->netContext);
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext->ipv6SystemStats.inMcastPkts);
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext->ipv6SystemStats.inMcastOctets);
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->ipv6IfStats.inMcastPkts);
++   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->ipv6IfStats.inMcastOctets);
++   terminates \true;
++   exits \false;
++   behavior multicast:
++      assumes ipv6IsMulticastAddr(destIpAddr);
++   assigns interface->netContext->ipv6SystemStats.inMcastPkts,
++      interface->netContext->ipv6SystemStats.inMcastOctets,
++      interface->ipv6IfStats.inMcastPkts,
++      interface->ipv6IfStats.inMcastOctets;
++   behavior unicast:
++      assumes !ipv6IsMulticastAddr(destIpAddr);
++      assigns \nothing;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
+ */
+ void ipv6UpdateInStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
+    size_t length)
+@@ -1795,10 +1891,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(destIpAddr);
++   requires \initialized(destIpAddr->b + (0 .. 15));
++#if (IPV6_STATS_SUPPORT == ENABLED)
++   requires \valid(interface);
++   requires \initialized(&interface->netContext);
++   requires \valid(interface->netContext);
++   requires \separated(interface, interface->netContext);
++   requires \initialized(&interface->netContext->ipv6SystemStats.outMcastPkts);
++   requires \initialized(&interface->netContext->ipv6SystemStats.outMcastOctets);
++   requires \initialized(&interface->netContext->ipv6SystemStats.outTransmits);
++   requires \initialized(&interface->netContext->ipv6SystemStats.outOctets);
++   requires \initialized(&interface->ipv6IfStats.outMcastPkts);
++   requires \initialized(&interface->ipv6IfStats.outMcastOctets);
++   requires \initialized(&interface->ipv6IfStats.outTransmits);
++   requires \initialized(&interface->ipv6IfStats.outOctets);
++   terminates \true;
++   exits \false;
++   assigns interface->netContext->ipv6SystemStats.outMcastPkts,
++      interface->netContext->ipv6SystemStats.outMcastOctets,
++      interface->netContext->ipv6SystemStats.outTransmits,
++      interface->netContext->ipv6SystemStats.outOctets,
++      interface->ipv6IfStats.outMcastPkts,
++      interface->ipv6IfStats.outMcastOctets,
++      interface->ipv6IfStats.outTransmits,
++      interface->ipv6IfStats.outOctets;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
+ */
+ void ipv6UpdateOutStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
+    size_t length)
+@@ -1815,11 +1937,21 @@
+       IPV6_IF_STATS_INC_COUNTER64(outMcastOctets, length);
+    }
+ 
++   /*@
++#if (IPV6_STATS_SUPPORT == ENABLED)
++      assert context_after_multicast: interface->netContext == \at(interface->netContext, Pre);
++#endif
++   */
+    //Total number of IP datagrams that this entity supplied to the lower layers
+    //for transmission
+    IPV6_SYSTEM_STATS_INC_COUNTER64(outTransmits, 1);
+    IPV6_IF_STATS_INC_COUNTER64(outTransmits, 1);
+ 
++   /*@
++#if (IPV6_STATS_SUPPORT == ENABLED)
++      assert context_after_transmits: interface->netContext == \at(interface->netContext, Pre);
++#endif
++   */
+    //Total number of octets in IP datagrams delivered to the lower layers for
+    //transmission
+    IPV6_SYSTEM_STATS_INC_COUNTER64(outOctets, length);
+--- a/ipv6/ipv6_misc.h
++++ b/ipv6/ipv6_misc.h
+@@ -75,12 +75,8 @@
+    uint_t length, bool_t onLinkFlag, bool_t autonomousFlag,
+    uint32_t validLifetime, uint32_t preferredLifetime);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
+    uint_t length);
+ 
+@@ -102,19 +98,11 @@
+ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr);
+ 
+ void ipv6FlushAddrList(NetInterface *interface);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void ipv6FlushPrefixList(NetInterface *interface);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void ipv6FlushDefaultRouterList(NetInterface *interface);
+ void ipv6FlushDnsServerList(NetInterface *interface);
+ 
+@@ -124,12 +112,8 @@
+ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
+    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr);
+ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
+ bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
+@@ -144,32 +128,18 @@
+ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
+    const Ipv6Addr *ipAddr2);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
+    Ipv6Addr *solicitedNodeAddr);
+ 
+ void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_misc.c; imported after complete types. */
+ void ipv6UpdateInStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
+    size_t length);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_misc.c; imported after complete types. */
+ void ipv6UpdateOutStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
+    size_t length);
+ 
+--- a/ipv6/ipv6_multicast.c
++++ b/ipv6/ipv6_multicast.c
+@@ -570,6 +570,28 @@
+  **/
+ 
+ /*@
++#if (ETH_SUPPORT == ENABLED)
++   requires \valid(interface);
++   requires \initialized(interface);
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires \initialized(&interface->netContext);
++   requires \valid_read(interface->netContext);
++   requires \initialized(&interface->netContext->interfaces);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires \valid(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires \initialized(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires interface->netContext->numInterfaces == 0 ||
++      nicParentChain(interface, interface->netContext->interfaces,
++         interface->netContext->numInterfaces);
++   requires interface->netContext->numInterfaces == 0 ||
++      nicParentPointersSafe(interface);
++#endif
++#endif
++   requires \valid_read(groupAddr);
++   requires \initialized(groupAddr->b + (0 .. 15));
++   requires ipv6IsMulticastAddr(groupAddr);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -628,6 +650,28 @@
+  **/
+ 
+ /*@
++#if (ETH_SUPPORT == ENABLED)
++   requires \valid(interface);
++   requires \initialized(interface);
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires \initialized(&interface->netContext);
++   requires \valid_read(interface->netContext);
++   requires \initialized(&interface->netContext->interfaces);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires \valid(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires \initialized(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires interface->netContext->numInterfaces == 0 ||
++      nicParentChain(interface, interface->netContext->interfaces,
++         interface->netContext->numInterfaces);
++   requires interface->netContext->numInterfaces == 0 ||
++      nicParentPointersSafe(interface);
++#endif
++#endif
++   requires \valid_read(groupAddr);
++   requires \initialized(groupAddr->b + (0 .. 15));
++   requires ipv6IsMulticastAddr(groupAddr);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -667,10 +711,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(ipAddr);
++   requires \initialized(ipAddr->b + (0 .. 15));
++   requires \valid(macAddr);
++   requires \separated(ipAddr, macAddr);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns macAddr->b[0 .. 5];
++   ensures ipv6IsMulticastAddr(ipAddr) ==> \result == NO_ERROR;
++   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
+ */
+ error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr)
+ {
+@@ -714,10 +763,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(interface);
++   requires \valid_read(multicastAddr);
++   requires \initialized(multicastAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
++      \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].addr,
++      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].anySourceRefCount,
++      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].macFilterConfigured,
++      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilterMode,
++      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilter.numSources;
++   ensures \result == \null ||
++      (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE &&
++         \result == &interface->ipv6Context.multicastFilter[k]);
++   ensures \result != \null ==> \initialized(\result->addr.b + (0 .. 15)) &&
++      \initialized(&\result->anySourceRefCount) && \initialized(&\result->macFilterConfigured) &&
++      \initialized(&\result->srcFilterMode) && \initialized(&\result->srcFilter.numSources);
+ */
+ Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
+    const Ipv6Addr *multicastAddr)
+@@ -729,6 +794,19 @@
+    entry = NULL;
+ 
+    //Go through the multicast filter table
++   /*@
++      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
++      loop invariant entry == \null;
++      loop invariant \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
++         \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
++      loop assigns i, entry,
++         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].addr,
++         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].anySourceRefCount,
++         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].macFilterConfigured,
++         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilterMode,
++         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilter.numSources;
++      loop variant IPV6_MULTICAST_FILTER_SIZE - i;
++   */
+    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
+    {
+       //Check whether the current entry is available for use
+@@ -771,6 +849,8 @@
+       \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+    terminates \true;
+    assigns \nothing;
++   ensures \result == \null ||
++      (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \result == &interface->ipv6Context.multicastFilter[k]);
+ */
+ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
+    const Ipv6Addr *multicastAddr)
+@@ -784,6 +864,8 @@
+    //Go through the multicast filter table
+    /*@
+       loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
++      loop invariant entry == \null ||
++         (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && entry == &interface->ipv6Context.multicastFilter[k]);
+       loop assigns i, entry;
+       loop variant IPV6_MULTICAST_FILTER_SIZE - i;
+    */
+@@ -810,10 +892,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
++   requires \separated(entry + (..), &IPV6_UNSPECIFIED_ADDR);
++   requires \valid(entry);
+    terminates \true;
+    exits \false;
+    assigns entry->addr;
++   ensures \initialized(entry->addr.b + (0 .. 15));
+ */
+ void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry)
+ {
+@@ -829,10 +914,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \valid_read(srcAddr);
++   requires \initialized(srcAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < list->numSources ==>
++      \initialized(list->sources[k].b + (0 .. 15));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
+ */
+ error_t ipv6AddSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
+ {
+@@ -875,10 +966,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \valid_read(srcAddr);
++   requires \initialized(srcAddr->b + (0 .. 15));
++   requires \forall integer k; 0 <= k < list->numSources ==>
++      \initialized(list->sources[k].b + (0 .. 15));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
+ */
+ void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
+ {
+@@ -887,12 +984,28 @@
+    uint_t j;
+ 
+    //Loop through the list of source addresses
++   /*@
++      loop invariant 0 <= i <= list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++      loop invariant list->numSources == \at(list->numSources, Pre);
++      loop invariant \initialized(&list->numSources);
++      loop invariant \forall integer k; 0 <= k < list->numSources ==>
++         \initialized(list->sources[k].b + (0 .. 15));
++      loop assigns i, j, list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
++      loop variant list->numSources - i;
++   */
+    for(i = 0; i < list->numSources; i++)
+    {
+       //Matching IP address?
+       if(ipv6CompAddr(&list->sources[i], srcAddr))
+       {
+          //Remove the source address from the list
++         /*@
++            loop invariant i + 1 <= j <= list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++            loop invariant \forall integer k; 0 <= k < list->numSources ==>
++               \initialized(list->sources[k].b + (0 .. 15));
++            loop assigns j, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
++            loop variant list->numSources - j;
++         */
+          for(j = i + 1; j < list->numSources; j++)
+          {
+             list->sources[j - 1] = list->sources[j];
+--- a/ipv6/ipv6_multicast.h
++++ b/ipv6/ipv6_multicast.h
+@@ -86,47 +86,27 @@
+ void ipv6DropMulticastAddr(NetInterface *interface,
+    const Ipv6Addr *groupAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
+    const Ipv6Addr *multicastAddr);
+ 
+ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
+    const Ipv6Addr *multicastAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)entry)[..];
+-*/
++/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6AddSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr);
+ int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr);
+ 
+--- a/ipv6/ipv6_pmtu.c
++++ b/ipv6/ipv6_pmtu.c
+@@ -52,8 +52,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(interface);
++   requires \valid_read(destAddr);
++   requires \initialized(destAddr->b + (0 .. 15));
++   requires \initialized(&interface->ipv6Context.linkMtu);
++#if (NDP_SUPPORT == ENABLED)
++   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==>
++      \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15)) &&
++      \initialized(&interface->ndpContext.destCache[k].pathMtu);
++#endif
++   terminates \true;
+    exits \false;
+    assigns \nothing;
+ */
+@@ -97,10 +105,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(interface);
++   requires \valid_read(destAddr);
++   requires \initialized(destAddr->b + (0 .. 15));
++   requires \initialized(&interface->ipv6Context.linkMtu);
++#if (NDP_SUPPORT == ENABLED)
++   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==>
++      \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15)) &&
++      \initialized(&interface->ndpContext.destCache[k].pathMtu);
++#endif
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (NDP_SUPPORT == ENABLED)
++   // Preserve the dependencies of unchanged slots as well as the selected slot.
++   assigns interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].pathMtu
++      \from interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].pathMtu,
++         interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].destAddr.b[0 .. 15],
++         destAddr->b[0 .. 15], tentativePathMtu,
++         indirect:interface, indirect:destAddr;
++#else
++   assigns \nothing;
++#endif
+ */
+ void ipv6UpdatePathMtu(NetInterface *interface,
+    const Ipv6Addr *destAddr, size_t tentativePathMtu)
+--- a/ipv6/ipv6_pmtu.h
++++ b/ipv6/ipv6_pmtu.h
+@@ -47,20 +47,12 @@
+ #endif
+ 
+ //Path MTU discovery related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/* Detailed contract: ipv6/ipv6_pmtu.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ size_t ipv6GetPathMtu(NetInterface *interface, const Ipv6Addr *destAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_pmtu.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void ipv6UpdatePathMtu(NetInterface *interface,
+    const Ipv6Addr *destAddr, size_t tentativePathMtu);
+ 
+--- a/ipv6/ipv6_routing.c
++++ b/ipv6/ipv6_routing.c
+@@ -123,10 +123,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   // The no-RTOS locks have no write effects; only the routing table changes.
++   terminates \true;
++   exits \false;
++   behavior invalid_parameters:
++      assumes context == \null || prefix == \null || interface == \null;
++      assigns \nothing;
++   behavior active:
++      assumes context != \null && prefix != \null && interface != \null;
++      assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
+    uint_t prefixLen, NetInterface *interface, const Ipv6Addr *nextHop,
+@@ -150,6 +162,12 @@
+    netLock(context);
+ 
+    //Loop through routing table entries
++   /*@ loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
++       loop invariant firstFreeEntry == \null ||
++          (\exists integer k; 0 <= k < i && firstFreeEntry == &context->ipv6RoutingTable[k]);
++       loop assigns i, entry, firstFreeEntry;
++       loop variant IPV6_ROUTING_TABLE_SIZE - i;
++   */
+    for(i = 0; i < IPV6_ROUTING_TABLE_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -302,10 +320,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++   behavior active_context:
++      assumes context != \null;
++      assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
++      ensures \initialized(context->ipv6RoutingTable + (0 .. IPV6_ROUTING_TABLE_SIZE - 1));
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv6DeleteAllRoutes(NetContext *context)
+ {
+@@ -319,6 +350,12 @@
+       netLock(context);
+ 
+       //Clear the routing table
++      /*@
++         loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
++         loop invariant \initialized(context->ipv6RoutingTable + (0 .. i - 1));
++         loop assigns i, context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
++         loop variant IPV6_ROUTING_TABLE_SIZE - i;
++      */
+       for(i = 0; i < IPV6_ROUTING_TABLE_SIZE; i++)
+       {
+          osMemset(&context->ipv6RoutingTable[i], 0,
+--- a/ipv6/ipv6_routing.h
++++ b/ipv6/ipv6_routing.h
+@@ -74,12 +74,7 @@
+ error_t ipv6InitRouting(NetContext *context);
+ error_t ipv6EnableRouting(NetInterface *interface, bool_t enable);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract in ipv6_routing.c; --contract-interfaces imports it after complete types. */
+ error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
+    uint_t prefixLen, NetInterface *interface, const Ipv6Addr *nextHop,
+    uint_t metric);
+@@ -93,12 +88,8 @@
+ error_t ipv6DeleteRoute(NetContext *context, const Ipv6Addr *prefix,
+    uint_t prefixLen);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/ipv6_routing.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t ipv6DeleteAllRoutes(NetContext *context);
+ 
+ /*@
+--- a/ipv6/ndp.c
++++ b/ipv6/ndp.c
+@@ -105,6 +105,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -275,6 +278,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -357,6 +363,9 @@
+  **/
+ 
+ /*@
++   requires interface == \null || \valid(interface);
++   requires interface == \null || \initialized(&interface->netContext);
++   requires interface == \null || \valid(interface->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+--- a/ipv6/ndp_cache.c
++++ b/ipv6/ndp_cache.c
+@@ -172,6 +172,8 @@
+    requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
+    terminates \true;
+    assigns \nothing;
++   ensures \result == \null ||
++      (\exists integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE && \result == &interface->ndpContext.neighborCache[k]);
+ */
+ NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
+    const Ipv6Addr *ipAddr)
+@@ -571,6 +573,8 @@
+    requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==> \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15));
+    terminates \true;
+    assigns \nothing;
++   ensures \result == \null ||
++      (\exists integer k; 0 <= k < NDP_DEST_CACHE_SIZE && \result == &interface->ndpContext.destCache[k]);
+ */
+ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
+    const Ipv6Addr *destAddr)
+--- a/ipv6/ndp_misc.c
++++ b/ipv6/ndp_misc.c
+@@ -386,10 +386,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(interface);
++   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
++      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
++      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
++   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==>
++      \initialized(&interface->ndpContext.neighborCache[k].state) &&
++      \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
++   requires \valid(addr);
++   requires unreachableAddr == \null || \valid_read(unreachableAddr);
++   requires unreachableAddr == \null || \initialized(unreachableAddr->b + (0 .. 15));
++   terminates \true;
+    exits \false;
+-   assigns ((char *)addr)[..];
++   assigns *addr;
+ */
+ error_t ndpSelectDefaultRouter(NetInterface *interface,
+    const Ipv6Addr *unreachableAddr, Ipv6Addr *addr)
+@@ -407,6 +416,17 @@
+    if(unreachableAddr != NULL)
+    {
+       //Search the Default Router List for the router whose reachability is suspect
++      /*@ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
++          loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
++          loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
++             \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
++             \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
++          loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
++             \initialized(&interface->ndpContext.neighborCache[n].state) &&
++             \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
++          loop assigns j, i, routerEntry;
++          loop variant IPV6_ROUTER_LIST_SIZE - j;
++      */
+       for(j = 0; j < IPV6_ROUTER_LIST_SIZE; j++)
+       {
+          //Point to the current entry
+@@ -429,6 +449,17 @@
+ 
+    //Routers that are reachable or probably reachable should be preferred
+    //over routers whose reachability is unknown or suspect
++   /*@ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
++       loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
++       loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
++          \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
++          \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
++       loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
++          \initialized(&interface->ndpContext.neighborCache[n].state) &&
++          \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
++       loop assigns j, k, routerEntry, neighborCacheEntry, *addr;
++       loop variant IPV6_ROUTER_LIST_SIZE - j;
++   */
+    for(j = 0; j < IPV6_ROUTER_LIST_SIZE; j++)
+    {
+       //Get current index
+@@ -462,6 +493,17 @@
+    //reachable, routers should be selected in a round-robin fashion, so
+    //that subsequent requests for a default router do not return the
+    //same router until all other routers have been selected
++   /*@ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
++       loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
++       loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
++          \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
++          \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
++       loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
++          \initialized(&interface->ndpContext.neighborCache[n].state) &&
++          \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
++       loop assigns j, k, routerEntry, neighborCacheEntry, *addr;
++       loop variant IPV6_ROUTER_LIST_SIZE - j;
++   */
+    for(j = 0; j < IPV6_ROUTER_LIST_SIZE; j++)
+    {
+       //Get current index
+@@ -564,10 +606,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(destAddr);
++   requires \initialized(destAddr->b + (0 .. 15));
++   requires \valid(nextHop);
++   requires !ipv6IsMulticastAddr(destAddr) ==> \valid_read(interface);
++   requires !ipv6IsMulticastAddr(destAddr) ==>
++      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
++         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
++         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
++         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15)));
++   requires !ipv6IsMulticastAddr(destAddr) && !dontRoute ==>
++      (\forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
++         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
++         \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15)));
++   requires !ipv6IsMulticastAddr(destAddr) && !dontRoute ==>
++      (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==>
++         \initialized(&interface->ndpContext.neighborCache[k].state) &&
++         \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15)));
++   requires !ipv6IsMulticastAddr(destAddr) && !dontRoute ==>
++      (unreachableNextHop == \null || (\valid_read(unreachableNextHop) &&
++         \initialized(unreachableNextHop->b + (0 .. 15))));
++   terminates \true;
+    exits \false;
+-   assigns ((char *)nextHop)[..];
++   assigns *nextHop;
+ */
+ error_t ndpSelectNextHop(NetInterface *interface, const Ipv6Addr *destAddr,
+    const Ipv6Addr *unreachableNextHop, Ipv6Addr *nextHop, bool_t dontRoute)
+--- a/ipv6/ndp_misc.h
++++ b/ipv6/ndp_misc.h
+@@ -71,12 +71,7 @@
+ */
+ void ndpUpdateDefaultRouterList(NetInterface *interface);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)addr)[..];
+-*/
++/* Detailed contract in ndp_misc.c; --contract-interfaces imports it after complete types. */
+ error_t ndpSelectDefaultRouter(NetInterface *interface,
+    const Ipv6Addr *unreachableAddr, Ipv6Addr *addr);
+ 
+@@ -89,12 +84,7 @@
+ bool_t ndpIsFirstHopRouter(NetInterface *interface,
+    const Ipv6Addr *destAddr, const Ipv6Addr *nextHop);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns ((char *)nextHop)[..];
+-*/
++/* Detailed contract in ndp_misc.c; --contract-interfaces imports it after complete types. */
+ error_t ndpSelectNextHop(NetInterface *interface, const Ipv6Addr *destAddr,
+    const Ipv6Addr *unreachableNextHop, Ipv6Addr *nextHop, bool_t dontRoute);
+ 
+--- a/ipv6/ndp_router_adv.c
++++ b/ipv6/ndp_router_adv.c
+@@ -131,10 +131,51 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || settings == \null || \valid_read(settings);
++   requires context == \null || settings == \null || \initialized(&settings->addOptionsCallback);
++   requires context == \null || settings == \null || \initialized(&settings->contextList);
++   requires context == \null || settings == \null || \initialized(&settings->contextListLength);
++   requires context == \null || settings == \null || \initialized(&settings->curHopLimit);
++   requires context == \null || settings == \null || \initialized(&settings->defaultLifetime);
++   requires context == \null || settings == \null || \initialized(&settings->homeAgentFlag);
++   requires context == \null || settings == \null || \initialized(&settings->interface);
++   requires context == \null || settings == \null || \initialized(&settings->linkMtu);
++   requires context == \null || settings == \null || \initialized(&settings->managedFlag);
++   requires context == \null || settings == \null || \initialized(&settings->maxRtrAdvInterval);
++   requires context == \null || settings == \null || \initialized(&settings->minRtrAdvInterval);
++   requires context == \null || settings == \null || \initialized(&settings->otherConfigFlag);
++   requires context == \null || settings == \null || \initialized(&settings->preference);
++   requires context == \null || settings == \null || \initialized(&settings->prefixList);
++   requires context == \null || settings == \null || \initialized(&settings->prefixListLength);
++   requires context == \null || settings == \null || \initialized(&settings->proxyFlag);
++   requires context == \null || settings == \null || \initialized(&settings->reachableTime);
++   requires context == \null || settings == \null || \initialized(&settings->retransTimer);
++   requires context == \null || settings == \null || \initialized(&settings->routeList);
++   requires context == \null || settings == \null || \initialized(&settings->routeListLength);
++   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface);
++   requires context == \null || settings == \null || settings->interface == \null || \initialized(&settings->interface->netContext);
++   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface->netContext);
++   requires context == \null || settings == \null || settings->interface == \null || \separated(context, settings, settings->interface);
++#if defined(_OS_PORT_NONE_H) && NDP_TRACE_LEVEL == 0
++   terminates \true;
++   exits \false;
++   behavior null_parameters:
++      assumes context == \null || settings == \null;
++      assigns \nothing;
++   behavior null_interface:
++      assumes context != \null && settings != \null && settings->interface == \null;
++      assigns \nothing;
++   behavior initialized_interface:
++      assumes context != \null && settings != \null && settings->interface != \null;
++      assigns *context, settings->interface->ndpRouterAdvContext;
++      ensures \result == NO_ERROR ==> \initialized(context);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ndpRouterAdvInit(NdpRouterAdvContext *context,
+    const NdpRouterAdvSettings *settings)
+@@ -209,6 +250,9 @@
+  **/
+ 
+ /*@
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -295,6 +339,9 @@
+  **/
+ 
+ /*@
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -359,10 +406,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
++   requires context == \null || \initialized(&context->interface);
++   requires context == \null || \valid(context->interface);
++   requires context == \null || \separated(context, context->interface);
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++   behavior active_context:
++      assumes context != \null;
++      assigns *context, context->interface->ndpRouterAdvContext;
++      ensures \initialized(context);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void ndpRouterAdvDeinit(NdpRouterAdvContext *context)
+ {
+@@ -384,6 +449,8 @@
+ 
+       //Clear RA service context
+       osMemset(context, 0, sizeof(NdpRouterAdvContext));
++      //@ assert cleared_bytes: \initialized((unsigned char *)context + (0 .. sizeof(*context) - 1));
++      //@ assert cleared_context: \initialized(context);
+    }
+ }
+ 
+--- a/ipv6/slaac.c
++++ b/ipv6/slaac.c
+@@ -83,10 +83,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || settings == \null || \valid_read(settings);
++   requires context == \null || settings == \null || \initialized(&settings->interface);
++   requires context == \null || settings == \null || \initialized(&settings->linkChangeEvent);
++   requires context == \null || settings == \null || \initialized(&settings->manualDnsConfig);
++   requires context == \null || settings == \null || \initialized(&settings->parseRouterAdvCallback);
++   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface);
++   requires context == \null || settings == \null || settings->interface == \null || \initialized(&settings->interface->netContext);
++   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface->netContext);
++   requires context == \null || settings == \null || settings->interface == \null || \separated(context, settings, settings->interface);
++#if defined(_OS_PORT_NONE_H) && SLAAC_TRACE_LEVEL == 0
++   terminates \true;
++   exits \false;
++   behavior null_parameters:
++      assumes context == \null || settings == \null;
++      assigns \nothing;
++   behavior null_interface:
++      assumes context != \null && settings != \null && settings->interface == \null;
++      assigns \nothing;
++   behavior initialized_interface:
++      assumes context != \null && settings != \null && settings->interface != \null;
++      assigns *context, settings->interface->slaacContext;
++      ensures \result == NO_ERROR ==> \initialized(context);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t slaacInit(SlaacContext *context, const SlaacSettings *settings)
+ {
+@@ -144,6 +169,9 @@
+  **/
+ 
+ /*@
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -204,10 +232,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
++#if defined(_OS_PORT_NONE_H) && SLAAC_TRACE_LEVEL == 0
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior active_context:
++      assumes context != \null;
++      assigns context->running;
++      ensures context->running == FALSE;
++      ensures \result == NO_ERROR;
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t slaacStop(SlaacContext *context)
+ {
+@@ -238,10 +283,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
++   requires context == \null || \initialized(&context->interface);
++   requires context == \null || \valid(context->interface);
++   requires context == \null || \separated(context, context->interface);
++#if defined(_OS_PORT_NONE_H)
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++   behavior active_context:
++      assumes context != \null;
++      assigns *context, context->interface->slaacContext;
++      ensures \initialized(context);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void slaacDeinit(SlaacContext *context)
+ {
+@@ -263,6 +326,8 @@
+ 
+       //Clear SLAAC context
+       osMemset(context, 0, sizeof(SlaacContext));
++      //@ assert cleared_bytes: \initialized((unsigned char *)context + (0 .. sizeof(*context) - 1));
++      //@ assert cleared_context: \initialized(context);
+    }
+ }
+ 
+--- a/ipv6/slaac.h
++++ b/ipv6/slaac.h
+@@ -102,12 +102,8 @@
+ 
+ //SLAAC related functions
+ void slaacGetDefaultSettings(SlaacSettings *settings);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/slaac.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t slaacInit(SlaacContext *context, const SlaacSettings *settings);
+ 
+ /*@
+@@ -117,20 +113,12 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t slaacStart(SlaacContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/slaac.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ error_t slaacStop(SlaacContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: ipv6/slaac.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ void slaacDeinit(SlaacContext *context);
+ 
+ //C++ guard

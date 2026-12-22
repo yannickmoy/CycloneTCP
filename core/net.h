@@ -475,6 +475,36 @@ struct _NetContext
 };
 
 
+/*@
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   // Reflexive reachability through any finite number of parent links.
+   // This definition permits cycles; traversal is bounded by numInterfaces.
+   // Keep reachability structural: validity and pointer safety are separate
+   // requirements, so allocating unrelated locals does not change this relation.
+   inductive nicParentReachable{L}(NetInterface *root, NetInterface *node) {
+      case nic_parent_self{L}:
+         \forall NetInterface *root; nicParentReachable(root, root);
+      case nic_parent_step{L}:
+         \forall NetInterface *root, *node;
+            nicParentReachable(root, node) && node->parent != \null ==>
+            nicParentReachable(root, node->parent);
+   }
+
+   predicate nicParentChain{L}(NetInterface *root, NetInterface *pool,
+      integer count) =
+      \forall NetInterface *node; nicParentReachable(root, node) ==>
+         (\exists integer k; 0 <= k < count && node == pool + k);
+
+   // Allocation-dependent pointer checks are kept outside the structural
+   // predicate. Pool validity and initialization are required separately.
+   predicate nicParentPointersSafe{L}(NetInterface *root) =
+      \forall NetInterface *node; nicParentReachable(root, node) ==>
+         ((node->parent == \null || \object_pointer(node->parent)) &&
+          (node->nicDriver == \null || \object_pointer(node->nicDriver)));
+#endif
+*/
+
+
 //TCP/IP stack related functions
 void netGetDefaultSettings(NetSettings *settings);
 /*@

@@ -967,10 +967,16 @@ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(&header->fragmentOffset);
+   requires \valid_read(&header->destAddr);
+   requires \valid_read(&header->protocol);
+   requires \initialized(&header->fragmentOffset);
+   requires \initialized(&header->destAddr);
+   requires \initialized(&header->protocol);
+   terminates \true;
+   exits \false;
+   assigns \result \from header->fragmentOffset, header->destAddr,
+      header->protocol, indirect:header;
 */
 bool_t ipv4TrapIgmpPacket(Ipv4Header *header)
 {

@@ -1,0 +1,468 @@
+--- a/core/nic.c
++++ b/core/nic.c
+@@ -95,10 +95,44 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(interface);
++   requires \initialized(interface);
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires \initialized(&interface->netContext);
++   requires \valid_read(interface->netContext);
++   requires \initialized(&interface->netContext->interfaces);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires \valid(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires \initialized(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires interface->netContext->numInterfaces == 0 ||
++      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
++         interface == interface->netContext->interfaces + k);
++   requires \forall integer k; 0 <= k < interface->netContext->numInterfaces ==>
++      (interface->netContext->interfaces[k].nicDriver != \null ||
++       interface->netContext->interfaces[k].parent == \null ||
++       (\exists integer j; 0 <= j < interface->netContext->numInterfaces &&
++          interface->netContext->interfaces[k].parent ==
++             interface->netContext->interfaces + j));
++#endif
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   assigns \result \from interface, interface->netContext,
++      interface->netContext->numInterfaces, interface->netContext->interfaces,
++      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].parent,
++      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].nicDriver;
++   ensures interface->netContext->numInterfaces == 0 ==> \result == interface;
++   ensures interface->netContext->numInterfaces > 0 ==>
++      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
++         \result == interface->netContext->interfaces + k);
++#else
++   assigns \result \from interface;
++   ensures \result == interface;
++#endif
++   ensures \valid(\result);
++   ensures \initialized(\result);
+ */
+ NetInterface *nicGetPhysicalInterface(NetInterface *interface)
+ {
+@@ -109,8 +143,29 @@
+ 
+    //Point to the TCP/IP stack context
+    context = interface->netContext;
++   //@ assert \valid_read(context);
++   //@ assert \initialized(&context->numInterfaces);
++   //@ assert \initialized(&context->interfaces);
+ 
+    //A virtual interface can inherit from multiple parent interfaces
++   /*@
++      loop invariant 0 <= i <= context->numInterfaces;
++      loop invariant context == \at(interface->netContext, Pre);
++      loop invariant \valid_read(context);
++      loop invariant \initialized(&context->numInterfaces);
++      loop invariant \initialized(&context->interfaces);
++      loop invariant context->numInterfaces == \at(interface->netContext->numInterfaces, Pre);
++      loop invariant context->interfaces == \at(interface->netContext->interfaces, Pre);
++      loop invariant \valid(context->interfaces + (0 .. context->numInterfaces - 1));
++      loop invariant \initialized(context->interfaces + (0 .. context->numInterfaces - 1));
++      loop invariant \valid(interface);
++      loop invariant \initialized(interface);
++      loop invariant context->numInterfaces == 0 ||
++         (\exists integer k; 0 <= k < context->numInterfaces &&
++            interface == context->interfaces + k);
++      loop assigns i, interface;
++      loop variant context->numInterfaces - i;
++   */
+    for(i = 0; i < context->numInterfaces; i++)
+    {
+       //Physical interface?
+@@ -439,10 +494,20 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(&interface->nicDriver);
++   requires \initialized(&interface->nicDriver);
++   terminates interface->nicDriver == \null;
++   behavior no_driver:
++      assumes interface->nicDriver == \null;
++      exits \false;
++      assigns \result \from \nothing;
++      ensures \result == ERROR_INVALID_INTERFACE;
++   behavior driver:
++      assumes interface->nicDriver != \null;
++      exits \true;
++      // Device callbacks need their own implementations/contracts.
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t nicUpdateMacAddrFilter(NetInterface *interface)
+ {
+--- a/core/nic.h
++++ b/core/nic.h
+@@ -410,10 +410,12 @@
+ */
+ NetInterface *nicGetLogicalInterface(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid(interface);
++   requires \initialized(interface);
++   terminates \true;
++   exits \false;
++   ensures \valid(\result);
++   ensures \initialized(\result);
+ */
+ NetInterface *nicGetPhysicalInterface(NetInterface *interface);
+ /*@
+@@ -463,12 +465,8 @@
+ error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
+    size_t offset, NetTxAncillary *ancillary);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Full field-level behaviors are on the definition in core/nic.c and are
++ * exported by the proof contract-interface generator after types are complete. */
+ error_t nicUpdateMacAddrFilter(NetInterface *interface);
+ 
+ /*@
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -722,10 +722,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(interface);
++   requires \valid_read(macAddr);
++   requires \initialized(macAddr->b + (0 .. 5));
++   requires \initialized(&interface->nicDriver);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[k].refCount);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[k].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
++   // The general hardware path inherits termination and effects from callbacks.
++   terminates interface->nicDriver == \null;
++   behavior no_driver:
++      assumes interface->nicDriver == \null;
++      exits \false;
++      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
++         \result
++         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr.b[0 .. 5],
++         macAddr->b[0 .. 5], MAC_UNSPECIFIED_ADDR.b[0 .. 5],
++         indirect:interface, indirect:macAddr;
++      ensures \result == NO_ERROR || \result == ERROR_ADDRESS_NOT_FOUND;
++   behavior driver:
++      assumes interface->nicDriver != \null;
++      exits \true;
++      // A concrete driver contract is needed to bound callback write effects.
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr)
+ {
+@@ -733,6 +759,14 @@
+    MacFilterEntry *entry;
+ 
+    //Go through the MAC filter table
++   /*@
++      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++      for no_driver: loop assigns i, entry,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr;
++      loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+--- a/core/ethernet.h
++++ b/core/ethernet.h
+@@ -310,12 +310,8 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Full field-level behaviors are on the definition in core/ethernet.c and are
++ * exported by the proof contract-interface generator after types are complete. */
+ error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr);
+ 
+ /*@
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -607,10 +607,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (ETH_SUPPORT == ENABLED)
++   requires \valid(interface);
++   requires \initialized(interface);
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires \initialized(&interface->netContext);
++   requires \valid_read(interface->netContext);
++   requires \initialized(&interface->netContext->interfaces);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires \valid(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires \initialized(interface->netContext->interfaces +
++      (0 .. interface->netContext->numInterfaces - 1));
++   requires interface->netContext->numInterfaces == 0 ||
++      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
++         interface == interface->netContext->interfaces + k);
++   requires \forall integer k; 0 <= k < interface->netContext->numInterfaces ==>
++      (interface->netContext->interfaces[k].nicDriver != \null ||
++       interface->netContext->interfaces[k].parent == \null ||
++       (\exists integer j; 0 <= j < interface->netContext->numInterfaces &&
++          interface->netContext->interfaces[k].parent ==
++             interface->netContext->interfaces + j));
++#endif
++   requires ipv4IsMulticastAddr(groupAddr);
++#endif
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   // Hardware callback effects remain unspecified.
+ */
+ void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
+ {
+@@ -646,7 +669,11 @@
+ 
+ /*@
+    requires macAddr == \null || \valid(macAddr);
++   terminates \true;
++   exits \false;
+    assigns macAddr->b[0 .. 5];
++   ensures macAddr != \null && ipv4IsMulticastAddr(ipAddr) ==>
++      \initialized(macAddr->b + (0 .. 5));
+ */
+ error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr)
+ {
+--- a/ipv4/ipv4_multicast.h
++++ b/ipv4/ipv4_multicast.h
+@@ -65,12 +65,7 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t ipv4AcceptMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Full field-level contract: see definition and proof contract interfaces. */
+ void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr);
+ 
+ error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -58,7 +58,9 @@
+ })
+ EVA_CONTEXTS.update({('core/ip.c', 'ipCalcChecksum'): {'path': 'proof/frama-c/codebase/contexts/ip_checksum.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcUpperLayerChecksum'): {'path': 'proof/frama-c/codebase/contexts/ip_upper_checksum.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcChecksumEx'): {'path': 'proof/frama-c/codebase/contexts/ip_checksum_ex.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcUpperLayerChecksumEx'): {'path': 'proof/frama-c/codebase/contexts/ip_upper_checksum_ex.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}})
+ EVA_CONTEXTS.update({('ipv4/ipv4_frag.c', 'ipv4InsertHole'): {'path': 'proof/frama-c/codebase/contexts/ipv4_insert_hole.c', 'units': ['core/net_mem.c'], 'coverage': 'Initialized local fragment and configured bounded payload chunks with arbitrary bytes and lengths; all scalar offsets and header lengths satisfying the overflow precondition. Previous hole is null or a separate initialized local object. Previous-hole aliases into payload and other storage layouts are not covered.'}, ('ipv6/ipv6_frag.c', 'ipv6InsertHole'): {'path': 'proof/frama-c/codebase/contexts/ipv6_insert_hole.c', 'units': ['core/net_mem.c'], 'coverage': 'Initialized local fragment and configured bounded payload chunks with arbitrary bytes and lengths; all scalar offsets and header lengths satisfying the overflow precondition. Previous hole is null or a separate initialized local object. Previous-hole aliases into payload and other storage layouts are not covered.'}})
++EVA_CONTEXTS.update({('core/nic.c', 'nicGetPhysicalInterface'): {'path': 'proof/frama-c/codebase/contexts/nic_get_physical_interface.c', 'units': [], 'coverage': 'Three explicitly initialized interface objects; count 3, any starting member, parents null or within the active pool including cycles, and driver pointers null or a real descriptor address. Only pointer identity is read from the descriptor. Other layouts and larger pools are not covered.'}, ('core/ethernet.c', 'ethDropMacAddr'): {'path': 'proof/frama-c/codebase/contexts/eth_drop_mac_addr.c', 'units': ['core/nic.c'], 'coverage': 'No-driver behavior only; initialized three-interface pool, matching/nonmatching MAC slots, each refcount 0..3, and one multicast address. Real NIC helper body included. Hardware callbacks and other storage shapes are not covered.'}, ('core/nic.c', 'nicUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/nic_update_mac_filter.c', 'units': [], 'coverage': 'No-driver behavior only in explicitly initialized interface storage; no claim about hardware callbacks.'}, ('ipv4/ipv4_multicast.c', 'ipv4DropMulticastAddr'): {'path': 'proof/frama-c/codebase/contexts/ipv4_drop_multicast.c', 'units': ['core/nic.c', 'core/ethernet.c'], 'coverage': 'No-driver behavior only; three initialized interfaces with count 3 and arbitrary in-pool/null parents including cycles. Fixed multicast 224.1.2.3, matching/nonmatching slots and reference counts 0..3. Real NIC/Ethernet bodies included. Other addresses, larger pools, other layouts and hardware callbacks are not covered.'}})
+ INPUTS += [context['path'] for context in EVA_CONTEXTS.values()]
++INPUTS += ['proof/frama-c/codebase/contexts/nic_initialized_pool.h']
+ INPUTS += ['proof/frama-c/codebase/contexts/ip_checksum_chunks.h']
+ 
+ # Real callee bodies needed by Eva for return/output correlations. These are
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -551,7 +551,8 @@
+     "inline": [],
+     "units": [],
+     "reviewed": true,
+-    "model": "Bytes"
++    "model": "Bytes",
++    "strategy": "Memory"
+   },
+   {
+     "name": "ipv6FindSrcAddr",
+@@ -2305,5 +2306,32 @@
+     "reviewed": true,
+     "model": "Bytes+raw",
+     "strategy": "SMT"
++  },
++  {
++    "name": "nicGetPhysicalInterface",
++    "file": "core/nic.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "Memory"
++  },
++  {
++    "name": "ethDropMacAddr",
++    "file": "core/ethernet.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes+raw",
++    "strategy": "SMT"
++  },
++  {
++    "name": "nicUpdateMacAddrFilter",
++    "file": "core/nic.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "model": "Bytes+raw",
++    "strategy": "SMT"
+   }
+ ]
+--- a/proof/frama-c/codebase/contract-interface-selection.json
++++ b/proof/frama-c/codebase/contract-interface-selection.json
+@@ -1326,5 +1326,21 @@
+   {
+     "name": "webSocketCheckStatusCode",
+     "source": "web_socket/web_socket_misc.c"
++  },
++  {
++    "name": "nicGetPhysicalInterface",
++    "source": "core/nic.c"
++  },
++  {
++    "name": "ethDropMacAddr",
++    "source": "core/ethernet.c"
++  },
++  {
++    "name": "nicUpdateMacAddrFilter",
++    "source": "core/nic.c"
++  },
++  {
++    "name": "ipv4DropMulticastAddr",
++    "source": "ipv4/ipv4_multicast.c"
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/ipv4-drop-callee-contracts-selection.json
+@@ -0,0 +1,7 @@
++[
++  "core/nic.c:nicGetPhysicalInterface:1",
++  "core/nic.c:nicUpdateMacAddrFilter:1",
++  "core/ethernet.c:ethDropMacAddr:1",
++  "ipv4/ipv4_multicast.c:ipv4DropMulticastAddr:1",
++  "ipv4/ipv4_multicast.c:ipv4MapMulticastAddrToMac:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nic_initialized_pool.h
+@@ -0,0 +1,47 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* Finite Eva context, not a restriction on production contracts. */
++#include "core/net.h"
++#include <__fc_builtin.h>
++static NetContext proofNetContext;
++static NetInterface proofInterfaces[3];
++static const NicDriver proofPhysicalDriver = {0};
++
++static NetInterface *proofInitializeInterfaces(int withPhysicalDriver)
++{
++   int i;
++   int j;
++   int n;
++   osMemset(&proofNetContext, 0, sizeof(proofNetContext));
++   osMemset(proofInterfaces, 0, sizeof(proofInterfaces));
++   n = 3;
++   proofNetContext.interfaces = proofInterfaces;
++   proofNetContext.numInterfaces = n;
++   for(i = 0; i < 3; i++)
++   {
++      proofInterfaces[i].netContext = &proofNetContext;
++      if(withPhysicalDriver && Frama_C_interval(0, 1))
++         proofInterfaces[i].nicDriver = &proofPhysicalDriver;
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++      j = Frama_C_interval(0, n);
++      proofInterfaces[i].parent = j == n ? NULL : &proofInterfaces[j];
++#endif
++#if (ETH_SUPPORT == ENABLED)
++      for(j = 0; j < MAC_ADDR_FILTER_SIZE; j++)
++      {
++         /* Include both matching and nonmatching slots and refcount paths. */
++         if(Frama_C_interval(0, 1))
++         {
++            proofInterfaces[i].macAddrFilter[j].addr.b[0] = 0x01;
++            proofInterfaces[i].macAddrFilter[j].addr.b[1] = 0x00;
++            proofInterfaces[i].macAddrFilter[j].addr.b[2] = 0x5E;
++            proofInterfaces[i].macAddrFilter[j].addr.b[3] = 0x01;
++            proofInterfaces[i].macAddrFilter[j].addr.b[4] = 0x02;
++            proofInterfaces[i].macAddrFilter[j].addr.b[5] = 0x03;
++         }
++         proofInterfaces[i].macAddrFilter[j].refCount = Frama_C_interval(0, 3);
++      }
++#endif
++   }
++   i = n == 0 ? 0 : Frama_C_interval(0, n - 1);
++   return &proofInterfaces[i];
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nic_get_physical_interface.c
+@@ -0,0 +1,8 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "core/nic.c"
++#include "proof/frama-c/codebase/contexts/nic_initialized_pool.h"
++NetInterface *proofEvaGeneratedEntry(void)
++{
++   NetInterface *interface = proofInitializeInterfaces(1);
++   return nicGetPhysicalInterface(interface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nic_update_mac_filter.c
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "core/nic.c"
++#include "proof/frama-c/codebase/contexts/nic_initialized_pool.h"
++error_t proofEvaGeneratedEntry(void)
++{
++   return nicUpdateMacAddrFilter(proofInitializeInterfaces(0));
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/eth_drop_mac_addr.c
+@@ -0,0 +1,12 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "core/ethernet.c"
++#include "proof/frama-c/codebase/contexts/nic_initialized_pool.h"
++error_t proofEvaGeneratedEntry(void)
++{
++   NetInterface *interface = proofInitializeInterfaces(0);
++   MacAddr addr;
++   osMemset(&addr, 0, sizeof(addr));
++   addr.b[0] = 0x01; addr.b[1] = 0x00; addr.b[2] = 0x5E;
++   addr.b[3] = 0x01; addr.b[4] = 0x02; addr.b[5] = 0x03;
++   return ethDropMacAddr(interface, &addr);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ipv4_drop_multicast.c
+@@ -0,0 +1,8 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "ipv4/ipv4_multicast.c"
++#include "proof/frama-c/codebase/contexts/nic_initialized_pool.h"
++void proofEvaGeneratedEntry(void)
++{
++   NetInterface *interface = proofInitializeInterfaces(0);
++   ipv4DropMulticastAddr(interface, HTONL(0xE0010203));
++}

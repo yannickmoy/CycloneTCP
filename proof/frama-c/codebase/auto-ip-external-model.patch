@@ -1,0 +1,333 @@
+--- a/ipv4/auto_ip_misc.c
++++ b/ipv4/auto_ip_misc.c
+@@ -332,8 +332,18 @@
+ /*@
+    requires \valid(context);
+    requires \initialized(&context->stateChangeEvent);
++#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
++   //The application callback body is unavailable. This named external target
++   //represents the explicitly assumed contract in the proof model: normal
++   //return, no allocation/free, and writes confined to context->state. Binding
++   //the pointer lets WP use that contract; it does not prove that arbitrary
++   //application callbacks satisfy it. Callers must establish this restriction.
++   requires context->stateChangeEvent == \null ||
++      context->stateChangeEvent == proofAutoIpStateChangeCallback;
++#else
+    requires context->stateChangeEvent == \null ||
+       \valid_function(context->stateChangeEvent);
++#endif
+    requires context->stateChangeEvent == \null ||
+       \initialized(&context->netContext);
+    requires context->stateChangeEvent == \null ||
+@@ -346,7 +356,11 @@
+    requires \initialized(&systemTicks);
+    requires \separated(context + (..), &systemTicks);
+    //The no-RTOS clock and locks have no write effects in this configuration.
++#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
++   terminates \true;
++#else
+    terminates context->stateChangeEvent == \null;
++#endif
+    behavior no_callback:
+       assumes context->stateChangeEvent == \null;
+       exits \false;
+@@ -358,10 +372,19 @@
+       ensures \initialized(&context->timestamp);
+    behavior callback:
+       assumes context->stateChangeEvent != \null;
++#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
++      exits \false;
++      assigns context->timestamp, context->timeout, context->retransmitCount,
++         context->state;
++      ensures context->timeout == delay;
++      ensures context->retransmitCount == 0;
++      ensures \initialized(&context->timestamp);
++#else
+       exits \true;
+       //Callback effects are unspecified. In particular, its return must leave
+       //context alive and its netContext field initialized, with a valid target
+       //for the subsequent netLock.
++#endif
+    complete behaviors;
+    disjoint behaviors;
+ #else
+@@ -387,6 +410,13 @@
+       //Release exclusive access
+       netUnlock(context->netContext);
+       //Invoke user callback function
++      /*@
++#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
++         calls proofAutoIpStateChangeCallback;
++#else
++         assert \true;
++#endif
++      */
+       context->stateChangeEvent(context, context->interface, newState);
+       //Get exclusive access
+       netLock(context->netContext);
+--- a/ipv4/auto_ip_misc.h
++++ b/ipv4/auto_ip_misc.h
+@@ -59,8 +59,18 @@
+ /*@
+    requires \valid(context);
+    requires \initialized(&context->stateChangeEvent);
++#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
++   //The application callback body is unavailable. This named external target
++   //represents the explicitly assumed contract in the proof model: normal
++   //return, no allocation/free, and writes confined to context->state. Binding
++   //the pointer lets WP use that contract; it does not prove that arbitrary
++   //application callbacks satisfy it. Callers must establish this restriction.
++   requires context->stateChangeEvent == \null ||
++      context->stateChangeEvent == proofAutoIpStateChangeCallback;
++#else
+    requires context->stateChangeEvent == \null ||
+       \valid_function(context->stateChangeEvent);
++#endif
+    requires context->stateChangeEvent == \null ||
+       \initialized(&context->netContext);
+    requires context->stateChangeEvent == \null ||
+@@ -73,7 +83,11 @@
+    requires \initialized(&systemTicks);
+    requires \separated(context + (..), &systemTicks);
+    //The no-RTOS clock and locks have no write effects in this configuration.
++#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
++   terminates \true;
++#else
+    terminates context->stateChangeEvent == \null;
++#endif
+    behavior no_callback:
+       assumes context->stateChangeEvent == \null;
+       exits \false;
+@@ -85,10 +99,19 @@
+       ensures \initialized(&context->timestamp);
+    behavior callback:
+       assumes context->stateChangeEvent != \null;
++#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
++      exits \false;
++      assigns context->timestamp, context->timeout, context->retransmitCount,
++         context->state;
++      ensures context->timeout == delay;
++      ensures context->retransmitCount == 0;
++      ensures \initialized(&context->timestamp);
++#else
+       exits \true;
+       //Callback effects are unspecified. In particular, its return must leave
+       //context alive and its netContext field initialized, with a valid target
+       //for the subsequent netLock.
++#endif
+    complete behaviors;
+    disjoint behaviors;
+ #else
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -59,6 +59,17 @@
+ EVA_CONTEXTS.update({('core/ip.c', 'ipCalcChecksum'): {'path': 'proof/frama-c/codebase/contexts/ip_checksum.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcUpperLayerChecksum'): {'path': 'proof/frama-c/codebase/contexts/ip_upper_checksum.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcChecksumEx'): {'path': 'proof/frama-c/codebase/contexts/ip_checksum_ex.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}, ('core/ip.c', 'ipCalcUpperLayerChecksumEx'): {'path': 'proof/frama-c/codebase/contexts/ip_upper_checksum_ex.c', 'units': [], 'coverage': 'Initialized local uint32_t storage with arbitrary byte values, offsets 0..3 and ranges within 1536 bytes. Chunk contexts use up to the configured fragment chunk count, distinct storage and arbitrary size_t request offsets/lengths. Optional header: at most 40 initialized bytes. Other layouts and larger buffers are not covered.'}})
+ EVA_CONTEXTS.update({('ipv4/ipv4_frag.c', 'ipv4InsertHole'): {'path': 'proof/frama-c/codebase/contexts/ipv4_insert_hole.c', 'units': ['core/net_mem.c'], 'coverage': 'Initialized local fragment and configured bounded payload chunks with arbitrary bytes and lengths; all scalar offsets and header lengths satisfying the overflow precondition. Previous hole is null or a separate initialized local object. Previous-hole aliases into payload and other storage layouts are not covered.'}, ('ipv6/ipv6_frag.c', 'ipv6InsertHole'): {'path': 'proof/frama-c/codebase/contexts/ipv6_insert_hole.c', 'units': ['core/net_mem.c'], 'coverage': 'Initialized local fragment and configured bounded payload chunks with arbitrary bytes and lengths; all scalar offsets and header lengths satisfying the overflow precondition. Previous hole is null or a separate initialized local object. Previous-hole aliases into payload and other storage layouts are not covered.'}})
+ EVA_CONTEXTS.update({('core/nic.c', 'nicGetPhysicalInterface'): {'path': 'proof/frama-c/codebase/contexts/nic_get_physical_interface.c', 'units': [], 'coverage': 'Three explicitly initialized interface objects; count 3, any starting member, parents null or within the active pool including cycles, and driver pointers null or a real descriptor address. Only pointer identity is read from the descriptor. Other layouts and larger pools are not covered.'}, ('core/ethernet.c', 'ethDropMacAddr'): {'path': 'proof/frama-c/codebase/contexts/eth_drop_mac_addr.c', 'units': ['core/nic.c'], 'coverage': 'No-driver behavior only; initialized three-interface pool, matching/nonmatching MAC slots, each refcount 0..3, and one multicast address. Real NIC helper body included. Hardware callbacks and other storage shapes are not covered.'}, ('core/nic.c', 'nicUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/nic_update_mac_filter.c', 'units': [], 'coverage': 'No-driver behavior only in explicitly initialized interface storage; no claim about hardware callbacks.'}, ('ipv4/ipv4_multicast.c', 'ipv4DropMulticastAddr'): {'path': 'proof/frama-c/codebase/contexts/ipv4_drop_multicast.c', 'units': ['core/nic.c', 'core/ethernet.c'], 'coverage': 'No-driver behavior only; three initialized interfaces with count 3 and arbitrary in-pool/null parents including cycles. Fixed multicast 224.1.2.3, matching/nonmatching slots and reference counts 0..3. Real NIC/Ethernet bodies included. Other addresses, larger pools, other layouts and hardware callbacks are not covered.'}})
++EVA_CONTEXTS[('ipv4/auto_ip_misc.c', 'autoIpChangeState')] = {
++    'path': 'proof/frama-c/codebase/contexts/auto_ip_change_state.c',
++    'units': ['proof/frama-c/models/auto_ip_callback_eva.c'],
++    'coverage': ('Separate initialized context, network and interface storage; '
++                 'null or assumed external callback; null or local interface; '
++                 'arbitrary scalar arguments. Non-null callback uses an explicitly '
++                 'assumed arbitrary-state abstraction, not an application body. '
++                 'Other storage/aliasing arrangements are not covered.'),
++}
++INPUTS += ['proof/frama-c/models/auto_ip_callback.h',
++           'proof/frama-c/models/auto_ip_callback_eva.c']
+ INPUTS += [context['path'] for context in EVA_CONTEXTS.values()]
+ INPUTS += ['proof/frama-c/codebase/contexts/nic_initialized_pool.h']
+ INPUTS += ['proof/frama-c/codebase/contexts/ip_checksum_chunks.h']
+@@ -71,6 +82,20 @@
+         ['coap/coap_message.c', 'coap/coap_option.c'],
+     ('coap/coap_client_request.c', 'coapClientGetType'): ['coap/coap_message.c'],
+ }
++
++
++def mark_external_model(result, assumptions):
++    """Keep successful model-conditional runs out of unconditional proof counts."""
++    if not assumptions:
++        return
++    result['assumed_external_contracts'] = list(assumptions)
++    if result['status'] == 'proved':
++        result['status'] = 'external_model_conditional'
++    context = result.get('context_proof')
++    if context is not None:
++        context['assumed_external_contracts'] = list(assumptions)
++        if context.get('status') == 'context_proved':
++            context['status'] = 'external_model_context_conditional'
+ 
+ 
+ def digest(path):
+@@ -333,8 +358,11 @@
+     goals = json.loads(path.read_text())
+     if not isinstance(goals, list) or not goals:
+         raise ValueError('Missing proof obligations')
+-    ids = [g.get('goal') for g in goals]
+-    if any(not isinstance(key, str) for key in ids) or len(set(ids)) != len(ids):
++    # WP can reuse a call-point goal name in several named behaviors.
++    # Preserve each obligation; only an identical name/behavior pair is duplicate.
++    ids = [(g.get('goal'), g.get('behavior', '')) for g in goals]
++    if (any(not isinstance(key, str) or not key or not isinstance(behavior, str)
++            for key, behavior in ids) or len(set(ids)) != len(ids)):
+         raise ValueError('Missing or duplicate goal identifier')
+     if scheduled is not None and len(goals) != scheduled:
+         raise ValueError('Report does not contain every scheduled goal')
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -313,7 +313,9 @@
+                                 units.append(declarations['path'])
+                                 profile.setdefault('contract_interfaces',[]).append(declarations)
+                         inline=item.get('inline',[]) if item else []
+-                        cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+cpp,*units,
++                        model_headers=item.get('model_headers',[]) if item else []
++                        proof_cpp=cpp + ''.join(' -include '+shlex.quote(str(ROOT/header)) for header in model_headers)
++                        cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+proof_cpp,*units,
+                              'proof/frama-c/strategies.c','proof/frama-c/core/strategies.c']
+                         if inline:cmd+=['-inline-calls',','.join(inline),'-inline-stmt-contracts']
+                         cmd+=['-then','-wp','-wp-rte','-wp-fct',','.join(names),'-rte-initialized',','.join(names+inline),
+@@ -351,6 +353,15 @@
+                         else:result['status']='missing_report'
+                         if len(names)==1 and (result['status']!='proved' or args.context_after_proved) and args.eva_before_wp:
+                             result['context_proof']=policy.context_wp(cmd,names[0],bdir/'eva'/names[0],args,env,gates.run_proof_process,blocking_warnings,gates.check_report)
++                        # An assumed environment model is not a callee-closed proof.
++                        assumptions=item.get('assumed_external_contracts',[]) if item else []
++                        policy.mark_external_model(result,assumptions)
++                        if assumptions:
++                            result['model_headers']=model_headers
++                            if 'context_proof' in result:
++                                combined=bdir/'eva'/names[0]/'combined'
++                                if combined.exists():
++                                    checkpoints.atomic_json(combined/'result.json',result['context_proof'])
+                         checkpoints.atomic_json(bdir/'result.json',result)
+                         for f in batch:local[f['id']].update(result)
+                         evidence.update(saved.batch_evidence(bdir))
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -2349,6 +2349,12 @@
+       "../Common/os_port_none.c"
+     ],
+     "reviewed": true,
+-    "strategy": "SMT"
++    "strategy": "SMT",
++    "model_headers": [
++      "proof/frama-c/models/auto_ip_callback.h"
++    ],
++    "assumed_external_contracts": [
++      "proofAutoIpStateChangeCallback: normal return, no allocation/free, writes only context->state; application implementation unavailable"
++    ]
+   }
+ ]
+--- a/proof/frama-c/test_proof_policy.py
++++ b/proof/frama-c/test_proof_policy.py
+@@ -11,6 +11,40 @@
+ 
+ 
+ class PolicyTests(unittest.TestCase):
++    def test_call_point_names_may_repeat_only_in_distinct_behaviors(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            path = Path(temporary) / 'report.json'
++            goal = {'goal': 'typed_f_call_point_callback', 'function': 'f',
++                    'passed': True, 'verdict': 'valid'}
++            goals = [goal, dict(goal, behavior='callback'), dict(goal, behavior='no_callback')]
++            path.write_text(json.dumps(goals))
++            counts, _, failures = policy.check_wp_report(path, {'f'}, {'f'}, 3)
++            self.assertEqual(counts, {'f': 3})
++            self.assertEqual(failures, [])
++            path.write_text(json.dumps(goals + [dict(goal, behavior='callback')]))
++            with self.assertRaisesRegex(ValueError, 'duplicate goal'):
++                policy.check_wp_report(path, {'f'}, {'f'}, 4)
++            path.write_text(json.dumps(goals))
++            with self.assertRaisesRegex(ValueError, 'every scheduled goal'):
++                policy.check_wp_report(path, {'f'}, {'f'}, 4)
++
++    def test_external_model_success_is_conditional_and_failures_are_preserved(self):
++        for independent, combined, expected_independent, expected_combined in [
++            ('proved', 'context_proved', 'external_model_conditional', 'external_model_context_conditional'),
++            ('unproved', 'context_proved', 'unproved', 'external_model_context_conditional'),
++            ('blocked', 'unproved', 'blocked', 'unproved'),
++        ]:
++            with self.subTest(independent=independent, combined=combined):
++                result = {'status': independent, 'context_proof': {'status': combined}}
++                policy.mark_external_model(result, ['assumed callback contract'])
++                self.assertEqual(result['status'], expected_independent)
++                self.assertEqual(result['context_proof']['status'], expected_combined)
++                self.assertEqual(result['context_proof']['assumed_external_contracts'],
++                                 ['assumed callback contract'])
++        result = {'status': 'proved'}
++        policy.mark_external_model(result, [])
++        self.assertEqual(result, {'status': 'proved'})
++
+     def test_context_proof_separates_entry_assumptions_but_keeps_body_checks(self):
+         # A caller's unknown requires must not mask either a successful body
+         # proof or a real unproved call/assertion inside the target.
+--- /dev/null
++++ b/proof/frama-c/models/auto_ip_callback.h
+@@ -0,0 +1,25 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#ifndef PROOF_AUTO_IP_CALLBACK_H
++#define PROOF_AUTO_IP_CALLBACK_H
++#include "core/net.h"
++#include "ipv4/auto_ip.h"
++
++/* Opt-in external environment model, never linked into the native library.
++ * No application implementation is present or claimed verified. This symbol
++ * represents a callback satisfying the following assumed contract. Reads and
++ * value dependencies are deliberately unrestricted (no invented from clause).
++ * Eva uses the separate arbitrary-state abstraction in auto_ip_callback_eva.c.
++ */
++/*@
++   requires \valid(context);
++   terminates \true;
++   exits \false;
++   assigns context->state;
++   allocates \nothing;
++   frees \nothing;
++*/
++extern void proofAutoIpStateChangeCallback(AutoIpContext *context,
++   NetInterface *interface, AutoIpState newState);
++
++#define FRAMAC_AUTO_IP_CALLBACK_MODEL 1
++#endif
+--- /dev/null
++++ b/proof/frama-c/models/auto_ip_callback_eva.c
+@@ -0,0 +1,14 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "proof/frama-c/models/auto_ip_callback.h"
++#include <__fc_builtin.h>
++
++/* EVA-ONLY ABSTRACTION, not an application callback implementation.
++ * Havoc the entire state representation to cover every possible resulting
++ * state. The builtin's entropy bookkeeping is analysis-only. No production
++ * memory outside state is modified. WP sees only the assumed declaration.
++ */
++void proofAutoIpStateChangeCallback(AutoIpContext *context,
++   NetInterface *interface, AutoIpState newState)
++{
++   Frama_C_make_unknown((char *)&context->state, sizeof(context->state));
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/auto_ip_change_state.c
+@@ -0,0 +1,22 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "ipv4/auto_ip_misc.c"
++#include <__fc_builtin.h>
++
++/* Separate initialized storage, both callback choices and interface choices.
++ * Scalar entry arguments are unrestricted. This context does not cover every
++ * aliasing arrangement allowed by the independent WP contract.
++ */
++void proofEvaGeneratedEntry(AutoIpState newState, systime_t delay)
++{
++   AutoIpContext context;
++   NetContext network;
++   NetInterface interface;
++   osMemset(&context, 0, sizeof(context));
++   osMemset(&network, 0, sizeof(network));
++   osMemset(&interface, 0, sizeof(interface));
++   context.netContext = &network;
++   context.interface = Frama_C_interval(0, 1) ? &interface : NULL;
++   context.stateChangeEvent = Frama_C_interval(0, 1) ?
++      proofAutoIpStateChangeCallback : NULL;
++   autoIpChangeState(&context, newState, delay);
++}

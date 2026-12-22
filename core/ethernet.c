@@ -644,10 +644,33 @@ error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(interface);
+   requires \valid_read(macAddr);
+   requires \initialized(macAddr->b + (0 .. 5));
+   requires \initialized(&interface->nicDriver);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[k].refCount);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[k].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
+   // Hardware callback effects require a driver-specific contract.
+   terminates interface->nicDriver == \null;
+   behavior no_driver:
+      assumes interface->nicDriver == \null;
+      exits \false;
+      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         \result
+         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+         macAddr->b[0 .. 5], indirect:interface, indirect:macAddr;
+      ensures \result == NO_ERROR || \result == ERROR_FAILURE;
+   behavior driver:
+      assumes interface->nicDriver != \null;
+      exits \true;
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
 {
@@ -659,6 +682,19 @@ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
    firstFreeEntry = NULL;
 
    //Go through the MAC filter table
+   /*@
+      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+      loop invariant firstFreeEntry == \null ||
+         (\exists integer k; 0 <= k < i && firstFreeEntry == &interface->macAddrFilter[k]);
+      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
+         \initialized(&interface->macAddrFilter[k].refCount);
+      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
+         interface->macAddrFilter[k].refCount > 0 ==>
+         \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
+      loop assigns i, entry, firstFreeEntry,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount;
+      loop variant MAC_ADDR_FILTER_SIZE - i;
+   */
    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
    {
       //Point to the current entry
@@ -693,6 +729,7 @@ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
       return ERROR_FAILURE;
    }
 
+   //@ assert \valid(firstFreeEntry);
    //Add a new entry to the table
    firstFreeEntry->addr = *macAddr;
    //Initialize the reference count
@@ -722,10 +759,36 @@ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(interface);
+   requires \valid_read(macAddr);
+   requires \initialized(macAddr->b + (0 .. 5));
+   requires \initialized(&interface->nicDriver);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[k].refCount);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[k].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
+   // The general hardware path inherits termination and effects from callbacks.
+   terminates interface->nicDriver == \null;
+   behavior no_driver:
+      assumes interface->nicDriver == \null;
+      exits \false;
+      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
+         \result
+         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr.b[0 .. 5],
+         macAddr->b[0 .. 5], MAC_UNSPECIFIED_ADDR.b[0 .. 5],
+         indirect:interface, indirect:macAddr;
+      ensures \result == NO_ERROR || \result == ERROR_ADDRESS_NOT_FOUND;
+   behavior driver:
+      assumes interface->nicDriver != \null;
+      exits \true;
+      // A concrete driver contract is needed to bound callback write effects.
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr)
 {
@@ -733,6 +796,14 @@ error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr)
    MacFilterEntry *entry;
 
    //Go through the MAC filter table
+   /*@
+      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+      for no_driver: loop assigns i, entry,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr;
+      loop variant MAC_ADDR_FILTER_SIZE - i;
+   */
    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
    {
       //Point to the current entry

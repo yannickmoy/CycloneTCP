@@ -71,12 +71,7 @@ void ndpUpdatePrefixList(NetInterface *interface);
 */
 void ndpUpdateDefaultRouterList(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)addr)[..];
-*/
+/* Detailed contract in ndp_misc.c; --contract-interfaces imports it after complete types. */
 error_t ndpSelectDefaultRouter(NetInterface *interface,
    const Ipv6Addr *unreachableAddr, Ipv6Addr *addr);
 
@@ -89,12 +84,7 @@ error_t ndpSelectDefaultRouter(NetInterface *interface,
 bool_t ndpIsFirstHopRouter(NetInterface *interface,
    const Ipv6Addr *destAddr, const Ipv6Addr *nextHop);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)nextHop)[..];
-*/
+/* Detailed contract in ndp_misc.c; --contract-interfaces imports it after complete types. */
 error_t ndpSelectNextHop(NetInterface *interface, const Ipv6Addr *destAddr,
    const Ipv6Addr *unreachableNextHop, Ipv6Addr *nextHop, bool_t dontRoute);
 

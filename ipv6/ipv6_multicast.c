@@ -570,6 +570,28 @@ void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
  **/
 
 /*@
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+#endif
+   requires \valid_read(groupAddr);
+   requires \initialized(groupAddr->b + (0 .. 15));
+   requires ipv6IsMulticastAddr(groupAddr);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -628,6 +650,28 @@ error_t ipv6AcceptMulticastAddr(NetInterface *interface,
  **/
 
 /*@
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+#endif
+   requires \valid_read(groupAddr);
+   requires \initialized(groupAddr->b + (0 .. 15));
+   requires ipv6IsMulticastAddr(groupAddr);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -667,10 +711,15 @@ void ipv6DropMulticastAddr(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \valid(macAddr);
+   requires \separated(ipAddr, macAddr);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns macAddr->b[0 .. 5];
+   ensures ipv6IsMulticastAddr(ipAddr) ==> \result == NO_ERROR;
+   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
 */
 error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr)
 {
@@ -714,10 +763,26 @@ error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(interface);
+   requires \valid_read(multicastAddr);
+   requires \initialized(multicastAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
+      \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].addr,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].anySourceRefCount,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].macFilterConfigured,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilterMode,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilter.numSources;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE &&
+         \result == &interface->ipv6Context.multicastFilter[k]);
+   ensures \result != \null ==> \initialized(\result->addr.b + (0 .. 15)) &&
+      \initialized(&\result->anySourceRefCount) && \initialized(&\result->macFilterConfigured) &&
+      \initialized(&\result->srcFilterMode) && \initialized(&\result->srcFilter.numSources);
 */
 Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
    const Ipv6Addr *multicastAddr)
@@ -729,6 +794,19 @@ Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
    entry = NULL;
 
    //Go through the multicast filter table
+   /*@
+      loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
+      loop invariant entry == \null;
+      loop invariant \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
+         \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+      loop assigns i, entry,
+         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].addr,
+         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].anySourceRefCount,
+         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].macFilterConfigured,
+         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilterMode,
+         interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilter.numSources;
+      loop variant IPV6_MULTICAST_FILTER_SIZE - i;
+   */
    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
    {
       //Check whether the current entry is available for use
@@ -771,6 +849,8 @@ Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
       \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
    terminates \true;
    assigns \nothing;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \result == &interface->ipv6Context.multicastFilter[k]);
 */
 Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
    const Ipv6Addr *multicastAddr)
@@ -784,6 +864,8 @@ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
    //Go through the multicast filter table
    /*@
       loop invariant 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
+      loop invariant entry == \null ||
+         (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && entry == &interface->ipv6Context.multicastFilter[k]);
       loop assigns i, entry;
       loop variant IPV6_MULTICAST_FILTER_SIZE - i;
    */
@@ -810,10 +892,13 @@ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(entry + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires \valid(entry);
    terminates \true;
    exits \false;
    assigns entry->addr;
+   ensures \initialized(entry->addr.b + (0 .. 15));
 */
 void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry)
 {
@@ -829,10 +914,16 @@ void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < list->numSources ==>
+      \initialized(list->sources[k].b + (0 .. 15));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
 */
 error_t ipv6AddSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
 {
@@ -875,10 +966,16 @@ error_t ipv6AddSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < list->numSources ==>
+      \initialized(list->sources[k].b + (0 .. 15));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
 */
 void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
 {
@@ -887,12 +984,28 @@ void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr)
    uint_t j;
 
    //Loop through the list of source addresses
+   /*@
+      loop invariant 0 <= i <= list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+      loop invariant list->numSources == \at(list->numSources, Pre);
+      loop invariant \initialized(&list->numSources);
+      loop invariant \forall integer k; 0 <= k < list->numSources ==>
+         \initialized(list->sources[k].b + (0 .. 15));
+      loop assigns i, j, list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
+      loop variant list->numSources - i;
+   */
    for(i = 0; i < list->numSources; i++)
    {
       //Matching IP address?
       if(ipv6CompAddr(&list->sources[i], srcAddr))
       {
          //Remove the source address from the list
+         /*@
+            loop invariant i + 1 <= j <= list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+            loop invariant \forall integer k; 0 <= k < list->numSources ==>
+               \initialized(list->sources[k].b + (0 .. 15));
+            loop assigns j, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
+            loop variant list->numSources - j;
+         */
          for(j = i + 1; j < list->numSources; j++)
          {
             list->sources[j - 1] = list->sources[j];

@@ -410,10 +410,12 @@ typedef struct
 */
 NetInterface *nicGetLogicalInterface(NetInterface *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(interface);
+   requires \initialized(interface);
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures \valid(\result);
+   ensures \initialized(\result);
 */
 NetInterface *nicGetPhysicalInterface(NetInterface *interface);
 /*@
@@ -463,12 +465,8 @@ void nicTick(NetInterface *interface);
 error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
    size_t offset, NetTxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Full field-level behaviors are on the definition in core/nic.c and are
+ * exported by the proof contract-interface generator after types are complete. */
 error_t nicUpdateMacAddrFilter(NetInterface *interface);
 
 /*@

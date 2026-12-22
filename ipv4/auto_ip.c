@@ -84,10 +84,36 @@ void autoIpGetDefaultSettings(AutoIpSettings *settings)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+   requires context == \null || settings == \null || \valid_read(settings);
+   requires context == \null || settings == \null || \initialized(&settings->interface);
+   requires context == \null || settings == \null || \initialized(&settings->ipAddrIndex);
+   requires context == \null || settings == \null || \initialized(&settings->linkChangeEvent);
+   requires context == \null || settings == \null || \initialized(&settings->linkLocalAddr);
+   requires context == \null || settings == \null || \initialized(&settings->stateChangeEvent);
+   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface);
+   requires context == \null || settings == \null || settings->interface == \null || \initialized(&settings->interface->netContext);
+   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface->netContext);
+   requires context == \null || settings == \null || settings->interface == \null || \separated(context, settings, settings->interface);
+#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
+   terminates \true;
+   exits \false;
+   behavior null_parameters:
+      assumes context == \null || settings == \null;
+      assigns \nothing;
+   behavior null_interface:
+      assumes context != \null && settings != \null && settings->interface == \null;
+      assigns \nothing;
+   behavior initialized_interface:
+      assumes context != \null && settings != \null && settings->interface != \null;
+      assigns *context, settings->interface->autoIpContext;
+      ensures \result == NO_ERROR ==> \initialized(context);
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t autoIpInit(AutoIpContext *context, const AutoIpSettings *settings)
 {
@@ -152,10 +178,33 @@ error_t autoIpInit(AutoIpContext *context, const AutoIpSettings *settings)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
+   requires context == \null || \initialized(&context->interface);
+   requires context == \null || \valid(context->interface);
+   requires context == \null || \initialized(&context->ipAddrIndex);
+   requires context == \null || context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
+   requires context == \null || \separated(context, context->interface);
+#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns context->state, context->conflictCount, context->running,
+         context->interface->ipv4Context.addrList[context->ipAddrIndex].addr,
+         context->interface->ipv4Context.addrList[context->ipAddrIndex].state,
+         context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask,
+         context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway;
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t autoIpStart(AutoIpContext *context)
 {
@@ -196,10 +245,25 @@ error_t autoIpStart(AutoIpContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
+#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
+   //The no-RTOS locks have no write effects; tracing is disabled.
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns context->running, context->state;
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t autoIpStop(AutoIpContext *context)
 {
@@ -264,10 +328,28 @@ AutoIpState autoIpGetState(AutoIpContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
+   requires context == \null || \initialized(&context->interface);
+   requires context == \null || \valid(context->interface);
+   requires context == \null || \separated(context, context->interface);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns *context, context->interface->autoIpContext;
+      ensures \initialized(context);
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void autoIpDeinit(AutoIpContext *context)
 {
@@ -289,6 +371,8 @@ void autoIpDeinit(AutoIpContext *context)
 
       //Clear Auto-IP context
       osMemset(context, 0, sizeof(AutoIpContext));
+      //@ assert cleared_bytes: \initialized((unsigned char *)context + (0 .. sizeof(*context) - 1));
+      //@ assert cleared_context: \initialized(context);
    }
 }
 

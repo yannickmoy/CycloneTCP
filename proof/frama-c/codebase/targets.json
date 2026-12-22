@@ -551,7 +551,8 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes",
+    "strategy": "Memory"
   },
   {
     "name": "ipv6FindSrcAddr",
@@ -1807,7 +1808,9 @@
     "file": "ipv4/arp_cache.c",
     "inline": [],
     "units": [],
-    "reviewed": true
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ndpFlushNeighborCache",
@@ -1815,7 +1818,8 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv6RemoveAddr",
@@ -1823,7 +1827,8 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes+raw",
+    "strategy": "SMT"
   },
   {
     "name": "ipv6FlushAddrList",
@@ -1831,21 +1836,26 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes+raw",
+    "strategy": "SMT"
   },
   {
     "name": "ipv4JoinMulticastGroup",
     "file": "ipv4/ipv4_multicast.c",
     "inline": [],
     "units": [],
-    "reviewed": true
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv4LeaveMulticastGroup",
     "file": "ipv4/ipv4_multicast.c",
     "inline": [],
     "units": [],
-    "reviewed": true
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv6LeaveMulticastGroup",
@@ -1853,14 +1863,17 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv4DeriveInterfaceState",
     "file": "ipv4/ipv4_multicast.c",
     "inline": [],
     "units": [],
-    "reviewed": true
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv6DeriveInterfaceState",
@@ -1868,7 +1881,8 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv4CheckFragOverlap",
@@ -1876,7 +1890,8 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv4InsertHole",
@@ -1892,7 +1907,8 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv6InsertHole",
@@ -1908,7 +1924,8 @@
     "inline": [],
     "units": [],
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes",
+    "strategy": "SMT"
   },
   {
     "name": "ipv4StringToAddr",
@@ -2040,7 +2057,8 @@
     "file": "ipv6/ipv6_misc.c",
     "name": "ipv6SelectSourceAddr",
     "reviewed": true,
-    "model": "Bytes"
+    "model": "Bytes+raw",
+    "strategy": "SMT"
   },
   {
     "file": "lldp/lldp_mgmt.c",
@@ -2267,5 +2285,1767 @@
     "name": "snmpGetMacLength",
     "reviewed": true,
     "strategy": "Memory"
+  },
+  {
+    "name": "autoIpStop",
+    "file": "ipv4/auto_ip.c",
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "reviewed": true,
+    "strategy": "SMT"
+  },
+  {
+    "name": "ipv4TrapIgmpPacket",
+    "file": "ipv4/ipv4_misc.c",
+    "inline": [
+      "swapInt16"
+    ],
+    "units": [
+      "../Common/cpu_endian.c"
+    ],
+    "reviewed": true,
+    "strategy": "SMT"
+  },
+  {
+    "name": "ipv4DropMulticastAddr",
+    "file": "ipv4/ipv4_multicast.c",
+    "inline": [],
+    "units": [],
+    "reviewed": true,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "name": "nicGetPhysicalInterface",
+    "file": "core/nic.c",
+    "inline": [],
+    "units": [],
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "name": "ethDropMacAddr",
+    "file": "core/ethernet.c",
+    "inline": [],
+    "units": [],
+    "reviewed": true,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "name": "nicUpdateMacAddrFilter",
+    "file": "core/nic.c",
+    "inline": [],
+    "units": [],
+    "reviewed": true,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "name": "autoIpChangeState",
+    "file": "ipv4/auto_ip_misc.c",
+    "inline": [
+      "osGetSystemTime",
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "reviewed": true,
+    "strategy": "SMT",
+    "model_headers": [
+      "proof/frama-c/models/auto_ip_callback.h"
+    ],
+    "assumed_external_contracts": [
+      "proofAutoIpStateChangeCallback: normal return, no allocation/free, writes only context->state; application implementation unavailable"
+    ]
+  },
+  {
+    "file": "ipv4/ipv4_misc.c",
+    "name": "ipv4AddRouterAlertOption",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/auto_ip_misc.c",
+    "name": "autoIpLinkChangeEvent",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/auto_ip_misc.c",
+    "name": "autoIpGenerateAddr",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/auto_ip_misc.c",
+    "name": "autoIpTick",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4SetHostAddr",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4SendPacket",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4DispatchDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4ProcessDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4Init",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4SetHostAddrEx",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4ProcessPacket",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4SendDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4LinkChangeEvent",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp_cache.c",
+    "name": "arpFlushQueuedPackets",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp_cache.c",
+    "name": "arpCreateEntry",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/arp_cache.c",
+    "name": "arpSendQueuedPackets",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpAddStaticEntry",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpRemoveStaticEntry",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpEnqueuePacket",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpSendRequest",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpResolve",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpTick",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpSendReply",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpSendProbe",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpProcessPacket",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpEnable",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpProcessRequest",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/arp.c",
+    "name": "arpProcessReply",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4_frag.c",
+    "name": "ipv4ReassembleDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4_frag.c",
+    "name": "ipv4FragTick",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/ipv4_frag.c",
+    "name": "ipv4DropFragDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4_frag.c",
+    "name": "ipv4SearchFragQueue",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/ipv4_frag.c",
+    "name": "ipv4FlushFragQueue",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4_frag.c",
+    "name": "ipv4FragmentDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/icmp.c",
+    "name": "icmpProcessEchoRequest",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/icmp.c",
+    "name": "icmpSendErrorMessage",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/icmp.c",
+    "name": "icmpProcessMessage",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/auto_ip.c",
+    "name": "autoIpStart",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/auto_ip.c",
+    "name": "autoIpInit",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/auto_ip.c",
+    "name": "autoIpDeinit",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv4/ipv4_multicast.c",
+    "name": "ipv4UpdateMulticastFilter",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv4/ipv4_multicast.c",
+    "name": "ipv4AcceptMulticastAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/icmpv6.c",
+    "name": "icmpv6ProcessMessage",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/icmpv6.c",
+    "name": "icmpv6ProcessDestUnreachable",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/icmpv6.c",
+    "name": "icmpv6ProcessPacketTooBig",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/icmpv6.c",
+    "name": "icmpv6ProcessEchoRequest",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/icmpv6.c",
+    "name": "icmpv6SendErrorMessage",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6Init",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SetMtu",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SetLinkLocalAddr",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6GetLinkLocalAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SetGlobalAddr",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6GetGlobalAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SetAnycastAddr",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6GetPrefix",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SetDefaultRouter",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6GetDefaultRouter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6LinkChangeEvent",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6ProcessPacket",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6ParseHopByHopOptHeader",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6ParseDestOptHeader",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6ParseRoutingHeader",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6ParseAhHeader",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "allow_no_rte": true
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6ParseEspHeader",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "allow_no_rte": true
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6ParseOptions",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SkipExtensionHeaders",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SendDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6SendPacket",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6FormatHopByHopOptHeader",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6FormatFragmentHeader",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6StringToAddr",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6.c",
+    "name": "ipv6AddrToString",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6FragmentDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6ParseFragmentHeader",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6ProcessAtomicFragment",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6CheckFragHeaderChain",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6FragTick",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6SearchFragQueue",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6FlushFragQueue",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_frag.c",
+    "name": "ipv6DropFragDatagram",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6SetAddr",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6AddAddr",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6AddPrefix",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6RemovePrefix",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6AddDefaultRouter",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6RemoveDefaultRouter",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6FlushPrefixList",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6FlushDefaultRouterList",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6IsOnLink",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6ComputeSolicitedNodeAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "IPV6_SOLICITED_NODE_ADDR_PREFIX"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6UpdateInStats",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_misc.c",
+    "name": "ipv6UpdateOutStats",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6JoinMulticastGroup",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6UpdateMulticastFilter",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6AcceptMulticastAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6DropMulticastAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6MapMulticastAddrToMac",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6CreateMulticastFilterEntry",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6DeleteMulticastFilterEntry",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6AddSrcAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_multicast.c",
+    "name": "ipv6RemoveSrcAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ipv6_pmtu.c",
+    "name": "ipv6GetPathMtu",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "ipv6/ndp_cache.c"
+    ],
+    "inline": [
+      "ndpFindDestCacheEntry"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_pmtu.c",
+    "name": "ipv6UpdatePathMtu",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "ipv6/ndp_cache.c"
+    ],
+    "inline": [
+      "ndpFindDestCacheEntry"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_routing.c",
+    "name": "ipv6AddRoute",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_routing.c",
+    "name": "ipv6DeleteRoute",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_routing.c",
+    "name": "ipv6DeleteAllRoutes",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ipv6_routing.c",
+    "name": "ipv6ForwardPacket",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpEnable",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpAddStaticEntry",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpRemoveStaticEntry",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpResolve",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpEnqueuePacket",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpTick",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpLinkChangeEvent",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpProcessRouterAdv",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpProcessNeighborSol",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpProcessNeighborAdv",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpProcessRedirect",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpSendRouterSol",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpSendNeighborSol",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpSendNeighborAdv",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp.c",
+    "name": "ndpSendRedirect",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp_cache.c",
+    "name": "ndpCreateNeighborCacheEntry",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_cache.c",
+    "name": "ndpUpdateNeighborCache",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_cache.c",
+    "name": "ndpSendQueuedPackets",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp_cache.c",
+    "name": "ndpFlushQueuedPackets",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp_cache.c",
+    "name": "ndpCreateDestCacheEntry",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpParsePrefixInfoOption",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpUpdateAddrList",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpUpdatePrefixList",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpUpdateDefaultRouterList",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpSelectDefaultRouter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "ipv6/ndp_cache.c"
+    ],
+    "inline": [
+      "ndpFindNeighborCacheEntry"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpIsFirstHopRouter",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpSelectNextHop",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp_misc.c",
+    "name": "ndpUpdateNextHop",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/ndp_router_adv.c",
+    "name": "ndpRouterAdvInit",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_router_adv.c",
+    "name": "ndpRouterAdvStart",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_router_adv.c",
+    "name": "ndpRouterAdvStop",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_router_adv.c",
+    "name": "ndpRouterAdvDeinit",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_router_adv_misc.c",
+    "name": "ndpRouterAdvTick",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_router_adv_misc.c",
+    "name": "ndpRouterAdvLinkChangeEvent",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_router_adv_misc.c",
+    "name": "ndpProcessRouterSol",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/ndp_router_adv_misc.c",
+    "name": "ndpSendRouterAdv",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/slaac.c",
+    "name": "slaacInit",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/slaac.c",
+    "name": "slaacStart",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/slaac.c",
+    "name": "slaacStop",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/slaac.c",
+    "name": "slaacDeinit",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/slaac_misc.c",
+    "name": "slaacLinkChangeEvent",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/slaac_misc.c",
+    "name": "slaacParseRouterAdv",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "ipv6/slaac_misc.c",
+    "name": "slaacParsePrefixInfoOption",
+    "reviewed": false,
+    "model": "Bytes+raw",
+    "strategy": "SMT",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osGetSystemTime",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ]
+  },
+  {
+    "file": "ipv6/slaac_misc.c",
+    "name": "slaacGenerateLinkLocalAddr",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT"
+  },
+  {
+    "file": "core/ethernet.c",
+    "name": "ethAcceptMacAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "units": [
+      "core/nic.c"
+    ],
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "core/net_mem.c",
+    "name": "netBufferGetLength",
+    "model": "Bytes",
+    "reviewed": true
   }
 ]

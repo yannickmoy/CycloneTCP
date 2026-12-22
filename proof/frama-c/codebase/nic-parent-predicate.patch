@@ -1,0 +1,133 @@
+--- a/core/net.h
++++ b/core/net.h
+@@ -475,6 +475,30 @@
+ };
+ 
+ 
++/*@
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   // Reflexive reachability through any finite number of parent links.
++   // This definition permits cycles; traversal is bounded by numInterfaces.
++   inductive nicParentReachable{L}(NetInterface *root, NetInterface *node) {
++      case nic_parent_self{L}:
++         \forall NetInterface *root; nicParentReachable(root, root);
++      case nic_parent_step{L}:
++         \forall NetInterface *root, *node;
++            nicParentReachable(root, node) && \valid_read(node) &&
++            node->parent != \null ==>
++            nicParentReachable(root, node->parent);
++   }
++
++   predicate nicParentChain{L}(NetInterface *root, NetInterface *pool,
++      integer count) =
++      \forall NetInterface *node; nicParentReachable(root, node) ==>
++         ((\exists integer k; 0 <= k < count && node == pool + k) &&
++          (node->parent == \null || \object_pointer(node->parent)) &&
++          (node->nicDriver == \null || \object_pointer(node->nicDriver)));
++#endif
++*/
++
++
+ //TCP/IP stack related functions
+ void netGetDefaultSettings(NetSettings *settings);
+ /*@
+--- a/core/nic.c
++++ b/core/nic.c
+@@ -107,14 +107,8 @@
+    requires \initialized(interface->netContext->interfaces +
+       (0 .. interface->netContext->numInterfaces - 1));
+    requires interface->netContext->numInterfaces == 0 ||
+-      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
+-         interface == interface->netContext->interfaces + k);
+-   requires \forall integer k; 0 <= k < interface->netContext->numInterfaces ==>
+-      (interface->netContext->interfaces[k].nicDriver != \null ||
+-       interface->netContext->interfaces[k].parent == \null ||
+-       (\exists integer j; 0 <= j < interface->netContext->numInterfaces &&
+-          interface->netContext->interfaces[k].parent ==
+-             interface->netContext->interfaces + j));
++      nicParentChain(interface, interface->netContext->interfaces,
++         interface->netContext->numInterfaces);
+ #endif
+    terminates \true;
+    exits \false;
+@@ -150,19 +144,18 @@
+    //A virtual interface can inherit from multiple parent interfaces
+    /*@
+       loop invariant 0 <= i <= context->numInterfaces;
+-      loop invariant context == \at(interface->netContext, Pre);
+-      loop invariant \valid_read(context);
+-      loop invariant \initialized(&context->numInterfaces);
+-      loop invariant \initialized(&context->interfaces);
+-      loop invariant context->numInterfaces == \at(interface->netContext->numInterfaces, Pre);
+-      loop invariant context->interfaces == \at(interface->netContext->interfaces, Pre);
+-      loop invariant \valid(context->interfaces + (0 .. context->numInterfaces - 1));
+-      loop invariant \initialized(context->interfaces + (0 .. context->numInterfaces - 1));
++      loop invariant context->numInterfaces == 0 ==>
++         interface == \at(interface, Pre);
++      loop invariant nicParentReachable(\at(interface, Pre), interface);
++      loop invariant context->numInterfaces == 0 ||
++         (\exists integer k; 0 <= k < context->numInterfaces &&
++            interface == context->interfaces + k);
+       loop invariant \valid(interface);
+       loop invariant \initialized(interface);
+       loop invariant context->numInterfaces == 0 ||
+-         (\exists integer k; 0 <= k < context->numInterfaces &&
+-            interface == context->interfaces + k);
++         (interface->parent == \null || \object_pointer(interface->parent));
++      loop invariant context->numInterfaces == 0 ||
++         (interface->nicDriver == \null || \object_pointer(interface->nicDriver));
+       loop assigns i, interface;
+       loop variant context->numInterfaces - i;
+    */
+@@ -173,6 +166,8 @@
+       {
+          break;
+       }
++
++      //@ assert nicParentReachable(\at(interface, Pre), interface->parent);
+ 
+       //Point to the interface on top of which the virtual interface runs
+       interface = interface->parent;
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -620,14 +620,8 @@
+    requires \initialized(interface->netContext->interfaces +
+       (0 .. interface->netContext->numInterfaces - 1));
+    requires interface->netContext->numInterfaces == 0 ||
+-      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
+-         interface == interface->netContext->interfaces + k);
+-   requires \forall integer k; 0 <= k < interface->netContext->numInterfaces ==>
+-      (interface->netContext->interfaces[k].nicDriver != \null ||
+-       interface->netContext->interfaces[k].parent == \null ||
+-       (\exists integer j; 0 <= j < interface->netContext->numInterfaces &&
+-          interface->netContext->interfaces[k].parent ==
+-             interface->netContext->interfaces + j));
++      nicParentChain(interface, interface->netContext->interfaces,
++         interface->netContext->numInterfaces);
+ #endif
+    requires ipv4IsMulticastAddr(groupAddr);
+ #endif
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -2314,7 +2314,7 @@
+     "units": [],
+     "reviewed": true,
+     "model": "Bytes",
+-    "strategy": "Memory"
++    "strategy": "SMT"
+   },
+   {
+     "name": "ethDropMacAddr",
+--- /dev/null
++++ b/proof/frama-c/codebase/nic-parent-predicate-selection.json
+@@ -0,0 +1,4 @@
++[
++  "core/nic.c:nicGetPhysicalInterface:1",
++  "ipv4/ipv4_multicast.c:ipv4DropMulticastAddr:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/nic-parent-predicate-accessor-selection.json
+@@ -0,0 +1,3 @@
++[
++  "core/nic.c:nicGetPhysicalInterface:1"
++]

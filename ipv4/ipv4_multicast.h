@@ -65,12 +65,7 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 error_t ipv4AcceptMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Full field-level contract: see definition and proof contract interfaces. */
 void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr);
 
 error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr);

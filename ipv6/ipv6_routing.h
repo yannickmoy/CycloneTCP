@@ -74,12 +74,7 @@ typedef struct
 error_t ipv6InitRouting(NetContext *context);
 error_t ipv6EnableRouting(NetInterface *interface, bool_t enable);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract in ipv6_routing.c; --contract-interfaces imports it after complete types. */
 error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
    uint_t prefixLen, NetInterface *interface, const Ipv6Addr *nextHop,
    uint_t metric);
@@ -93,12 +88,8 @@ error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
 error_t ipv6DeleteRoute(NetContext *context, const Ipv6Addr *prefix,
    uint_t prefixLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_routing.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6DeleteAllRoutes(NetContext *context);
 
 /*@

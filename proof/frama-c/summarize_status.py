@@ -17,7 +17,7 @@ CLAUSES = re.compile(
     r'(?<![\w\\])(?:loop\s+(?:invariant|assigns|variant)|'
     r'complete\s+behaviors|disjoint\s+behaviors|requires|ensures|assigns|'
     r'terminates|assumes|assert|behavior|allocates|frees|decreases|exits|'
-    r'breaks|continues|returns|axiom|axiomatic|lemma|predicate|logic|ghost|split)\b')
+    r'breaks|continues|returns|axiom|axiomatic|lemma|predicate|inductive|case|logic|ghost|split)\b')
 
 
 def git(*args):
@@ -189,6 +189,10 @@ def summarize(include_outcomes=False, include_broad=True):
         if records['completion-broad-results.json'] != review['proof_summary_sha256']:
             raise ValueError('Broad review refers to another runner summary')
         merge_broad_outcomes(latest, raw, review)
+    for name in ['ipv4-propagated-preconditions-results.json',
+                 'nic-parent-predicate-results.json']:
+        if (RECORD_DIR / name).exists():
+            overlay(read(name)['accepted_outcomes']['results'], name, 'accepted_outcomes.results')
     assert len(latest) == initial['inventory_count']
     independent = {k for k, r in latest.items()
                    if r['status'] in ('proved', 'carried_full_contract_proof')}

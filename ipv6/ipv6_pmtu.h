@@ -47,20 +47,12 @@ extern "C" {
 #endif
 
 //Path MTU discovery related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+/* Detailed contract: ipv6/ipv6_pmtu.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 size_t ipv6GetPathMtu(NetInterface *interface, const Ipv6Addr *destAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_pmtu.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 void ipv6UpdatePathMtu(NetInterface *interface,
    const Ipv6Addr *destAddr, size_t tentativePathMtu);
 

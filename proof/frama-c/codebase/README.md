@@ -1,8 +1,49 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [IPv4/IPv6 proof-pattern replay](IP_LESSONS_RETRY.md) attempts all 164
+previously unresolved entries, plus helpers and regression controls. It adds nine
+independent WP successes (including two feature-disabled fallback bodies) and 23
+Eva+WP context successes; 132 entries remain unresolved. The report includes the
+annotation patch, context limits, callee/reachability review and per-function GUI
+commands. Executable production C is unchanged by this pass.
+
+The [parent-chain contract split](NIC_PARENT_SPLIT.md) resolves both callee
+preconditions in `ipv4DropMulticastAddr`: its Eva+WP run has 27/27 Valid target
+properties in the no-driver context. `nicGetPhysicalInterface` remains proved
+63/63 independently. General Ethernet effects and eight independent multicast
+goals remain open.
+
+
+The [explicit external Auto-IP callback model](AUTO_IP_EXTERNAL_MODEL.md) gives
+44/44 Valid target properties with Eva+WP in the constructed context. It assumes
+a callback that returns normally and only writes the state field; independent WP
+closes 70/72 goals. This conditional result does not increase cumulative counts.
+
+
+The [Auto-IP state-change refinement](AUTO_IP_CHANGE_STATE.md) adds guarded
+entry requirements and no-callback effects; arbitrary registered callbacks remain unresolved.
+The [fresh Bytes+raw multicast retry](IPV4_DROP_BYTES_RAW_RETRY.md) closes 17/26
+independent goals and leaves one target precondition Unknown with Eva+WP. Neither
+attempt adds a complete proof.
+
+The [recursive parent-chain follow-up](NIC_PARENT_PREDICATE.md) completes
+`nicGetPhysicalInterface`: 63/63 independent WP obligations and 41/41 target
+properties Valid with Eva+WP. The caller `ipv4DropMulticastAddr` remains unresolved.
+
+The [NIC/multicast contract refinement](NIC_MULTICAST_CONTRACTS.md) adds an
+initialized-return guarantee to `nicGetPhysicalInterface`, explicit no-driver
+Ethernet effects, constructed Eva contexts and replay commands. The initialization
+postcondition is Valid in that context; full proofs remain incomplete.
+
+The [Region trial for `ipv4DropMulticastAddr`](IPV4_DROP_REGION.md) records a
+Frama-C 33 tool limitation, a minimal reproducer and GUI replay commands. It adds
+no proof success and changes no production code.
+
 The [completed broad retry](BROAD_RETRY_RESULTS.md) attempted all 6,250 selected
 functions and passed the final integrity checks. Reviewed cumulative totals are
-366 independent WP proofs and 201 additional context-only successes. The
+369 independent WP proofs and 201 additional context-only successes, including
+the [parent-chain proof](NIC_PARENT_PREDICATE.md) and
+the subsequent [two-function precondition proof](IPV4_PROPAGATED_PRECONDITIONS.md). The
 [completion pass](COMPLETION_PASS.md) retains the annotation patch, CLI/GUI replay
 commands and the earlier refinement evidence.
 

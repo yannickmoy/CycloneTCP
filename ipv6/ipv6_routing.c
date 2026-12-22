@@ -123,10 +123,22 @@ error_t ipv6EnableRouting(NetInterface *interface, bool_t enable)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   // The no-RTOS locks have no write effects; only the routing table changes.
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes context == \null || prefix == \null || interface == \null;
+      assigns \nothing;
+   behavior active:
+      assumes context != \null && prefix != \null && interface != \null;
+      assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
    uint_t prefixLen, NetInterface *interface, const Ipv6Addr *nextHop,
@@ -150,6 +162,12 @@ error_t ipv6AddRoute(NetContext *context, const Ipv6Addr *prefix,
    netLock(context);
 
    //Loop through routing table entries
+   /*@ loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
+       loop invariant firstFreeEntry == \null ||
+          (\exists integer k; 0 <= k < i && firstFreeEntry == &context->ipv6RoutingTable[k]);
+       loop assigns i, entry, firstFreeEntry;
+       loop variant IPV6_ROUTING_TABLE_SIZE - i;
+   */
    for(i = 0; i < IPV6_ROUTING_TABLE_SIZE; i++)
    {
       //Point to the current entry
@@ -302,10 +320,23 @@ error_t ipv6DeleteRoute(NetContext *context, const Ipv6Addr *prefix,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+      ensures \initialized(context->ipv6RoutingTable + (0 .. IPV6_ROUTING_TABLE_SIZE - 1));
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6DeleteAllRoutes(NetContext *context)
 {
@@ -319,6 +350,12 @@ error_t ipv6DeleteAllRoutes(NetContext *context)
       netLock(context);
 
       //Clear the routing table
+      /*@
+         loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
+         loop invariant \initialized(context->ipv6RoutingTable + (0 .. i - 1));
+         loop assigns i, context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+         loop variant IPV6_ROUTING_TABLE_SIZE - i;
+      */
       for(i = 0; i < IPV6_ROUTING_TABLE_SIZE; i++)
       {
          osMemset(&context->ipv6RoutingTable[i], 0,

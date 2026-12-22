@@ -1750,12 +1750,17 @@ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
 
 /*@
    requires str == \null || \valid(str + (0 .. 15));
+   requires str == \null || \separated(&ipAddr, str + (0 .. 15));
    terminates \true;
+   ensures \result != \null;
+   ensures \separated(\result, &ipAddr);
 */
 char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
 {
    uint8_t *p;
    static char_t buffer[16];
+
+   //@ assert \separated(&ipAddr, buffer + (0 .. 15));
 
    //If the NULL pointer is given as parameter, then the internal buffer is used
    if(str == NULL)

@@ -126,6 +126,7 @@ preconditions; wrapper-call obligations are separate.
 | `core/net_misc.c:netStopTimer:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/net_misc.c:netTimerExpired:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/net_misc.c:netTimerRunning:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
+| `core/nic.c:nicGetPhysicalInterface:1` | [nic-parent-predicate-results.json](codebase/nic-parent-predicate-results.json) → `accepted_outcomes.results` |
 | `core/ping.c:pingBindToInterface:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/ping.c:pingSetTimeout:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `core/socket.c:socketEnableBroadcast:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
@@ -185,6 +186,7 @@ preconditions; wrapper-call obligations are separate.
 | `ipv4/arp_cache.c:arpFindEntry:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `ipv4/auto_ip.c:autoIpGetDefaultSettings:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `ipv4/auto_ip.c:autoIpGetState:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
+| `ipv4/auto_ip.c:autoIpStop:1` | [ipv4-propagated-preconditions-results.json](codebase/ipv4-propagated-preconditions-results.json) → `accepted_outcomes.results` |
 | `ipv4/auto_ip_misc.c:autoIpDumpConfig:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `ipv4/auto_ip_misc.c:autoIpResetConfig:1` | [ip-wall-timeout-results.json](codebase/ip-wall-timeout-results.json) → `results` |
 | `ipv4/icmp.c:icmpDumpEchoMessage:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
@@ -220,6 +222,7 @@ preconditions; wrapper-call obligations are separate.
 | `ipv4/ipv4_misc.c:ipv4IsTentativeAddr:1` | [eva-local-results.json](codebase/eva-local-results.json) → `carried_proofs` |
 | `ipv4/ipv4_misc.c:ipv4SelectDefaultGateway:1` | [ip-wall-timeout-results.json](codebase/ip-wall-timeout-results.json) → `results` |
 | `ipv4/ipv4_misc.c:ipv4SelectSourceAddr:1` | [ip-wall-timeout-results.json](codebase/ip-wall-timeout-results.json) → `results` |
+| `ipv4/ipv4_misc.c:ipv4TrapIgmpPacket:1` | [ipv4-propagated-preconditions-results.json](codebase/ipv4-propagated-preconditions-results.json) → `accepted_outcomes.results` |
 | `ipv4/ipv4_misc.c:ipv4UpdateErrorStats:1` | [ip-wall-timeout-results.json](codebase/ip-wall-timeout-results.json) → `results` |
 | `ipv4/ipv4_misc.c:ipv4UpdateInStats:1` | [ip-wall-timeout-results.json](codebase/ip-wall-timeout-results.json) → `results` |
 | `ipv4/ipv4_misc.c:ipv4UpdateOutStats:1` | [ip-wall-timeout-results.json](codebase/ip-wall-timeout-results.json) → `results` |

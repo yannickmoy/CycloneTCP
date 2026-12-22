@@ -1,0 +1,129 @@
+--- a/ipv4/auto_ip_misc.c
++++ b/ipv4/auto_ip_misc.c
+@@ -330,10 +330,44 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->stateChangeEvent);
++   requires context->stateChangeEvent == \null ||
++      \valid_function(context->stateChangeEvent);
++   requires context->stateChangeEvent == \null ||
++      \initialized(&context->netContext);
++   requires context->stateChangeEvent == \null ||
++      \valid(context->netContext);
++   requires context->stateChangeEvent == \null ||
++      \initialized(&context->interface);
++   requires context->stateChangeEvent == \null || context->interface == \null ||
++      \object_pointer(context->interface);
++#if defined(_OS_PORT_NONE_H) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++   requires \initialized(&systemTicks);
++   requires \separated(context + (..), &systemTicks);
++   //The no-RTOS clock and locks have no write effects in this configuration.
++   terminates context->stateChangeEvent == \null;
++   behavior no_callback:
++      assumes context->stateChangeEvent == \null;
++      exits \false;
++      assigns context->timestamp, context->timeout, context->retransmitCount,
++         context->state \from systemTicks, newState, delay, indirect:context;
++      ensures context->timeout == delay;
++      ensures context->retransmitCount == 0;
++      ensures context->state == newState;
++      ensures \initialized(&context->timestamp);
++   behavior callback:
++      assumes context->stateChangeEvent != \null;
++      exits \true;
++      //Callback effects are unspecified. In particular, its return must leave
++      //context alive and its netContext field initialized, with a valid target
++      //for the subsequent netLock.
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void autoIpChangeState(AutoIpContext *context, AutoIpState newState,
+    systime_t delay)
+--- a/ipv4/auto_ip_misc.h
++++ b/ipv4/auto_ip_misc.h
+@@ -57,10 +57,44 @@
+ void autoIpLinkChangeEvent(AutoIpContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
++   requires \initialized(&context->stateChangeEvent);
++   requires context->stateChangeEvent == \null ||
++      \valid_function(context->stateChangeEvent);
++   requires context->stateChangeEvent == \null ||
++      \initialized(&context->netContext);
++   requires context->stateChangeEvent == \null ||
++      \valid(context->netContext);
++   requires context->stateChangeEvent == \null ||
++      \initialized(&context->interface);
++   requires context->stateChangeEvent == \null || context->interface == \null ||
++      \object_pointer(context->interface);
++#if defined(_OS_PORT_NONE_H) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++   requires \initialized(&systemTicks);
++   requires \separated(context + (..), &systemTicks);
++   //The no-RTOS clock and locks have no write effects in this configuration.
++   terminates context->stateChangeEvent == \null;
++   behavior no_callback:
++      assumes context->stateChangeEvent == \null;
++      exits \false;
++      assigns context->timestamp, context->timeout, context->retransmitCount,
++         context->state \from systemTicks, newState, delay, indirect:context;
++      ensures context->timeout == delay;
++      ensures context->retransmitCount == 0;
++      ensures context->state == newState;
++      ensures \initialized(&context->timestamp);
++   behavior callback:
++      assumes context->stateChangeEvent != \null;
++      exits \true;
++      //Callback effects are unspecified. In particular, its return must leave
++      //context alive and its netContext field initialized, with a valid target
++      //for the subsequent netLock.
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void autoIpChangeState(AutoIpContext *context, AutoIpState newState,
+    systime_t delay);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -2333,5 +2333,22 @@
+     "reviewed": true,
+     "model": "Bytes+raw",
+     "strategy": "SMT"
++  },
++  {
++    "name": "autoIpChangeState",
++    "file": "ipv4/auto_ip_misc.c",
++    "inline": [
++      "osGetSystemTime",
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "reviewed": true,
++    "strategy": "SMT"
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/auto-ip-change-state-selection.json
+@@ -0,0 +1,3 @@
++[
++  "ipv4/auto_ip_misc.c:autoIpChangeState:1"
++]

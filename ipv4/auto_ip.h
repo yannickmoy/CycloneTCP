@@ -211,37 +211,40 @@ struct _AutoIpContext
 
 //Auto-IP related functions
 void autoIpGetDefaultSettings(AutoIpSettings *settings);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv4/auto_ip.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t autoIpInit(AutoIpContext *context, const AutoIpSettings *settings);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv4/auto_ip.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t autoIpStart(AutoIpContext *context);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
+#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
+   //The no-RTOS locks have no write effects; tracing is disabled.
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns context->running, context->state;
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t autoIpStop(AutoIpContext *context);
 
 AutoIpState autoIpGetState(AutoIpContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv4/auto_ip.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 void autoIpDeinit(AutoIpContext *context);
 
 //C++ guard

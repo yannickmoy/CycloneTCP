@@ -386,10 +386,19 @@ void ndpUpdateDefaultRouterList(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
+   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==>
+      \initialized(&interface->ndpContext.neighborCache[k].state) &&
+      \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
+   requires \valid(addr);
+   requires unreachableAddr == \null || \valid_read(unreachableAddr);
+   requires unreachableAddr == \null || \initialized(unreachableAddr->b + (0 .. 15));
+   terminates \true;
    exits \false;
-   assigns ((char *)addr)[..];
+   assigns *addr;
 */
 error_t ndpSelectDefaultRouter(NetInterface *interface,
    const Ipv6Addr *unreachableAddr, Ipv6Addr *addr)
@@ -407,6 +416,17 @@ error_t ndpSelectDefaultRouter(NetInterface *interface,
    if(unreachableAddr != NULL)
    {
       //Search the Default Router List for the router whose reachability is suspect
+      /*@ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
+          loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+          loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
+             \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
+             \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
+          loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
+             \initialized(&interface->ndpContext.neighborCache[n].state) &&
+             \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
+          loop assigns j, i, routerEntry;
+          loop variant IPV6_ROUTER_LIST_SIZE - j;
+      */
       for(j = 0; j < IPV6_ROUTER_LIST_SIZE; j++)
       {
          //Point to the current entry
@@ -429,6 +449,17 @@ error_t ndpSelectDefaultRouter(NetInterface *interface,
 
    //Routers that are reachable or probably reachable should be preferred
    //over routers whose reachability is unknown or suspect
+   /*@ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
+          \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
+          \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
+       loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
+          \initialized(&interface->ndpContext.neighborCache[n].state) &&
+          \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
+       loop assigns j, k, routerEntry, neighborCacheEntry, *addr;
+       loop variant IPV6_ROUTER_LIST_SIZE - j;
+   */
    for(j = 0; j < IPV6_ROUTER_LIST_SIZE; j++)
    {
       //Get current index
@@ -462,6 +493,17 @@ error_t ndpSelectDefaultRouter(NetInterface *interface,
    //reachable, routers should be selected in a round-robin fashion, so
    //that subsequent requests for a default router do not return the
    //same router until all other routers have been selected
+   /*@ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
+          \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
+          \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
+       loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
+          \initialized(&interface->ndpContext.neighborCache[n].state) &&
+          \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
+       loop assigns j, k, routerEntry, neighborCacheEntry, *addr;
+       loop variant IPV6_ROUTER_LIST_SIZE - j;
+   */
    for(j = 0; j < IPV6_ROUTER_LIST_SIZE; j++)
    {
       //Get current index
@@ -564,10 +606,30 @@ bool_t ndpIsFirstHopRouter(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \valid(nextHop);
+   requires !ipv6IsMulticastAddr(destAddr) ==> \valid_read(interface);
+   requires !ipv6IsMulticastAddr(destAddr) ==>
+      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
+         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
+         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15)));
+   requires !ipv6IsMulticastAddr(destAddr) && !dontRoute ==>
+      (\forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+         \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15)));
+   requires !ipv6IsMulticastAddr(destAddr) && !dontRoute ==>
+      (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==>
+         \initialized(&interface->ndpContext.neighborCache[k].state) &&
+         \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15)));
+   requires !ipv6IsMulticastAddr(destAddr) && !dontRoute ==>
+      (unreachableNextHop == \null || (\valid_read(unreachableNextHop) &&
+         \initialized(unreachableNextHop->b + (0 .. 15))));
+   terminates \true;
    exits \false;
-   assigns ((char *)nextHop)[..];
+   assigns *nextHop;
 */
 error_t ndpSelectNextHop(NetInterface *interface, const Ipv6Addr *destAddr,
    const Ipv6Addr *unreachableNextHop, Ipv6Addr *nextHop, bool_t dontRoute)

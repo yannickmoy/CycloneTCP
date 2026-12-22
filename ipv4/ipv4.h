@@ -580,6 +580,13 @@ error_t ipv4SendPacket(NetInterface *interface,
    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
 
 error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr);
+/*@
+   requires str == \null || \valid(str + (0 .. 15));
+   requires str == \null || \separated(&ipAddr, str + (0 .. 15));
+   terminates \true;
+   ensures \result != \null;
+   ensures \separated(\result, &ipAddr);
+*/
 char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str);
 
 void ipv4DumpHeader(const Ipv4Header *ipHeader);

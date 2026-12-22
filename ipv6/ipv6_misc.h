@@ -75,12 +75,8 @@ void ipv6AddPrefix(NetInterface *interface, const Ipv6Addr *prefix,
    uint_t length, bool_t onLinkFlag, bool_t autonomousFlag,
    uint32_t validLifetime, uint32_t preferredLifetime);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
    uint_t length);
 
@@ -102,19 +98,11 @@ void ipv6AddDefaultRouter(NetInterface *interface, const Ipv6Addr *addr,
 void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr);
 
 void ipv6FlushAddrList(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 void ipv6FlushPrefixList(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 void ipv6FlushDefaultRouterList(NetInterface *interface);
 void ipv6FlushDnsServerList(NetInterface *interface);
 
@@ -124,12 +112,8 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
 error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr);
 bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
 bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
@@ -144,32 +128,18 @@ uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr);
 uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    const Ipv6Addr *ipAddr2);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
    Ipv6Addr *solicitedNodeAddr);
 
 void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_misc.c; imported after complete types. */
 void ipv6UpdateInStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
    size_t length);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_misc.c; imported after complete types. */
 void ipv6UpdateOutStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
    size_t length);
 

@@ -1,0 +1,42 @@
+--- a/ipv4/ipv4.c
++++ b/ipv4/ipv4.c
+@@ -1748,24 +1748,35 @@
+  * @return Pointer to the formatted string
+  **/
+ 
++static char_t ipv4AddrToString_buffer[16];
++
+ /*@
+    requires str == \null || \valid(str + (0 .. 15));
+    requires str == \null || \separated(&ipAddr, str + (0 .. 15));
++   requires \separated(&ipAddr, ipv4AddrToString_buffer + (0 .. 15));
+    terminates \true;
+    ensures \result != \null;
+    ensures \separated(\result, &ipAddr);
++   behavior internal_buffer:
++      assumes str == \null;
++      assigns ipv4AddrToString_buffer[0 .. 15];
++      ensures \result == ipv4AddrToString_buffer;
++   behavior caller_buffer:
++      assumes str != \null;
++      assigns str[0 .. 15];
++      ensures \result == str;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
+ {
+    uint8_t *p;
+-   static char_t buffer[16];
+-
+-   //@ assert \separated(&ipAddr, buffer + (0 .. 15));
++
+ 
+    //If the NULL pointer is given as parameter, then the internal buffer is used
+    if(str == NULL)
+    {
+-      str = buffer;
++      str = ipv4AddrToString_buffer;
+    }
+ 
+    //Cast the address to byte array

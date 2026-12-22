@@ -52,8 +52,16 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(interface);
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \initialized(&interface->ipv6Context.linkMtu);
+#if (NDP_SUPPORT == ENABLED)
+   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==>
+      \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15)) &&
+      \initialized(&interface->ndpContext.destCache[k].pathMtu);
+#endif
+   terminates \true;
    exits \false;
    assigns \nothing;
 */
@@ -97,10 +105,27 @@ size_t ipv6GetPathMtu(NetInterface *interface, const Ipv6Addr *destAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(interface);
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \initialized(&interface->ipv6Context.linkMtu);
+#if (NDP_SUPPORT == ENABLED)
+   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==>
+      \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15)) &&
+      \initialized(&interface->ndpContext.destCache[k].pathMtu);
+#endif
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if (NDP_SUPPORT == ENABLED)
+   // Preserve the dependencies of unchanged slots as well as the selected slot.
+   assigns interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].pathMtu
+      \from interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].pathMtu,
+         interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].destAddr.b[0 .. 15],
+         destAddr->b[0 .. 15], tentativePathMtu,
+         indirect:interface, indirect:destAddr;
+#else
+   assigns \nothing;
+#endif
 */
 void ipv6UpdatePathMtu(NetInterface *interface,
    const Ipv6Addr *destAddr, size_t tentativePathMtu)

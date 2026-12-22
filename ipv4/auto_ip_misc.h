@@ -57,10 +57,67 @@ void autoIpTick(AutoIpContext *context);
 void autoIpLinkChangeEvent(AutoIpContext *context);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
+   requires \initialized(&context->stateChangeEvent);
+#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
+   //The application callback body is unavailable. This named external target
+   //represents the explicitly assumed contract in the proof model: normal
+   //return, no allocation/free, and writes confined to context->state. Binding
+   //the pointer lets WP use that contract; it does not prove that arbitrary
+   //application callbacks satisfy it. Callers must establish this restriction.
+   requires context->stateChangeEvent == \null ||
+      context->stateChangeEvent == proofAutoIpStateChangeCallback;
+#else
+   requires context->stateChangeEvent == \null ||
+      \valid_function(context->stateChangeEvent);
+#endif
+   requires context->stateChangeEvent == \null ||
+      \initialized(&context->netContext);
+   requires context->stateChangeEvent == \null ||
+      \valid(context->netContext);
+   requires context->stateChangeEvent == \null ||
+      \initialized(&context->interface);
+   requires context->stateChangeEvent == \null || context->interface == \null ||
+      \object_pointer(context->interface);
+#if defined(_OS_PORT_NONE_H) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   requires \initialized(&systemTicks);
+   requires \separated(context + (..), &systemTicks);
+   //The no-RTOS clock and locks have no write effects in this configuration.
+#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
+   terminates \true;
+#else
+   terminates context->stateChangeEvent == \null;
+#endif
+   behavior no_callback:
+      assumes context->stateChangeEvent == \null;
+      exits \false;
+      assigns context->timestamp, context->timeout, context->retransmitCount,
+         context->state \from systemTicks, newState, delay, indirect:context;
+      ensures context->timeout == delay;
+      ensures context->retransmitCount == 0;
+      ensures context->state == newState;
+      ensures \initialized(&context->timestamp);
+   behavior callback:
+      assumes context->stateChangeEvent != \null;
+#ifdef FRAMAC_AUTO_IP_CALLBACK_MODEL
+      exits \false;
+      assigns context->timestamp, context->timeout, context->retransmitCount,
+         context->state;
+      ensures context->timeout == delay;
+      ensures context->retransmitCount == 0;
+      ensures \initialized(&context->timestamp);
+#else
+      exits \true;
+      //Callback effects are unspecified. In particular, its return must leave
+      //context alive and its netContext field initialized, with a valid target
+      //for the subsequent netLock.
+#endif
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void autoIpChangeState(AutoIpContext *context, AutoIpState newState,
    systime_t delay);

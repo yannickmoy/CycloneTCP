@@ -153,6 +153,9 @@ error_t ipv6Init(NetInterface *interface)
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -280,6 +283,9 @@ error_t ipv6SetDefaultHopLimit(NetInterface *interface, uint8_t hopLimit)
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -330,10 +336,33 @@ error_t ipv6SetLinkLocalAddr(NetInterface *interface, const Ipv6Addr *addr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires interface == \null || addr == \null || \valid(interface);
+   requires addr == \null || \valid(addr);
+   requires interface == \null || addr == \null || \initialized(&interface->netContext);
+   requires interface == \null || addr == \null || \valid(interface->netContext);
+   requires interface == \null || addr == \null || \separated(interface, addr);
+   requires interface == \null || addr == \null ||
+      (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.addrList[k].state) &&
+         \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+   behavior active:
+      assumes interface != \null && addr != \null;
+      assigns *addr;
+      ensures \initialized(addr->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6GetLinkLocalAddr(NetInterface *interface, Ipv6Addr *addr)
 {
@@ -411,6 +440,9 @@ Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface)
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -463,10 +495,33 @@ error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires interface == \null || addr == \null || \valid(interface);
+   requires addr == \null || \valid(addr);
+   requires interface == \null || addr == \null || \initialized(&interface->netContext);
+   requires interface == \null || addr == \null || \valid(interface->netContext);
+   requires interface == \null || addr == \null || \separated(interface, addr);
+   requires interface == \null || addr == \null ||
+      (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.addrList[k].state) &&
+         \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+   behavior active:
+      assumes interface != \null && addr != \null;
+      assigns *addr;
+      ensures \initialized(addr->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
    Ipv6Addr *addr)
@@ -778,10 +833,38 @@ error_t ipv6SetPrefix(NetInterface *interface, uint_t index,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires interface == \null || prefix == \null || \valid(interface);
+   requires prefix == \null || \valid(prefix);
+   requires interface == \null || prefix == \null || \initialized(&interface->netContext);
+   requires interface == \null || prefix == \null || \valid(interface->netContext);
+   requires interface == \null || prefix == \null || \separated(interface, prefix);
+   requires interface == \null || prefix == \null ||
+      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(prefix + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires interface == \null || prefix == \null || \valid(length);
+   requires interface == \null || prefix == \null || \separated(interface, prefix, length);
+   requires interface == \null || prefix == \null ||
+      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].prefixLen));
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || prefix == \null;
+      assigns \nothing;
+   behavior active:
+      assumes interface != \null && prefix != \null;
+      assigns *prefix, *length;
+      ensures \initialized(prefix->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6GetPrefix(NetInterface *interface, uint_t index, Ipv6Addr *prefix,
    uint_t *length)
@@ -911,10 +994,33 @@ error_t ipv6SetDefaultRouter(NetInterface *interface, uint_t index,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires interface == \null || addr == \null || \valid(interface);
+   requires addr == \null || \valid(addr);
+   requires interface == \null || addr == \null || \initialized(&interface->netContext);
+   requires interface == \null || addr == \null || \valid(interface->netContext);
+   requires interface == \null || addr == \null || \separated(interface, addr);
+   requires interface == \null || addr == \null ||
+      (\forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+         \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+   behavior active:
+      assumes interface != \null && addr != \null;
+      assigns *addr;
+      ensures \initialized(addr->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6GetDefaultRouter(NetInterface *interface, uint_t index,
    Ipv6Addr *addr)
@@ -1764,10 +1870,15 @@ error_t ipv6ParseRoutingHeader(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if IPV6_TRACE_LEVEL == 0
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == ERROR_FAILURE;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6ParseAhHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset)
@@ -1791,10 +1902,15 @@ error_t ipv6ParseAhHeader(NetInterface *interface, const NetBuffer *ipPacket,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if IPV6_TRACE_LEVEL == 0
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == ERROR_FAILURE;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ipv6ParseEspHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset)

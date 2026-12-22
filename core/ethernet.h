@@ -303,19 +303,10 @@ void ethProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
 error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
    uint16_t type, NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: core/ethernet.c; imported after complete types. */
 error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Full field-level behaviors are on the definition in core/ethernet.c and are
+ * exported by the proof contract-interface generator after types are complete. */
 error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr);
 
 /*@

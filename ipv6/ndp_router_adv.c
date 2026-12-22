@@ -131,10 +131,51 @@ void ndpRouterAdvGetDefaultSettings(NdpRouterAdvSettings *settings)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+   requires context == \null || settings == \null || \valid_read(settings);
+   requires context == \null || settings == \null || \initialized(&settings->addOptionsCallback);
+   requires context == \null || settings == \null || \initialized(&settings->contextList);
+   requires context == \null || settings == \null || \initialized(&settings->contextListLength);
+   requires context == \null || settings == \null || \initialized(&settings->curHopLimit);
+   requires context == \null || settings == \null || \initialized(&settings->defaultLifetime);
+   requires context == \null || settings == \null || \initialized(&settings->homeAgentFlag);
+   requires context == \null || settings == \null || \initialized(&settings->interface);
+   requires context == \null || settings == \null || \initialized(&settings->linkMtu);
+   requires context == \null || settings == \null || \initialized(&settings->managedFlag);
+   requires context == \null || settings == \null || \initialized(&settings->maxRtrAdvInterval);
+   requires context == \null || settings == \null || \initialized(&settings->minRtrAdvInterval);
+   requires context == \null || settings == \null || \initialized(&settings->otherConfigFlag);
+   requires context == \null || settings == \null || \initialized(&settings->preference);
+   requires context == \null || settings == \null || \initialized(&settings->prefixList);
+   requires context == \null || settings == \null || \initialized(&settings->prefixListLength);
+   requires context == \null || settings == \null || \initialized(&settings->proxyFlag);
+   requires context == \null || settings == \null || \initialized(&settings->reachableTime);
+   requires context == \null || settings == \null || \initialized(&settings->retransTimer);
+   requires context == \null || settings == \null || \initialized(&settings->routeList);
+   requires context == \null || settings == \null || \initialized(&settings->routeListLength);
+   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface);
+   requires context == \null || settings == \null || settings->interface == \null || \initialized(&settings->interface->netContext);
+   requires context == \null || settings == \null || settings->interface == \null || \valid(settings->interface->netContext);
+   requires context == \null || settings == \null || settings->interface == \null || \separated(context, settings, settings->interface);
+#if defined(_OS_PORT_NONE_H) && NDP_TRACE_LEVEL == 0
+   terminates \true;
+   exits \false;
+   behavior null_parameters:
+      assumes context == \null || settings == \null;
+      assigns \nothing;
+   behavior null_interface:
+      assumes context != \null && settings != \null && settings->interface == \null;
+      assigns \nothing;
+   behavior initialized_interface:
+      assumes context != \null && settings != \null && settings->interface != \null;
+      assigns *context, settings->interface->ndpRouterAdvContext;
+      ensures \result == NO_ERROR ==> \initialized(context);
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t ndpRouterAdvInit(NdpRouterAdvContext *context,
    const NdpRouterAdvSettings *settings)
@@ -209,6 +250,9 @@ error_t ndpRouterAdvInit(NdpRouterAdvContext *context,
  **/
 
 /*@
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -295,6 +339,9 @@ error_t ndpRouterAdvStart(NdpRouterAdvContext *context)
  **/
 
 /*@
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -359,10 +406,28 @@ error_t ndpRouterAdvStop(NdpRouterAdvContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
+   requires context == \null || \initialized(&context->interface);
+   requires context == \null || \valid(context->interface);
+   requires context == \null || \separated(context, context->interface);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns *context, context->interface->ndpRouterAdvContext;
+      ensures \initialized(context);
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ndpRouterAdvDeinit(NdpRouterAdvContext *context)
 {
@@ -384,6 +449,8 @@ void ndpRouterAdvDeinit(NdpRouterAdvContext *context)
 
       //Clear RA service context
       osMemset(context, 0, sizeof(NdpRouterAdvContext));
+      //@ assert cleared_bytes: \initialized((unsigned char *)context + (0 .. sizeof(*context) - 1));
+      //@ assert cleared_context: \initialized(context);
    }
 }
 

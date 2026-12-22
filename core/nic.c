@@ -95,10 +95,40 @@ NetInterface *nicGetLogicalInterface(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+   terminates \true;
    exits \false;
-   assigns \nothing;
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   assigns \result \from interface, interface->netContext,
+      interface->netContext->numInterfaces, interface->netContext->interfaces,
+      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].parent,
+      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].nicDriver;
+   ensures interface->netContext->numInterfaces == 0 ==> \result == interface;
+   ensures interface->netContext->numInterfaces > 0 ==>
+      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
+         \result == interface->netContext->interfaces + k);
+#else
+   assigns \result \from interface;
+   ensures \result == interface;
+#endif
+   ensures \valid(\result);
+   ensures \initialized(\result);
 */
 NetInterface *nicGetPhysicalInterface(NetInterface *interface)
 {
@@ -109,8 +139,28 @@ NetInterface *nicGetPhysicalInterface(NetInterface *interface)
 
    //Point to the TCP/IP stack context
    context = interface->netContext;
+   //@ assert \valid_read(context);
+   //@ assert \initialized(&context->numInterfaces);
+   //@ assert \initialized(&context->interfaces);
 
    //A virtual interface can inherit from multiple parent interfaces
+   /*@
+      loop invariant 0 <= i <= context->numInterfaces;
+      loop invariant context->numInterfaces == 0 ==>
+         interface == \at(interface, Pre);
+      loop invariant nicParentReachable(\at(interface, Pre), interface);
+      loop invariant context->numInterfaces == 0 ||
+         (\exists integer k; 0 <= k < context->numInterfaces &&
+            interface == context->interfaces + k);
+      loop invariant \valid(interface);
+      loop invariant \initialized(interface);
+      loop invariant context->numInterfaces == 0 ||
+         (interface->parent == \null || \object_pointer(interface->parent));
+      loop invariant context->numInterfaces == 0 ||
+         (interface->nicDriver == \null || \object_pointer(interface->nicDriver));
+      loop assigns i, interface;
+      loop variant context->numInterfaces - i;
+   */
    for(i = 0; i < context->numInterfaces; i++)
    {
       //Physical interface?
@@ -118,6 +168,8 @@ NetInterface *nicGetPhysicalInterface(NetInterface *interface)
       {
          break;
       }
+
+      //@ assert nicParentReachable(\at(interface, Pre), interface->parent);
 
       //Point to the interface on top of which the virtual interface runs
       interface = interface->parent;
@@ -439,10 +491,20 @@ error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(&interface->nicDriver);
+   requires \initialized(&interface->nicDriver);
+   terminates interface->nicDriver == \null;
+   behavior no_driver:
+      assumes interface->nicDriver == \null;
+      exits \false;
+      assigns \result \from \nothing;
+      ensures \result == ERROR_INVALID_INTERFACE;
+   behavior driver:
+      assumes interface->nicDriver != \null;
+      exits \true;
+      // Device callbacks need their own implementations/contracts.
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t nicUpdateMacAddrFilter(NetInterface *interface)
 {

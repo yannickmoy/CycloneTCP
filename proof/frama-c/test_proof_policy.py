@@ -11,6 +11,40 @@ import proof_policy as policy
 
 
 class PolicyTests(unittest.TestCase):
+    def test_call_point_names_may_repeat_only_in_distinct_behaviors(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'report.json'
+            goal = {'goal': 'typed_f_call_point_callback', 'function': 'f',
+                    'passed': True, 'verdict': 'valid'}
+            goals = [goal, dict(goal, behavior='callback'), dict(goal, behavior='no_callback')]
+            path.write_text(json.dumps(goals))
+            counts, _, failures = policy.check_wp_report(path, {'f'}, {'f'}, 3)
+            self.assertEqual(counts, {'f': 3})
+            self.assertEqual(failures, [])
+            path.write_text(json.dumps(goals + [dict(goal, behavior='callback')]))
+            with self.assertRaisesRegex(ValueError, 'duplicate goal'):
+                policy.check_wp_report(path, {'f'}, {'f'}, 4)
+            path.write_text(json.dumps(goals))
+            with self.assertRaisesRegex(ValueError, 'every scheduled goal'):
+                policy.check_wp_report(path, {'f'}, {'f'}, 4)
+
+    def test_external_model_success_is_conditional_and_failures_are_preserved(self):
+        for independent, combined, expected_independent, expected_combined in [
+            ('proved', 'context_proved', 'external_model_conditional', 'external_model_context_conditional'),
+            ('unproved', 'context_proved', 'unproved', 'external_model_context_conditional'),
+            ('blocked', 'unproved', 'blocked', 'unproved'),
+        ]:
+            with self.subTest(independent=independent, combined=combined):
+                result = {'status': independent, 'context_proof': {'status': combined}}
+                policy.mark_external_model(result, ['assumed callback contract'])
+                self.assertEqual(result['status'], expected_independent)
+                self.assertEqual(result['context_proof']['status'], expected_combined)
+                self.assertEqual(result['context_proof']['assumed_external_contracts'],
+                                 ['assumed callback contract'])
+        result = {'status': 'proved'}
+        policy.mark_external_model(result, [])
+        self.assertEqual(result, {'status': 'proved'})
+
     def test_context_proof_separates_entry_assumptions_but_keeps_body_checks(self):
         # A caller's unknown requires must not mask either a successful body
         # proof or a real unproved call/assertion inside the target.
@@ -146,6 +180,27 @@ class PolicyTests(unittest.TestCase):
             self.assertFalse(result['full_contract_certificate'])
             self.assertFalse(result['copied_entry_contract'])
             self.assertEqual(result['entry_context_sha256'], policy.digest(folder / 'entry.c'))
+
+    def test_explicit_c_initial_context_is_opt_in_and_does_not_change_wp(self):
+        for lib_entry in (True, False):
+            with self.subTest(lib_entry=lib_entry), tempfile.TemporaryDirectory() as temporary:
+                folder = Path(temporary)
+                key = ('ipv4/ipv4_frag.c', 'ipv4FindHole')
+                context = dict(policy.EVA_CONTEXTS[key], lib_entry=lib_entry)
+                command = ['frama-c', key[0], '-then', '-wp', '-wp-fct', key[1],
+                           '-rte-initialized', key[1]]
+                original = list(command)
+                parser = argparse.ArgumentParser(); policy.add_arguments(parser)
+                def inspect(cmd, cwd, env, log, limit):
+                    self.assertIn('-lib-entry' if lib_entry else '-no-lib-entry', cmd)
+                    self.assertNotIn('-no-lib-entry' if lib_entry else '-lib-entry', cmd)
+                    log.write_text('timeout')
+                    return -9, [], True
+                with patch.dict(policy.EVA_CONTEXTS, {key: context}):
+                    result = policy.run_eva(command, *key, folder, parser.parse_args([]), {}, inspect)
+                self.assertEqual(command, original)
+                self.assertFalse(result['full_contract_certificate'])
+                self.assertEqual(result['entry_context']['lib_entry'], lib_entry)
 
     def test_automatic_context_keeps_extra_bodies_out_of_independent_wp(self):
         with tempfile.TemporaryDirectory() as temporary:

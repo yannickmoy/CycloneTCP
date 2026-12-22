@@ -45,3 +45,8 @@ class ProcessGateTests(unittest.TestCase):
         self.assertNotEqual(status,0)
         self.assertEqual(blocked,[])
         self.assertTrue(timed)
+
+    def test_degenerated_goal_finishes_report_without_becoming_acceptable(self):
+        code = "import time; print('[wp] [Timeout] goal (Degenerated, 4 warnings)', flush=True); time.sleep(0.2); print('report ready')"
+        self.assertEqual(self.run_command(code), (0, [], False))
+        self.assertIn('Degenerated', verify_core.BLOCKING_WARNINGS)

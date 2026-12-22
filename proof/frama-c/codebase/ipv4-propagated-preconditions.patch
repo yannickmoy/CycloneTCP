@@ -1,0 +1,108 @@
+--- a/ipv4/auto_ip.c
++++ b/ipv4/auto_ip.c
+@@ -196,10 +196,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
++#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
++   //The no-RTOS locks have no write effects; tracing is disabled.
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++   behavior active_context:
++      assumes context != \null;
++      assigns context->running, context->state;
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t autoIpStop(AutoIpContext *context)
+ {
+--- a/ipv4/auto_ip.h
++++ b/ipv4/auto_ip.h
+@@ -227,10 +227,25 @@
+ */
+ error_t autoIpStart(AutoIpContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context == \null || \valid(context);
++   requires context == \null || \initialized(&context->netContext);
++   requires context == \null || \valid(context->netContext);
++#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
++   //The no-RTOS locks have no write effects; tracing is disabled.
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++   behavior active_context:
++      assumes context != \null;
++      assigns context->running, context->state;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t autoIpStop(AutoIpContext *context);
+ 
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -967,10 +967,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(&header->fragmentOffset);
++   requires \valid_read(&header->destAddr);
++   requires \valid_read(&header->protocol);
++   requires \initialized(&header->fragmentOffset);
++   requires \initialized(&header->destAddr);
++   requires \initialized(&header->protocol);
++   terminates \true;
++   exits \false;
++   assigns \result \from header->fragmentOffset, header->destAddr,
++      header->protocol, indirect:header;
+ */
+ bool_t ipv4TrapIgmpPacket(Ipv4Header *header)
+ {
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -72,10 +72,16 @@
+ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(&header->fragmentOffset);
++   requires \valid_read(&header->destAddr);
++   requires \valid_read(&header->protocol);
++   requires \initialized(&header->fragmentOffset);
++   requires \initialized(&header->destAddr);
++   requires \initialized(&header->protocol);
++   terminates \true;
++   exits \false;
++   assigns \result \from header->fragmentOffset, header->destAddr,
++      header->protocol, indirect:header;
+ */
+ bool_t ipv4TrapIgmpPacket(Ipv4Header *header);
+ 

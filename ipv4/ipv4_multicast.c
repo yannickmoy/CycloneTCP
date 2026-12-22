@@ -550,6 +550,26 @@ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
  **/
 
 /*@
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+#endif
+   requires ipv4IsMulticastAddr(groupAddr);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -607,10 +627,29 @@ error_t ipv4AcceptMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+   requires ipv4IsMulticastAddr(groupAddr);
+#endif
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   // Hardware callback effects remain unspecified.
 */
 void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
 {
@@ -646,7 +685,11 @@ void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr)
 
 /*@
    requires macAddr == \null || \valid(macAddr);
+   terminates \true;
+   exits \false;
    assigns macAddr->b[0 .. 5];
+   ensures macAddr != \null && ipv4IsMulticastAddr(ipAddr) ==>
+      \initialized(macAddr->b + (0 .. 5));
 */
 error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr)
 {
@@ -758,6 +801,8 @@ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
    requires \valid_read(interface);
    requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr));
    assigns \nothing;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result == &interface->ipv4Context.multicastFilter[k]);
 */
 Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
    Ipv4Addr multicastAddr)
@@ -770,6 +815,8 @@ Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
 
    //Go through the multicast filter table
    /*@ loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant entry == \null ||
+         (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && entry == &interface->ipv4Context.multicastFilter[k]);
        loop assigns i, entry;
        loop variant IPV4_MULTICAST_FILTER_SIZE - i;
    */

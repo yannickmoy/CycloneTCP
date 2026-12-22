@@ -105,6 +105,9 @@ error_t ndpInit(NetInterface *interface)
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -275,6 +278,9 @@ error_t ndpSetRetransTimer(NetInterface *interface, systime_t retransTimer)
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
@@ -357,6 +363,9 @@ error_t ndpAddStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr,
  **/
 
 /*@
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;

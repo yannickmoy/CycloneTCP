@@ -313,7 +313,9 @@ def main():
                                 units.append(declarations['path'])
                                 profile.setdefault('contract_interfaces',[]).append(declarations)
                         inline=item.get('inline',[]) if item else []
-                        cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+cpp,*units,
+                        model_headers=item.get('model_headers',[]) if item else []
+                        proof_cpp=cpp + ''.join(' -include '+shlex.quote(str(ROOT/header)) for header in model_headers)
+                        cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+proof_cpp,*units,
                              'proof/frama-c/strategies.c','proof/frama-c/core/strategies.c']
                         if inline:cmd+=['-inline-calls',','.join(inline),'-inline-stmt-contracts']
                         cmd+=['-then','-wp','-wp-rte','-wp-fct',','.join(names),'-rte-initialized',','.join(names+inline),
@@ -351,6 +353,15 @@ def main():
                         else:result['status']='missing_report'
                         if len(names)==1 and (result['status']!='proved' or args.context_after_proved) and args.eva_before_wp:
                             result['context_proof']=policy.context_wp(cmd,names[0],bdir/'eva'/names[0],args,env,gates.run_proof_process,blocking_warnings,gates.check_report)
+                        # An assumed environment model is not a callee-closed proof.
+                        assumptions=item.get('assumed_external_contracts',[]) if item else []
+                        policy.mark_external_model(result,assumptions)
+                        if assumptions:
+                            result['model_headers']=model_headers
+                            if 'context_proof' in result:
+                                combined=bdir/'eva'/names[0]/'combined'
+                                if combined.exists():
+                                    checkpoints.atomic_json(combined/'result.json',result['context_proof'])
                         checkpoints.atomic_json(bdir/'result.json',result)
                         for f in batch:local[f['id']].update(result)
                         evidence.update(saved.batch_evidence(bdir))

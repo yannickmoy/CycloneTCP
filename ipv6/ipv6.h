@@ -581,12 +581,8 @@ error_t ipv6SetDefaultHopLimit(NetInterface *interface, uint8_t hopLimit);
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 error_t ipv6SetLinkLocalAddr(NetInterface *interface, const Ipv6Addr *addr);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6GetLinkLocalAddr(NetInterface *interface, Ipv6Addr *addr);
 Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface);
 
@@ -599,12 +595,8 @@ Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface);
 error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
    Ipv6Addr *addr);
 
@@ -625,12 +617,8 @@ error_t ipv6GetAnycastAddr(NetInterface *interface, uint_t index,
 error_t ipv6SetPrefix(NetInterface *interface, uint_t index,
    const Ipv6Addr *prefix, uint_t length);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6GetPrefix(NetInterface *interface, uint_t index, Ipv6Addr *prefix,
    uint_t *length);
 
@@ -643,12 +631,8 @@ error_t ipv6GetPrefix(NetInterface *interface, uint_t index, Ipv6Addr *prefix,
 error_t ipv6SetDefaultRouter(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6GetDefaultRouter(NetInterface *interface, uint_t index,
    Ipv6Addr *addr);
 
@@ -704,21 +688,13 @@ error_t ipv6ParseRoutingHeader(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t *headerOffset,
    size_t *nextHeaderOffset);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6ParseAhHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6ParseEspHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t *headerOffset, size_t *nextHeaderOffset);
 

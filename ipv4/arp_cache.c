@@ -171,6 +171,8 @@ ArpCacheEntry *arpCreateEntry(NetInterface *interface)
    requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state));
    requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].ipAddr));
    assigns \nothing;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < ARP_CACHE_SIZE && \result == &interface->arpCache[k]);
 */
 ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
 {

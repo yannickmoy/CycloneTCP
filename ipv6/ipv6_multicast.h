@@ -86,47 +86,27 @@ error_t ipv6AcceptMulticastAddr(NetInterface *interface,
 void ipv6DropMulticastAddr(NetInterface *interface,
    const Ipv6Addr *groupAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 Ipv6FilterEntry *ipv6CreateMulticastFilterEntry(NetInterface *interface,
    const Ipv6Addr *multicastAddr);
 
 Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
    const Ipv6Addr *multicastAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)entry)[..];
-*/
+/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6AddSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 void ipv6RemoveSrcAddr(Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr);
 int_t ipv6FindSrcAddr(const Ipv6SrcAddrList *list, const Ipv6Addr *srcAddr);
 
