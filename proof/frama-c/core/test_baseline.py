@@ -7,6 +7,48 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import verify
 
 class BaselineTests(unittest.TestCase):
+    def test_ndp_annotation_branches_preserve_executable_tokens(self):
+        guard = ('#if (NDP_SUPPORT == ENABLED)\n/*@ assigns cache[0 .. 7]; */\n'
+                 '#else\n/*@ assigns \\nothing; */\n#endif\n')
+        body = 'void clear(void) { f(); }'
+        self.assertEqual(verify.tokens(guard + body), verify.tokens(body))
+
+    def test_ndp_annotation_guard_cannot_hide_code(self):
+        guard = ('#if (NDP_SUPPORT == ENABLED)\n/*@ assigns cache[0 .. 7]; */\n'
+                 '#else\n/*@ assigns \\nothing; */\n#endif\n')
+        for marker in ('#else', '#endif'):
+            with self.subTest(branch=marker):
+                changed = guard.replace(marker, 'void changed(void);\n' + marker)
+                self.assertNotEqual(verify.tokens(changed), [])
+
+    def test_ndp_annotation_guard_cannot_hide_string_literals(self):
+        text = ('#if (NDP_SUPPORT == ENABLED)\nconst char *s = "/*@";\n'
+                '#else\n/*@ assigns \\nothing; */\n#endif\n')
+        self.assertIn('s', verify.tokens(text))
+
+    def test_spi_shift_repairs_preserve_the_other_production_tokens(self):
+        baseline = verify.approved_baseline
+        for name in baseline.SPI_BYTE_SHIFT_FILES:
+            with self.subTest(source=name):
+                source = baseline.expected_source(verify.ROOT, name)
+                self.assertEqual(verify.tokens(source),
+                                 verify.tokens((verify.ROOT / name).read_text()))
+
+    def test_altered_spi_shift_patch_is_rejected(self):
+        baseline = verify.approved_baseline
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in baseline.INPUTS:
+                source = verify.ROOT / name
+                if source.is_file():
+                    destination = root / name
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(source.read_bytes())
+            with (root / baseline.SPI_BYTE_SHIFT_PATCH).open('ab') as stream:
+                stream.write(b'\n')
+            with self.assertRaisesRegex(RuntimeError, 'SPI-byte shift patch'):
+                baseline.expected_source(root, baseline.SPI_BYTE_SHIFT_FILES[0])
+
     def test_added_filesystem_configuration_is_pinned(self):
         baseline=verify.approved_baseline
         name='config/fs_port_config.h'
@@ -34,6 +76,77 @@ class BaselineTests(unittest.TestCase):
         s=verify.approved_baseline.expected_source(verify.ROOT,name)
         self.assertIn('mask = ((1U << length) - 1U) << (32 - length);',s)
         self.assertEqual(verify.tokens(s),verify.tokens((verify.ROOT/name).read_text()))
+
+    def test_random_range_baseline_contains_only_pinned_fix(self):
+        name = 'core/net_misc.c'
+        source = verify.approved_baseline.expected_source(verify.ROOT, name)
+        self.assertIn('if(min == 0 && max == UINT32_MAX)', source)
+        self.assertEqual(verify.tokens(source), verify.tokens((verify.ROOT/name).read_text()))
+
+    def test_mac_byte_shift_baseline_contains_only_pinned_casts(self):
+        name = 'drivers/mac/mimxrt1020_eth_driver.c'
+        source = verify.approved_baseline.expected_source(verify.ROOT, name)
+        self.assertIn('((uint32_t) interface->macAddr.b[0] << 24)', source)
+        self.assertEqual(verify.tokens(source), verify.tokens((verify.ROOT/name).read_text()))
+
+    def test_altered_mac_byte_shift_patch_rejected(self):
+        baseline = verify.approved_baseline
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for name in (baseline.PATCH, baseline.PREFIX_PATCH, baseline.RUNTIME_PATCH,
+                         baseline.RETURN_TEMPORARY_PATCH, baseline.RAND_RANGE_PATCH,
+                         baseline.MAC_BYTE_SHIFT_PATCH):
+                path = root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((verify.ROOT/name).read_bytes())
+            with (root/baseline.MAC_BYTE_SHIFT_PATCH).open('ab') as stream:
+                stream.write(b'\n')
+            with self.assertRaisesRegex(RuntimeError, 'MAC-byte shift patch'):
+                baseline.expected_source(root, 'drivers/mac/mimxrt1020_eth_driver.c')
+
+    def test_mac_word_shift_baseline_contains_only_pinned_casts(self):
+        name = 'drivers/mac/stm32f4xx_eth_driver.c'
+        source = verify.approved_baseline.expected_source(verify.ROOT, name)
+        self.assertIn('((uint32_t) interface->macAddr.w[1] << 16)', source)
+        self.assertEqual(verify.tokens(source), verify.tokens((verify.ROOT/name).read_text()))
+
+    def test_altered_mac_word_shift_patch_rejected(self):
+        baseline = verify.approved_baseline
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for name in (baseline.PATCH, baseline.PREFIX_PATCH, baseline.RUNTIME_PATCH,
+                         baseline.RETURN_TEMPORARY_PATCH, baseline.RAND_RANGE_PATCH,
+                         baseline.MAC_BYTE_SHIFT_PATCH, baseline.MAC_WORD_SHIFT_PATCH):
+                path = root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((verify.ROOT/name).read_bytes())
+            with (root/baseline.MAC_WORD_SHIFT_PATCH).open('ab') as stream:
+                stream.write(b'\n')
+            with self.assertRaisesRegex(RuntimeError, 'MAC-word shift patch'):
+                baseline.expected_source(root, 'drivers/mac/stm32f4xx_eth_driver.c')
+
+    def test_third_mac_address_baseline_contains_only_pinned_indices(self):
+        for driver in ('esp32', 'm467', 'm5531'):
+            name = f'drivers/mac/{driver}_eth_driver.c'
+            source = verify.approved_baseline.expected_source(verify.ROOT, name)
+            self.assertIn('unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16)', source)
+            self.assertEqual(verify.tokens(source), verify.tokens((verify.ROOT/name).read_text()))
+
+    def test_altered_third_mac_address_patch_rejected(self):
+        baseline = verify.approved_baseline
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for name in (baseline.PATCH, baseline.PREFIX_PATCH, baseline.RUNTIME_PATCH,
+                         baseline.RETURN_TEMPORARY_PATCH, baseline.RAND_RANGE_PATCH,
+                         baseline.MAC_BYTE_SHIFT_PATCH, baseline.MAC_WORD_SHIFT_PATCH,
+                         baseline.MAC_THIRD_ADDRESS_PATCH):
+                path = root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((verify.ROOT/name).read_bytes())
+            with (root/baseline.MAC_THIRD_ADDRESS_PATCH).open('ab') as stream:
+                stream.write(b'\n')
+            with self.assertRaisesRegex(RuntimeError, 'MAC-third-address patch'):
+                baseline.expected_source(root, 'drivers/mac/m467_eth_driver.c')
 
     def test_altered_prefix_patch_rejected(self):
         baseline=verify.approved_baseline

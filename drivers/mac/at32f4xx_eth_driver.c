@@ -186,7 +186,7 @@ error_t at32f4xxEthInit(NetInterface *interface)
    EMAC->ctrl = EMAC_CTRL_RESERVED15 | EMAC_CTRL_DRO;
 
    //Set the MAC address of the station
-   EMAC->a0l = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   EMAC->a0l = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    EMAC->a0h = interface->macAddr.w[2] | EMAC_A0H_AE;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -830,10 +830,53 @@ error_t at32f4xxEthReceivePacket(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   requires \valid_read(interface);
+   requires \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(EMAC);
+   requires \valid(&(EMAC->a0h));
+   requires \valid(&(EMAC->a0l));
+   requires \valid(&(EMAC->a1h));
+   requires \valid(&(EMAC->a1l));
+   requires \valid(&(EMAC->a2h));
+   requires \valid(&(EMAC->a2l));
+   requires \valid(&(EMAC->a3h));
+   requires \valid(&(EMAC->a3l));
+   requires \valid(&(EMAC->hth));
+   requires \valid(&(EMAC->htl));
+   requires \separated(interface, EMAC);
+   requires \separated(&MAC_UNSPECIFIED_ADDR, EMAC);
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns EMAC->a0h,
+      EMAC->a0l,
+      EMAC->a1h,
+      EMAC->a1l,
+      EMAC->a2h,
+      EMAC->a2l,
+      EMAC->a3h,
+      EMAC->a3l,
+      EMAC->hth,
+      EMAC->htl
+      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Enabled debug tracing needs its own I/O effects contract.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
 {
@@ -849,13 +892,15 @@ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   EMAC->a0l = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+   EMAC->a0l = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    EMAC->a0h = interface->macAddr.w[2] | EMAC_A0H_AE;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
    unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
    unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
+   /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
 
    //The hash table is used for multicast address filtering
    hashTable[0] = 0;
@@ -863,6 +908,15 @@ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
 
    //The MAC address filter contains the list of MAC addresses to accept
    //when receiving an Ethernet frame
+   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+       loop invariant 0 <= j <= 3;
+       loop invariant \initialized(hashTable + (0 .. 1));
+       loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
+       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
+       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+       loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
+       loop variant MAC_ADDR_FILTER_SIZE - i;
+   */
    for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
    {
       //Point to the current entry
@@ -875,11 +929,14 @@ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
          if(macIsMulticastAddr(&entry->addr))
          {
             //Compute CRC over the current MAC address
+            //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
             crc = at32f4xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
 
             //The upper 6 bits in the CRC register are used to index the
             //contents of the hash table
             k = (crc >> 26) & 0x3F;
+            //@ assert k < 64;
+            //@ assert k / 32 < 2;
 
             //Update hash table contents
             hashTable[k / 32] |= (1U << (k % 32));
@@ -900,7 +957,7 @@ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      EMAC->a1l = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      EMAC->a1l = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       EMAC->a1h = unicastMacAddr[0].w[2] | EMAC_A1H_AE;
    }
    else
@@ -914,7 +971,7 @@ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      EMAC->a2l = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      EMAC->a2l = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       EMAC->a2h = unicastMacAddr[1].w[2] | EMAC_A2H_AE;
    }
    else
@@ -928,7 +985,7 @@ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      EMAC->a3l = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      EMAC->a3l = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       EMAC->a3h = unicastMacAddr[2].w[2] | EMAC_A3H_AE;
    }
    else
@@ -1055,10 +1112,22 @@ void at32f4xxEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  **/
 
 /*@
+#if defined(FRAMAC_AT32F4_PHY_MODEL)
+   // Explicit mapped-register/per-access model; no hardware progress or
+   // concurrent effects are proved. The busy wait may be nonterminating.
+   requires opcode == SMI_OPCODE_READ ==> \object_pointer(EMAC);
+   requires opcode == SMI_OPCODE_READ ==>
+      \valid(&EMAC->miiaddr) && \initialized(&EMAC->miiaddr) &&
+      \valid_read(&EMAC->miidt) && \initialized(&EMAC->miidt);
+   terminates \false;
+   exits \false;
+   assigns EMAC->miiaddr, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \false;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t at32f4xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
@@ -1081,6 +1150,7 @@ uint16_t at32f4xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
       //Start a read operation
       EMAC->miiaddr = temp;
       //Wait for the read to complete
+      /*@ loop assigns \nothing; */
       while((EMAC->miiaddr & EMAC_MIIADDR_MB) != 0)
       {
       }
@@ -1107,10 +1177,15 @@ uint16_t at32f4xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t at32f4xxEthCalcCrc(const void *data, size_t length)
 {
@@ -1125,9 +1200,19 @@ uint32_t at32f4xxEthCalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
+   /*@ loop invariant 0 <= i <= length;
+       loop invariant \initialized(&crc);
+       loop assigns i, j, crc;
+       loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
+      /*@ loop invariant 0 <= j <= 8;
+          loop invariant \initialized(&crc);
+          loop assigns j, crc;
+          loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

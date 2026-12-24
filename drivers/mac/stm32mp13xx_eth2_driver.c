@@ -775,7 +775,7 @@ error_t stm32mp13xxEth2UpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      ETH2->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+      ETH2->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       ETH2->MACA0HR = interface->macAddr.w[2];
 
       //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -826,7 +826,7 @@ error_t stm32mp13xxEth2UpdateMacAddrFilter(NetInterface *interface)
       if(j >= 1)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH2->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+         ETH2->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
          ETH2->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
       }
       else
@@ -840,7 +840,7 @@ error_t stm32mp13xxEth2UpdateMacAddrFilter(NetInterface *interface)
       if(j >= 2)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH2->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+         ETH2->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
          ETH2->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
       }
       else
@@ -854,7 +854,7 @@ error_t stm32mp13xxEth2UpdateMacAddrFilter(NetInterface *interface)
       if(j >= 3)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH2->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+         ETH2->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
          ETH2->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
       }
       else
@@ -1056,10 +1056,14 @@ uint16_t stm32mp13xxEth2ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *) data + (0 .. length - 1));
+   requires \initialized((const uint8_t *) data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *) data)[0 .. length - 1],
+      indirect:data;
 */
 uint32_t stm32mp13xxEth2CalcCrc(const void *data, size_t length)
 {
@@ -1074,9 +1078,19 @@ uint32_t stm32mp13xxEth2CalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
+   /*@ loop invariant 0 <= i <= length;
+       loop invariant \initialized(&crc);
+       loop assigns i, j, crc;
+       loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
+      /*@ loop invariant 0 <= j <= 8;
+          loop invariant \initialized(&crc);
+          loop assigns j, crc;
+          loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

@@ -396,8 +396,11 @@
       "../Common/os_port_none.c"
     ],
     "reviewed": true,
-    "model": "Typed+raw",
-    "coverage_note": "State-change hook macro is undefined in this profile."
+    "model": "Typed",
+    "coverage_note": "State-change hook macro is undefined in this profile.",
+    "alias_vars": [
+      "systemTicks"
+    ]
   },
   {
     "name": "ndpChangeState",
@@ -409,8 +412,11 @@
       "../Common/os_port_none.c"
     ],
     "reviewed": true,
-    "model": "Typed+raw",
-    "coverage_note": "State-change hook macro is undefined in this profile."
+    "model": "Typed",
+    "coverage_note": "State-change hook macro is undefined in this profile.",
+    "alias_vars": [
+      "systemTicks"
+    ]
   },
   {
     "name": "ipv6ChangeAddrState",
@@ -1008,7 +1014,10 @@
     "alias_vars": [
       "OS_TASK_DEFAULT_PARAMS"
     ],
-    "model": "Typed"
+    "model": "Typed",
+    "units": [
+      "../Common/os_port_none.c"
+    ]
   },
   {
     "file": "drivers/pcap/pcap_driver.c",
@@ -1160,7 +1169,10 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed",
+    "alias_vars": [
+      "lldpMibBase"
+    ]
   },
   {
     "file": "mibs/mib2_impl_if.c",
@@ -1208,7 +1220,7 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed"
   },
   {
     "file": "mibs/snmp_framework_mib_impl.c",
@@ -1251,7 +1263,7 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed"
   },
   {
     "file": "mibs/snmp_mib_impl.c",
@@ -1276,7 +1288,7 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed"
   },
   {
     "file": "mibs/snmp_mib_impl.c",
@@ -1289,7 +1301,7 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed"
   },
   {
     "file": "mibs/snmp_usm_mib_impl.c",
@@ -1314,7 +1326,7 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed"
   },
   {
     "file": "mibs/snmp_vacm_mib_impl.c",
@@ -1339,7 +1351,7 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed"
   },
   {
     "file": "mibs/tcp_mib_impl.c",
@@ -1609,7 +1621,10 @@
     "reviewed": true,
     "allow_no_rte": true,
     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
-    "model": "Typed+raw"
+    "model": "Typed",
+    "alias_vars": [
+      "webSockRandCallback"
+    ]
   },
   {
     "file": "web_socket/web_socket.c",
@@ -1806,11 +1821,23 @@
   {
     "name": "arpFlushCache",
     "file": "ipv4/arp_cache.c",
-    "inline": [],
-    "units": [],
+    "inline": [
+      "osFreeMem",
+      "osAllocMem"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c",
+      "core/net_mem.c"
+    ],
     "reviewed": true,
     "model": "Bytes",
-    "strategy": "SMT"
+    "strategy": "SMT",
+    "alias_vars": [
+      "systemTicks",
+      "__fc_heap_status",
+      "__fc_errno"
+    ]
   },
   {
     "name": "ndpFlushNeighborCache",
@@ -1963,41 +1990,65 @@
   {
     "file": "coap/coap_client_misc.c",
     "name": "coapClientMatchResponse",
-    "reviewed": true
+    "reviewed": true,
+    "units": [
+      "coap/coap_message.c",
+      "coap/coap_option.c"
+    ]
   },
   {
     "file": "coap/coap_client_request.c",
     "name": "coapClientGetPayload",
     "reviewed": true,
     "allow_no_rte": true,
-    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately."
+    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately.",
+    "units": [
+      "coap/coap_message.c",
+      "coap/coap_option.c"
+    ]
   },
   {
     "file": "coap/coap_client_request.c",
     "name": "coapClientGetType",
     "reviewed": true,
     "allow_no_rte": true,
-    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately."
+    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately.",
+    "units": [
+      "coap/coap_message.c",
+      "coap/coap_option.c"
+    ]
   },
   {
     "file": "coap/coap_message.c",
     "name": "coapCompareToken",
-    "reviewed": true
+    "reviewed": true,
+    "units": [
+      "coap/coap_option.c"
+    ]
   },
   {
     "file": "coap/coap_message.c",
     "name": "coapGetPayload",
-    "reviewed": true
+    "reviewed": true,
+    "units": [
+      "coap/coap_option.c"
+    ]
   },
   {
     "file": "coap/coap_message.c",
     "name": "coapGetType",
-    "reviewed": true
+    "reviewed": true,
+    "units": [
+      "coap/coap_option.c"
+    ]
   },
   {
     "file": "coap/coap_message.c",
     "name": "coapParseMessageHeader",
-    "reviewed": true
+    "reviewed": true,
+    "units": [
+      "coap/coap_option.c"
+    ]
   },
   {
     "file": "coap/coap_option.c",
@@ -2498,7 +2549,21 @@
     "name": "arpFlushQueuedPackets",
     "reviewed": false,
     "model": "Bytes",
-    "strategy": "SMT"
+    "strategy": "SMT",
+    "alias_vars": [
+      "systemTicks",
+      "__fc_heap_status",
+      "__fc_errno"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c",
+      "core/net_mem.c"
+    ],
+    "inline": [
+      "osFreeMem",
+      "osAllocMem"
+    ]
   },
   {
     "file": "ipv4/arp_cache.c",
@@ -2623,13 +2688,19 @@
     "strategy": "SMT",
     "units": [
       "core/net.c",
-      "../Common/os_port_none.c"
+      "../Common/os_port_none.c",
+      "ipv4/arp_cache.c"
     ],
     "inline": [
       "netLock",
       "netUnlock",
       "osAcquireMutex",
       "osReleaseMutex"
+    ],
+    "alias_vars": [
+      "systemTicks",
+      "__fc_heap_status",
+      "__fc_errno"
     ]
   },
   {
@@ -3109,7 +3180,27 @@
     "name": "ipv6StringToAddr",
     "reviewed": false,
     "model": "Bytes",
-    "strategy": "SMT"
+    "strategy": "SMT",
+    "units": [
+      "../Common/cpu_endian.c"
+    ],
+    "inline": [
+      "swapInt16"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ],
+    "split": false,
+    "pruning": true,
+    "init_const": true,
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR",
+      "IPV6_LOOPBACK_ADDR",
+      "IPV6_LINK_LOCAL_ALL_NODES_ADDR",
+      "IPV6_LINK_LOCAL_ALL_ROUTERS_ADDR",
+      "IPV6_LINK_LOCAL_ADDR_PREFIX",
+      "IPV6_SOLICITED_NODE_ADDR_PREFIX"
+    ]
   },
   {
     "file": "ipv6/ipv6.c",
@@ -3270,8 +3361,12 @@
     "file": "ipv6/ipv6_misc.c",
     "name": "ipv6RemoveDefaultRouter",
     "reviewed": false,
-    "model": "Bytes+raw",
-    "strategy": "SMT"
+    "model": "Bytes",
+    "strategy": "SMT",
+    "init_const": true,
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
   },
   {
     "file": "ipv6/ipv6_misc.c",
@@ -4040,6 +4135,12 @@
     ],
     "alias_vars": [
       "MAC_UNSPECIFIED_ADDR"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/nic_registers.h"
+    ],
+    "assumed_external_contracts": [
+      "nicUpdateMacAddrFilter driver behavior: abstract device writes affect only ghost proofNicDeviceState; no ordinary C memory writes, allocation or deallocation; MMIO refinement and callback implementations unverified"
     ]
   },
   {
@@ -4047,5 +4148,4241 @@
     "name": "netBufferGetLength",
     "model": "Bytes",
     "reviewed": true
+  },
+  {
+    "file": "core/net_mem.c",
+    "name": "netBufferFree",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "systemTicks",
+      "__fc_heap_status",
+      "__fc_errno"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osFreeMem",
+      "osAllocMem"
+    ],
+    "allow_no_rte": true
+  },
+  {
+    "file": "core/net_mem.c",
+    "name": "netBufferSetLength",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "systemTicks",
+      "__fc_heap_status",
+      "__fc_errno"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osFreeMem",
+      "osAllocMem"
+    ]
+  },
+  {
+    "file": "core/net_mem.c",
+    "name": "memPoolFree",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "systemTicks",
+      "__fc_heap_status",
+      "__fc_errno"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osFreeMem",
+      "osAllocMem"
+    ]
+  },
+  {
+    "file": "core/net_mem.c",
+    "name": "memPoolAlloc",
+    "reviewed": false,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [
+      "systemTicks",
+      "__fc_heap_status",
+      "__fc_errno"
+    ],
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osFreeMem",
+      "osAllocMem"
+    ]
+  },
+  {
+    "file": "core/net_misc.c",
+    "name": "netGenerateRand",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT"
+  },
+  {
+    "file": "core/net_misc.c",
+    "name": "netGenerateRandRange",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "inline": [
+      "netGenerateRand"
+    ]
+  },
+  {
+    "file": "core/net_misc.c",
+    "name": "netGenerateRandBit",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT"
+  },
+  {
+    "file": "drivers/mac/stm32mp13xx_eth1_driver.c",
+    "name": "stm32mp13xxEth1CalcCrc",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Bytes",
+    "review_reason": "Byte memory preserves the void-to-uint8 pointer cast; Typed hides distinct cast terms in preconditions and body. No MMIO or callee calls in these CRC bodies."
+  },
+  {
+    "file": "drivers/mac/stm32mp13xx_eth1_driver.c",
+    "name": "stm32mp13xxEth1ResetPhy",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Unconditional empty default weak hook; no RTE-generating operations. Does not verify a board override."
+  },
+  {
+    "file": "drivers/mac/stm32mp13xx_eth2_driver.c",
+    "name": "stm32mp13xxEth2CalcCrc",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Bytes",
+    "review_reason": "Byte memory preserves the void-to-uint8 pointer cast; Typed hides distinct cast terms in preconditions and body. No MMIO or callee calls in these CRC bodies."
+  },
+  {
+    "file": "drivers/mac/stm32mp13xx_eth2_driver.c",
+    "name": "stm32mp13xxEth2ResetPhy",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Unconditional empty default weak hook; no RTE-generating operations. Does not verify a board override."
+  },
+  {
+    "file": "core/tcp_misc.c",
+    "name": "tcpComputeWindowScaleFactor",
+    "units": [],
+    "inline": [],
+    "reviewed": true
+  },
+  {
+    "file": "core/net.c",
+    "name": "netGetDefaultContext",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Bytes",
+    "alias_vars": [
+      "netDefaultContext"
+    ]
+  },
+  {
+    "file": "core/net.c",
+    "name": "netGetDefaultSettings",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Bytes",
+    "alias_vars": [
+      "OS_TASK_DEFAULT_PARAMS"
+    ]
+  },
+  {
+    "file": "drivers/eth/adin1110_driver.c",
+    "name": "adin1110CalcParity",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
+  },
+  {
+    "file": "drivers/eth/adin1111_driver.c",
+    "name": "adin1111CalcParity",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
+  },
+  {
+    "file": "drivers/eth/lan8650_driver.c",
+    "name": "lan8650CalcParity",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
+  },
+  {
+    "file": "drivers/eth/lan8651_driver.c",
+    "name": "lan8651CalcParity",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
+  },
+  {
+    "file": "drivers/eth/ncn26010_driver.c",
+    "name": "ncn26010CalcParity",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
+  },
+  {
+    "file": "drivers/eth/ncv7410_driver.c",
+    "name": "ncv7410CalcParity",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
+  },
+  {
+    "file": "drivers/switch/adin2111_driver.c",
+    "name": "adin2111CalcParity",
+    "reviewed": true,
+    "strategy": "SMT",
+    "model": "Typed",
+    "allow_no_rte": true,
+    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
+  },
+  {
+    "file": "core/bsd_socket_misc.c",
+    "name": "socketFdZero",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/bsd_socket_misc.c",
+    "name": "socketFdSet",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/bsd_socket_misc.c",
+    "name": "socketFdClr",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/bsd_socket_misc.c",
+    "name": "socketFdIsSet",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/bsd_socket_misc.c",
+    "name": "socketSetErrnoCode",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. BSD_SOCKET_SET_ERRNO expands to no operation in the selected profile; other platform errno hooks excluded."
+  },
+  {
+    "file": "core/bsd_socket_misc.c",
+    "name": "socketTranslateErrorCode",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. BSD_SOCKET_SET_ERRNO expands to no operation in the selected profile; other platform errno hooks excluded."
+  },
+  {
+    "file": "core/net_mem.c",
+    "name": "memPoolGetStats",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. Fixed pool disabled: zero-valued output branch only, with nullable/aliased outputs allowed."
+  },
+  {
+    "file": "core/net_misc.c",
+    "name": "netStopTimer",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/net_misc.c",
+    "name": "netTimerRunning",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/ping.c",
+    "name": "pingSetTimeout",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/ping.c",
+    "name": "pingBindToInterface",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetInterface",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketGetInterface",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/tcp.c",
+    "name": "tcpIsPortInUse",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
+  },
+  {
+    "file": "core/tcp_misc.c",
+    "name": "tcpIsDuplicateAck",
+    "reviewed": true,
+    "strategy": "Memory",
+    "model": "Typed",
+    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. Window scaling enabled, shift precondition at most 14; packet fields readable/initialized."
+  },
+  {
+    "file": "core/net.c",
+    "name": "netLock",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osAcquireMutex"
+    ],
+    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed. After inlining the empty real mutex implementation, no memory access remains; valid context precondition retained and nonempty frame proof required.",
+    "allow_no_rte": true
+  },
+  {
+    "file": "core/net.c",
+    "name": "netUnlock",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "osReleaseMutex"
+    ],
+    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed. After inlining the empty real mutex implementation, no memory access remains; valid context precondition retained and nonempty frame proof required.",
+    "allow_no_rte": true
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetTimeout",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "../Common/os_port_none.c",
+      "core/net.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetTtl",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "../Common/os_port_none.c",
+      "core/net.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetMulticastTtl",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetDscp",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "CoreShift",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetVlanPcp",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetVlanDei",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetVmanPcp",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetVmanDei",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketEnableBroadcast",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetKeepAliveParams",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetMaxSegmentSize",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketSetTxBufferSize",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c",
+      "core/tcp.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex",
+      "tcpGetState"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket_misc.c",
+    "name": "socketUnregisterEvents",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/socket_misc.c",
+    "name": "socketGetEvents",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "core/tcp.c",
+    "name": "tcpGetState",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "Memory",
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "netLock",
+      "netUnlock",
+      "osAcquireMutex",
+      "osReleaseMutex"
+    ],
+    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+  },
+  {
+    "file": "drivers/eth/adin1110_driver.c",
+    "name": "adin1110CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "CoreShift",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/eth/adin1111_driver.c",
+    "name": "adin1111CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "CoreShift",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/eth/dm9000_driver.c",
+    "name": "dm9000CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/eth/enc28j60_driver.c",
+    "name": "enc28j60CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/eth/enc424j600_driver.c",
+    "name": "enc424j600CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/eth/enc624j600_driver.c",
+    "name": "enc624j600CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/eth/ksz8851_driver.c",
+    "name": "ksz8851CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/eth/lan9250_driver.c",
+    "name": "lan9250CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/switch/adin2111_driver.c",
+    "name": "adin2111CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "CoreShift",
+    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+  },
+  {
+    "file": "drivers/mac/at32f4xx_eth_driver.c",
+    "name": "at32f4xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/gd32e5xx_eth_driver.c",
+    "name": "gd32e5xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/gd32f2xx_eth_driver.c",
+    "name": "gd32f2xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/gd32f3xx_eth_driver.c",
+    "name": "gd32f3xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/gd32f4xx_eth_driver.c",
+    "name": "gd32f4xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1020_eth_driver.c",
+    "name": "mimxrt1020EthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1040_eth_driver.c",
+    "name": "mimxrt1040EthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1050_eth_driver.c",
+    "name": "mimxrt1050EthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1060_eth1_driver.c",
+    "name": "mimxrt1060Eth1CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1060_eth2_driver.c",
+    "name": "mimxrt1060Eth2CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1160_eth1_driver.c",
+    "name": "mimxrt1160Eth1CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1160_eth2_driver.c",
+    "name": "mimxrt1160Eth2CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1170_eth1_driver.c",
+    "name": "mimxrt1170Eth1CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1170_eth2_driver.c",
+    "name": "mimxrt1170Eth2CalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mk6x_eth_driver.c",
+    "name": "mk6xEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mkv5x_eth_driver.c",
+    "name": "mkv5xEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32f1xx_eth_driver.c",
+    "name": "stm32f1xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32f2xx_eth_driver.c",
+    "name": "stm32f2xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32f4xx_eth_driver.c",
+    "name": "stm32f4xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32f7xx_eth_driver.c",
+    "name": "stm32f7xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32h5xx_eth_driver.c",
+    "name": "stm32h5xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32h7rsxx_eth_driver.c",
+    "name": "stm32h7rsxxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32h7xx_eth_driver.c",
+    "name": "stm32h7xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/stm32n6xx_eth_driver.c",
+    "name": "stm32n6xxEthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/xmc4400_eth_driver.c",
+    "name": "xmc4400EthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/xmc4500_eth_driver.c",
+    "name": "xmc4500EthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/xmc4700_eth_driver.c",
+    "name": "xmc4700EthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/xmc4800_eth_driver.c",
+    "name": "xmc4800EthCalcCrc",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+  },
+  {
+    "file": "drivers/mac/mimxrt1020_eth_driver.c",
+    "name": "mimxrt1020EthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x402D8000-0x402d8127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1020EthCalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1040_eth_driver.c",
+    "name": "mimxrt1040EthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x402D8000-0x402d8127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1040EthCalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1050_eth_driver.c",
+    "name": "mimxrt1050EthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x402D8000-0x402d8127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1050EthCalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1060_eth1_driver.c",
+    "name": "mimxrt1060Eth1UpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x402D8000-0x402d8127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1060Eth1CalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1060_eth2_driver.c",
+    "name": "mimxrt1060Eth2UpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x402D4000-0x402d4127",
+    "assumed_external_contracts": [
+      "The platform maps ENET2 at 0x402D4000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1060Eth2CalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1160_eth1_driver.c",
+    "name": "mimxrt1160Eth1UpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40424000-0x40424127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x40424000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1160Eth1CalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1160_eth2_driver.c",
+    "name": "mimxrt1160Eth2UpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40420000-0x40420127",
+    "assumed_external_contracts": [
+      "The platform maps ENET_1G at 0x40420000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1160Eth2CalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1170_eth1_driver.c",
+    "name": "mimxrt1170Eth1UpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40424000-0x40424127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x40424000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1170Eth1CalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mimxrt1170_eth2_driver.c",
+    "name": "mimxrt1170Eth2UpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40420000-0x40420127",
+    "assumed_external_contracts": [
+      "The platform maps ENET_1G at 0x40420000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mimxrt1170Eth2CalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mk6x_eth_driver.c",
+    "name": "mk6xEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x400C0000-0x400c0127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x400C0000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mk6xEthCalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/mkv5x_eth_driver.c",
+    "name": "mkv5xEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x400C0000-0x400c0127",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x400C0000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
+    "inline": [
+      "mkv5xEthCalcCrc"
+    ]
+  },
+  {
+    "file": "drivers/mac/stm32f4xx_eth_driver.c",
+    "name": "stm32f4xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Review candidate: complete filter body, actual CRC inlined and Ethernet constants included; branch-aware input requirements, conservative register dependencies, loop bounds/initialization/frame/variant. Independent proof and From review pending. Both union objects use byte-addressable storage; the all-raw comparison was unnecessarily expensive.",
+    "inline": [
+      "stm32f4xxEthCalcCrc"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ]
+  },
+  {
+    "file": "drivers/mac/stm32f1xx_eth_driver.c",
+    "name": "stm32f1xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Source body matches reviewed STM32F4 filter after normalizing only driver prefix and stripping ACSL/comments. Fresh per-SDK compile/layout and complete Eva/WP follow-up required; no inherited certificate.",
+    "inline": [
+      "stm32f1xxEthCalcCrc"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ]
+  },
+  {
+    "file": "drivers/mac/stm32f2xx_eth_driver.c",
+    "name": "stm32f2xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Source body matches reviewed STM32F4 filter after normalizing only driver prefix and stripping ACSL/comments. Fresh per-SDK compile/layout and complete Eva/WP follow-up required; no inherited certificate.",
+    "inline": [
+      "stm32f2xxEthCalcCrc"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ]
+  },
+  {
+    "file": "drivers/mac/stm32f7xx_eth_driver.c",
+    "name": "stm32f7xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Source body matches reviewed STM32F4 filter after normalizing only driver prefix and stripping ACSL/comments. Fresh per-SDK compile/layout and complete Eva/WP follow-up required; no inherited certificate.",
+    "inline": [
+      "stm32f7xxEthCalcCrc"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ]
+  },
+  {
+    "file": "drivers/mac/at32f4xx_eth_driver.c",
+    "name": "at32f4xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "at32f4xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps EMAC at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/gd32e5xx_eth_driver.c",
+    "name": "gd32e5xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "gd32e5xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/gd32f2xx_eth_driver.c",
+    "name": "gd32f2xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "gd32f2xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/gd32f3xx_eth_driver.c",
+    "name": "gd32f3xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "gd32f3xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/gd32f4xx_eth_driver.c",
+    "name": "gd32f4xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "gd32f4xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002805f",
+    "assumed_external_contracts": [
+      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/stm32h5xx_eth_driver.c",
+    "name": "stm32h5xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "stm32h5xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002831f",
+    "assumed_external_contracts": [
+      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/stm32h7rsxx_eth_driver.c",
+    "name": "stm32h7rsxxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "stm32h7rsxxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002831f",
+    "assumed_external_contracts": [
+      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/stm32h7xx_eth_driver.c",
+    "name": "stm32h7xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "stm32h7xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x40028000-0x4002831f",
+    "assumed_external_contracts": [
+      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/stm32n6xx_eth_driver.c",
+    "name": "stm32n6xxEthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "stm32n6xxEthCalcCrc"
+    ],
+    "absolute_valid_range": "0x48036000-0x4803631f",
+    "assumed_external_contracts": [
+      "The platform maps ETH1 at 0x48036000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/xmc4400_eth_driver.c",
+    "name": "xmc4400EthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "xmc4400EthCalcCrc"
+    ],
+    "absolute_valid_range": "0x5000c000-0x5000c05f",
+    "assumed_external_contracts": [
+      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/xmc4500_eth_driver.c",
+    "name": "xmc4500EthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "xmc4500EthCalcCrc"
+    ],
+    "absolute_valid_range": "0x5000c000-0x5000c05f",
+    "assumed_external_contracts": [
+      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/xmc4700_eth_driver.c",
+    "name": "xmc4700EthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "xmc4700EthCalcCrc"
+    ],
+    "absolute_valid_range": "0x5000c000-0x5000c05f",
+    "assumed_external_contracts": [
+      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "drivers/mac/xmc4800_eth_driver.c",
+    "name": "xmc4800EthUpdateMacAddrFilter",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "DriverHash",
+    "alias_vars": [
+      "MAC_UNSPECIFIED_ADDR",
+      "unicastMacAddr"
+    ],
+    "units": [
+      "core/ethernet.c"
+    ],
+    "inline": [
+      "xmc4800EthCalcCrc"
+    ],
+    "absolute_valid_range": "0x5000c000-0x5000c05f",
+    "assumed_external_contracts": [
+      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+    ],
+    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+  },
+  {
+    "file": "coap/coap_server_request.c",
+    "name": "coapServerSetNotificationType",
+    "reviewed": true
+  },
+  {
+    "file": "drivers/phy/adin1100_driver.c",
+    "name": "adin1100Tick",
+    "reviewed": false,
+    "model": "Typed",
+    "strategy": "SMT",
+    "units": [
+      "../Common/cpu_endian.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [
+      "swapInt16",
+      "swapInt32",
+      "osSetEvent",
+      "osAcquireMutex",
+      "osReleaseMutex",
+      "osSuspendAllTasks",
+      "osResumeAllTasks"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "core/ethernet.c",
+    "name": "macAddrToEui64",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [],
+    "review_reason": "Selected body inspected in the blocked-analysis investigation; acceptance requires full report and callee/context review."
+  },
+  {
+    "file": "core/ip.c",
+    "name": "ipIsMulticastAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "alias_vars": [],
+    "review_reason": "Selected body inspected in the blocked-analysis investigation; acceptance requires full report and callee/context review."
+  },
+  {
+    "file": "core/net.c",
+    "name": "netGetDefaultInterface",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "alias_vars": [
+      "netDefaultContext"
+    ],
+    "review_reason": "Selected body inspected in the blocked-analysis investigation; acceptance requires full report and callee/context review."
+  },
+  {
+    "file": "drivers/mac/m467_eth_driver.c",
+    "name": "m467EthInitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "alias_vars": [],
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides.",
+    "allow_no_rte": true
+  },
+  {
+    "file": "core/nic.c",
+    "name": "nicTick",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "units": [
+      "drivers/loopback/loopback_driver.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/nic_tick_loopback.h"
+    ],
+    "review_reason": "Actual loopback callbacks have inspected empty bodies and assigns nothing contracts. Conditional callback target membership is explicit in the selected contract; this is not coverage of hardware NIC drivers."
+  },
+  {
+    "file": "drivers/mac/mimxrt1050_eth_driver.c",
+    "name": "mimxrt1050EthInitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/mac/mimxrt1060_eth1_driver.c",
+    "name": "mimxrt1060Eth1InitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/mac/nuc472_eth_driver.c",
+    "name": "nuc472EthInitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/mac/sam9x6_eth1_driver.c",
+    "name": "sam9x6Eth1InitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/mac/sama5d3_eth1_driver.c",
+    "name": "sama5d3Eth1InitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/mac/stm32f1xx_eth_driver.c",
+    "name": "stm32f1xxEthInitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/mac/stm32f4xx_eth_driver.c",
+    "name": "stm32f4xxEthInitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/mac/stm32h7rsxx_eth_driver.c",
+    "name": "stm32h7rsxxEthInitGpio",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/phy/gpy111_driver.c",
+    "name": "gpy111InitHook",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "allow_no_rte": true,
+    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
+  },
+  {
+    "file": "drivers/eth/enc28j60_driver.c",
+    "name": "enc28j60SetBit",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Application SPI callbacks preserve ordinary C storage and lifetimes, affect only the ghost hardware token, return normally and terminate; no concrete backend or MMIO refinement verified."
+    ],
+    "review_reason": "Inspected fixed sequence of SPI calls with bounded scalar conversions and explicit target membership; external hardware contract is assumed."
+  },
+  {
+    "file": "drivers/eth/enc28j60_driver.c",
+    "name": "enc28j60ClearBit",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Application SPI callbacks preserve ordinary C storage and lifetimes, affect only the ghost hardware token, return normally and terminate; no concrete backend or MMIO refinement verified."
+    ],
+    "review_reason": "Inspected fixed sequence of SPI calls with bounded scalar conversions and explicit target membership; external hardware contract is assumed."
+  },
+  {
+    "file": "core/ip.c",
+    "name": "ipIsBroadcastAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed."
+  },
+  {
+    "file": "core/ip.c",
+    "name": "ipIsUnspecifiedAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed.",
+    "units": [
+      "ipv6/ipv6.c"
+    ],
+    "alias_vars": [
+      "IPV6_UNSPECIFIED_ADDR"
+    ]
+  },
+  {
+    "file": "core/ip.c",
+    "name": "ipCompAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed."
+  },
+  {
+    "file": "core/ip.c",
+    "name": "ipIsLinkLocalAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed."
+  },
+  {
+    "file": "drivers/loopback/loopback_driver.c",
+    "name": "loopbackDriverTick",
+    "reviewed": true,
+    "allow_no_rte": true,
+    "strategy": "SMT",
+    "review_reason": "Inspected actual empty loopback implementation; no direct runtime operations, frame and termination checked."
+  },
+  {
+    "file": "drivers/loopback/loopback_driver.c",
+    "name": "loopbackDriverEnableIrq",
+    "reviewed": true,
+    "allow_no_rte": true,
+    "strategy": "SMT",
+    "review_reason": "Inspected actual empty loopback implementation; no direct runtime operations, frame and termination checked."
+  },
+  {
+    "file": "drivers/loopback/loopback_driver.c",
+    "name": "loopbackDriverDisableIrq",
+    "reviewed": true,
+    "allow_no_rte": true,
+    "strategy": "SMT",
+    "review_reason": "Inspected actual empty loopback implementation; no direct runtime operations, frame and termination checked."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketGetLocalAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "review_reason": "Inspected callee-free nullable socket/address field operations; existing getter separation preserved. Bytes avoids Typed union-access assumptions."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketGetRemoteAddr",
+    "reviewed": true,
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "review_reason": "Inspected callee-free nullable socket/address field operations; existing getter separation preserved. Bytes avoids Typed union-access assumptions."
+  },
+  {
+    "file": "core/socket.c",
+    "name": "socketBind",
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "review_reason": "User-authorized candidate: validity/initialization and exact-self-alias-or-separation; aggregate initialization obligations under investigation."
+  },
+  {
+    "file": "drivers/eth/adin1110_driver.c",
+    "name": "adin1110EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/adin1110_driver.c",
+    "name": "adin1110DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/adin1111_driver.c",
+    "name": "adin1111EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/adin1111_driver.c",
+    "name": "adin1111DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/dm9000_driver.c",
+    "name": "dm9000EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/dm9000_driver.c",
+    "name": "dm9000DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/enc28j60_driver.c",
+    "name": "enc28j60EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/enc28j60_driver.c",
+    "name": "enc28j60DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/enc424j600_driver.c",
+    "name": "enc424j600EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/enc424j600_driver.c",
+    "name": "enc424j600DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/enc624j600_driver.c",
+    "name": "enc624j600EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/enc624j600_driver.c",
+    "name": "enc624j600DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/ksz8851_driver.c",
+    "name": "ksz8851EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/ksz8851_driver.c",
+    "name": "ksz8851DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/lan8650_driver.c",
+    "name": "lan8650EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/lan8650_driver.c",
+    "name": "lan8650DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/lan8651_driver.c",
+    "name": "lan8651EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/lan8651_driver.c",
+    "name": "lan8651DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/lan9250_driver.c",
+    "name": "lan9250EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/lan9250_driver.c",
+    "name": "lan9250DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/ncn26010_driver.c",
+    "name": "ncn26010EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/ncn26010_driver.c",
+    "name": "ncn26010DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/ncv7410_driver.c",
+    "name": "ncv7410EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/ncv7410_driver.c",
+    "name": "ncv7410DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w3150a_driver.c",
+    "name": "w3150aEnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w3150a_driver.c",
+    "name": "w3150aDisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5100_driver.c",
+    "name": "w5100EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5100_driver.c",
+    "name": "w5100DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5100s_driver.c",
+    "name": "w5100sEnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5100s_driver.c",
+    "name": "w5100sDisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5200_driver.c",
+    "name": "w5200EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5200_driver.c",
+    "name": "w5200DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5500_driver.c",
+    "name": "w5500EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w5500_driver.c",
+    "name": "w5500DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w6100_driver.c",
+    "name": "w6100EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/eth/w6100_driver.c",
+    "name": "w6100DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1100_driver.c",
+    "name": "adin1100EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1100_driver.c",
+    "name": "adin1100DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1101_driver.c",
+    "name": "adin1101EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1101_driver.c",
+    "name": "adin1101DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1200_driver.c",
+    "name": "adin1200EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1200_driver.c",
+    "name": "adin1200DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1300_driver.c",
+    "name": "adin1300EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/adin1300_driver.c",
+    "name": "adin1300DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ar8031_driver.c",
+    "name": "ar8031EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ar8031_driver.c",
+    "name": "ar8031DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ar8035_driver.c",
+    "name": "ar8035EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ar8035_driver.c",
+    "name": "ar8035DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dm9161_driver.c",
+    "name": "dm9161EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dm9161_driver.c",
+    "name": "dm9161DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dm9162_driver.c",
+    "name": "dm9162EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dm9162_driver.c",
+    "name": "dm9162DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83620_driver.c",
+    "name": "dp83620EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83620_driver.c",
+    "name": "dp83620DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83630_driver.c",
+    "name": "dp83630EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83630_driver.c",
+    "name": "dp83630DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83640_driver.c",
+    "name": "dp83640EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83640_driver.c",
+    "name": "dp83640DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83822_driver.c",
+    "name": "dp83822EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83822_driver.c",
+    "name": "dp83822DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83825_driver.c",
+    "name": "dp83825EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83825_driver.c",
+    "name": "dp83825DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83826_driver.c",
+    "name": "dp83826EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83826_driver.c",
+    "name": "dp83826DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83848_driver.c",
+    "name": "dp83848EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83848_driver.c",
+    "name": "dp83848DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83865_driver.c",
+    "name": "dp83865EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83865_driver.c",
+    "name": "dp83865DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83867_driver.c",
+    "name": "dp83867EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83867_driver.c",
+    "name": "dp83867DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83869_driver.c",
+    "name": "dp83869EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83869_driver.c",
+    "name": "dp83869DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83tc811_driver.c",
+    "name": "dp83tc811EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83tc811_driver.c",
+    "name": "dp83tc811DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83tc812_driver.c",
+    "name": "dp83tc812EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83tc812_driver.c",
+    "name": "dp83tc812DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83td510_driver.c",
+    "name": "dp83td510EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83td510_driver.c",
+    "name": "dp83td510DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83tg720_driver.c",
+    "name": "dp83tg720EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/dp83tg720_driver.c",
+    "name": "dp83tg720DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8031_driver.c",
+    "name": "ksz8031EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8031_driver.c",
+    "name": "ksz8031DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8041_driver.c",
+    "name": "ksz8041EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8041_driver.c",
+    "name": "ksz8041DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8051_driver.c",
+    "name": "ksz8051EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8051_driver.c",
+    "name": "ksz8051DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8061_driver.c",
+    "name": "ksz8061EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8061_driver.c",
+    "name": "ksz8061DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8081_driver.c",
+    "name": "ksz8081EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8081_driver.c",
+    "name": "ksz8081DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8091_driver.c",
+    "name": "ksz8091EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8091_driver.c",
+    "name": "ksz8091DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8721_driver.c",
+    "name": "ksz8721EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz8721_driver.c",
+    "name": "ksz8721DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz9031_driver.c",
+    "name": "ksz9031EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz9031_driver.c",
+    "name": "ksz9031DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz9131_driver.c",
+    "name": "ksz9131EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ksz9131_driver.c",
+    "name": "ksz9131DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8670_driver.c",
+    "name": "lan8670EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8670_driver.c",
+    "name": "lan8670DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8671_driver.c",
+    "name": "lan8671EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8671_driver.c",
+    "name": "lan8671DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8672_driver.c",
+    "name": "lan8672EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8672_driver.c",
+    "name": "lan8672DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8700_driver.c",
+    "name": "lan8700EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8700_driver.c",
+    "name": "lan8700DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8710_driver.c",
+    "name": "lan8710EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8710_driver.c",
+    "name": "lan8710DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8720_driver.c",
+    "name": "lan8720EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8720_driver.c",
+    "name": "lan8720DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8740_driver.c",
+    "name": "lan8740EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8740_driver.c",
+    "name": "lan8740DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8741_driver.c",
+    "name": "lan8741EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8741_driver.c",
+    "name": "lan8741DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8742_driver.c",
+    "name": "lan8742EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8742_driver.c",
+    "name": "lan8742DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8770_driver.c",
+    "name": "lan8770EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8770_driver.c",
+    "name": "lan8770DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8830_driver.c",
+    "name": "lan8830EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8830_driver.c",
+    "name": "lan8830DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8831_driver.c",
+    "name": "lan8831EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8831_driver.c",
+    "name": "lan8831DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8840_driver.c",
+    "name": "lan8840EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8840_driver.c",
+    "name": "lan8840DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8841_driver.c",
+    "name": "lan8841EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/lan8841_driver.c",
+    "name": "lan8841DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ncn26000_driver.c",
+    "name": "ncn26000EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/ncn26000_driver.c",
+    "name": "ncn26000DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/rtl8201_driver.c",
+    "name": "rtl8201EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/rtl8201_driver.c",
+    "name": "rtl8201DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/rtl8211e_driver.c",
+    "name": "rtl8211eEnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/rtl8211e_driver.c",
+    "name": "rtl8211eDisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/rtl8211f_driver.c",
+    "name": "rtl8211fEnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/rtl8211f_driver.c",
+    "name": "rtl8211fDisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1100_driver.c",
+    "name": "tja1100EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1100_driver.c",
+    "name": "tja1100DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1101_driver.c",
+    "name": "tja1101EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1101_driver.c",
+    "name": "tja1101DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1102_driver.c",
+    "name": "tja1102EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1102_driver.c",
+    "name": "tja1102DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1103_driver.c",
+    "name": "tja1103EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/phy/tja1103_driver.c",
+    "name": "tja1103DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/switch/adin2111_driver.c",
+    "name": "adin2111EnableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/switch/adin2111_driver.c",
+    "name": "adin2111DisableIrq",
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "model_headers": [
+      "proof/frama-c/models/ext_int_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Named interrupt callbacks return normally, terminate, and may write only the unobserved ghost device token. Ordinary C storage/lifetimes are preserved; concrete backend, MMIO refinement and ISR concurrency are not verified."
+    ],
+    "review_reason": "Inspected exact optional ExtIntDriver dispatch body; target and effects are explicit external assumptions."
+  },
+  {
+    "file": "drivers/mac/stm32f4xx_eth_driver.c",
+    "name": "stm32f4xxEthReadPhyReg",
+    "model": "Typed",
+    "strategy": "SMT",
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/stm32f4_phy.h"
+    ],
+    "absolute_valid_range": "0x40028000-0x40028017",
+    "assumed_external_contracts": [
+      "Explicit mapped register storage and per-access MMIO reads returning arbitrary uint32 values; writes only update the addressed word. Device protocol, other hardware effects and termination are not proved."
+    ],
+    "review_reason": "Actual Clause-22 backend: guarded register access, bounded uint8 shifts and explicit C write frame; partial-correctness/RTE only.",
+    "volatile_functions": [
+      "stm32f4xxEthReadPhyReg"
+    ],
+    "alias_vars": [
+      "Frama_C_entropy_source"
+    ],
+    "split": false,
+    "pruning": true
+  },
+  {
+    "file": "drivers/mac/at32f4xx_eth_driver.c",
+    "name": "at32f4xxEthReadPhyReg",
+    "model": "Bytes",
+    "strategy": "SMT",
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/at32f4_phy.h"
+    ],
+    "absolute_valid_range": "0x40028000-0x40028017",
+    "assumed_external_contracts": [
+      "Explicit mapped register storage and per-access MMIO reads returning arbitrary uint32 values; writes only update the addressed word. Device protocol, other hardware effects and termination are not proved."
+    ],
+    "review_reason": "Actual Clause-22 backend: guarded register access, bounded uint8 shifts and explicit C write frame; partial-correctness/RTE only.",
+    "volatile_functions": [
+      "at32f4xxEthReadPhyReg"
+    ],
+    "alias_vars": [
+      "Frama_C_entropy_source"
+    ],
+    "split": false,
+    "pruning": true
+  },
+  {
+    "file": "core/ethernet.c",
+    "name": "macStringToAddr",
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "review_reason": "Complete byte-parser body reviewed; bounded numeric state, preserved input base/range, initialized output prefix and explicit string/alias entry requirements. Context-only result pending the fresh replay."
+  },
+  {
+    "file": "core/ethernet.c",
+    "name": "eui64StringToAddr",
+    "model": "Bytes",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "review_reason": "Complete byte-parser body reviewed; bounded numeric state, preserved input base/range, initialized output prefix and explicit string/alias entry requirements. Context-only result pending the fresh replay."
+  },
+  {
+    "file": "drivers/switch/ksz8563_driver.c",
+    "name": "ksz8563ReadSwitchReg8",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Explicit SPI callbacks preserve ordinary C storage/lifetimes and may modify the ghost device token; transfer returns any byte. No physical SPI backend, protocol, DMA or ISR proof."
+    ]
+  },
+  {
+    "file": "drivers/switch/ksz8563_driver.c",
+    "name": "ksz8563WriteSwitchReg8",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Explicit SPI callbacks preserve ordinary C storage/lifetimes and may modify the ghost device token; transfer returns any byte. No physical SPI backend, protocol, DMA or ISR proof."
+    ]
+  },
+  {
+    "file": "drivers/switch/ksz8563_driver.c",
+    "name": "ksz8563ReadSwitchReg16",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Explicit SPI callbacks preserve ordinary C storage/lifetimes and may modify the ghost device token; transfer returns any byte. No physical SPI backend, protocol, DMA or ISR proof."
+    ]
+  },
+  {
+    "file": "drivers/switch/ksz8563_driver.c",
+    "name": "ksz8563WriteSwitchReg16",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Explicit SPI callbacks preserve ordinary C storage/lifetimes and may modify the ghost device token; transfer returns any byte. No physical SPI backend, protocol, DMA or ISR proof."
+    ]
+  },
+  {
+    "file": "drivers/switch/ksz8563_driver.c",
+    "name": "ksz8563ReadSwitchReg32",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Explicit SPI callbacks preserve ordinary C storage/lifetimes and may modify the ghost device token; transfer returns any byte. No physical SPI backend, protocol, DMA or ISR proof."
+    ]
+  },
+  {
+    "file": "drivers/switch/ksz8563_driver.c",
+    "name": "ksz8563WriteSwitchReg32",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "model_headers": [
+      "proof/frama-c/models/spi_callbacks.h"
+    ],
+    "assumed_external_contracts": [
+      "Explicit SPI callbacks preserve ordinary C storage/lifetimes and may modify the ghost device token; transfer returns any byte. No physical SPI backend, protocol, DMA or ISR proof."
+    ]
   }
 ]

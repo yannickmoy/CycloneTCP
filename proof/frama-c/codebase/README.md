@@ -1,5 +1,98 @@
 # Codebase runtime-safety attempts, starting with IPv4/IPv6
 
+The [checksum-range follow-up](CHECKSUM_RANGE.md) proves all 72 and 24 independent
+WP goals for the two multi-part checksum wrappers under their callee contracts.
+TCP and UDP send calls each satisfy all nine checksum preconditions in the recorded
+contexts. ICMP initialization, base-checksum and packet-model obligations remain.
+The report includes the incremental annotation patch and CLI/GUI replay commands.
+
+The [union/bitfield pass](UNION_BITFIELD_PASS.md) attempted 43 identified targets:
+40 have all target properties Valid in Eva or combined reports, with explicit
+model/callee limitations; three packet processors remain incomplete. It records
+two validated C repairs, scoped Eva partitions and the plain Typed migration.
+
+The [local strncmp-model retry](STRNCMP_ZERO_RETRY.md) closes the remaining
+`ipv6StringToAddr` assertion in its documented Eva+WP context: 105/105 WP goals
+and 117/117 target-body properties are Valid. Independent WP remains incomplete.
+The report includes the model patch, issue draft and matching GUI replay command.
+
+The [complete-codebase Eva-first campaign](EVA_FIRST_CAMPAIGN.md) has completed
+its 6,613-definition screen. Deeper review is in progress: 116 functions now have
+checked independent and scoped Eva+WP follow-ups in the [first batch](REVIEW_WAVE1.md),
+[no-RTOS lock batch](REVIEW_LOCKS.md), [CRC batch](REVIEW_CRC.md),
+[SDK-backed CRC batch](REVIEW_SDK_CRC.md), [IPv4/IPv6 accessor batch](REVIEW_IP_ACCESSORS.md),
+the [CoAP client helper batch](REVIEW_COAP_ACCESSORS.md), and
+[further CoAP review](REVIEW_COAP_REMAINING.md), and
+[blocked-case investigation](BLOCKED_INVESTIGATION.md). The CoAP review also has nine reviewed
+context-only successes, including the repaired token-comparison entry and complete
+caller/callee checks for the options and payload functions.
+The remaining investigations and final LEANin revision are incomplete; these
+source-bound results are separate from the historical totals below.
+
+The [five-track blocked-case investigation](BLOCKED_INVESTIGATION.md) completes a
+238-function diagnostic screen and reviews 20 of the original 595 blocked cases:
+19 independent/context successes (ten empty default hooks), one ordinary
+context-only success. Two related SPI cases originally deferred by Eva have
+conditional context successes, and three supporting loopback callbacks also pass.
+**575 original blocked cases remain unresolved.**
+The queue now has 156 reviewed functions: 116 ordinary independent/context, ten
+ordinary context-only, eleven conditional independent/context and nineteen
+conditional context-only. The report preserves scope limits, unresolved pilots,
+the incremental patch and human replay commands.
+
+The subsequent [MAC-byte repair](MAC_BYTE_SHIFT_REPAIR.md) fixes signed-shift
+overflow at 126 sites in 64 driver files. Its arithmetic proof and build/diagnostic
+checks do not establish complete proofs of the 104 affected functions.
+
+The [register-filter follow-up](DRIVER_FILTER_CONTRACTS.md) now proves eleven of
+these functions independently and with Eva+WP **under explicit peripheral-mapping
+assumptions**. It includes contracts, dependency checks, debug-guard validation,
+the actual inlined CRC bodies, and GUI replay. These conditional results are
+counted separately from the ordinary reviewed successes.
+
+Four [STM32 filters](STM32_FILTERS.md) additionally have conditional Eva+WP
+successes: 169/169 WP goals and all 126 body properties per function. Their
+independent attempts remain incomplete; source-bound records and GUI commands
+are included.
+
+[Thirteen additional register filters](FILTER_REGISTER_FAMILY.md) pass conditional
+Eva+WP checks, completing the 28-function CRC-caller cluster under explicit
+peripheral models. Eleven have independent proofs; seventeen remain context-only.
+Each member has individual build, dependency, callee and evidence review.
+
+The [MAC-word repair](MAC_WORD_SHIFT_REPAIR.md) adds 310 cast-before-shift fixes in
+82 files. Exhaustive scalar regression and WP validate the expression; 39 units
+compile/parse and 43 retain the same build errors. The STM32F4 body diagnostic loses
+four overflow warnings; the later filter follow-ups above cover selected complete
+functions under their explicit platform assumptions.
+
+The [third-address correction](MAC_THIRD_ADDRESS_REPAIR.md) fixes a separate
+wrong-index error in three drivers. Its native regression passes; the extracted
+WP proof has all four RTE goals Valid and one arithmetic postcondition unresolved.
+
+The [direct-comprehension follow-up](ARP_INLINE_FRAMES.md) removes WP's
+set-concretization and undefined-symbol errors from the three ARP frame proofs.
+`arpFlushQueuedPackets` improves from 8/14 to 11/14 combined WP goals;
+`arpEnable` retains 20 Valid properties and one unresolved frame property.
+
+The [ARP write-frame follow-up](ARP_ASSIGNS.md) adds explicit `assigns`/`\from`
+clauses through the queued-buffer release chain, plus loop frames. The earlier
+[arpEnable investigation](ARP_ENABLE.md) obtains all 20 body properties Valid in
+an Eva context that includes a queued heap buffer and chunk; proving the new
+write-frame contract remains separate work.
+
+The [ARP dependency follow-up](ARP_FROM.md) supplies explicit `\from` clauses
+for `arpChangeState`, validates them, and retains its 6/6 independent WP proof.
+Eva now completes on `arpAddStaticEntry`; its WP attempts remain unresolved.
+
+The [abstract NIC register model](NIC_REGISTER_MODEL.md) completes the
+`ethAcceptMacAddr` Eva+WP attempt: 82/82 WP goals and all 49 target properties are
+Valid in the documented no-driver context, conditional on the explicit device
+model. Independent WP still times out. The [preceding follow-up](ETH_ACCEPT_RETRY.md)
+records the preservation hints and free-slot harness fix. A standalone
+[Eva path-loss reproducer and issue draft](../bugs/eva-filter-path-loss/README.md)
+is available for the equality-domain problem.
+
 The [IPv4/IPv6 proof-pattern replay](IP_LESSONS_RETRY.md) attempts all 164
 previously unresolved entries, plus helpers and regression controls. It adds nine
 independent WP successes (including two feature-disabled fallback bodies) and 23
@@ -299,3 +392,10 @@ for memory-model hypotheses; only five are accepted in the combined coverage.
 A pass from that older runner alone is not the stricter combined acceptance decision.
 Use unittest discovery as shown above; direct execution of `test_codebase.py`
 currently reaches an early entry point before defining the later test classes.
+
+## Packet-processing follow-up
+
+[The focused report](PACKET_FOLLOWUP.md) covers three packet processors and nine
+supporting functions, explicit dependency checks, the flexible-array/inlining/From
+reproducers, remaining tool/model blockers and Eva+WP GUI replay commands.
+[The result index](packet-followup-results.json) preserves scope and input provenance.

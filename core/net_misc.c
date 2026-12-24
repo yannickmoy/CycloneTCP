@@ -1037,10 +1037,14 @@ void netInitRand(NetContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(context);
+   requires \initialized(context->randState.s + (0 .. 35));
+   requires \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. 35], \result
+      \from context->randState.s[0 .. 35], context->entropy, indirect:context;
+   ensures \initialized(context->randState.s + (0 .. 35));
 */
 uint32_t netGenerateRand(NetContext *context)
 {
@@ -1051,6 +1055,12 @@ uint32_t netGenerateRand(NetContext *context)
    value = 0;
 
    //Generate a random 32-bit value
+   /*@
+      loop invariant 0 <= i <= 32;
+      loop invariant \initialized(context->randState.s + (0 .. 35));
+      loop assigns i, value, context->randState.s[0 .. 35];
+      loop variant 32 - i;
+   */
    for(i = 0; i < 32; i++)
    {
       value |= netGenerateRandBit(&context->randState) << i;
@@ -1070,17 +1080,29 @@ uint32_t netGenerateRand(NetContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires max > min ==> \valid(context);
+   requires max > min ==> \initialized(context->randState.s + (0 .. 35));
+   requires max > min ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. (max > min ? 35 : -1)], \result
+      \from min, max, context->randState.s[0 .. (max > min ? 35 : -1)],
+         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context;
+   ensures max <= min ==> \result == min;
+   ensures max > min ==> min <= \result <= max;
+   ensures max > min ==> \initialized(context->randState.s + (0 .. 35));
 */
 uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max)
 {
    uint32_t value;
 
+   //The full uint32_t range cannot be represented by a 32-bit modulus
+   if(min == 0 && max == UINT32_MAX)
+   {
+      value = netGenerateRand(context);
+   }
    //Valid parameters?
-   if(max > min)
+   else if(max > min)
    {
       //Pick up a random value in the given range
       value = min + (netGenerateRand(context) % (max - min + 1));
@@ -1138,10 +1160,13 @@ void netGenerateRandData(NetContext *context, uint8_t *data, size_t length)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(state);
+   requires \initialized(state->s + (0 .. 35));
+   terminates \true;
+   exits \false;
+   assigns state->s[0 .. 35], \result \from state->s[0 .. 35], indirect:state;
+   ensures \initialized(state->s + (0 .. 35));
+   ensures \result <= 1;
 */
 uint32_t netGenerateRandBit(NetRandState *state)
 {
@@ -1179,6 +1204,12 @@ uint32_t netGenerateRandBit(NetRandState *state)
    t3 ^= NET_RAND_GET_BIT(state->s, 69);
 
    //Rotate the internal state
+   /*@
+      loop invariant 0 <= i <= 35;
+      loop invariant \initialized(state->s + (0 .. 35));
+      loop assigns i, state->s[1 .. 35];
+      loop variant i;
+   */
    for(i = 35; i > 0; i--)
    {
       state->s[i] = (state->s[i] << 1) | (state->s[i - 1] >> 7);

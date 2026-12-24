@@ -178,7 +178,7 @@ error_t apm32f4xxEthInit(NetInterface *interface)
    ETH->CFG = ETH_CFG_RESERVED15 | ETH_CFG_DISRXO;
 
    //Set the MAC address of the station
-   ETH->ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ETH->ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ETH->ADDR0H = interface->macAddr.w[2] | ETH_ADDR0H_AL1;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -730,7 +730,7 @@ error_t apm32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   ETH->ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ETH->ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ETH->ADDR0H = interface->macAddr.w[2] | ETH_ADDR0H_AL1;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -781,7 +781,7 @@ error_t apm32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ETH->ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      ETH->ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       ETH->ADDR1H = unicastMacAddr[0].w[2] | ETH_ADDR1H_ADDREN;
    }
    else
@@ -795,7 +795,7 @@ error_t apm32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ETH->ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      ETH->ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       ETH->ADDR2H = unicastMacAddr[1].w[2] | ETH_ADDR2H_ADDREN;
    }
    else
@@ -809,7 +809,7 @@ error_t apm32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ETH->ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      ETH->ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       ETH->ADDR3H = unicastMacAddr[2].w[2] | ETH_ADDR3H_ADDREN;
    }
    else

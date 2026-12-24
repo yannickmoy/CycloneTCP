@@ -1,0 +1,146 @@
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -691,7 +691,13 @@
+    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+-   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
++   //Use the requested slice while the uint_t position cannot wrap. Preserve
++   //the former whole-buffer requirement for larger size_t requests.
++   requires length <= UINT_MAX ?
++      (buffer->chunkCount == 1 ?
++         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+@@ -712,12 +718,20 @@
+ 
+    //Loop through data chunks
+    /*@ loop invariant 0 <= i <= buffer->chunkCount;
++       loop invariant 0 <= pos <= length;
++       loop invariant length <= UINT_MAX && i < buffer->chunkCount && pos < length ==>
++          netBufferRangeInitializedTail(&buffer->chunk[i],
++          buffer->chunkCount-i, offset, length-pos);
+        loop invariant \initialized(&checksum) && \initialized(&pos) && \initialized(&offset);
+        loop assigns i, n, pos, data, checksum, offset;
+        loop variant buffer->chunkCount - i;
+    */
+    for(i = 0; i < buffer->chunkCount && pos < length; i++)
+    {
++      /*@ assert current_slice_initialized:
++         length <= UINT_MAX ==> netBufferChunkRangeInitialized(
++            &buffer->chunk[i], offset, length-pos);
++      */
+       //Is there any data to process in the current chunk?
+       if(offset < buffer->chunk[i].length)
+       {
+@@ -728,8 +742,16 @@
+          n = buffer->chunk[i].length - offset;
+          //Limit the number of byte to process
+          n = MIN(n, length - pos);
++         /*@ assert part_length:
++            n == length-pos || n == buffer->chunk[i].length-offset;
++         */
+          /*@ assert part_readable: \valid_read(data + (0 .. n-1)); */
+          /*@ assert part_initialized: \initialized(data + (0 .. n-1)); */
++         /*@ assert remaining_initialized:
++            length <= UINT_MAX && i+1 < buffer->chunkCount && n < length-pos ==>
++               netBufferRangeInitializedTail(&buffer->chunk[i+1],
++               buffer->chunkCount-i-1, 0, length-pos-n);
++         */
+ 
+          //Take care of alignment issues
+          if((pos & 1) != 0)
+@@ -759,6 +781,11 @@
+       {
+          //Skip the current chunk
+          offset -= buffer->chunk[i].length;
++         /*@ assert skipped_initialized:
++            length <= UINT_MAX && i+1 < buffer->chunkCount ==>
++               netBufferRangeInitializedTail(&buffer->chunk[i+1],
++               buffer->chunkCount-i-1, offset, length-pos);
++         */
+       }
+    }
+ 
+@@ -822,7 +849,13 @@
+    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+-   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
++   //Use the requested slice while the uint_t position cannot wrap. Preserve
++   //the former whole-buffer requirement for larger size_t requests.
++   requires length <= UINT_MAX ?
++      (buffer->chunkCount == 1 ?
++         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/core/ip.h
++++ b/core/ip.h
+@@ -328,7 +328,13 @@
+    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+-   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
++   //Use the requested slice while the uint_t position cannot wrap. Preserve
++   //the former whole-buffer requirement for larger size_t requests.
++   requires length <= UINT_MAX ?
++      (buffer->chunkCount == 1 ?
++         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+@@ -357,7 +363,13 @@
+    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+-   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
++   //Use the requested slice while the uint_t position cannot wrap. Preserve
++   //the former whole-buffer requirement for larger size_t requests.
++   requires length <= UINT_MAX ?
++      (buffer->chunkCount == 1 ?
++         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -107,6 +107,29 @@
+    predicate netBufferChunksInitialized{L}(ChunkDesc *chunks, integer count) =
+       \forall integer k; 0 <= k < count ==>
+          \initialized((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
++
++   //A ranged consumer reads only the intersection of its request and a chunk.
++   //Reserved transmit headers and bytes after the slice may be unwritten.
++   //This nonrecursive definition is also directly evaluable by Eva.
++   predicate netBufferChunkRangeInitialized{L}(ChunkDesc *chunk,
++      integer offset, integer length) =
++      length <= 0 || offset >= chunk->length ||
++      \initialized((uint8_t *)chunk->address +
++         (offset .. (offset + length < chunk->length ?
++            offset + length : chunk->length) - 1));
++
++   //Count decreases at each recursive step. A request past the descriptors
++   //needs no extra storage: the checksum loop stops at chunkCount.
++   predicate netBufferRangeInitializedTail{L}(ChunkDesc *chunks, integer count,
++      integer offset, integer length) =
++      count <= 0 || length <= 0 ||
++      (count == 1 ? netBufferChunkRangeInitialized(chunks, offset, length) :
++       (offset >= chunks[0].length ?
++          netBufferRangeInitializedTail(chunks + 1, count - 1,
++             offset - chunks[0].length, length) :
++          (netBufferChunkRangeInitialized(chunks, offset, length) &&
++           netBufferRangeInitializedTail(chunks + 1, count - 1, 0,
++              length - (chunks[0].length - offset)))));
+ 
+    predicate netBufferContainsRange{L}(ChunkDesc *chunks, integer count,
+       void *pointer, integer length) =

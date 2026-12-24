@@ -1772,7 +1772,15 @@ void tcpFlushSynQueue(Socket *socket)
 /*@
    requires socket: \valid(socket);
    requires initialized: \initialized(&socket->rxBufferSize);
-   assigns socket->rcvWndShift;
+   terminates \true;
+   exits \false;
+#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+   assigns socket->rcvWndShift \from socket->rxBufferSize,
+      indirect:socket->rxBufferSize, indirect:socket;
+   ensures initialized_output: \initialized(&socket->rcvWndShift);
+#else
+   assigns \nothing;
+#endif
 */
 void tcpComputeWindowScaleFactor(Socket *socket)
 {

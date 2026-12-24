@@ -155,7 +155,7 @@ error_t mcf5225xEthInit(NetInterface *interface)
    value = interface->macAddr.b[3];
    value |= (interface->macAddr.b[2] << 8);
    value |= (interface->macAddr.b[1] << 16);
-   value |= (interface->macAddr.b[0] << 24);
+   value |= ((uint32_t) interface->macAddr.b[0] << 24);
    MCF_FEC_PALR = MCF_FEC_PALR_PADDR1(value);
 
    //Hash table for unicast address filtering
@@ -746,7 +746,7 @@ error_t mcf5225xEthUpdateMacAddrFilter(NetInterface *interface)
    value = interface->macAddr.b[3];
    value |= (interface->macAddr.b[2] << 8);
    value |= (interface->macAddr.b[1] << 16);
-   value |= (interface->macAddr.b[0] << 24);
+   value |= ((uint32_t) interface->macAddr.b[0] << 24);
    MCF_FEC_PALR = MCF_FEC_PALR_PADDR1(value);
 
    //Clear hash table (unicast address filtering)

@@ -928,7 +928,7 @@ error_t tc3xxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   MODULE_GETH.MAC_ADDRESS_LOW0.U = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MODULE_GETH.MAC_ADDRESS_LOW0.U = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MODULE_GETH.MAC_ADDRESS_HIGH0.U = interface->macAddr.w[2];
 
    //The MAC address filter contains the list of MAC addresses to accept
@@ -947,7 +947,7 @@ error_t tc3xxEthUpdateMacAddrFilter(NetInterface *interface)
          macAddressHigh = &MODULE_GETH.MAC_ADDRESS_HIGH1 + 2 * j;
 
          //When the AE bit is set, the entry is used for perfect filtering
-         macAddressLow->U = entry->addr.w[0] | (entry->addr.w[1] << 16);
+         macAddressLow->U = entry->addr.w[0] | ((uint32_t) entry->addr.w[1] << 16);
          macAddressHigh->U = entry->addr.w[2] | ETH_MAC_ADDRESS_HIGH_AE;
 
          //Next entry

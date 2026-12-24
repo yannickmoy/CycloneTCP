@@ -680,10 +680,18 @@ void ndpProcessNeighborSol(NetInterface *interface,
    size_t offset, const NetRxAncillary *ancillary);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires \valid(interface);
+   requires \valid_read(pseudoHeader) && \initialized(pseudoHeader);
+   requires \valid_read(ancillary) && \initialized(&ancillary->ttl);
+   requires \separated(interface,buffer,ancillary,pseudoHeader);
+   terminates \false; exits \true;
+   //Callee effects remain open; this pass does not assume protocol handlers pure.
 */
 void ndpProcessNeighborAdv(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,

@@ -1,0 +1,34 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -1772,7 +1772,15 @@
+ /*@
+    requires socket: \valid(socket);
+    requires initialized: \initialized(&socket->rxBufferSize);
+-   assigns socket->rcvWndShift;
++   terminates \true;
++   exits \false;
++#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
++   assigns socket->rcvWndShift \from socket->rxBufferSize,
++      indirect:socket->rxBufferSize, indirect:socket;
++   ensures initialized_output: \initialized(&socket->rcvWndShift);
++#else
++   assigns \nothing;
++#endif
+ */
+ void tcpComputeWindowScaleFactor(Socket *socket)
+ {
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4224,5 +4224,12 @@
+     "model": "Typed",
+     "allow_no_rte": true,
+     "review_reason": "Unconditional empty default weak hook; no RTE-generating operations. Does not verify a board override."
++  },
++  {
++    "file": "core/tcp_misc.c",
++    "name": "tcpComputeWindowScaleFactor",
++    "units": [],
++    "inline": [],
++    "reviewed": true
+   }
+ ]

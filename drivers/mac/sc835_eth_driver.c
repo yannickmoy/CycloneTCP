@@ -772,7 +772,7 @@ error_t sc835EthUpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       *pREG_EMAC0_ADDR0_HI = interface->macAddr.w[2];
 
       //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -829,7 +829,7 @@ error_t sc835EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 1)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
          *pREG_EMAC0_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR_HI_AE;
       }
       else
@@ -843,7 +843,7 @@ error_t sc835EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 2)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         *pREG_EMAC0_ADDR2_LO = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+         *pREG_EMAC0_ADDR2_LO = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
          *pREG_EMAC0_ADDR2_HI = unicastMacAddr[1].w[2] | BITM_EMAC_ADDR_HI_AE;
       }
       else
@@ -857,7 +857,7 @@ error_t sc835EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 3)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         *pREG_EMAC0_ADDR3_LO = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+         *pREG_EMAC0_ADDR3_LO = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
          *pREG_EMAC0_ADDR3_HI = unicastMacAddr[2].w[2] | BITM_EMAC_ADDR_HI_AE;
       }
       else

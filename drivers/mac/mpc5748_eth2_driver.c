@@ -159,7 +159,7 @@ error_t mpc5748Eth2Init(NetInterface *interface)
    value = interface->macAddr.b[3];
    value |= (interface->macAddr.b[2] << 8);
    value |= (interface->macAddr.b[1] << 16);
-   value |= (interface->macAddr.b[0] << 24);
+   value |= ((uint32_t) interface->macAddr.b[0] << 24);
    ENET_1->PALR = ENET_PALR_PADDR1(value);
 
    //Hash table for unicast address filtering
@@ -886,7 +886,7 @@ error_t mpc5748Eth2UpdateMacAddrFilter(NetInterface *interface)
    value = interface->macAddr.b[3];
    value |= (interface->macAddr.b[2] << 8);
    value |= (interface->macAddr.b[1] << 16);
-   value |= (interface->macAddr.b[0] << 24);
+   value |= ((uint32_t) interface->macAddr.b[0] << 24);
    ENET_1->PALR = ENET_PALR_PADDR1(value);
 
    //Clear hash table (unicast address filtering)

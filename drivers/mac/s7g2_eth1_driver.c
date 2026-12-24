@@ -175,7 +175,7 @@ error_t s7g2Eth1Init(NetInterface *interface)
    R_ETHERC0->IPGR = 0x14;
 
    //Set the upper 32 bits of the MAC address
-   R_ETHERC0->MAHR = (interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
+   R_ETHERC0->MAHR = ((uint32_t) interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
       (interface->macAddr.b[2] << 8) | interface->macAddr.b[3];
 
    //Set the lower 16 bits of the MAC address
@@ -745,7 +745,7 @@ error_t s7g2Eth1UpdateMacAddrFilter(NetInterface *interface)
       R_ETHERC0->ECMR &= ~ETHERC_ECMR_PRM;
 
       //Set the upper 32 bits of the MAC address
-      R_ETHERC0->MAHR = (interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
+      R_ETHERC0->MAHR = ((uint32_t) interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
          (interface->macAddr.b[2] << 8) | interface->macAddr.b[3];
 
       //Set the lower 16 bits of the MAC address

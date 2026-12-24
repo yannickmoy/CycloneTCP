@@ -147,7 +147,7 @@ error_t lm3sEthInit(NetInterface *interface)
    lm3sEthWritePhyReg(PHY_MR23, PHY_MR23_LED0_RXTX | PHY_MR23_LED1_LINK);
 
    //Set the MAC address of the station
-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MAC_IA1_R = interface->macAddr.w[2];
 
    //Enable automatic CRC generation and packet padding
@@ -616,7 +616,7 @@ error_t lm3sEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MAC_IA1_R = interface->macAddr.w[2];
 
    //This flag will be set if multicast addresses should be accepted

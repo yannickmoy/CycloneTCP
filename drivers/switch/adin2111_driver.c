@@ -378,16 +378,37 @@ __weak_func void adin2111Tick(NetInterface *interface)
  **/
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->enableIrq) &&
+       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void adin2111EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
    if(interface->extIntDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+          calls proofExtIntEnableIrq;
+#else
+          assert \true;
+#endif
+      */
       interface->extIntDriver->enableIrq();
    }
 }
@@ -399,16 +420,37 @@ void adin2111EnableIrq(NetInterface *interface)
  **/
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->disableIrq) &&
+       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void adin2111DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
    if(interface->extIntDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+          calls proofExtIntDisableIrq;
+#else
+          assert \true;
+#endif
+      */
       interface->extIntDriver->disableIrq();
    }
 }
@@ -1251,7 +1293,7 @@ error_t adin2111UpdateMacAddrFilter(NetInterface *interface)
 
    //Set the lower 32 bits of the station MAC address
    adin2111WriteReg(interface, ADIN2111_ADDR_FILT_LWRn(1),
-      (interface->macAddr.b[2] << 24) | (interface->macAddr.b[3] << 16) |
+      ((uint32_t) interface->macAddr.b[2] << 24) | (interface->macAddr.b[3] << 16) |
       (interface->macAddr.b[4] << 8) | interface->macAddr.b[5]);
 
    //The MAC address filter contains the list of MAC addresses to accept
@@ -1281,7 +1323,7 @@ error_t adin2111UpdateMacAddrFilter(NetInterface *interface)
 
          //Set the lower 32 bits of the current MAC address
          adin2111WriteReg(interface, ADIN2111_ADDR_FILT_LWRn(j),
-            (entry->addr.b[2] << 24) | (entry->addr.b[3] << 16) |
+            ((uint32_t) entry->addr.b[2] << 24) | (entry->addr.b[3] << 16) |
             (entry->addr.b[4] << 8) | entry->addr.b[5]);
 
          //Increment index
@@ -1499,7 +1541,7 @@ uint32_t adin2111ReadReg(NetInterface *interface, uint16_t address)
    interface->spiDriver->transfer(0x00);
 
    //Read data
-   data = interface->spiDriver->transfer(0x00) << 24;
+   data = (uint32_t) interface->spiDriver->transfer(0x00) << 24;
    data |= interface->spiDriver->transfer(0x00) << 16;
    data |= interface->spiDriver->transfer(0x00) << 8;
    data |= interface->spiDriver->transfer(0x00);
@@ -1532,7 +1574,7 @@ uint32_t adin2111ReadReg(NetInterface *interface, uint16_t address)
    interface->spiDriver->transfer(0x00);
 
    //Read data
-   data = interface->spiDriver->transfer(0x00) << 24;
+   data = (uint32_t) interface->spiDriver->transfer(0x00) << 24;
    data |= interface->spiDriver->transfer(0x00) << 16;
    data |= interface->spiDriver->transfer(0x00) << 8;
    data |= interface->spiDriver->transfer(0x00);
@@ -1927,10 +1969,10 @@ void adin2111ReadFifo(NetInterface *interface, uint8_t port,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from data;
+   ensures bit_result: \result <= 1;
 */
 uint32_t adin2111CalcParity(uint32_t data)
 {
@@ -1956,10 +1998,13 @@ uint32_t adin2111CalcParity(uint32_t data)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint8_t adin2111CalcCrc(const uint8_t *data, size_t length)
 {
@@ -1971,12 +2016,22 @@ uint8_t adin2111CalcCrc(const uint8_t *data, size_t length)
    crc = 0x00;
 
    //Loop through data
+   /*@ loop invariant 0 <= i <= length;
+       loop invariant \initialized(&crc);
+       loop assigns i, j, crc;
+       loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //Update CRC value
       crc ^= data[i];
 
       //The message is processed bit by bit
+      /*@ loop invariant 0 <= j <= 8;
+          loop invariant \initialized(&crc);
+          loop assigns j, crc;
+          loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          if((crc & 0x80) != 0)

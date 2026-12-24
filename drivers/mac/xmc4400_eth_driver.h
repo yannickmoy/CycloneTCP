@@ -340,10 +340,68 @@ error_t xmc4400EthSendPacket(NetInterface *interface,
 error_t xmc4400EthReceivePacket(NetInterface *interface);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(&interface->promiscuous);
+   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
+   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+#if defined(ETH0) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(ETH0);
+   requires \valid(&(ETH0->HASH_TABLE_HIGH));
+   requires \valid(&(ETH0->HASH_TABLE_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
+   requires \valid(&(ETH0->MAC_FRAME_FILTER));
+   requires \separated(interface, ETH0);
+   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns ETH0->HASH_TABLE_HIGH,
+      ETH0->HASH_TABLE_LOW,
+      ETH0->MAC_ADDRESS0_HIGH,
+      ETH0->MAC_ADDRESS0_LOW,
+      ETH0->MAC_ADDRESS1_HIGH,
+      ETH0->MAC_ADDRESS1_LOW,
+      ETH0->MAC_ADDRESS2_HIGH,
+      ETH0->MAC_ADDRESS2_LOW,
+      ETH0->MAC_ADDRESS3_HIGH,
+      ETH0->MAC_ADDRESS3_LOW,
+      ETH0->MAC_FRAME_FILTER
+      \from ETH0->HASH_TABLE_HIGH,
+      ETH0->HASH_TABLE_LOW,
+      ETH0->MAC_ADDRESS0_HIGH,
+      ETH0->MAC_ADDRESS0_LOW,
+      ETH0->MAC_ADDRESS1_HIGH,
+      ETH0->MAC_ADDRESS1_LOW,
+      ETH0->MAC_ADDRESS2_HIGH,
+      ETH0->MAC_ADDRESS2_LOW,
+      ETH0->MAC_ADDRESS3_HIGH,
+      ETH0->MAC_ADDRESS3_LOW,
+      ETH0->MAC_FRAME_FILTER,
+      MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      interface->promiscuous, interface->acceptAllMulticast,
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Register guarantees require SDK definitions and a resolved trace level.
+#endif
 */
 error_t xmc4400EthUpdateMacAddrFilter(NetInterface *interface);
 /*@
@@ -373,10 +431,15 @@ uint16_t xmc4400EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t xmc4400EthCalcCrc(const void *data, size_t length);
 

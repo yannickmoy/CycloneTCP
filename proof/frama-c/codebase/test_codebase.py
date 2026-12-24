@@ -29,6 +29,19 @@ class InventoryTests(unittest.TestCase):
 if __name__=='__main__':unittest.main()
 
 class AcceptanceTests(unittest.TestCase):
+    def test_diagnostic_overrides_cannot_grant_review_or_escape_selection(self):
+        m=self.module()
+        declared={('a.c','f'):{'file':'a.c','name':'f','reviewed':True,'model':'Typed'}}
+        selected=[{'file':'a.c','name':'f'}]
+        result=m.diagnostic_targets(declared,[{'file':'a.c','name':'f','reviewed':True,'model':'Bytes'}],selected)
+        self.assertFalse(result[('a.c','f')]['reviewed'])
+        self.assertEqual(result[('a.c','f')]['model'],'Bytes')
+        self.assertTrue(declared[('a.c','f')]['reviewed'])
+        for overrides in ({},[{}],[{'file':'b.c','name':'g'}],
+                          [{'file':'a.c','name':'f'},{'file':'a.c','name':'f'}]):
+            with self.subTest(overrides=overrides),self.assertRaises(ValueError):
+                m.diagnostic_targets(declared,overrides,selected)
+
     def module(self):
         self.assertTrue((HERE/'verify_codebase.py').exists(),'codebase proof driver is not implemented')
         import sys

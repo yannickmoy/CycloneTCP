@@ -833,10 +833,15 @@ extern const PhyDriver gpy111PhyDriver;
 */
 error_t gpy111Init(NetInterface *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if !defined(USE_KIT_AURIX_TC265_TRB) && !defined(USE_KIT_AURIX_TC277_TFT) && !defined(USE_KIT_AURIX_TC297_TFT)
+   //Only the selected empty default hook; board overrides need their own frame.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void gpy111InitHook(NetInterface *interface);
 

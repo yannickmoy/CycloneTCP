@@ -175,7 +175,7 @@ error_t rx65nEthInit(NetInterface *interface)
    ETHERC0.IPGR.LONG = 0x14;
 
    //Set the upper 32 bits of the MAC address
-   ETHERC0.MAHR = (interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
+   ETHERC0.MAHR = ((uint32_t) interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
       (interface->macAddr.b[2] << 8) | interface->macAddr.b[3];
 
    //Set the lower 16 bits of the MAC address
@@ -759,7 +759,7 @@ error_t rx65nEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the upper 32 bits of the MAC address
-   ETHERC0.MAHR = (interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
+   ETHERC0.MAHR = ((uint32_t) interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
       (interface->macAddr.b[2] << 8) | interface->macAddr.b[3];
 
    //Set the lower 16 bits of the MAC address

@@ -960,24 +960,62 @@ error_t ksz8864UntagFrame(NetInterface *interface, uint8_t **frame,
    size_t *length, NetRxAncillary *ancillary);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Conditional on the existing board-bus model and ReadSwitchReg contract.
+   //Ports that do not access the bus accept a null interface.
+   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2) ==> \valid_read(interface);
+   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2) ==> proofSwitchBusReady(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+   ensures \result == FALSE || \result == TRUE;
+   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT3 ) ==>
+      \result == FALSE;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Unmodeled board effects remain open.
+#endif
 */
 bool_t ksz8864GetLinkState(NetInterface *interface, uint8_t port);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Conditional on the existing board-bus model and ReadSwitchReg contract.
+   //Ports that do not access the bus accept a null interface.
+   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> \valid_read(interface);
+   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> proofSwitchBusReady(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
+      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
+   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT4 ) ==>
+      \result == NIC_LINK_SPEED_UNKNOWN;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Unmodeled board effects remain open.
+#endif
 */
 uint32_t ksz8864GetLinkSpeed(NetInterface *interface, uint8_t port);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Conditional on the existing board-bus model and ReadSwitchReg contract.
+   //Ports that do not access the bus accept a null interface.
+   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> \valid_read(interface);
+   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> proofSwitchBusReady(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+   ensures \result == NIC_UNKNOWN_DUPLEX_MODE ||
+      \result == NIC_HALF_DUPLEX_MODE || \result == NIC_FULL_DUPLEX_MODE;
+   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT4 ) ==>
+      \result == NIC_UNKNOWN_DUPLEX_MODE;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Unmodeled board effects remain open.
+#endif
 */
 NicDuplexMode ksz8864GetDuplexMode(NetInterface *interface, uint8_t port);
 
@@ -1029,28 +1067,75 @@ void ksz8864EnableMldSnooping(NetInterface *interface, bool_t enable);
 void ksz8864EnableRsvdMcastTable(NetInterface *interface, bool_t enable);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+   requires \valid_read(entry);
+   requires \initialized(&entry->macAddr);
+   requires \separated(interface,entry);
+   requires \initialized(&entry->destPorts) && \initialized(&entry->override);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchBusReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
 */
 error_t ksz8864AddStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+   requires \valid_read(entry);
+   requires \initialized(&entry->macAddr);
+   requires \separated(interface,entry);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchBusReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
 */
 error_t ksz8864DeleteStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires index < KSZ8864_STATIC_MAC_TABLE_SIZE ==> \valid_read(interface);
+   requires index < KSZ8864_STATIC_MAC_TABLE_SIZE ==> \initialized(&interface->spiDriver);
+   requires index < KSZ8864_STATIC_MAC_TABLE_SIZE ==> \valid(entry);
+   requires index < KSZ8864_STATIC_MAC_TABLE_SIZE ==> \separated(interface,entry);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires index < KSZ8864_STATIC_MAC_TABLE_SIZE ==> proofSwitchBusReady(interface);
+   terminates \true; exits \false;
+   ensures \result == NO_ERROR ==> \initialized(&entry->macAddr) &&
+      \initialized(&entry->srcPort) && \initialized(&entry->destPorts) &&
+      \initialized(&entry->override);
+   allocates \nothing; frees \nothing;
+   behavior in_range:
+      assumes index < KSZ8864_STATIC_MAC_TABLE_SIZE;
+      assigns entry->macAddr, entry->srcPort, entry->destPorts, entry->override,
+         proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+   behavior out_of_range:
+      assumes index >= KSZ8864_STATIC_MAC_TABLE_SIZE;
+      assigns \result;
+   complete behaviors in_range,out_of_range;
+   disjoint behaviors in_range,out_of_range;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
 */
 error_t ksz8864GetStaticFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry);
@@ -1064,10 +1149,32 @@ error_t ksz8864GetStaticFdbEntry(NetInterface *interface, uint_t index,
 void ksz8864FlushStaticFdbTable(NetInterface *interface);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires index < KSZ8864_DYNAMIC_MAC_TABLE_SIZE ==> \valid_read(interface);
+   requires index < KSZ8864_DYNAMIC_MAC_TABLE_SIZE ==> \initialized(&interface->spiDriver);
+   requires index < KSZ8864_DYNAMIC_MAC_TABLE_SIZE ==> \valid(entry);
+   requires index < KSZ8864_DYNAMIC_MAC_TABLE_SIZE ==> \separated(interface,entry);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires index < KSZ8864_DYNAMIC_MAC_TABLE_SIZE ==> proofSwitchBusReady(interface);
+   terminates \false; exits \false;
+   ensures \result == NO_ERROR ==> \initialized(&entry->macAddr) &&
+      \initialized(&entry->srcPort) && \initialized(&entry->destPorts) &&
+      \initialized(&entry->override);
+   allocates \nothing; frees \nothing;
+   behavior in_range:
+      assumes index < KSZ8864_DYNAMIC_MAC_TABLE_SIZE;
+      assigns entry->macAddr, entry->srcPort, entry->destPorts, entry->override,
+         proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+   behavior out_of_range:
+      assumes index >= KSZ8864_DYNAMIC_MAC_TABLE_SIZE;
+      assigns \result;
+   complete behaviors in_range,out_of_range;
+   disjoint behaviors in_range,out_of_range;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
 */
 error_t ksz8864GetDynamicFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry);
@@ -1116,19 +1223,37 @@ uint16_t ksz8864ReadPhyReg(NetInterface *interface, uint8_t port,
 void ksz8864DumpPhyReg(NetInterface *interface, uint8_t port);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchBusReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
 */
 void ksz8864WriteSwitchReg(NetInterface *interface, uint8_t address,
    uint8_t data);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchBusReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
 */
 uint8_t ksz8864ReadSwitchReg(NetInterface *interface, uint8_t address);
 

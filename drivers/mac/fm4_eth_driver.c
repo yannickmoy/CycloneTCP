@@ -181,7 +181,7 @@ error_t fm4EthInit(NetInterface *interface)
    FM4_ETHERNET_MAC0->MCR_f.DO = 1;
 
    //Set the MAC address of the station
-   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    FM4_ETHERNET_MAC0->MAR0H = interface->macAddr.w[2];
 
    //Initialize hash table
@@ -765,7 +765,7 @@ error_t fm4EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    FM4_ETHERNET_MAC0->MAR0H = interface->macAddr.w[2];
 
    //Clear hash table

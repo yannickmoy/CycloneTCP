@@ -300,6 +300,18 @@ error_t mqttSnClientSetKeepAlive(MqttSnClientContext *context,
 error_t mqttSnClientSetIdentifier(MqttSnClientContext *context,
    const char_t *clientId);
 
+/*@
+requires context != \null && topic != \null ==> \valid(context);
+   requires context != \null && topic != \null ==> valid_read_string(topic);
+   requires context != \null && topic != \null ==> \initialized(topic + (0 .. strlen(topic)));
+   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN ==>
+      \separated(context,topic + (0 .. strlen(topic)));
+   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN && message != \null && 0 < length <= MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN ==> \valid_read((const uint8_t *)message + (0 .. length-1));
+   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN && message != \null && 0 < length <= MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN ==> \initialized((const uint8_t *)message + (0 .. length-1));
+   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN && message != \null && 0 < length <= MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN ==> \separated(context,(const uint8_t *)message + (0 .. length-1));
+   terminates \true; exits \false;
+   //The payload is binary; no string requirement applies to message.
+*/
 error_t mqttSnClientSetWillMessage(MqttSnClientContext *context,
    const char_t *topic, const void *message, size_t length,
    MqttSnQosLevel qos, bool_t retain);

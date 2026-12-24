@@ -1,0 +1,2228 @@
+--- a/drivers/mac/at32f4xx_eth_driver.c
++++ b/drivers/mac/at32f4xx_eth_driver.c
+@@ -1107,10 +1107,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t at32f4xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1125,9 +1130,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/at32f4xx_eth_driver.h
++++ b/drivers/mac/at32f4xx_eth_driver.h
+@@ -452,10 +452,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t at32f4xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/gd32e5xx_eth_driver.c
++++ b/drivers/mac/gd32e5xx_eth_driver.c
+@@ -989,10 +989,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32e5xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1007,9 +1012,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/gd32e5xx_eth_driver.h
++++ b/drivers/mac/gd32e5xx_eth_driver.h
+@@ -230,10 +230,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32e5xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/gd32f2xx_eth_driver.c
++++ b/drivers/mac/gd32f2xx_eth_driver.c
+@@ -973,10 +973,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32f2xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -991,9 +996,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/gd32f2xx_eth_driver.h
++++ b/drivers/mac/gd32f2xx_eth_driver.h
+@@ -222,10 +222,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32f2xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/gd32f3xx_eth_driver.c
++++ b/drivers/mac/gd32f3xx_eth_driver.c
+@@ -986,10 +986,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32f3xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1004,9 +1009,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/gd32f3xx_eth_driver.h
++++ b/drivers/mac/gd32f3xx_eth_driver.h
+@@ -230,10 +230,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32f3xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/gd32f4xx_eth_driver.c
++++ b/drivers/mac/gd32f4xx_eth_driver.c
+@@ -1009,10 +1009,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32f4xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1027,9 +1032,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/gd32f4xx_eth_driver.h
++++ b/drivers/mac/gd32f4xx_eth_driver.h
+@@ -230,10 +230,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t gd32f4xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1020_eth_driver.c
++++ b/drivers/mac/mimxrt1020_eth_driver.c
+@@ -1183,10 +1183,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1020EthCalcCrc(const void *data, size_t length)
+ {
+@@ -1201,12 +1206,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1020_eth_driver.h
++++ b/drivers/mac/mimxrt1020_eth_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1020EthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1040_eth_driver.c
++++ b/drivers/mac/mimxrt1040_eth_driver.c
+@@ -1182,10 +1182,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1040EthCalcCrc(const void *data, size_t length)
+ {
+@@ -1200,12 +1205,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1040_eth_driver.h
++++ b/drivers/mac/mimxrt1040_eth_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1040EthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1050_eth_driver.c
++++ b/drivers/mac/mimxrt1050_eth_driver.c
+@@ -1192,10 +1192,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1050EthCalcCrc(const void *data, size_t length)
+ {
+@@ -1210,12 +1215,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1050_eth_driver.h
++++ b/drivers/mac/mimxrt1050_eth_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1050EthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1060_eth1_driver.c
++++ b/drivers/mac/mimxrt1060_eth1_driver.c
+@@ -1185,10 +1185,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1060Eth1CalcCrc(const void *data, size_t length)
+ {
+@@ -1203,12 +1208,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1060_eth1_driver.h
++++ b/drivers/mac/mimxrt1060_eth1_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1060Eth1CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1060_eth2_driver.c
++++ b/drivers/mac/mimxrt1060_eth2_driver.c
+@@ -978,10 +978,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1060Eth2CalcCrc(const void *data, size_t length)
+ {
+@@ -996,12 +1001,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1060_eth2_driver.h
++++ b/drivers/mac/mimxrt1060_eth2_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1060Eth2CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1160_eth1_driver.c
++++ b/drivers/mac/mimxrt1160_eth1_driver.c
+@@ -1186,10 +1186,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1160Eth1CalcCrc(const void *data, size_t length)
+ {
+@@ -1204,12 +1209,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1160_eth1_driver.h
++++ b/drivers/mac/mimxrt1160_eth1_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1160Eth1CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1160_eth2_driver.c
++++ b/drivers/mac/mimxrt1160_eth2_driver.c
+@@ -1220,10 +1220,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1160Eth2CalcCrc(const void *data, size_t length)
+ {
+@@ -1238,12 +1243,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1160_eth2_driver.h
++++ b/drivers/mac/mimxrt1160_eth2_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1160Eth2CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1170_eth1_driver.c
++++ b/drivers/mac/mimxrt1170_eth1_driver.c
+@@ -1186,10 +1186,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1170Eth1CalcCrc(const void *data, size_t length)
+ {
+@@ -1204,12 +1209,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1170_eth1_driver.h
++++ b/drivers/mac/mimxrt1170_eth1_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1170Eth1CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mimxrt1170_eth2_driver.c
++++ b/drivers/mac/mimxrt1170_eth2_driver.c
+@@ -1220,10 +1220,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1170Eth2CalcCrc(const void *data, size_t length)
+ {
+@@ -1238,12 +1243,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mimxrt1170_eth2_driver.h
++++ b/drivers/mac/mimxrt1170_eth2_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mimxrt1170Eth2CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mk6x_eth_driver.c
++++ b/drivers/mac/mk6x_eth_driver.c
+@@ -1177,10 +1177,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mk6xEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1195,12 +1200,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mk6x_eth_driver.h
++++ b/drivers/mac/mk6x_eth_driver.h
+@@ -264,10 +264,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mk6xEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/mkv5x_eth_driver.c
++++ b/drivers/mac/mkv5x_eth_driver.c
+@@ -1078,10 +1078,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mkv5xEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1096,12 +1101,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x01) != 0)
+--- a/drivers/mac/mkv5x_eth_driver.h
++++ b/drivers/mac/mkv5x_eth_driver.h
+@@ -256,10 +256,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t mkv5xEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32f1xx_eth_driver.c
++++ b/drivers/mac/stm32f1xx_eth_driver.c
+@@ -1108,10 +1108,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f1xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1126,9 +1131,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32f1xx_eth_driver.h
++++ b/drivers/mac/stm32f1xx_eth_driver.h
+@@ -284,10 +284,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f1xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32f2xx_eth_driver.c
++++ b/drivers/mac/stm32f2xx_eth_driver.c
+@@ -1094,10 +1094,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f2xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1112,9 +1117,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32f2xx_eth_driver.h
++++ b/drivers/mac/stm32f2xx_eth_driver.h
+@@ -305,10 +305,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f2xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32f4xx_eth_driver.c
++++ b/drivers/mac/stm32f4xx_eth_driver.c
+@@ -1362,10 +1362,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f4xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1380,9 +1385,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32f4xx_eth_driver.h
++++ b/drivers/mac/stm32f4xx_eth_driver.h
+@@ -305,10 +305,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f4xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32f7xx_eth_driver.c
++++ b/drivers/mac/stm32f7xx_eth_driver.c
+@@ -1154,10 +1154,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f7xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1172,9 +1177,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32f7xx_eth_driver.h
++++ b/drivers/mac/stm32f7xx_eth_driver.h
+@@ -310,10 +310,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32f7xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32h5xx_eth_driver.c
++++ b/drivers/mac/stm32h5xx_eth_driver.c
+@@ -1148,10 +1148,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32h5xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1166,9 +1171,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32h5xx_eth_driver.h
++++ b/drivers/mac/stm32h5xx_eth_driver.h
+@@ -335,10 +335,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32h5xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32h7rsxx_eth_driver.c
++++ b/drivers/mac/stm32h7rsxx_eth_driver.c
+@@ -1081,10 +1081,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32h7rsxxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1099,9 +1104,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32h7rsxx_eth_driver.h
++++ b/drivers/mac/stm32h7rsxx_eth_driver.h
+@@ -340,10 +340,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32h7rsxxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32h7xx_eth_driver.c
++++ b/drivers/mac/stm32h7xx_eth_driver.c
+@@ -1142,10 +1142,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32h7xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1160,9 +1165,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32h7xx_eth_driver.h
++++ b/drivers/mac/stm32h7xx_eth_driver.h
+@@ -340,10 +340,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32h7xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/stm32n6xx_eth_driver.c
++++ b/drivers/mac/stm32n6xx_eth_driver.c
+@@ -1070,10 +1070,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32n6xxEthCalcCrc(const void *data, size_t length)
+ {
+@@ -1088,9 +1093,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/stm32n6xx_eth_driver.h
++++ b/drivers/mac/stm32n6xx_eth_driver.h
+@@ -351,10 +351,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t stm32n6xxEthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/xmc4400_eth_driver.c
++++ b/drivers/mac/xmc4400_eth_driver.c
+@@ -1002,10 +1002,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4400EthCalcCrc(const void *data, size_t length)
+ {
+@@ -1020,9 +1025,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/xmc4400_eth_driver.h
++++ b/drivers/mac/xmc4400_eth_driver.h
+@@ -373,10 +373,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4400EthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/xmc4500_eth_driver.c
++++ b/drivers/mac/xmc4500_eth_driver.c
+@@ -996,10 +996,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4500EthCalcCrc(const void *data, size_t length)
+ {
+@@ -1014,9 +1019,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/xmc4500_eth_driver.h
++++ b/drivers/mac/xmc4500_eth_driver.h
+@@ -373,10 +373,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4500EthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/xmc4700_eth_driver.c
++++ b/drivers/mac/xmc4700_eth_driver.c
+@@ -996,10 +996,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4700EthCalcCrc(const void *data, size_t length)
+ {
+@@ -1014,9 +1019,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/xmc4700_eth_driver.h
++++ b/drivers/mac/xmc4700_eth_driver.h
+@@ -373,10 +373,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4700EthCalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/mac/xmc4800_eth_driver.c
++++ b/drivers/mac/xmc4800_eth_driver.c
+@@ -996,10 +996,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4800EthCalcCrc(const void *data, size_t length)
+ {
+@@ -1014,9 +1019,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/mac/xmc4800_eth_driver.h
++++ b/drivers/mac/xmc4800_eth_driver.h
+@@ -373,10 +373,15 @@
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   // The byte-loop counter must represent the complete input length.
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
++   exits \false;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t xmc4800EthCalcCrc(const void *data, size_t length);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4808,5 +4808,229 @@
+     "model": "Bytes",
+     "strategy": "CoreShift",
+     "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/mac/at32f4xx_eth_driver.c",
++    "name": "at32f4xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/gd32e5xx_eth_driver.c",
++    "name": "gd32e5xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/gd32f2xx_eth_driver.c",
++    "name": "gd32f2xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/gd32f3xx_eth_driver.c",
++    "name": "gd32f3xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/gd32f4xx_eth_driver.c",
++    "name": "gd32f4xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1020_eth_driver.c",
++    "name": "mimxrt1020EthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1040_eth_driver.c",
++    "name": "mimxrt1040EthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1050_eth_driver.c",
++    "name": "mimxrt1050EthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1060_eth1_driver.c",
++    "name": "mimxrt1060Eth1CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1060_eth2_driver.c",
++    "name": "mimxrt1060Eth2CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1160_eth1_driver.c",
++    "name": "mimxrt1160Eth1CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1160_eth2_driver.c",
++    "name": "mimxrt1160Eth2CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1170_eth1_driver.c",
++    "name": "mimxrt1170Eth1CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1170_eth2_driver.c",
++    "name": "mimxrt1170Eth2CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mk6x_eth_driver.c",
++    "name": "mk6xEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mkv5x_eth_driver.c",
++    "name": "mkv5xEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32f1xx_eth_driver.c",
++    "name": "stm32f1xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32f2xx_eth_driver.c",
++    "name": "stm32f2xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32f4xx_eth_driver.c",
++    "name": "stm32f4xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32f7xx_eth_driver.c",
++    "name": "stm32f7xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32h5xx_eth_driver.c",
++    "name": "stm32h5xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32h7rsxx_eth_driver.c",
++    "name": "stm32h7rsxxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32h7xx_eth_driver.c",
++    "name": "stm32h7xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/stm32n6xx_eth_driver.c",
++    "name": "stm32n6xxEthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/xmc4400_eth_driver.c",
++    "name": "xmc4400EthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/xmc4500_eth_driver.c",
++    "name": "xmc4500EthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/xmc4700_eth_driver.c",
++    "name": "xmc4700EthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/xmc4800_eth_driver.c",
++    "name": "xmc4800EthCalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -642,6 +642,15 @@
+ 
+ # Real callee bodies needed by Eva for return/output correlations. These are
+ # deliberately absent from the fresh, modular WP command.
++# Reviewed pure CRC leaves with pinned SDK build profiles. No hardware accesses.
++for _source, _function in [('drivers/mac/at32f4xx_eth_driver.c', 'at32f4xxEthCalcCrc'), ('drivers/mac/gd32e5xx_eth_driver.c', 'gd32e5xxEthCalcCrc'), ('drivers/mac/gd32f2xx_eth_driver.c', 'gd32f2xxEthCalcCrc'), ('drivers/mac/gd32f3xx_eth_driver.c', 'gd32f3xxEthCalcCrc'), ('drivers/mac/gd32f4xx_eth_driver.c', 'gd32f4xxEthCalcCrc'), ('drivers/mac/mimxrt1020_eth_driver.c', 'mimxrt1020EthCalcCrc'), ('drivers/mac/mimxrt1040_eth_driver.c', 'mimxrt1040EthCalcCrc'), ('drivers/mac/mimxrt1050_eth_driver.c', 'mimxrt1050EthCalcCrc'), ('drivers/mac/mimxrt1060_eth1_driver.c', 'mimxrt1060Eth1CalcCrc'), ('drivers/mac/mimxrt1060_eth2_driver.c', 'mimxrt1060Eth2CalcCrc'), ('drivers/mac/mimxrt1160_eth1_driver.c', 'mimxrt1160Eth1CalcCrc'), ('drivers/mac/mimxrt1160_eth2_driver.c', 'mimxrt1160Eth2CalcCrc'), ('drivers/mac/mimxrt1170_eth1_driver.c', 'mimxrt1170Eth1CalcCrc'), ('drivers/mac/mimxrt1170_eth2_driver.c', 'mimxrt1170Eth2CalcCrc'), ('drivers/mac/mk6x_eth_driver.c', 'mk6xEthCalcCrc'), ('drivers/mac/mkv5x_eth_driver.c', 'mkv5xEthCalcCrc'), ('drivers/mac/stm32f1xx_eth_driver.c', 'stm32f1xxEthCalcCrc'), ('drivers/mac/stm32f2xx_eth_driver.c', 'stm32f2xxEthCalcCrc'), ('drivers/mac/stm32f4xx_eth_driver.c', 'stm32f4xxEthCalcCrc'), ('drivers/mac/stm32f7xx_eth_driver.c', 'stm32f7xxEthCalcCrc'), ('drivers/mac/stm32h5xx_eth_driver.c', 'stm32h5xxEthCalcCrc'), ('drivers/mac/stm32h7rsxx_eth_driver.c', 'stm32h7rsxxEthCalcCrc'), ('drivers/mac/stm32h7xx_eth_driver.c', 'stm32h7xxEthCalcCrc'), ('drivers/mac/stm32n6xx_eth_driver.c', 'stm32n6xxEthCalcCrc'), ('drivers/mac/xmc4400_eth_driver.c', 'xmc4400EthCalcCrc'), ('drivers/mac/xmc4500_eth_driver.c', 'xmc4500EthCalcCrc'), ('drivers/mac/xmc4700_eth_driver.c', 'xmc4700EthCalcCrc'), ('drivers/mac/xmc4800_eth_driver.c', 'xmc4800EthCalcCrc')]:
++    EVA_CONTEXTS[(_source, _function)] = {
++        'path': 'proof/frama-c/codebase/contexts/crc_' + _function + '.c',
++        'units': [], 'lib_entry': False,
++        'coverage': 'Arbitrary initialized bytes in one 64-byte array, length 0..64, and NULL/0. No target global reads. Other sizes and storage shapes are outside this context; independent WP uses the complete stated contract.'
++    }
++
++
+ EVA_EXTRA_UNITS = {
+     ('coap/coap_message.c', 'coapGetPayload'): ['coap/coap_option.c'],
+     ('coap/coap_client_request.c', 'coapClientGetPayload'):
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_at32f4xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/at32f4xx_eth_driver.c"
++#define PROOF_CRC at32f4xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_gd32e5xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/gd32e5xx_eth_driver.c"
++#define PROOF_CRC gd32e5xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_gd32f2xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/gd32f2xx_eth_driver.c"
++#define PROOF_CRC gd32f2xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_gd32f3xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/gd32f3xx_eth_driver.c"
++#define PROOF_CRC gd32f3xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_gd32f4xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/gd32f4xx_eth_driver.c"
++#define PROOF_CRC gd32f4xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1020EthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1020_eth_driver.c"
++#define PROOF_CRC mimxrt1020EthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1040EthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1040_eth_driver.c"
++#define PROOF_CRC mimxrt1040EthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1050EthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1050_eth_driver.c"
++#define PROOF_CRC mimxrt1050EthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1060Eth1CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1060_eth1_driver.c"
++#define PROOF_CRC mimxrt1060Eth1CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1060Eth2CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1060_eth2_driver.c"
++#define PROOF_CRC mimxrt1060Eth2CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1160Eth1CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1160_eth1_driver.c"
++#define PROOF_CRC mimxrt1160Eth1CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1160Eth2CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1160_eth2_driver.c"
++#define PROOF_CRC mimxrt1160Eth2CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1170Eth1CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1170_eth1_driver.c"
++#define PROOF_CRC mimxrt1170Eth1CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mimxrt1170Eth2CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mimxrt1170_eth2_driver.c"
++#define PROOF_CRC mimxrt1170Eth2CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mk6xEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mk6x_eth_driver.c"
++#define PROOF_CRC mk6xEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_mkv5xEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/mkv5x_eth_driver.c"
++#define PROOF_CRC mkv5xEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32f1xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32f1xx_eth_driver.c"
++#define PROOF_CRC stm32f1xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32f2xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32f2xx_eth_driver.c"
++#define PROOF_CRC stm32f2xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32f4xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32f4xx_eth_driver.c"
++#define PROOF_CRC stm32f4xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32f7xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32f7xx_eth_driver.c"
++#define PROOF_CRC stm32f7xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32h5xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32h5xx_eth_driver.c"
++#define PROOF_CRC stm32h5xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32h7rsxxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32h7rsxx_eth_driver.c"
++#define PROOF_CRC stm32h7rsxxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32h7xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32h7xx_eth_driver.c"
++#define PROOF_CRC stm32h7xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_stm32n6xxEthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/stm32n6xx_eth_driver.c"
++#define PROOF_CRC stm32n6xxEthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_xmc4400EthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/xmc4400_eth_driver.c"
++#define PROOF_CRC xmc4400EthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_xmc4500EthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/xmc4500_eth_driver.c"
++#define PROOF_CRC xmc4500EthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_xmc4700EthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/xmc4700_eth_driver.c"
++#define PROOF_CRC xmc4700EthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_xmc4800EthCalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/mac/xmc4800_eth_driver.c"
++#define PROOF_CRC xmc4800EthCalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"

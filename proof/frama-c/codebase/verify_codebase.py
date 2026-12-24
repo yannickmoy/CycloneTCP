@@ -4,6 +4,7 @@
 import argparse
 import collections
 import concurrent.futures
+import functools
 import hashlib
 import importlib.util
 import json
@@ -28,6 +29,21 @@ from proof_policy import STRING_MODEL, STANDARD_STRING_SHA256, check_local_strin
 
 def blocking_warnings(text):
     return [n for n in policy.BLOCKING_WARNINGS if n in text]
+
+def diagnostic_targets(declared, overrides, selected):
+    """Merge bounded diagnostic profiles without granting reviewed status."""
+    if not isinstance(overrides,list) or any(not isinstance(t,dict) or
+            not isinstance(t.get('file'),str) or not isinstance(t.get('name'),str)
+            for t in overrides):
+        raise ValueError('Target overrides must be a list of named file/function objects')
+    keys=[(t['file'],t['name']) for t in overrides]
+    if len(keys)!=len(set(keys)):raise ValueError('Duplicate target override')
+    if not set(keys)<={(f['file'],f['name']) for f in selected}:
+        raise ValueError('Target override outside the selected functions')
+    result=dict(declared)
+    for key,item in zip(keys,overrides):
+        result[key]={**declared.get(key,{}),**item,'reviewed':False}
+    return result
 
 def check_profile_hashes(out,profiles):
     for file,p in profiles.items():
@@ -75,6 +91,10 @@ def entry_overrides(file,text,first_definition=None):
     if file=='http/http_client_auth.c':
         switches.discard('HTTP_CLIENT_AUTH_SUPPORT')
         switches.update(['HTTP_CLIENT_BASIC_AUTH_SUPPORT','HTTP_CLIENT_DIGEST_AUTH_SUPPORT'])
+    if file.startswith('coap/coap_server'):
+        # Exercise the observer fields and notification setter, whose internal
+        # feature guard otherwise leaves only ERROR_NOT_IMPLEMENTED in scope.
+        switches.add('COAP_SERVER_OBSERVE_SUPPORT')
     if file=='snmp/snmp_agent_usm.c':
         # Exercise every branch of the algorithm/length selectors. This is
         # configuration coverage, not a claim about cryptographic security.
@@ -154,8 +174,14 @@ def main():
     ap.add_argument('--wall-timeout',type=int,default=45)
     ap.add_argument('--timeout',type=int,default=5)
     ap.add_argument('--diagnostic-wall-timeout',type=int,default=15)
+    ap.add_argument('--continue-on-model-warnings',action='store_true',
+                    help='allow bounded diagnostic runs to export goals; warnings still prevent automatic acceptance')
+    ap.add_argument('--diagnostic-qed',action='store_true',
+                    help='export Qed-only diagnostics before external solver retries')
     policy.add_arguments(ap)
     ap.add_argument('--selection-file',type=Path,help='JSON array of exact inventory IDs')
+    ap.add_argument('--target-overrides',type=Path,
+                    help='JSON list of diagnostic target settings; overrides cannot mark targets reviewed')
     ap.add_argument('--individual',action='store_true',help='attempt every selected function separately')
     ap.add_argument('--sdk-root',type=Path,
                     help='use pinned successful sdk-profiles.json configurations from this existing SDK cache')
@@ -164,8 +190,14 @@ def main():
                     help='also obtain context certificates for modular successes with outstanding callee proofs')
     ap.add_argument('--contract-interfaces',action='store_true',
                     help='import existing definition contracts through generated declaration-only units')
+    ap.add_argument('--eva-gate-wp',action='store_true',
+                    help='defer WP on Eva environment/tool errors or missing target end states; retain ordinary RTE alarms for WP')
     ap.add_argument('--resume',action='store_true',help='reuse checked attempts with exactly the original inputs and settings')
     args=ap.parse_args()
+    run_process=functools.partial(gates.run_proof_process,
+                                 stop_on_model_warning=not args.continue_on_model_warnings)
+    if args.eva_gate_wp and not args.eva_before_wp:
+        ap.error('--eva-gate-wp requires --eva-before-wp')
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     output_lock=checkpoints.lock_output(out)
     summary=out/'summary.json'
@@ -193,6 +225,11 @@ def main():
         from contract_interfaces import ContractInterfaces
         interfaces=ContractInterfaces(ROOT,whole,HERE/'contract-interface-selection.json')
     declared={(t['file'],t['name']):t for t in json.loads((HERE/'targets.json').read_text())}
+    override_hash=None
+    if args.target_overrides:
+        overrides=json.loads(args.target_overrides.read_text())
+        override_hash=digest(args.target_overrides)
+        declared=diagnostic_targets(declared,overrides,selected)
     env=os.environ.copy();env['PATH']=str(ROOT.parent/'.proof-tools/bin')+os.pathsep+str(Path.home()/'.opam/default/bin')+os.pathsep+env['PATH']
     if verify.output(['frama-c','-version'],env=env)!='33.0 (Arsenic)':raise ValueError('Frama-C 33 required')
     string_model=policy.model(args,env)
@@ -218,7 +255,9 @@ def main():
                  'common_sha256':common_hashes,'sdk_input_sha256':sdk.inputs if sdk else {},
                  'contract_interface_manifest_sha256':interfaces.manifest_hash if interfaces else None,
                  'string_model':string_model,'tools':versions,'executables':binaries,
-                 'why3_config_sha256':digest(why3),'settings':settings,'provers':verify.WP_PROVERS}
+                 'why3_config_sha256':digest(why3),'settings':settings,
+                 'provers':'qed' if args.diagnostic_qed else verify.WP_PROVERS,
+                 'target_overrides_sha256':override_hash}
     saved=checkpoints.Checkpoints(out,fingerprint,units,args.resume)
     summary.unlink(missing_ok=True)
 
@@ -259,13 +298,13 @@ def main():
         else:
             cmd=['gcc','-std=c11',*flags,'-fsyntax-only',file]
             (folder/'native-command.txt').write_text(shlex.join(cmd)+'\n')
-            code,_,timeout=gates.run_proof_process(cmd,ROOT,env,folder/'native.log',45)
+            code,_,timeout=run_process(cmd,ROOT,env,folder/'native.log',45)
             if code or timeout:
                 profile.update(status='native_compile_error' if not timeout else 'profile_timeout',exit_code=code)
             else:
                 cmd=['frama-c','-machdep','x86_64','-cpp-extra-args='+cpp,file,'-print','-ocode',str(parsed)]
                 (folder/'parse-command.txt').write_text(shlex.join(cmd)+'\n')
-                code,_,timeout=gates.run_proof_process(cmd,ROOT,env,folder/'parse.log',45)
+                code,_,timeout=run_process(cmd,ROOT,env,folder/'parse.log',45)
                 if code or timeout:profile.update(status='frama_parse_error' if not timeout else 'profile_timeout',exit_code=code)
                 else:
                     present={f['name'] for f in invmod.definitions(parsed.read_text())}
@@ -273,7 +312,7 @@ def main():
                     # Compare native preprocessing against the approved executable baseline.
                     baseline=folder/('baseline-'+Path(file).name)
                     if file in verify.approved_baseline.FILES:
-                        baseline.write_text(verify.approved_baseline.expected_source(ROOT,file))
+                        baseline.write_text(verify.approved_baseline.expected_source(ROOT,file), errors='surrogateescape')
                     else:baseline.write_bytes(subprocess.check_output(['git','show',verify.BASE+':'+file],cwd=ROOT))
                     with (folder/'equivalence.log').open('w') as stream:
                         old=subprocess.check_output(['gcc','-std=c11',*flags,'-E','-P',str(baseline)],cwd=ROOT,stderr=stream)
@@ -317,42 +356,67 @@ def main():
                         proof_cpp=cpp + ''.join(' -include '+shlex.quote(str(ROOT/header)) for header in model_headers)
                         cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+proof_cpp,*units,
                              'proof/frama-c/strategies.c','proof/frama-c/core/strategies.c']
+                        cmd+=policy.absolute_address_options(item)
+                        cmd+=policy.volatile_transform_options(item)
                         if inline:cmd+=['-inline-calls',','.join(inline),'-inline-stmt-contracts']
                         cmd+=['-then','-wp','-wp-rte','-wp-fct',','.join(names),'-rte-initialized',','.join(names+inline),
                               '-warn-invalid-pointer','-wp-no-init-const','-wp-no-init-summarize-array','-wp-literals',
                               '-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par',str(args.prover_jobs),'-wp-timeout',str(args.timeout),
                               '-wp-report-json',str(report),'-wp-session',str(bdir/'session'),'-wp-script','dry',
-                              '-wp-prover',verify.WP_PROVERS,'-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
+                              '-wp-prover','qed' if args.diagnostic_qed else verify.WP_PROVERS,
+                              '-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
                         if item and item.get('model'):cmd+=['-wp-model',item['model']]
                         if item and item.get('alias_vars'):cmd+=['-wp-alias-vars',','.join(item['alias_vars'])]
+                        if item and item.get('init_const') is True:
+                            cmd[cmd.index('-wp-no-init-const')]='-wp-init-const'
+                        if item and item.get('split') is False:cmd.remove('-wp-split')
+                        if item and item.get('pruning') is True:
+                            cmd[cmd.index('-wp-no-pruning')]='-wp-pruning'
                         (bdir/'command.txt').write_text(shlex.join(cmd)+'\n')
-                        eva_results={name:policy.run_eva(cmd,file,name,bdir/'eva'/name,args,env,gates.run_proof_process) for name in names}
-                        code,blocked,timedout=gates.run_proof_process(cmd,ROOT,env,log,args.wall_timeout if item else args.diagnostic_wall_timeout,not bool(item))
-                        result={'status':'unproved','exit_code':code,'log':str(log.relative_to(out)),
-                                'command':str((bdir/'command.txt').relative_to(out)), 'attempt_scope':'function' if len(batch)==1 else 'translation_unit_batch',
-                                'string_model':string_model,'eva':eva_results,'proof_scope':'full-contract-WP-independent-of-Eva'}
-                        warnings=blocking_warnings(log.read_text(errors='replace'))
-                        generated_effects = policy.GENERATED_ASSIGNS_WARNING in warnings
-                        result['assumed_generated_assigns'] = generated_effects
-                        warnings = [w for w in warnings if w != policy.GENERATED_ASSIGNS_WARNING]
-                        if blocked:result.update(status='blocked',warnings=warnings)
-                        elif timedout:result['status']='wall_timeout'
-                        elif code:result['status']='tool_error'
-                        elif report.exists():
-                            result.update(report=str(report.relative_to(out)),report_sha256=digest(report),warnings=warnings)
-                            try:
-                                schedule=re.findall(r'\[wp\] (\d+) goals? scheduled',log.read_text())
-                                if len(schedule)!=1:raise ValueError('Missing or repeated WP schedule')
-                                counts,rte,failures=gates.check_report(report,set(names),set(names) if item and item.get('allow_no_rte') else (),int(schedule[0]))
-                                result.update(goals=counts,rte_subgoals=rte,unproved_goals=failures)
-                                if not failures and not warnings:
-                                    cert=bool(item) and eligible({'present':True,'variants_in_file':batch[0]['variants_in_file'],'reviewed':item.get('reviewed')})
-                                    result['status']=('generated_effects_conditional' if generated_effects else
-                                                      'proved' if cert else 'unreviewed_target')
-                            except (ValueError,KeyError) as e:result.update(status='invalid_report',error=str(e))
-                        else:result['status']='missing_report'
-                        if len(names)==1 and (result['status']!='proved' or args.context_after_proved) and args.eva_before_wp:
-                            result['context_proof']=policy.context_wp(cmd,names[0],bdir/'eva'/names[0],args,env,gates.run_proof_process,blocking_warnings,gates.check_report)
+                        eva_results={name:policy.run_eva(cmd,file,name,bdir/'eva'/name,args,env,run_process) for name in names}
+                        eva_gate = {name: policy.eva_preflight_blockers(eva_results[name], name, bdir/'eva'/name)
+                                    for name in names} if args.eva_gate_wp else {}
+                        eva_gate = {name: reasons for name, reasons in eva_gate.items() if reasons}
+                        if eva_gate:
+                            log.write_text('WP deferred pending Eva investigation. See eva/*/proof.log and result.json.\n')
+                            result = {'status':'deferred_eva', 'exit_code':None,
+                                      'log':str(log.relative_to(out)),
+                                      'command':str((bdir/'command.txt').relative_to(out)),
+                                      'attempt_scope':'function' if len(batch)==1 else 'translation_unit_batch',
+                                      'string_model':string_model, 'eva':eva_results,
+                                      'proof_scope':'not_attempted_pending_eva',
+                                      'eva_gate_reasons':eva_gate,
+                                      'assumed_generated_assigns':False,
+                                      'context_proof':{'status':'deferred_eva',
+                                                       'scope':'generated-entry-context',
+                                                       'full_contract_certificate':False}}
+                        else:
+                            code,blocked,timedout=run_process(cmd,ROOT,env,log,args.wall_timeout if item else args.diagnostic_wall_timeout,not bool(item))
+                            result={'status':'unproved','exit_code':code,'log':str(log.relative_to(out)),
+                                    'command':str((bdir/'command.txt').relative_to(out)), 'attempt_scope':'function' if len(batch)==1 else 'translation_unit_batch',
+                                    'string_model':string_model,'eva':eva_results,'proof_scope':'full-contract-WP-independent-of-Eva'}
+                            warnings=blocking_warnings(log.read_text(errors='replace'))
+                            generated_effects = policy.GENERATED_ASSIGNS_WARNING in warnings
+                            result['assumed_generated_assigns'] = generated_effects
+                            warnings = [w for w in warnings if w != policy.GENERATED_ASSIGNS_WARNING]
+                            if blocked:result.update(status='blocked',warnings=warnings)
+                            elif timedout:result['status']='wall_timeout'
+                            elif code:result['status']='tool_error'
+                            elif report.exists():
+                                result.update(report=str(report.relative_to(out)),report_sha256=digest(report),warnings=warnings)
+                                try:
+                                    schedule=re.findall(r'\[wp\] (\d+) goals? scheduled',log.read_text())
+                                    if len(schedule)!=1:raise ValueError('Missing or repeated WP schedule')
+                                    counts,rte,failures=gates.check_report(report,set(names),set(names) if item and item.get('allow_no_rte') else (),int(schedule[0]))
+                                    result.update(goals=counts,rte_subgoals=rte,unproved_goals=failures)
+                                    if not failures and not warnings:
+                                        cert=bool(item) and eligible({'present':True,'variants_in_file':batch[0]['variants_in_file'],'reviewed':item.get('reviewed')})
+                                        result['status']=('generated_effects_conditional' if generated_effects else
+                                                          'proved' if cert else 'unreviewed_target')
+                                except (ValueError,KeyError) as e:result.update(status='invalid_report',error=str(e))
+                            else:result['status']='missing_report'
+                            if len(names)==1 and (result['status']!='proved' or args.context_after_proved) and args.eva_before_wp:
+                                result['context_proof']=policy.context_wp(cmd,names[0],bdir/'eva'/names[0],args,env,run_process,blocking_warnings,gates.check_report)
                         # An assumed environment model is not a callee-closed proof.
                         assumptions=item.get('assumed_external_contracts',[]) if item else []
                         policy.mark_external_model(result,assumptions)
@@ -384,6 +448,8 @@ def main():
             profile,local=future.result();profiles[profile['file']]=profile;results.update(local)
     current=invmod.source_inventory()
     current_hashes=source_hashes(current)
+    if args.target_overrides and digest(args.target_overrides)!=override_hash:
+        raise ValueError('Diagnostic target overrides changed during verification')
     check_input_set(hashes,current_hashes)
     if current['functions']!=whole['functions']:
         raise ValueError('Production function inventory changed during verification')
@@ -403,7 +469,7 @@ def main():
             'complete_codebase':complete_scope([f['id'] for f in whole['functions']],results),
             'configuration':'IPv4/IPv6 feature profile plus recorded per-unit entry overrides elsewhere',
             'tools':versions,'run_inputs_sha256':saved.manifest_hash,
-            'provers':verify.WP_PROVERS,'eva_before_wp':args.eva_before_wp,
+            'provers':'qed' if args.diagnostic_qed else verify.WP_PROVERS,'eva_before_wp':args.eva_before_wp,
             'string_model':string_model,
             'base':verify.BASE,'common_base':verify.COMMON_BASE,'common_sha256':common_hashes,'sha256':hashes,
             'sdk_input_sha256':sdk.inputs if sdk else {},

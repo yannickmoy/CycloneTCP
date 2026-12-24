@@ -188,7 +188,7 @@ error_t mcxn94EthInit(NetInterface *interface)
    ENET->MAC_EXT_CONFIGURATION = temp | MCXN94_ETH_RX_BUFFER_SIZE;
 
    //Set the MAC address of the station
-   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
 
    //Configure the receive filter
@@ -785,7 +785,7 @@ error_t mcxn94EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
 
    //This flag will be set if multicast addresses should be accepted

@@ -183,7 +183,7 @@ error_t lpc54xxxEthInit(NetInterface *interface)
    ENET->MAC_EXT_CONFIG = temp | LPC54XXX_ETH_RX_BUFFER_SIZE;
 
    //Set the MAC address of the station
-   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET->MAC_ADDR_HIGH = interface->macAddr.w[2];
 
    //Configure the receive filter
@@ -808,7 +808,7 @@ error_t lpc54xxxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET->MAC_ADDR_HIGH = interface->macAddr.w[2];
 
    //This flag will be set if multicast addresses should be accepted

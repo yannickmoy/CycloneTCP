@@ -1,0 +1,126 @@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -724,6 +724,37 @@
+     return result
+ 
+ 
++def scan_log(path, warnings=(), name=None, chunk_size=65536):
++    """Find warning strings and the first target end state with bounded memory.
++
++    Eva may print hundreds of MB of abstract states. Keep only a chunk, enough
++    overlap to recognize split markers, and the short prefix after the first
++    end-state heading. Never truncate the saved log or ignore its late warnings.
++    """
++    if chunk_size < 1:
++        raise ValueError('Log chunk size must be positive')
++    marker = f'Values at end of function {name}:' if name is not None else None
++    nonreturn = 'NON TERMINATING FUNCTION'
++    overlap = max([len(w) for w in warnings] + [len(marker) if marker else 0, 1]) - 1
++    tail, prefix, found = '', '', set()
++    seen_state = False
++    with path.open(errors='replace') as stream:
++        while chunk := stream.read(chunk_size):
++            window = tail + chunk
++            found.update(w for w in warnings if w in window)
++            if seen_state:
++                # Only consume new text, not the overlap from the last chunk.
++                if len(prefix) < len(nonreturn):
++                    rest = chunk if prefix else chunk.lstrip()
++                    prefix += rest[:len(nonreturn) - len(prefix)]
++            elif marker is not None and (index := window.find(marker)) >= 0:
++                seen_state = True
++                prefix = window[index + len(marker):].lstrip()[:len(nonreturn)]
++            tail = window[-overlap:] if overlap else ''
++    return ([w for w in warnings if w in found],
++            seen_state and not prefix.startswith(nonreturn))
++
++
+ def eva_has_return_state(log, name):
+     """An end-state heading alone also appears for nonreturning/bottom states."""
+     marker = f'Values at end of function {name}:'
+@@ -746,10 +777,10 @@
+     for filename in ('eva.sav', 'report.csv', 'proof.log'):
+         if not (folder / filename).is_file():
+             reasons.append('missing_eva_artifact:' + filename)
+-    log = (folder / 'proof.log').read_text(errors='replace') if (folder / 'proof.log').is_file() else ''
+-    reasons.extend('eva_warning:' + warning for warning in BLOCKING_WARNINGS
+-                   if warning in log)
+-    if result.get('status') == 'completed' and not eva_has_return_state(log, name):
++    warnings, reachable = (scan_log(folder / 'proof.log', BLOCKING_WARNINGS, name)
++                           if (folder / 'proof.log').is_file() else ([], False))
++    reasons.extend('eva_warning:' + warning for warning in warnings)
++    if result.get('status') == 'completed' and not reachable:
+         reasons.append('target_end_state_not_observed')
+     return reasons
+ 
+@@ -790,8 +821,7 @@
+             selected = set(command[command.index('-wp-fct') + 1].split(','))
+             counts, _, failures = check_report(out / 'report.json', selected, selected, int(scheduled[0]))
+             result.update(context_properties(out / 'properties.csv', name))
+-            eva_log = (folder / 'proof.log').read_text()
+-            reachable = eva_has_return_state(eva_log, name)
++            _, reachable = scan_log(folder / 'proof.log', name=name)
+             result.update(goals=counts, unproved_goals=failures)
+             if (reachable and result['target_properties'] and
+                     not result['unproved_target_properties'] and
+@@ -828,8 +858,7 @@
+         try:
+             while proc.poll() is None:
+                 if fail_fast or '-wp' in cmd:
+-                    text = log.read_text(errors='replace')
+-                    blocked = [needle for needle in ANALYSIS_BLOCKERS if needle in text]
++                    blocked, _ = scan_log(log, ANALYSIS_BLOCKERS)
+                 timed_out = time.monotonic() >= deadline
+                 if blocked or timed_out:
+                     try: os.killpg(proc.pid, signal.SIGKILL)
+--- a/proof/frama-c/test_proof_policy.py
++++ b/proof/frama-c/test_proof_policy.py
+@@ -1,6 +1,7 @@
+ import argparse
+ import csv
+ import json
++import io
+ from types import SimpleNamespace
+ from pathlib import Path
+ import tempfile
+@@ -11,6 +12,40 @@
+ 
+ 
+ class PolicyTests(unittest.TestCase):
++    def test_log_scan_matches_full_text_across_chunk_boundaries(self):
++        marker = 'Values at end of function f:'
++        cases = [
++            '', marker, marker + '\n' * 200,
++            marker + '\n  NON TERMINATING FUNCTION\n',
++            marker + '\n  NON TERMINATING FUNCTION\n' + marker + '\nx = 1',
++            marker + '\n\u2003\t x = 1\n' + marker + '\nNON TERMINATING FUNCTION',
++            'Values at end of function other:\nx = 1\n',
++            'Neither code nor explicit assigns\n' + marker + '\n' * 200 + 'x = 1',
++            marker + '\nx = 1\n' + 'z' * 200 + 'might be unsound',
++        ]
++        with tempfile.TemporaryDirectory() as temporary:
++            path = Path(temporary) / 'log'
++            for content in cases:
++                path.write_text(content)
++                expected = ([w for w in policy.BLOCKING_WARNINGS if w in content],
++                            policy.eva_has_return_state(content, 'f'))
++                for size in (1, 2, 7, 23, 64, 65536):
++                    with self.subTest(content=content, chunk_size=size):
++                        self.assertEqual(policy.scan_log(path, policy.BLOCKING_WARNINGS,
++                                                         'f', chunk_size=size), expected)
++
++    def test_log_scan_never_requests_an_unbounded_read(self):
++        class BoundedReads(io.StringIO):
++            def read(self, size=-1):
++                if not 0 < size <= 65536:
++                    raise AssertionError('Unbounded log read')
++                return super().read(size)
++        stream = BoundedReads('x' * 150000 + 'might be unsound\n'
++                              'Values at end of function f:\nNON TERMINATING FUNCTION')
++        with patch.object(Path, 'open', return_value=stream):
++            self.assertEqual(policy.scan_log(Path('unused'), policy.BLOCKING_WARNINGS, 'f'),
++                             (['might be unsound'], False))
++
+     def test_eva_gate_defers_tool_and_environment_errors_but_not_ordinary_alarms(self):
+         with tempfile.TemporaryDirectory() as temporary:
+             folder = Path(temporary)

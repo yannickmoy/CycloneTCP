@@ -751,7 +751,7 @@ error_t sc598Eth2UpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       *pREG_EMAC1_ADDR0_HI = interface->macAddr.w[2];
 
       //The MAC supports one additional address for unicast perfect filtering
@@ -800,7 +800,7 @@ error_t sc598Eth2UpdateMacAddrFilter(NetInterface *interface)
       if(j >= 1)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
          *pREG_EMAC1_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR_HI_AE;
       }
       else

@@ -277,6 +277,10 @@ the old successful parse counts are not treated as fresh proof results.
 
 ## Confirmed runtime issue
 
+Follow-up: the [full-width range repair](RAND_RANGE_REPAIR.md) has now been
+applied and verified separately during the Eva-first campaign. The description
+below records the original finding and its then-unapplied proposal.
+
 `netGenerateRandRange(context, 0, UINT32_MAX)` computes a zero divisor because
 `max - min + 1` wraps in unsigned 32-bit arithmetic. UBSan reports division by
 zero in the unchanged production implementation. See

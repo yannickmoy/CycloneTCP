@@ -11,3 +11,16 @@
       \tactic("Wp.bitrange", \children(SMT)),
       SMT;
 */
+
+/* Unfold the range predicate with WP's checked definition tactic. */
+/*@ \wp::strategy ChecksumRangeSMT: \prover("alt-ergo", "z3", "cvc5", 5);
+    \wp::strategy ChecksumRange:
+      ChecksumRangeSMT,
+      \tactic("Wp.unfold", \when(p: P_netBufferRangeInitializedTail((..))),
+         \select(p), \children(ChecksumRangeSMT)),
+      \tactic("Wp.unfold", \ingoal(p: P_netBufferRangeInitializedTail((..))),
+         \select(p), \children(ChecksumRangeSMT)),
+      \tactic("Wp.unfold", \incontext(p: P_netBufferRangeInitializedTail((..))),
+         \select(p), \children(ChecksumRangeSMT)),
+      Memory;
+*/

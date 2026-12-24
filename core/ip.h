@@ -248,27 +248,50 @@ error_t ipSelectSourceAddr(NetContext *context, NetInterface **interface,
    const IpAddr *destAddr, IpAddr *srcAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(ipAddr);
+   requires \initialized(&ipAddr->length);
+#if (IPV4_SUPPORT == ENABLED)
+   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   requires ipAddr->length == sizeof(Ipv6Addr) ==>
+      \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
+   requires \initialized((const char *)&IPV6_UNSPECIFIED_ADDR + (0 .. 15));
+#endif
+   terminates \true;
+   exits \false;
+   assigns \nothing;
 */
 bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr);
 bool_t ipIsLinkLocalAddr(const IpAddr *ipAddr);
 bool_t ipIsMulticastAddr(const IpAddr *ipAddr);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(ipAddr);
+   requires \initialized(&ipAddr->length);
+#if (IPV4_SUPPORT == ENABLED)
+   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
+#endif
+   terminates \true;
+   exits \false;
+   assigns \nothing;
 */
 bool_t ipIsBroadcastAddr(const IpAddr *ipAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
+#if (IPV4_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
+      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==>
+      \initialized(ipAddr1->ipv6Addr.b + (0 .. 15)) &&
+      \initialized(ipAddr2->ipv6Addr.b + (0 .. 15));
+#endif
+   terminates \true;
+   exits \false;
+   assigns \nothing;
 */
 bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2);
 
@@ -305,7 +328,15 @@ uint16_t ipCalcChecksum(const void *data, size_t length);
    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
-   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+   //Use the requested slice while the uint_t position cannot wrap. Preserve
+   //the former whole-buffer requirement for larger size_t requests.
+   requires length <= UINT_MAX ?
+      (buffer->chunkCount == 1 ?
+         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+         (buffer->chunkCount == 2 ?
+            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
+      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
    terminates \true;
    exits \false;
    assigns \nothing;
@@ -334,7 +365,15 @@ uint16_t ipCalcUpperLayerChecksum(const void *pseudoHeader,
    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
    requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
-   requires netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+   //Use the requested slice while the uint_t position cannot wrap. Preserve
+   //the former whole-buffer requirement for larger size_t requests.
+   requires length <= UINT_MAX ?
+      (buffer->chunkCount == 1 ?
+         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+         (buffer->chunkCount == 2 ?
+            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
+      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
    terminates \true;
    exits \false;
    assigns \nothing;

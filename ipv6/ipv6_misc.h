@@ -89,12 +89,9 @@ void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
 void ipv6AddDefaultRouter(NetInterface *interface, const Ipv6Addr *addr,
    uint16_t lifetime, uint8_t preference);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed field/frame contract: ipv6/ipv6_misc.c. The proof runner imports
+ * it after the public structures are complete (--contract-interfaces). */
+/*@ terminates \true; exits \false; */
 void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr);
 
 void ipv6FlushAddrList(NetInterface *interface);

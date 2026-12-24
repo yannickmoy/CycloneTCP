@@ -99,8 +99,31 @@ void ndpUpdateNextHop(NetInterface *interface, const Ipv6Addr *nextHop);
 void ndpAddOption(void *message, size_t *messageLen, uint8_t type,
    const void *value, size_t length);
 
+/*@
+   requires length <= SIZE_MAX - 2048;
+   requires \valid_read(options + (0 .. length - 1));
+   requires \initialized(options + (0 .. length - 1));
+   terminates \true;
+   exits \false;
+   //Length bytes contribute to the returned offset. Explicit indirect copies
+   //work around From's pointer/control dependency validation on Frama-C 33/34.
+   assigns \result \from options, options[0 .. length - 1],
+      indirect:options, indirect:options[0 .. length - 1],
+      indirect:length, indirect:type;
+   ensures \result == \null || \valid_read((uint8_t *)\result + (0 .. 7));
+   ensures \result == \null || \initialized((uint8_t *)\result + (0 .. 7));
+*/
 void *ndpGetOption(uint8_t *options, size_t length, uint8_t type);
 
+/*@
+   requires length <= SIZE_MAX - 2048;
+   requires \valid_read(options + (0 .. length - 1));
+   requires \initialized(options + (0 .. length - 1));
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:options, indirect:length,
+      indirect:options[0 .. length - 1];
+*/
 error_t ndpCheckOptions(const uint8_t *options, size_t length);
 
 //C++ guard

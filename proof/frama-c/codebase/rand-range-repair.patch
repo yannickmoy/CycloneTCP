@@ -1,0 +1,411 @@
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -1037,10 +1037,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(context);
++   requires \initialized(context->randState.s + (0 .. 35));
++   requires \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   assigns context->randState.s[0 .. 35], \result
++      \from context->randState.s[0 .. 35], context->entropy, indirect:context;
++   ensures \initialized(context->randState.s + (0 .. 35));
+ */
+ uint32_t netGenerateRand(NetContext *context)
+ {
+@@ -1051,6 +1055,12 @@
+    value = 0;
+ 
+    //Generate a random 32-bit value
++   /*@
++      loop invariant 0 <= i <= 32;
++      loop invariant \initialized(context->randState.s + (0 .. 35));
++      loop assigns i, value, context->randState.s[0 .. 35];
++      loop variant 32 - i;
++   */
+    for(i = 0; i < 32; i++)
+    {
+       value |= netGenerateRandBit(&context->randState) << i;
+@@ -1070,45 +1080,57 @@
+  **/
+ 
+ /*@
++   requires max > min ==> \valid(context);
++   requires max > min ==> \initialized(context->randState.s + (0 .. 35));
++   requires max > min ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   assigns context->randState.s[0 .. (max > min ? 35 : -1)], \result
++      \from min, max, context->randState.s[0 .. (max > min ? 35 : -1)],
++         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context;
++   ensures max <= min ==> \result == min;
++   ensures max > min ==> min <= \result <= max;
++   ensures max > min ==> \initialized(context->randState.s + (0 .. 35));
++*/
++uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max)
++{
++   uint32_t value;
++
++   //The full uint32_t range cannot be represented by a 32-bit modulus
++   if(min == 0 && max == UINT32_MAX)
++   {
++      value = netGenerateRand(context);
++   }
++   //Valid parameters?
++   else if(max > min)
++   {
++      //Pick up a random value in the given range
++      value = min + (netGenerateRand(context) % (max - min + 1));
++   }
++   else
++   {
++      //Use default value
++      value = min;
++   }
++
++   //Return the random value
++   return value;
++}
++
++
++/**
++ * @brief Get a string of random data
++ * @param[in] context Pointer to the TCP/IP stack context
++ * @param[out] data Buffer where to store random data
++ * @param[in] length Number of random bytes to generate
++ **/
++
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max)
+-{
+-   uint32_t value;
+-
+-   //Valid parameters?
+-   if(max > min)
+-   {
+-      //Pick up a random value in the given range
+-      value = min + (netGenerateRand(context) % (max - min + 1));
+-   }
+-   else
+-   {
+-      //Use default value
+-      value = min;
+-   }
+-
+-   //Return the random value
+-   return value;
+-}
+-
+-
+-/**
+- * @brief Get a string of random data
+- * @param[in] context Pointer to the TCP/IP stack context
+- * @param[out] data Buffer where to store random data
+- * @param[in] length Number of random bytes to generate
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void netGenerateRandData(NetContext *context, uint8_t *data, size_t length)
+ {
+    size_t i;
+@@ -1138,10 +1160,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(state);
++   requires \initialized(state->s + (0 .. 35));
++   terminates \true;
++   exits \false;
++   assigns state->s[0 .. 35], \result \from state->s[0 .. 35], indirect:state;
++   ensures \initialized(state->s + (0 .. 35));
++   ensures \result <= 1;
+ */
+ uint32_t netGenerateRandBit(NetRandState *state)
+ {
+@@ -1179,6 +1204,12 @@
+    t3 ^= NET_RAND_GET_BIT(state->s, 69);
+ 
+    //Rotate the internal state
++   /*@
++      loop invariant 0 <= i <= 35;
++      loop invariant \initialized(state->s + (0 .. 35));
++      loop assigns i, state->s[1 .. 35];
++      loop variant i;
++   */
+    for(i = 35; i > 0; i--)
+    {
+       state->s[i] = (state->s[i] << 1) | (state->s[i - 1] >> 7);
+--- a/core/net_misc.h
++++ b/core/net_misc.h
+@@ -265,17 +265,15 @@
+ */
+ void netInitRand(NetContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
+ */
+ uint32_t netGenerateRand(NetContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
+ */
+ uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max);
+ /*@
+@@ -286,10 +284,9 @@
+ */
+ void netGenerateRandData(NetContext *context, uint8_t *data, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
+ */
+ uint32_t netGenerateRandBit(NetRandState *state);
+ 
+--- a/proof/frama-c/approved_baseline.py
++++ b/proof/frama-c/approved_baseline.py
+@@ -16,10 +16,12 @@
+ RUNTIME_PATCH_SHA256 = '292e7c7b1f0c59d1b4474d6a2949760812f51c44fb73977e13e65eff6a645323'
+ RETURN_TEMPORARY_PATCH = 'proof/frama-c/codebase/ipv4-hole-return-temporary.patch'
+ RETURN_TEMPORARY_PATCH_SHA256 = '788437713ec68c3b1ff50cf59ee72868ed3e5fb3d252c3907d7a39be6ad5705e'
++RAND_RANGE_PATCH = 'proof/frama-c/codebase/rand-range-fix.patch'
++RAND_RANGE_PATCH_SHA256 = '5c62d78a1582e8374d22c5646a3e468f47629d2a61f9f9d9635221a43e22bfd8'
+ FILES = ('core/bsd_socket_options.c', 'core/tcp_misc.c', 'ipv4/ipv4_misc.c',
+          'mibs/mib_common.c', 'http/http_client.c', 'snmp/snmp_agent_message.c',
+-         'ipv4/ipv4_frag.c')
+-INPUTS = ['proof/frama-c/approved_baseline.py', PATCH, PREFIX_PATCH, RUNTIME_PATCH, RETURN_TEMPORARY_PATCH]
++         'ipv4/ipv4_frag.c', 'core/net_misc.c')
++INPUTS = ['proof/frama-c/approved_baseline.py', PATCH, PREFIX_PATCH, RUNTIME_PATCH, RETURN_TEMPORARY_PATCH, RAND_RANGE_PATCH]
+ CONFIG_SHA256 = {
+     'config/fs_port_config.h': 'ca31568f7c1207914bb566c043f3168d68e2a985e98900c2a418a818b1ea4b9b',
+     'config/fs_port_custom.h': '7ca9a8eef540176f43af8c8b2aafb4cf015aca4f57db79fbf9e065ac19eb83aa',
+@@ -58,8 +60,11 @@
+     temporary_bytes = (root / RETURN_TEMPORARY_PATCH).read_bytes()
+     if hashlib.sha256(temporary_bytes).hexdigest() != RETURN_TEMPORARY_PATCH_SHA256:
+         raise RuntimeError('Authorized return-temporary refactoring differs from its reviewed digest')
++    range_bytes = (root / RAND_RANGE_PATCH).read_bytes()
++    if hashlib.sha256(range_bytes).hexdigest() != RAND_RANGE_PATCH_SHA256:
++        raise RuntimeError('Authorized random-range runtime patch differs from its reviewed digest')
+     if name in FILES:
+-        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes + temporary_bytes)[name]
++        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes + temporary_bytes + range_bytes)[name]
+     # Some upstream driver comments use legacy encodings. Preserve every byte
+     # while comparing C tokens instead of rejecting an otherwise unchanged file.
+     return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root).decode(
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -502,6 +502,16 @@
+                                            'lib_entry': False,
+                                            'path': 'proof/frama-c/codebase/contexts/ip_lessons_ndpSelectNextHop.c',
+                                            'units': ['ipv6/ndp_cache.c', 'ipv6/ipv6_misc.c']}})
++for _name in ('netGenerateRandRange', 'netGenerateRand', 'netGenerateRandBit'):
++    EVA_CONTEXTS[('core/net_misc.c', _name)] = {
++        'path': 'proof/frama-c/codebase/contexts/rand_range_initialized.c',
++        'units': [], 'lib_entry': False,
++        'coverage': ('One static context with arbitrary initialized 36 state bytes and '
++                     'entropy word, arbitrary uint32_t bounds, real generator bodies, '
++                     'and a null-context call only for max <= min. Other context '
++                     'fields/globals start in their C initial state. Functional/RTE '
++                     'scope only; no distribution or security claim.')}
++
+ INPUTS += [context['path'] for context in EVA_CONTEXTS.values()]
+ INPUTS += ["proof/frama-c/codebase/contexts/ip_lessons_initialized.h"]
+ INPUTS += ['proof/frama-c/codebase/contexts/nic_initialized_pool.h']
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4166,5 +4166,29 @@
+       "osFreeMem",
+       "osAllocMem"
+     ]
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netGenerateRand",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT"
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netGenerateRandRange",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "inline": [
++      "netGenerateRand"
++    ]
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netGenerateRandBit",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT"
+   }
+ ]
+--- a/proof/frama-c/codebase/contract-interface-selection.json
++++ b/proof/frama-c/codebase/contract-interface-selection.json
+@@ -1974,5 +1974,17 @@
+   {
+     "source": "core/net_mem.c",
+     "name": "memPoolAlloc"
++  },
++  {
++    "source": "core/net_misc.c",
++    "name": "netGenerateRand"
++  },
++  {
++    "source": "core/net_misc.c",
++    "name": "netGenerateRandRange"
++  },
++  {
++    "source": "core/net_misc.c",
++    "name": "netGenerateRandBit"
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/rand-range-fix.patch
+@@ -0,0 +1,17 @@
++--- a/core/net_misc.c
+++++ b/core/net_misc.c
++@@ -1079,8 +1079,13 @@
++ {
++    uint32_t value;
++ 
+++   //The full uint32_t range cannot be represented by a 32-bit modulus
+++   if(min == 0 && max == UINT32_MAX)
+++   {
+++      value = netGenerateRand(context);
+++   }
++    //Valid parameters?
++-   if(max > min)
+++   else if(max > min)
++    {
++       //Pick up a random value in the given range
++       value = min + (netGenerateRand(context) % (max - min + 1));
+--- /dev/null
++++ b/proof/frama-c/codebase/rand-range-repair-selection.json
+@@ -0,0 +1,5 @@
++[
++  "core/net_misc.c:netGenerateRand:1",
++  "core/net_misc.c:netGenerateRandRange:1",
++  "core/net_misc.c:netGenerateRandBit:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/test_rand_range_fix.c
+@@ -0,0 +1,46 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* Runtime/return-range regression, not a test of generator security. */
++#include <assert.h>
++#include "core/net_misc.c"
++
++int main(void)
++{
++   static const uint32_t bounds[][2] = {
++      {0, UINT32_MAX}, {1, UINT32_MAX}, {UINT32_MAX - 1, UINT32_MAX},
++      {0, 0}, {UINT32_MAX, UINT32_MAX}, {UINT32_MAX, 0},
++      {0, 1}, {0, UINT32_MAX - 1}, {0x7FFFFFFFU, 0x80000000U},
++      {49152, 65535}, {100, 99}
++   };
++   static const uint32_t words[] = {0, 1, 0x7FFFFFFFU, 0x80000000U, UINT32_MAX};
++   size_t i, j;
++
++   for(i = 0; i < sizeof(bounds) / sizeof(bounds[0]); i++)
++   {
++      for(j = 0; j < sizeof(words) / sizeof(words[0]); j++)
++      {
++         NetContext context = {0};
++         NetContext reference;
++         uint32_t min = bounds[i][0];
++         uint32_t max = bounds[i][1];
++         uint32_t expected = min;
++         uint32_t actual;
++
++         context.entropy = words[j];
++         reference = context;
++         if(max > min)
++         {
++            uint32_t value = netGenerateRand(&reference);
++            uint64_t span = (uint64_t) max - min + 1;
++            expected = min + (uint32_t) ((uint64_t) value % span);
++         }
++         actual = netGenerateRandRange(&context, min, max);
++         assert(actual == expected);
++         assert(actual >= min);
++         assert(max <= min || actual <= max);
++      }
++   }
++   /* The default-value branch never dereferences context. */
++   assert(netGenerateRandRange(NULL, 17, 0) == 17);
++   assert(netGenerateRandRange(NULL, 0, 0) == 0);
++   return 0;
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/rand_range_initialized.c
+@@ -0,0 +1,18 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* Functional/RTE context: arbitrary initialized state bytes and entropy word,
++ * arbitrary bounds, one concrete context object, plus supported null/default
++ * calls. No claim about random-output distribution or generator security. */
++#include "core/net_misc.c"
++#include <__fc_builtin.h>
++
++static NetContext proofContext;
++
++void proofEvaGeneratedEntry(uint32_t min, uint32_t max)
++{
++   Frama_C_make_unknown(proofContext.randState.s,
++      sizeof(proofContext.randState.s));
++   Frama_C_make_unknown(&proofContext.entropy, sizeof(proofContext.entropy));
++   (void) netGenerateRandRange(&proofContext, min, max);
++   if(max <= min)
++      (void) netGenerateRandRange(NULL, min, max);
++}
+--- a/proof/frama-c/core/test_baseline.py
++++ b/proof/frama-c/core/test_baseline.py
+@@ -34,6 +34,12 @@
+         s=verify.approved_baseline.expected_source(verify.ROOT,name)
+         self.assertIn('mask = ((1U << length) - 1U) << (32 - length);',s)
+         self.assertEqual(verify.tokens(s),verify.tokens((verify.ROOT/name).read_text()))
++
++    def test_random_range_baseline_contains_only_pinned_fix(self):
++        name = 'core/net_misc.c'
++        source = verify.approved_baseline.expected_source(verify.ROOT, name)
++        self.assertIn('if(min == 0 && max == UINT32_MAX)', source)
++        self.assertEqual(verify.tokens(source), verify.tokens((verify.ROOT/name).read_text()))
+ 
+     def test_altered_prefix_patch_rejected(self):
+         baseline=verify.approved_baseline

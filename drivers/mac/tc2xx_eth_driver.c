@@ -202,7 +202,7 @@ error_t tc2xxEthInit(NetInterface *interface)
    MODULE_ETH.MAC_CONFIGURATION.B.DO = 1;
 
    //Set the MAC address of the station
-   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MODULE_ETH.MAC_ADDRESS_G0[0].HIGH.U = interface->macAddr.w[2];
 
    //The MAC supports 15 additional addresses for unicast perfect filtering
@@ -895,7 +895,7 @@ error_t tc2xxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MODULE_ETH.MAC_ADDRESS_G0[0].HIGH.U = interface->macAddr.w[2];
 
    //The MAC supports 15 additional addresses for unicast perfect filtering
@@ -947,7 +947,7 @@ error_t tc2xxEthUpdateMacAddrFilter(NetInterface *interface)
    for(i = 0; i < 15; i++)
    {
       //Set current entry
-      MODULE_ETH.MAC_ADDRESS_G0[i + 1].LOW.U = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      MODULE_ETH.MAC_ADDRESS_G0[i + 1].LOW.U = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       MODULE_ETH.MAC_ADDRESS_G0[i + 1].HIGH.U = unicastMacAddr[0].w[2];
 
       //When the AE bit is set, the entry is used for perfect filtering

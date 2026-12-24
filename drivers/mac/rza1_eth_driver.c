@@ -208,7 +208,7 @@ error_t rza1EthInit(NetInterface *interface)
    ETHER.ECMR0 |= ETHER_ECMR0_MCT;
 
    //Set the upper 32 bits of the MAC address
-   ETHER.MAHR0 = (interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
+   ETHER.MAHR0 = ((uint32_t) interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
       (interface->macAddr.b[2] << 8) | interface->macAddr.b[3];
 
    //Set the lower 16 bits of the MAC address
@@ -1104,7 +1104,7 @@ error_t rza1EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the upper 32 bits of the MAC address
-   ETHER.MAHR0 = (interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
+   ETHER.MAHR0 = ((uint32_t) interface->macAddr.b[0] << 24) | (interface->macAddr.b[1] << 16) |
       (interface->macAddr.b[2] << 8) | interface->macAddr.b[3];
 
    //Set the lower 16 bits of the MAC address
@@ -1134,7 +1134,7 @@ error_t rza1EthUpdateMacAddrFilter(NetInterface *interface)
          }
 
          //Set the upper 32 bits of the MAC address
-         *addrHigh = (entry->addr.b[0] << 24) | (entry->addr.b[1] << 16) |
+         *addrHigh = ((uint32_t) entry->addr.b[0] << 24) | (entry->addr.b[1] << 16) |
             (entry->addr.b[2] << 8) | entry->addr.b[3];
 
          //Wait for the ADSBSY flag to be cleared

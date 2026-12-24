@@ -1,0 +1,213 @@
+--- a/coap/coap_server_request.c
++++ b/coap/coap_server_request.c
+@@ -555,10 +555,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (COAP_SERVER_OBSERVE_SUPPORT == ENABLED)
++   requires writable_on_success: observer == \null ||
++      (type != COAP_TYPE_CON && type != COAP_TYPE_NON) || \valid(observer);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)observer)[..];
++   behavior invalid_observer:
++      assumes observer == \null;
++      assigns \result \from indirect:observer, indirect:type;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior invalid_type:
++      assumes observer != \null &&
++         type != COAP_TYPE_CON && type != COAP_TYPE_NON;
++      assigns \result \from indirect:observer, indirect:type;
++      ensures \result == ERROR_INVALID_TYPE;
++   behavior success:
++      assumes observer != \null &&
++         (type == COAP_TYPE_CON || type == COAP_TYPE_NON);
++      assigns observer->type \from type, indirect:observer, indirect:type;
++      assigns \result \from indirect:observer, indirect:type;
++      ensures \result == NO_ERROR;
++      ensures observer->type == type;
++      ensures \initialized(&observer->type);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ error_t coapServerSetNotificationType(CoapObserver *observer,
+    CoapMessageType type)
+--- a/coap/coap_server_request.h
++++ b/coap/coap_server_request.h
+@@ -193,10 +193,36 @@
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)observer)[..];
++#if (COAP_SERVER_OBSERVE_SUPPORT == ENABLED)
++   requires writable_on_success: observer == \null ||
++      (type != COAP_TYPE_CON && type != COAP_TYPE_NON) || \valid(observer);
++   terminates \true;
++   exits \false;
++   behavior invalid_observer:
++      assumes observer == \null;
++      assigns \result \from indirect:observer, indirect:type;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior invalid_type:
++      assumes observer != \null &&
++         type != COAP_TYPE_CON && type != COAP_TYPE_NON;
++      assigns \result \from indirect:observer, indirect:type;
++      ensures \result == ERROR_INVALID_TYPE;
++   behavior success:
++      assumes observer != \null &&
++         (type == COAP_TYPE_CON || type == COAP_TYPE_NON);
++      assigns observer->type \from type, indirect:observer, indirect:type;
++      assigns \result \from indirect:observer, indirect:type;
++      ensures \result == NO_ERROR;
++      ensures observer->type == type;
++      ensures \initialized(&observer->type);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ error_t coapServerSetNotificationType(CoapObserver *observer,
+    CoapMessageType type);
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -75,6 +75,10 @@
+     if file=='http/http_client_auth.c':
+         switches.discard('HTTP_CLIENT_AUTH_SUPPORT')
+         switches.update(['HTTP_CLIENT_BASIC_AUTH_SUPPORT','HTTP_CLIENT_DIGEST_AUTH_SUPPORT'])
++    if file.startswith('coap/coap_server'):
++        # Exercise the observer fields and notification setter, whose internal
++        # feature guard otherwise leaves only ERROR_NOT_IMPLEMENTED in scope.
++        switches.add('COAP_SERVER_OBSERVE_SUPPORT')
+     if file=='snmp/snmp_agent_usm.c':
+         # Exercise every branch of the algorithm/length selectors. This is
+         # configuration coverage, not a claim about cryptographic security.
+--- a/proof/frama-c/codebase/test_features.py
++++ b/proof/frama-c/codebase/test_features.py
+@@ -20,6 +20,15 @@
+     def test_ip_profile_not_overridden(self):
+         m=self.module();self.assertTrue(hasattr(m,'entry_overrides'),'entry feature selector missing')
+         self.assertEqual(m.entry_overrides('ipv4/ipv4.c','#if NET_RTOS_SUPPORT == ENABLED',100),{})
++    def test_coap_server_profile_includes_observer_implementation(self):
++        m=self.module()
++        for file in ('coap/coap_server.c', 'coap/coap_server_request.c'):
++            flags=m.entry_overrides(file,(m.ROOT/file).read_text())
++            self.assertEqual(flags['COAP_SERVER_SUPPORT'],'ENABLED')
++            self.assertEqual(flags['COAP_SERVER_OBSERVE_SUPPORT'],'ENABLED')
++        client=m.entry_overrides('coap/coap_client.c',
++                                (m.ROOT/'coap/coap_client.c').read_text())
++        self.assertNotIn('COAP_SERVER_OBSERVE_SUPPORT',client)
+     def test_dns_sd_enables_its_required_mdns_responder(self):
+         flags=self.module().entry_overrides('dns_sd/dns_sd_responder.c','#if DNS_SD_RESPONDER_SUPPORT == ENABLED',100)
+         self.assertEqual(flags.get('MDNS_RESPONDER_SUPPORT'),'ENABLED')
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1008,7 +1008,10 @@
+     "alias_vars": [
+       "OS_TASK_DEFAULT_PARAMS"
+     ],
+-    "model": "Typed"
++    "model": "Typed",
++    "units": [
++      "../Common/os_port_none.c"
++    ]
+   },
+   {
+     "file": "drivers/pcap/pcap_driver.c",
+@@ -1975,41 +1978,65 @@
+   {
+     "file": "coap/coap_client_misc.c",
+     "name": "coapClientMatchResponse",
+-    "reviewed": true
++    "reviewed": true,
++    "units": [
++      "coap/coap_message.c",
++      "coap/coap_option.c"
++    ]
+   },
+   {
+     "file": "coap/coap_client_request.c",
+     "name": "coapClientGetPayload",
+     "reviewed": true,
+     "allow_no_rte": true,
+-    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately."
++    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately.",
++    "units": [
++      "coap/coap_message.c",
++      "coap/coap_option.c"
++    ]
+   },
+   {
+     "file": "coap/coap_client_request.c",
+     "name": "coapClientGetType",
+     "reviewed": true,
+     "allow_no_rte": true,
+-    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately."
++    "review_note": "Body performs null comparisons and returns a direct call result; it has no local memory access, arithmetic or loop needing RTE guards. All generated callee preconditions, frame and postcondition goals remain mandatory. Callee proofs are tracked separately.",
++    "units": [
++      "coap/coap_message.c",
++      "coap/coap_option.c"
++    ]
+   },
+   {
+     "file": "coap/coap_message.c",
+     "name": "coapCompareToken",
+-    "reviewed": true
++    "reviewed": true,
++    "units": [
++      "coap/coap_option.c"
++    ]
+   },
+   {
+     "file": "coap/coap_message.c",
+     "name": "coapGetPayload",
+-    "reviewed": true
++    "reviewed": true,
++    "units": [
++      "coap/coap_option.c"
++    ]
+   },
+   {
+     "file": "coap/coap_message.c",
+     "name": "coapGetType",
+-    "reviewed": true
++    "reviewed": true,
++    "units": [
++      "coap/coap_option.c"
++    ]
+   },
+   {
+     "file": "coap/coap_message.c",
+     "name": "coapParseMessageHeader",
+-    "reviewed": true
++    "reviewed": true,
++    "units": [
++      "coap/coap_option.c"
++    ]
+   },
+   {
+     "file": "coap/coap_option.c",
+@@ -5571,5 +5598,10 @@
+       "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
+     ],
+     "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "coap/coap_server_request.c",
++    "name": "coapServerSetNotificationType",
++    "reviewed": true
+   }
+ ]

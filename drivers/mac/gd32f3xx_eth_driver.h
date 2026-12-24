@@ -197,10 +197,51 @@ error_t gd32f3xxEthSendPacket(NetInterface *interface,
 error_t gd32f3xxEthReceivePacket(NetInterface *interface);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(((volatile uint8_t *)ENET));
+   requires \valid(&(ENET_MAC_ADDR0H));
+   requires \valid(&(ENET_MAC_ADDR0L));
+   requires \valid(&(ENET_MAC_ADDR1H));
+   requires \valid(&(ENET_MAC_ADDR1L));
+   requires \valid(&(ENET_MAC_ADDR2L));
+   requires \valid(&(ENET_MAC_ADDR3H));
+   requires \valid(&(ENET_MAC_ADDR3L));
+   requires \valid(&(ENET_MAC_ADDT2H));
+   requires \valid(&(ENET_MAC_HLH));
+   requires \valid(&(ENET_MAC_HLL));
+   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
+   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns ENET_MAC_ADDR0H,
+      ENET_MAC_ADDR0L,
+      ENET_MAC_ADDR1H,
+      ENET_MAC_ADDR1L,
+      ENET_MAC_ADDR2L,
+      ENET_MAC_ADDR3H,
+      ENET_MAC_ADDR3L,
+      ENET_MAC_ADDT2H,
+      ENET_MAC_HLH,
+      ENET_MAC_HLL
+      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Register guarantees require SDK definitions and a resolved trace level.
+#endif
 */
 error_t gd32f3xxEthUpdateMacAddrFilter(NetInterface *interface);
 /*@
@@ -230,10 +271,15 @@ uint16_t gd32f3xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t gd32f3xxEthCalcCrc(const void *data, size_t length);
 

@@ -1,3 +1,5 @@
+Latest proof checkpoint: [checksum initialization and switch getters](proof/frama-c/codebase/RESUME_PROOFS.md).
+
 # CycloneTCP
 Dual IPv4/IPv6 Stack
 
@@ -8,6 +10,64 @@ contracts, Frama-C Eva and WP. The inventory contains **6,613 production functio
 definitions in 479 C files**. The cumulative records contain **369 independent
 WP proofs** and **201 additional Eva+WP successes in generated entry contexts**.
 Verification remains incomplete.
+
+The latest [packet-handler investigation](proof/frama-c/codebase/PACKET_NEXT.md)
+repairs descriptor initialization requirements, closes the destination-cache
+clearer's ordinary WP goals under an explicit local `memset` guarantee, and
+validates two bounded NDP dependency contexts. It also expands the packet
+calling contexts and records the remaining checksum, callee and union-model
+obligations. These targeted results are separate from the historical totals.
+
+A new [complete-codebase Eva-first campaign](proof/frama-c/codebase/EVA_FIRST_CAMPAIGN.md)
+has completed its 6,613-function screen. It recorded 244 independent WP success
+candidates and 352 additional Eva+WP candidates; scope and callee review is still
+required. Follow-up review has so far checked 116 functions with both independent
+WP and scoped Eva+WP success: [core/parity/accessor helpers](proof/frama-c/codebase/REVIEW_WAVE1.md),
+[no-RTOS lock callers](proof/frama-c/codebase/REVIEW_LOCKS.md), and
+[nine CRC helpers](proof/frama-c/codebase/REVIEW_CRC.md),
+[28 SDK-backed CRC helpers](proof/frama-c/codebase/REVIEW_SDK_CRC.md), and
+[nine IPv4/IPv6 candidates](proof/frama-c/codebase/REVIEW_IP_ACCESSORS.md), and
+[four CoAP client helpers](proof/frama-c/codebase/REVIEW_COAP_ACCESSORS.md), and
+[three further CoAP helpers](proof/frama-c/codebase/REVIEW_COAP_REMAINING.md), and
+[the blocked-case investigation](proof/frama-c/codebase/BLOCKED_INVESTIGATION.md).
+The CoAP review also records nine ordinary context-only successes, including
+complete caller/callee checks in the saved Eva contexts. These source-bound records
+overlap the historical results and are not added to the totals below. Further
+individual investigations remain open; LEANin includes the latest reviewed techniques. The campaign also
+records its range repair, runner corrections and
+[four STM32MP13 leaf proofs](proof/frama-c/codebase/EVA_FIRST_MP13.md).
+
+The first blocked-case investigation reviewed 20 of the original 595 functions.
+The [shared-blocker follow-up](proof/frama-c/codebase/SHARED_BLOCKERS_R2.md) now
+retries all remaining 575 and accepts **152 more from that original set**, leaving
+**423 unresolved**. It also verifies one supporting PHY reader outside the set.
+The 153 new context results comprise **three ordinary contexts** (`socketBind`
+and the MAC/EUI-64 parsers) and **150 conditional contexts** for interrupt/SPI
+callbacks and MMIO-backed PHY bodies. No new independent WP proof is accepted.
+The `socketBind` candidate is applied to production. The follow-up also repairs
+23 signed-shift expressions in 20 drivers and records a new Frama-C reproducer.
+
+The follow-up queue contains **309 reviewed functions**: 116 ordinary
+independent/context, 13 ordinary context-only, 11 conditional independent/context,
+and 169 conditional context-only. The bounded 575-function screen is diagnostic;
+its raw outcomes are not automatically accepted. The report includes assumptions,
+remaining clusters, the incremental patch and CLI/GUI replay commands.
+
+The [register-filter follow-up](proof/frama-c/codebase/DRIVER_FILTER_CONTRACTS.md)
+adds eleven **conditional** independent WP and Eva+WP successes: 151/151 independent
+goals per function and all 98 combined target-body properties Valid. Explicit
+peripheral mappings remain platform assumptions. These results are separate from
+the ordinary follow-up successes and the historical cumulative totals.
+
+Four [STM32 filter functions](proof/frama-c/codebase/STM32_FILTERS.md) additionally
+pass Eva+WP under explicit register mappings: 169/169 WP goals and all 126 body
+properties per function. Independent WP remains incomplete on initialization
+obligations. Each SDK, both trace settings, and the dependency clauses were checked.
+
+[Thirteen additional register filters](proof/frama-c/codebase/FILTER_REGISTER_FAMILY.md)
+now pass the same conditional Eva+WP review. This completes the 28-function CRC-caller
+cluster: eleven have independent and context proofs, seventeen have context proofs
+only. Independent initialization obligations remain unresolved for the latter group.
 
 The newer [IPv4/IPv6 proof-pattern replay](proof/frama-c/codebase/IP_LESSONS_RETRY.md)
 adds **nine independent WP successes** (including two feature-disabled fallback
@@ -186,7 +246,12 @@ since been proved by the contract refinement.
 
 ### Executable fixes made during verification
 
-Ten functions received explicitly authorized implementation fixes. Other production
+The eleven earlier function repairs below are joined by
+[MAC-byte packing](proof/frama-c/codebase/MAC_BYTE_SHIFT_REPAIR.md) and
+[MAC-word packing](proof/frama-c/codebase/MAC_WORD_SHIFT_REPAIR.md) repairs in
+234 driver functions: 436 explicit unsigned casts across 143 files. A subsequent
+[SPI-byte shift repair](proof/frama-c/codebase/SPI_BYTE_SHIFT_FIX.md) adds 23 casts
+in 20 drivers, preventing the same promotion error on callback results. Other production
 changes are ACSL annotations and annotation guards, apart from the added POSIX
 filesystem configuration headers. Contracts were widened where fixes removed
 the need for numeric input restrictions; pointer and storage requirements remain.
@@ -201,6 +266,11 @@ the need for numeric input restrictions; pointer and storage requirements remain
 | `mibTestAndIncSpinLock` | Test `INT32_MAX` before incrementing and wrap to zero without signed overflow; preserve negative-value normalization | Independent WP and ASan/UBSan regression |
 | `snmpDecodeInt32` | Accumulate in `uint32_t`, then convert with a representable signed expression, avoiding shifts of negative signed values | Independent WP and ASan/UBSan boundary/reference regressions |
 | `httpClientSetContentLength` | Replace the 11-byte buffer with `sizeof(size_t) * CHAR_BIT + 1` bytes | Native ASan/UBSan regression passes; proof remains unresolved |
+| `netGenerateRandRange` | Handle `[0, UINT32_MAX]` directly, avoiding a wrapped zero divisor | 57 UBSan boundary cases; local WP and scoped Eva+WP, with callee limits documented in the [repair report](proof/frama-c/codebase/RAND_RANGE_REPAIR.md) |
+| 104 driver functions packing MAC bytes | Cast the byte to `uint32_t` before shifting by 24, avoiding overflow after promotion to signed `int` | All 256 byte values under UBSan; standalone arithmetic WP proof; modeled driver Eva diagnostic; 36 changed files compile/parse, 28 retain the same missing-header failures |
+| 130 driver functions packing MAC words | Cast the 16-bit word to `uint32_t` before shifting by 16 | All 65,536 values under UBSan; standalone arithmetic WP proof; four overflow warnings removed in a modeled STM32F4 context; 39 files compile/parse, 43 retain identical build errors |
+| 23 SPI register-read expressions in 20 drivers | Cast returned bytes to `uint32_t` before shifting by 24 | Actual KSZ8563 body: UBSan failure before repair, all 256 high-byte values pass after; all 20 units compile/parse and match the pinned baseline |
+| Third unicast filter in ESP32, M467, M5531 | Use word 1 of address 3 instead of word 2 of address 1 | [393,216 regression cases pass](proof/frama-c/codebase/MAC_THIRD_ADDRESS_REPAIR.md); four extracted RTE goals Valid, arithmetic postcondition unresolved; M467 compiles/parses, two SDK header blockers remain |
 
 A separate proof-oriented [refactoring of `ipv4FindHole`](proof/frama-c/codebase/IPV4_HOLE_BYTE_ASSERT.md)
 names the `netBufferAt` result in a local `tmp` so assertions can inspect it
@@ -218,11 +288,11 @@ filesystem backend for compilation. The pinned
 [approved baseline](proof/frama-c/approved_baseline.py) distinguishes these
 authorized changes from annotation-only edits.
 
-The completion pass also reproduces division by zero for
-`netGenerateRandRange(context, 0, UINT32_MAX)`. The
-[reproduction and finding](proof/frama-c/codebase/rand-range-finding.json) and
-[proposed fix](proof/frama-c/codebase/proposed-rand-range-fix.patch) are recorded;
-this newly proposed executable change has **not** been applied.
+The earlier [range finding](proof/frama-c/codebase/rand-range-finding.json) is
+retained as historical evidence. Its [full-width repair](proof/frama-c/codebase/RAND_RANGE_REPAIR.md)
+is now applied and pinned in the approved baseline; it does not exclude the
+failing interval by adding a precondition. These source-bound follow-up results
+have not been merged into the cumulative proof totals above.
 
 ### Annotations added
 
@@ -254,6 +324,18 @@ no ACSL comment markers), the production C/header sources contained
 
 The newer [IPv4/IPv6 pass](proof/frama-c/codebase/IP_LESSONS_RETRY.md#patch-and-annotation-counts)
 reports its annotation changes separately from this historical census.
+The [register-filter follow-up](proof/frama-c/codebase/DRIVER_FILTER_CONTRACTS.md)
+also gives its separate net counts, including 198 preconditions, 55 loop invariants
+and 33 intermediate assertions across eleven C/header pairs.
+The [STM32 filter follow-up](proof/frama-c/codebase/STM32_FILTERS.md) adds separate
+net counts of 168 preconditions, 28 loop invariants and twenty assertions across
+four more pairs, with full clause counts in its report.
+The [additional thirteen filters](proof/frama-c/codebase/FILTER_REGISTER_FAMILY.md)
+add 516 preconditions, 86 loop invariants and 65 assertions, with the remaining
+clause categories counted separately in that report.
+The [enabled CoAP notification setter](proof/frama-c/codebase/REVIEW_COAP_REMAINING.md)
+adds two preconditions, twelve postconditions and explicit behavior/dependency
+clauses across its declaration and definition, with full net counts in its report.
 
 This is a lexical source census before preprocessing: each clause keyword or
 declaration counts once, including separate header declarations, conditional
@@ -275,6 +357,64 @@ contracts. Most are partial: `terminates \false` supplies no termination
 guarantee, `exits \true` permits program exit, and an omitted `assigns` leaves
 effects unresolved. The annotation count therefore measures specification
 coverage and scaffolding, not verified guarantees.
+
+The [shared-blocker annotation count](proof/frama-c/codebase/shared-blockers-r2-annotation-counts.json)
+records this follow-up separately: 944 requirements, six guarantees, 308 function
+frames, 304 termination and 304 exit clauses, 194 `calls`, 209 assertions, 20 loop
+invariants, four loop frames and two variants. Counts include header/definition
+copies and conditional branches; inactive-model `assert \true` placeholders are
+included. These are additions to a source snapshot, not new proof-goal counts.
+
+### Bugs encountered in Frama-C
+
+The [memset initialization investigation](proof/frama-c/bugs/memset-initialization/README.md)
+isolates a missing initialized-byte postcondition in the standard library model
+on Frama-C 33 and 34. It includes a real C-loop comparison, a partial-write
+negative control, and a local filing draft. The local string model now states
+this guarantee explicitly; proofs using it retain that library-model assumption.
+
+The [direct-pointer dependency reproducer](proof/frama-c/bugs/from-direct-pointer/README.md)
+compares From validation of direct dependencies, redundant indirect copies and a
+negative control on Frama-C 33 and 34. The redundant form validates the reduced
+case and selected parser/cache contexts; the local draft distinguishes this
+validator issue from genuinely missing data dependencies.
+
+The [Eva inlining investigation](proof/frama-c/bugs/eva-inline-pre/README.md)
+compares a parameter-entry assertion before and after `-inline-calls` on Frama-C
+33 and 34. Eva loses the fact after inlining; independent WP proves the reduced
+assertion. The local filing draft makes no unsoundness claim.
+
+The [flexible-array initialization reproducer](proof/frama-c/bugs/wp-flexible-initialization/README.md)
+isolates a WP duplicate-definition crash on Frama-C 33 and 34. Naming the fixed
+initialized fields avoids the crash; the report includes both controls and a
+local filing draft.
+
+The [strncmp length-case investigation](proof/frama-c/bugs/strncmp-zero-length/README.md)
+includes a standalone WP timeout reproducer, a local axiom refinement, and an
+issue draft tested on Frama-C 33 and 34. It distinguishes a proof-automation
+limitation from a demonstrated unsound axiom, and records the interaction between
+`-wp-literals` and `-wp-no-init-const`.
+
+The [WP calls-normalization reproducer](proof/frama-c/bugs/wp-calls-normalization/README.md)
+shows that a `calls` annotation can remain on a normalized sequence while WP
+reports its inner indirect call as unknown. Two failing cases and two successful
+controls are included, with an [issue draft](proof/frama-c/bugs/wp-calls-normalization/ISSUE.md).
+No issue has been submitted; a temporary-variable workaround is documented.
+
+The [modular return-initialization investigation](proof/frama-c/bugs/wp-return-initialization/README.md)
+provides a standalone example where WP leaves a scalar call result's initialization
+unproved. Analysis-time inlining and Eva+WP resolve the example; a local filing
+draft and comparison logs are included.
+
+The [Eva equality-domain path-loss investigation](proof/frama-c/bugs/eva-filter-path-loss/README.md)
+documents a reproduced issue in Frama-C 33.0 where reachable execution paths
+disappear during analysis. It includes a standalone C reproducer, comparison
+runs, a workaround, and a [ready-to-file issue draft](proof/frama-c/bugs/eva-filter-path-loss/ISSUE.md).
+
+The [Region/string.h compatibility report](proof/frama-c/bugs/region-string-header/README.md)
+documents WP aborting when an unused standard string header is included. It
+provides a minimal reproducer, Region/Bytes comparison logs, and an
+[issue draft](proof/frama-c/bugs/region-string-header/ISSUE.md).
 
 ### Reproduce and inspect
 

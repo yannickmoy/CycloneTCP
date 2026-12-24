@@ -135,7 +135,7 @@ error_t aps3EthInit(NetInterface *interface)
    eth_mac->sw_reset = 1;
 
    //Set the MAC address of the station
-   eth_mac->addr_low = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   eth_mac->addr_low = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    eth_mac->addr_high = interface->macAddr.w[2];
 
    //Initialize hash table
@@ -622,7 +622,7 @@ error_t aps3EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   eth_mac->addr_low = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   eth_mac->addr_low = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    eth_mac->addr_high = interface->macAddr.w[2];
 
    //Clear hash table

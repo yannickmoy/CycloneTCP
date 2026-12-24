@@ -54,7 +54,10 @@
 /*@
    requires \valid(entry);
    requires \separated(entry, &systemTicks);
-   assigns entry->timestamp, entry->state;
+   terminates \true;
+   exits \false;
+   assigns entry->timestamp \from systemTicks, indirect:entry;
+   assigns entry->state \from newState, indirect:entry;
 */
 #endif
 void ndpChangeState(NdpNeighborCacheEntry *entry, NdpState newState)
@@ -171,7 +174,12 @@ NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface)
    requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
    requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
    terminates \true;
-   assigns \nothing;
+   exits \false;
+   //The redundant indirect interface dependency works around From validation.
+   assigns \result \from interface, indirect:interface, indirect:ipAddr,
+      indirect:ipAddr->b[0 .. 15],
+      indirect:interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].state,
+      indirect:interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].ipAddr;
    ensures \result == \null ||
       (\exists integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE && \result == &interface->ndpContext.neighborCache[k]);
 */
@@ -612,13 +620,22 @@ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
 
 /*@
    requires \valid(interface);
-   assigns interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1];
+   terminates \true;
+   exits \false;
+   assigns ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1]
+      \from indirect:interface;
+   ensures \initialized((char *)interface->ndpContext.destCache +
+      (0 .. sizeof(interface->ndpContext.destCache) - 1));
 */
 void ndpFlushDestCache(NetInterface *interface)
 {
    //Clear the Destination Cache
    osMemset(interface->ndpContext.destCache, 0,
       sizeof(interface->ndpContext.destCache));
+   /*@ assert cleared_bytes_initialized:
+      \initialized((char *)interface->ndpContext.destCache +
+         (0 .. sizeof(interface->ndpContext.destCache) - 1));
+   */
 }
 
 #endif

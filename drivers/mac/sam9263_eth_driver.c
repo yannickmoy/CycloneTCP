@@ -167,7 +167,7 @@ error_t sam9263EthInit(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    AT91C_BASE_EMAC->EMAC_SA1H = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -777,7 +777,7 @@ error_t sam9263EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    AT91C_BASE_EMAC->EMAC_SA1H = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -835,7 +835,7 @@ error_t sam9263EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //The address is activated when SAH register is written
-      AT91C_BASE_EMAC->EMAC_SA2L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      AT91C_BASE_EMAC->EMAC_SA2L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       AT91C_BASE_EMAC->EMAC_SA2H = unicastMacAddr[0].w[2];
    }
    else
@@ -848,7 +848,7 @@ error_t sam9263EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //The address is activated when SAH register is written
-      AT91C_BASE_EMAC->EMAC_SA3L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      AT91C_BASE_EMAC->EMAC_SA3L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       AT91C_BASE_EMAC->EMAC_SA3H = unicastMacAddr[1].w[2];
    }
    else
@@ -861,7 +861,7 @@ error_t sam9263EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //The address is activated when SAH register is written
-      AT91C_BASE_EMAC->EMAC_SA4L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      AT91C_BASE_EMAC->EMAC_SA4L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       AT91C_BASE_EMAC->EMAC_SA4H = unicastMacAddr[2].w[2];
    }
    else

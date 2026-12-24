@@ -91,10 +91,50 @@ error_t arpInit(NetInterface *interface)
    requires interface == \null || \valid(interface);
    requires interface == \null || \initialized(&interface->netContext);
    requires interface == \null || \valid(interface->netContext);
+   requires interface != \null && !enable ==>
+      (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==>
+         \initialized(&interface->arpCache[k].state));
+#if defined(_OS_PORT_NONE_H)
+   requires interface != \null && !enable ==>
+      \separated(interface, &systemTicks);
+#endif
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   assigns (&interface->enableArp)[0 .. (interface == \null ? -1 : 0)],
+      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].state,
+      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].timestamp,
+      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].queueSize,
+      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
+         interface != \null && !enable &&
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize },
+      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
+         interface != \null && !enable &&
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize &&
+         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
+      (&__fc_heap_status)[0 .. (interface != \null && !enable ? 0 : -1)], \result
+      \from enable, indirect:interface,
+      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)],
+      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
+         interface != \null && !enable &&
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize },
+      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
+         interface != \null && !enable &&
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize &&
+         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
+      systemTicks, __fc_heap_status;
+#else
+   // Other allocator/hook implementations need their own effects contract.
+#endif
 */
 error_t arpEnable(NetInterface *interface, bool_t enable)
 {
@@ -116,6 +156,9 @@ error_t arpEnable(NetInterface *interface, bool_t enable)
       arpFlushCache(interface);
    }
 
+   //Expose preservation of the lock context across the flag/cache updates.
+   //@ assert net_context_initialized: \initialized(&interface->netContext);
+   //@ assert net_context_preserved: interface->netContext == \at(interface->netContext, Pre);
    //Release exclusive access
    netUnlock(interface->netContext);
 

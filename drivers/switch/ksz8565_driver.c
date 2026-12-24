@@ -1187,7 +1187,7 @@ error_t ksz8565AddStaticFdbEntry(NetInterface *interface,
       ksz8565WriteSwitchReg32(interface, KSZ8565_STATIC_TABLE_ENTRY3, value);
 
       //Copy MAC address (last 32 bits)
-      value = (entry->macAddr.b[2] << 24) | (entry->macAddr.b[3] << 16) |
+      value = ((uint32_t) entry->macAddr.b[2] << 24) | (entry->macAddr.b[3] << 16) |
          (entry->macAddr.b[4] << 8) | entry->macAddr.b[5];
 
       //Write the Static Address Table Entry 4 register
@@ -2161,7 +2161,7 @@ uint32_t ksz8565ReadSwitchReg32(NetInterface *interface, uint16_t address)
       interface->spiDriver->transfer(command & 0xFF);
 
       //Read 32-bit data
-      data = interface->spiDriver->transfer(0xFF) << 24;
+      data = (uint32_t) interface->spiDriver->transfer(0xFF) << 24;
       data |= interface->spiDriver->transfer(0xFF) << 16;
       data |= interface->spiDriver->transfer(0xFF) << 8;
       data |= interface->spiDriver->transfer(0xFF);

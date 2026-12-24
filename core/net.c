@@ -84,7 +84,13 @@ static NetContext *netDefaultContext;
    requires \valid(settings);
    requires \initialized(&OS_TASK_DEFAULT_PARAMS);
    requires \separated(settings, &OS_TASK_DEFAULT_PARAMS);
-   assigns *settings;
+   //The whole-object frame also covers padding left unchanged by field stores.
+   assigns *settings \from *settings, OS_TASK_DEFAULT_PARAMS, indirect:settings;
+   ensures \initialized(&settings->task.stackSize);
+   ensures \initialized(&settings->task.priority);
+   ensures \initialized(&settings->interfaces);
+   ensures \initialized(&settings->numInterfaces);
+   ensures settings->interfaces == \null && settings->numInterfaces == 0;
 */
 void netGetDefaultSettings(NetSettings *settings)
 {
@@ -600,7 +606,8 @@ void netGetRandData(NetContext *context, uint8_t *data, size_t length)
 /*@
    requires \initialized(&netDefaultContext);
    requires netDefaultContext == \null || \valid(netDefaultContext);
-   assigns \nothing;
+   assigns \result \from netDefaultContext;
+   ensures \result == netDefaultContext;
 */
 NetContext *netGetDefaultContext(void)
 {

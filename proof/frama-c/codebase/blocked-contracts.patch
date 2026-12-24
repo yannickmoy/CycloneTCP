@@ -1,0 +1,1587 @@
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -178,10 +178,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr);
++   requires \initialized(&ipAddr->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   requires ipAddr->length == sizeof(Ipv6Addr) ==>
++      \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
++   requires \initialized((const char *)&IPV6_UNSPECIFIED_ADDR + (0 .. 15));
++#endif
++   terminates \true;
++   exits \false;
++   assigns \nothing;
+ */
+ bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr)
+ {
+@@ -208,6 +217,7 @@
+    if(ipAddr->length == sizeof(Ipv6Addr))
+    {
+       //Compare IPv6 address
++      //@ assert \initialized((const char *)&IPV6_UNSPECIFIED_ADDR + (0 .. 15));
+       result = ipv6CompAddr(&ipAddr->ipv6Addr, &IPV6_UNSPECIFIED_ADDR);
+    }
+    else
+@@ -319,10 +329,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr);
++   requires \initialized(&ipAddr->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
++#endif
++   terminates \true;
++   exits \false;
++   assigns \nothing;
+ */
+ bool_t ipIsBroadcastAddr(const IpAddr *ipAddr)
+ {
+@@ -354,10 +368,20 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
++   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
++      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==>
++      \initialized(ipAddr1->ipv6Addr.b + (0 .. 15)) &&
++      \initialized(ipAddr2->ipv6Addr.b + (0 .. 15));
++#endif
++   terminates \true;
++   exits \false;
++   assigns \nothing;
+ */
+ bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
+ {
+--- a/core/ip.h
++++ b/core/ip.h
+@@ -248,27 +248,50 @@
+    const IpAddr *destAddr, IpAddr *srcAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr);
++   requires \initialized(&ipAddr->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   requires ipAddr->length == sizeof(Ipv6Addr) ==>
++      \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
++   requires \initialized((const char *)&IPV6_UNSPECIFIED_ADDR + (0 .. 15));
++#endif
++   terminates \true;
++   exits \false;
++   assigns \nothing;
+ */
+ bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr);
+ bool_t ipIsLinkLocalAddr(const IpAddr *ipAddr);
+ bool_t ipIsMulticastAddr(const IpAddr *ipAddr);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr);
++   requires \initialized(&ipAddr->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
++#endif
++   terminates \true;
++   exits \false;
++   assigns \nothing;
+ */
+ bool_t ipIsBroadcastAddr(const IpAddr *ipAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
++   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
++      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==>
++      \initialized(ipAddr1->ipv6Addr.b + (0 .. 15)) &&
++      \initialized(ipAddr2->ipv6Addr.b + (0 .. 15));
++#endif
++   terminates \true;
++   exits \false;
++   assigns \nothing;
+ */
+ bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2);
+ 
+--- a/core/nic.c
++++ b/core/nic.c
+@@ -373,10 +373,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
++   //Dispatch pilot using existing loopback implementations. Hardware callbacks
++   //are outside this profile; a compatible C function type alone is insufficient.
++   requires \valid_read(interface);
++   requires \initialized(&interface->nicDriver);
++   requires interface->nicDriver != \null ==> \initialized(&interface->configured);
++   requires interface->nicDriver == \null || \valid_read(interface->nicDriver);
++   requires interface->nicDriver != \null ==>
++      \initialized(&interface->nicDriver->disableIrq) &&
++      \initialized(&interface->nicDriver->tick) &&
++      \initialized(&interface->nicDriver->enableIrq);
++   requires interface->nicDriver != \null ==>
++      interface->nicDriver->disableIrq == loopbackDriverDisableIrq &&
++      interface->nicDriver->tick == loopbackDriverTick &&
++      interface->nicDriver->enableIrq == loopbackDriverEnableIrq;
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void nicTick(NetInterface *interface)
+ {
+@@ -384,14 +402,35 @@
+    if(interface->nicDriver != NULL)
+    {
+       //Disable interrupts
++      /*@
++#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
++         calls loopbackDriverDisableIrq;
++#else
++         assert \true;
++#endif
++      */
+       interface->nicDriver->disableIrq(interface);
+ 
+       //Handle periodic operations
++      /*@
++#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
++         calls loopbackDriverTick;
++#else
++         assert \true;
++#endif
++      */
+       interface->nicDriver->tick(interface);
+ 
+       //Re-enable interrupts if necessary
+       if(interface->configured)
+       {
++         /*@
++#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
++         calls loopbackDriverEnableIrq;
++#else
++         assert \true;
++#endif
++      */
+          interface->nicDriver->enableIrq(interface);
+       }
+    }
+--- a/core/nic.h
++++ b/core/nic.h
+@@ -449,10 +449,14 @@
+ bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
++   //The target restriction and complete contract are attached to the definition,
++   //after NetInterface is complete. This declaration adds no weaker guarantee.
++   requires \true;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void nicTick(NetInterface *interface);
+ 
+--- a/drivers/eth/enc28j60_driver.c
++++ b/drivers/eth/enc28j60_driver.c
+@@ -1032,22 +1032,67 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++   //Application SPI callbacks are absent from this tree. The named targets
++   //carry an explicitly assumed hardware-only frame, not a verified backend.
++   requires \valid_read(interface);
++   requires \initialized(&interface->spiDriver);
++   requires \valid_read(interface->spiDriver);
++   requires \initialized(&interface->spiDriver->assertCs);
++   requires \initialized(&interface->spiDriver->deassertCs);
++   requires \initialized(&interface->spiDriver->transfer);
++   requires interface->spiDriver->assertCs == proofSpiAssertCs;
++   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
++   requires interface->spiDriver->transfer == proofSpiTransfer;
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState;
++   allocates \nothing;
++   frees \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void enc28j60SetBit(NetInterface *interface, uint16_t address, uint16_t mask)
+ {
+    //Pull the CS pin low
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiAssertCs;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->assertCs();
+ 
+    //Write opcode and register address
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiTransfer;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->transfer(ENC28J60_CMD_BFS | (address & REG_ADDR_MASK));
+    //Write bit mask
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiTransfer;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->transfer(mask);
+ 
+    //Terminate the operation by raising the CS pin
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiDeassertCs;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->deassertCs();
+ }
+ 
+@@ -1060,22 +1105,67 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++   //Application SPI callbacks are absent from this tree. The named targets
++   //carry an explicitly assumed hardware-only frame, not a verified backend.
++   requires \valid_read(interface);
++   requires \initialized(&interface->spiDriver);
++   requires \valid_read(interface->spiDriver);
++   requires \initialized(&interface->spiDriver->assertCs);
++   requires \initialized(&interface->spiDriver->deassertCs);
++   requires \initialized(&interface->spiDriver->transfer);
++   requires interface->spiDriver->assertCs == proofSpiAssertCs;
++   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
++   requires interface->spiDriver->transfer == proofSpiTransfer;
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState;
++   allocates \nothing;
++   frees \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask)
+ {
+    //Pull the CS pin low
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiAssertCs;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->assertCs();
+ 
+    //Write opcode and register address
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiTransfer;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->transfer(ENC28J60_CMD_BFC | (address & REG_ADDR_MASK));
+    //Write bit mask
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiTransfer;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->transfer(mask);
+ 
+    //Terminate the operation by raising the CS pin
++   /*@
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++      calls proofSpiDeassertCs;
++#else
++      assert \true;
++#endif
++   */
+    interface->spiDriver->deassertCs();
+ }
+ 
+--- a/drivers/eth/enc28j60_driver.h
++++ b/drivers/eth/enc28j60_driver.h
+@@ -626,17 +626,51 @@
+    uint8_t *data, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++   //Application SPI callbacks are absent from this tree. The named targets
++   //carry an explicitly assumed hardware-only frame, not a verified backend.
++   requires \valid_read(interface);
++   requires \initialized(&interface->spiDriver);
++   requires \valid_read(interface->spiDriver);
++   requires \initialized(&interface->spiDriver->assertCs);
++   requires \initialized(&interface->spiDriver->deassertCs);
++   requires \initialized(&interface->spiDriver->transfer);
++   requires interface->spiDriver->assertCs == proofSpiAssertCs;
++   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
++   requires interface->spiDriver->transfer == proofSpiTransfer;
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState;
++   allocates \nothing;
++   frees \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void enc28j60SetBit(NetInterface *interface, uint16_t address, uint16_t mask);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#ifdef FRAMAC_SPI_CALLBACK_MODEL
++   //Application SPI callbacks are absent from this tree. The named targets
++   //carry an explicitly assumed hardware-only frame, not a verified backend.
++   requires \valid_read(interface);
++   requires \initialized(&interface->spiDriver);
++   requires \valid_read(interface->spiDriver);
++   requires \initialized(&interface->spiDriver->assertCs);
++   requires \initialized(&interface->spiDriver->deassertCs);
++   requires \initialized(&interface->spiDriver->transfer);
++   requires interface->spiDriver->assertCs == proofSpiAssertCs;
++   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
++   requires interface->spiDriver->transfer == proofSpiTransfer;
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState;
++   allocates \nothing;
++   frees \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask);
+ 
+--- a/drivers/mac/m467_eth_driver.c
++++ b/drivers/mac/m467_eth_driver.c
+@@ -218,10 +218,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_NUMAKER_IOT_M467)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ __weak_func void m467EthInitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/m467_eth_driver.h
++++ b/drivers/mac/m467_eth_driver.h
+@@ -671,10 +671,15 @@
+ */
+ error_t m467EthInit(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_NUMAKER_IOT_M467)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void m467EthInitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1050_eth_driver.c
++++ b/drivers/mac/mimxrt1050_eth_driver.c
+@@ -244,10 +244,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_MIMXRT1050_EVK) && !defined(USE_MIMXRT1050_EVKB)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ __weak_func void mimxrt1050EthInitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/mimxrt1050_eth_driver.h
++++ b/drivers/mac/mimxrt1050_eth_driver.h
+@@ -161,10 +161,15 @@
+ */
+ error_t mimxrt1050EthInit(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_MIMXRT1050_EVK) && !defined(USE_MIMXRT1050_EVKB)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void mimxrt1050EthInitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1060_eth1_driver.c
++++ b/drivers/mac/mimxrt1060_eth1_driver.c
+@@ -244,10 +244,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_MIMXRT1060_EVK) && !defined(USE_MIMXRT1060_EVKB) && !defined(USE_MIMXRT1064_EVK)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ __weak_func void mimxrt1060Eth1InitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/mimxrt1060_eth1_driver.h
++++ b/drivers/mac/mimxrt1060_eth1_driver.h
+@@ -161,10 +161,15 @@
+ */
+ error_t mimxrt1060Eth1Init(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_MIMXRT1060_EVK) && !defined(USE_MIMXRT1060_EVKB) && !defined(USE_MIMXRT1064_EVK)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void mimxrt1060Eth1InitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/nuc472_eth_driver.c
++++ b/drivers/mac/nuc472_eth_driver.c
+@@ -218,10 +218,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_NUMAKER_PFM_NUC472) && !defined(USE_NUTINY_SDK_NUC472)
++   //Only the selected empty default hook; board overrides need their own frame.
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ __weak_func void nuc472EthInitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/nuc472_eth_driver.h
++++ b/drivers/mac/nuc472_eth_driver.h
+@@ -162,10 +162,15 @@
+ */
+ error_t nuc472EthInit(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_NUMAKER_PFM_NUC472) && !defined(USE_NUTINY_SDK_NUC472)
++   //Only the selected empty default hook; board overrides need their own frame.
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void nuc472EthInitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/sam9x6_eth1_driver.c
++++ b/drivers/mac/sam9x6_eth1_driver.c
+@@ -237,10 +237,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_SAM9X6_CURIOSITY) && !defined(USE_SAM9X6_EK)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ __weak_func void sam9x6Eth1InitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/sam9x6_eth1_driver.h
++++ b/drivers/mac/sam9x6_eth1_driver.h
+@@ -146,10 +146,15 @@
+ */
+ error_t sam9x6Eth1Init(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_SAM9X6_CURIOSITY) && !defined(USE_SAM9X6_EK)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void sam9x6Eth1InitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/sama5d3_eth1_driver.c
++++ b/drivers/mac/sama5d3_eth1_driver.c
+@@ -232,10 +232,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(CONFIG_BOARD_SAMA5D3_XPLAINED)
++   //Only the selected empty default hook; board overrides need their own frame.
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ __weak_func void sama5d3Eth1InitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/sama5d3_eth1_driver.h
++++ b/drivers/mac/sama5d3_eth1_driver.h
+@@ -146,10 +146,15 @@
+ */
+ error_t sama5d3Eth1Init(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(CONFIG_BOARD_SAMA5D3_XPLAINED)
++   //Only the selected empty default hook; board overrides need their own frame.
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void sama5d3Eth1InitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/stm32f1xx_eth_driver.c
++++ b/drivers/mac/stm32f1xx_eth_driver.c
+@@ -245,10 +245,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_STM3210C_EVAL) && !defined(USE_STM32_P107)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ __weak_func void stm32f1xxEthInitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/stm32f1xx_eth_driver.h
++++ b/drivers/mac/stm32f1xx_eth_driver.h
+@@ -189,10 +189,15 @@
+ */
+ error_t stm32f1xxEthInit(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_STM3210C_EVAL) && !defined(USE_STM32_P107)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void stm32f1xxEthInitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/stm32f4xx_eth_driver.c
++++ b/drivers/mac/stm32f4xx_eth_driver.c
+@@ -244,10 +244,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_MCBSTM32F400) && !defined(USE_STM324x9I_EVAL) && !defined(USE_STM324xG_EVAL) && !defined(USE_STM32F469I_EVAL) && !defined(USE_STM32F4XX_NUCLEO_144) && !defined(USE_STM32F4_DISCO) && !defined(USE_STM32_E407) && !defined(USE_STM32_P407)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ __weak_func void stm32f4xxEthInitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/stm32f4xx_eth_driver.h
++++ b/drivers/mac/stm32f4xx_eth_driver.h
+@@ -210,10 +210,15 @@
+ */
+ error_t stm32f4xxEthInit(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_MCBSTM32F400) && !defined(USE_STM324x9I_EVAL) && !defined(USE_STM324xG_EVAL) && !defined(USE_STM32F469I_EVAL) && !defined(USE_STM32F4XX_NUCLEO_144) && !defined(USE_STM32F4_DISCO) && !defined(USE_STM32_E407) && !defined(USE_STM32_P407)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void stm32f4xxEthInitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/mac/stm32h7rsxx_eth_driver.c
++++ b/drivers/mac/stm32h7rsxx_eth_driver.c
+@@ -256,10 +256,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(USE_STM32H7RSxx_NUCLEO) && !defined(USE_STM32H7S78_DK)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ __weak_func void stm32h7rsxxEthInitGpio(NetInterface *interface)
+ {
+--- a/drivers/mac/stm32h7rsxx_eth_driver.h
++++ b/drivers/mac/stm32h7rsxx_eth_driver.h
+@@ -245,10 +245,15 @@
+ */
+ error_t stm32h7rsxxEthInit(NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_STM32H7RSxx_NUCLEO) && !defined(USE_STM32H7S78_DK)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void stm32h7rsxxEthInitGpio(NetInterface *interface);
+ /*@
+--- a/drivers/phy/gpy111_driver.c
++++ b/drivers/phy/gpy111_driver.c
+@@ -111,10 +111,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(USE_KIT_AURIX_TC265_TRB) && !defined(USE_KIT_AURIX_TC277_TFT) && !defined(USE_KIT_AURIX_TC297_TFT)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ __weak_func void gpy111InitHook(NetInterface *interface)
+ {
+--- a/drivers/phy/gpy111_driver.h
++++ b/drivers/phy/gpy111_driver.h
+@@ -833,12 +833,40 @@
+ */
+ error_t gpy111Init(NetInterface *interface);
+ /*@
++#if !defined(USE_KIT_AURIX_TC265_TRB) && !defined(USE_KIT_AURIX_TC277_TFT) && !defined(USE_KIT_AURIX_TC297_TFT)
++   //Only the selected empty default hook; board overrides need their own frame.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   terminates \false;
++   exits \true;
++#endif
++*/
++void gpy111InitHook(NetInterface *interface);
++
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-void gpy111InitHook(NetInterface *interface);
++void gpy111Tick(NetInterface *interface);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++*/
++void gpy111EnableIrq(NetInterface *interface);
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++*/
++void gpy111DisableIrq(NetInterface *interface);
+ 
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+@@ -846,22 +874,7 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-void gpy111Tick(NetInterface *interface);
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
+-*/
+-void gpy111EnableIrq(NetInterface *interface);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
+-*/
+-void gpy111DisableIrq(NetInterface *interface);
++void gpy111EventHandler(NetInterface *interface);
+ 
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+@@ -869,7 +882,8 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-void gpy111EventHandler(NetInterface *interface);
++void gpy111WritePhyReg(NetInterface *interface, uint8_t address,
++   uint16_t data);
+ 
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+@@ -877,8 +891,7 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-void gpy111WritePhyReg(NetInterface *interface, uint8_t address,
+-   uint16_t data);
++uint16_t gpy111ReadPhyReg(NetInterface *interface, uint8_t address);
+ 
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+@@ -886,7 +899,7 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-uint16_t gpy111ReadPhyReg(NetInterface *interface, uint8_t address);
++void gpy111DumpPhyReg(NetInterface *interface);
+ 
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+@@ -894,7 +907,8 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-void gpy111DumpPhyReg(NetInterface *interface);
++void gpy111WriteMmdReg(NetInterface *interface, uint8_t devAddr,
++   uint16_t regAddr, uint16_t data);
+ 
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+@@ -902,15 +916,6 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-void gpy111WriteMmdReg(NetInterface *interface, uint8_t devAddr,
+-   uint16_t regAddr, uint16_t data);
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ uint16_t gpy111ReadMmdReg(NetInterface *interface, uint8_t devAddr,
+    uint16_t regAddr);
+ 
+--- a/ipv6/ipv6.c
++++ b/ipv6/ipv6.c
+@@ -2704,10 +2704,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires valid_read_string(str);
++   requires \initialized(str + (0 .. strlen(str)));
++   requires \valid(ipAddr);
++   requires \separated(str + (0 .. strlen(str)), ipAddr);
++   terminates \true;
++   exits \false;
++   assigns ipAddr->w[0 .. 7];
++   ensures \result == NO_ERROR ==> \initialized(ipAddr->w + (0 .. 7));
+ */
+ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
+ {
+@@ -2739,6 +2743,14 @@
+    }
+ 
+    //Parse input string
++   /*@ loop invariant 0 <= j <= n <= 8;
++       loop invariant \initialized(words + (0 .. n - 1));
++       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
++       loop invariant valid_read_string(str);
++       loop invariant \initialized(str + (0 .. strlen(str)));
++       loop assigns str, n, j, digits, value, compressed, error, words[0 .. 7];
++       loop variant 8 - n;
++   */
+    while(*str != '\0')
+    {
+       //An IPv6 address consists of eight 16-bit words
+@@ -2752,6 +2764,13 @@
+       value = 0;
+ 
+       //Each 16-bit word is represented by one to four hexadecimal digits
++      /*@ loop invariant 0 <= digits <= 4;
++          loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
++          loop invariant valid_read_string(str);
++          loop invariant \initialized(str + (0 .. strlen(str)));
++          loop assigns digits, value, str;
++          loop variant 4 - digits;
++      */
+       for(digits = 0; digits < 4 && isxdigit((uint8_t) *str); digits++)
+       {
+          //Update the value of the current 16-bit word
+@@ -2857,18 +2876,38 @@
+    if(!error)
+    {
+       //Copy the words that precede the "::" symbol
++      /*@ loop invariant 0 <= i <= j <= n <= 8;
++          loop invariant \initialized(words + (0 .. n - 1));
++          loop invariant \initialized(ipAddr->w + (0 .. i - 1));
++          loop assigns i, ipAddr->w[0 .. 7];
++          loop variant j - i;
++      */
+       for(i = 0; i < j; i++)
+       {
+          ipAddr->w[i] = htons(words[i]);
+       }
+ 
+       //The "::" symbol represents one or more 16-bit words of zeros
++      /*@ loop invariant 0 <= j <= n <= 8;
++          loop invariant j <= i <= j + 8 - n <= 8;
++          loop invariant \initialized(words + (0 .. n - 1));
++          loop invariant \initialized(ipAddr->w + (0 .. i - 1));
++          loop assigns i, ipAddr->w[0 .. 7];
++          loop variant j + 8 - n - i;
++      */
+       for(; i < (j + 8 - n); i++)
+       {
+          ipAddr->w[i] = 0;
+       }
+ 
+       //Copy the words that follow the "::" symbol
++      /*@ loop invariant 0 <= j <= n <= 8;
++          loop invariant j + 8 - n <= i <= 8;
++          loop invariant \initialized(words + (0 .. n - 1));
++          loop invariant \initialized(ipAddr->w + (0 .. i - 1));
++          loop assigns i, ipAddr->w[0 .. 7];
++          loop variant 8 - i;
++      */
+       for(; i < 8; i++)
+       {
+          ipAddr->w[i] = htons(words[i + n - 8]);
+--- a/ipv6/ipv6.h
++++ b/ipv6/ipv6.h
+@@ -756,10 +756,14 @@
+    uint8_t *nextHeader, NetBuffer *buffer, size_t *offset);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires valid_read_string(str);
++   requires \initialized(str + (0 .. strlen(str)));
++   requires \valid(ipAddr);
++   requires \separated(str + (0 .. strlen(str)), ipAddr);
++   terminates \true;
++   exits \false;
++   assigns ipAddr->w[0 .. 7];
++   ensures \result == NO_ERROR ==> \initialized(ipAddr->w + (0 .. 7));
+ */
+ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -3168,7 +3168,25 @@
+     "name": "ipv6StringToAddr",
+     "reviewed": false,
+     "model": "Bytes",
+-    "strategy": "SMT"
++    "strategy": "SMT",
++    "units": [
++      "../Common/cpu_endian.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "swapInt16",
++      "swapInt32",
++      "osSetEvent",
++      "osAcquireMutex",
++      "osReleaseMutex",
++      "osSuspendAllTasks",
++      "osResumeAllTasks"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "split": false,
++    "pruning": true
+   },
+   {
+     "file": "ipv6/ipv6.c",
+@@ -5603,5 +5621,280 @@
+     "file": "coap/coap_server_request.c",
+     "name": "coapServerSetNotificationType",
+     "reviewed": true
++  },
++  {
++    "file": "drivers/phy/adin1100_driver.c",
++    "name": "adin1100Tick",
++    "reviewed": false,
++    "model": "Typed",
++    "strategy": "SMT",
++    "units": [
++      "../Common/cpu_endian.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "swapInt16",
++      "swapInt32",
++      "osSetEvent",
++      "osAcquireMutex",
++      "osReleaseMutex",
++      "osSuspendAllTasks",
++      "osResumeAllTasks"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/ethernet.c",
++    "name": "macAddrToEui64",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "alias_vars": [],
++    "review_reason": "Selected body inspected in the blocked-analysis investigation; acceptance requires full report and callee/context review."
++  },
++  {
++    "file": "core/ip.c",
++    "name": "ipIsMulticastAddr",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "alias_vars": [],
++    "review_reason": "Selected body inspected in the blocked-analysis investigation; acceptance requires full report and callee/context review."
++  },
++  {
++    "file": "core/net.c",
++    "name": "netGetDefaultInterface",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "alias_vars": [
++      "netDefaultContext"
++    ],
++    "review_reason": "Selected body inspected in the blocked-analysis investigation; acceptance requires full report and callee/context review."
++  },
++  {
++    "file": "drivers/mac/m467_eth_driver.c",
++    "name": "m467EthInitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "alias_vars": [],
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides.",
++    "allow_no_rte": true
++  },
++  {
++    "file": "core/nic.c",
++    "name": "nicTick",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "units": [
++      "drivers/loopback/loopback_driver.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/nic_tick_loopback.h"
++    ],
++    "review_reason": "Actual loopback callbacks have inspected empty bodies and assigns nothing contracts. Conditional callback target membership is explicit in the selected contract; this is not coverage of hardware NIC drivers."
++  },
++  {
++    "file": "drivers/mac/mimxrt1050_eth_driver.c",
++    "name": "mimxrt1050EthInitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/mac/mimxrt1060_eth1_driver.c",
++    "name": "mimxrt1060Eth1InitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/mac/nuc472_eth_driver.c",
++    "name": "nuc472EthInitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/mac/sam9x6_eth1_driver.c",
++    "name": "sam9x6Eth1InitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/mac/sama5d3_eth1_driver.c",
++    "name": "sama5d3Eth1InitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/mac/stm32f1xx_eth_driver.c",
++    "name": "stm32f1xxEthInitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/mac/stm32f4xx_eth_driver.c",
++    "name": "stm32f4xxEthInitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/mac/stm32h7rsxx_eth_driver.c",
++    "name": "stm32h7rsxxEthInitGpio",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/phy/gpy111_driver.c",
++    "name": "gpy111InitHook",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "allow_no_rte": true,
++    "review_reason": "Inspected empty default hook under the recorded board-disabled configuration. Guarded contract does not cover board-specific initialization or overrides."
++  },
++  {
++    "file": "drivers/eth/enc28j60_driver.c",
++    "name": "enc28j60SetBit",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "model_headers": [
++      "proof/frama-c/models/spi_callbacks.h"
++    ],
++    "assumed_external_contracts": [
++      "Application SPI callbacks preserve ordinary C storage and lifetimes, affect only the ghost hardware token, return normally and terminate; no concrete backend or MMIO refinement verified."
++    ],
++    "review_reason": "Inspected fixed sequence of SPI calls with bounded scalar conversions and explicit target membership; external hardware contract is assumed."
++  },
++  {
++    "file": "drivers/eth/enc28j60_driver.c",
++    "name": "enc28j60ClearBit",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "model_headers": [
++      "proof/frama-c/models/spi_callbacks.h"
++    ],
++    "assumed_external_contracts": [
++      "Application SPI callbacks preserve ordinary C storage and lifetimes, affect only the ghost hardware token, return normally and terminate; no concrete backend or MMIO refinement verified."
++    ],
++    "review_reason": "Inspected fixed sequence of SPI calls with bounded scalar conversions and explicit target membership; external hardware contract is assumed."
++  },
++  {
++    "file": "core/ip.c",
++    "name": "ipIsBroadcastAddr",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed."
++  },
++  {
++    "file": "core/ip.c",
++    "name": "ipIsUnspecifiedAddr",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed.",
++    "units": [
++      "ipv6/ipv6.c"
++    ],
++    "alias_vars": [
++      "IPV6_UNSPECIFIED_ADDR"
++    ]
++  },
++  {
++    "file": "core/ip.c",
++    "name": "ipCompAddr",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed."
++  },
++  {
++    "file": "core/ip.c",
++    "name": "ipIsLinkLocalAddr",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "review_reason": "Inspected read-only address comparison with conditional initialized fields. IPv6 comparison uses the explicit local string model; self-aliasing is allowed."
++  },
++  {
++    "file": "drivers/loopback/loopback_driver.c",
++    "name": "loopbackDriverTick",
++    "reviewed": true,
++    "allow_no_rte": true,
++    "strategy": "SMT",
++    "review_reason": "Inspected actual empty loopback implementation; no direct runtime operations, frame and termination checked."
++  },
++  {
++    "file": "drivers/loopback/loopback_driver.c",
++    "name": "loopbackDriverEnableIrq",
++    "reviewed": true,
++    "allow_no_rte": true,
++    "strategy": "SMT",
++    "review_reason": "Inspected actual empty loopback implementation; no direct runtime operations, frame and termination checked."
++  },
++  {
++    "file": "drivers/loopback/loopback_driver.c",
++    "name": "loopbackDriverDisableIrq",
++    "reviewed": true,
++    "allow_no_rte": true,
++    "strategy": "SMT",
++    "review_reason": "Inspected actual empty loopback implementation; no direct runtime operations, frame and termination checked."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketGetLocalAddr",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "review_reason": "Inspected callee-free nullable socket/address field operations; existing getter separation preserved. Bytes avoids Typed union-access assumptions."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketGetRemoteAddr",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "review_reason": "Inspected callee-free nullable socket/address field operations; existing getter separation preserved. Bytes avoids Typed union-access assumptions."
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/models/common_helpers.h
+@@ -0,0 +1,41 @@
++/* Proof declarations for the actual, pinned Common implementations.
++ * Include Common/cpu_endian.c and Common/os_port_none.c when using these
++ * contracts. This header does not model an arbitrary RTOS implementation.
++ */
++#ifndef PROOF_COMMON_HELPERS_H
++#define PROOF_COMMON_HELPERS_H
++#include "os_port.h"
++#include "cpu_endian.h"
++
++/*@ terminates \true;
++    exits \false;
++    assigns \result \from value;
++*/
++uint16_t swapInt16(uint16_t value);
++
++/*@ terminates \true;
++    exits \false;
++    assigns \result \from value;
++*/
++uint32_t swapInt32(uint32_t value);
++
++#if defined(USE_NO_RTOS)
++/*@ requires \valid(event);
++    terminates \true;
++    exits \false;
++    assigns *event \from indirect:event;
++    ensures *event == TRUE;
++    ensures \initialized(event);
++*/
++void osSetEvent(OsEvent *event);
++
++/*@ terminates \true; exits \false; assigns \nothing; */
++void osSuspendAllTasks(void);
++/*@ terminates \true; exits \false; assigns \nothing; */
++void osResumeAllTasks(void);
++/*@ terminates \true; exits \false; assigns \nothing; */
++void osAcquireMutex(OsMutex *mutex);
++/*@ terminates \true; exits \false; assigns \nothing; */
++void osReleaseMutex(OsMutex *mutex);
++#endif
++#endif
+--- /dev/null
++++ b/proof/frama-c/models/nic_tick_loopback.h
+@@ -0,0 +1,9 @@
++/* Select actual loopback callbacks for the nicTick dispatch experiment.
++ * This is a target restriction, not a specification of hardware drivers.
++ */
++#ifndef PROOF_NIC_TICK_LOOPBACK_H
++#define PROOF_NIC_TICK_LOOPBACK_H
++#define FRAMAC_NIC_TICK_LOOPBACK_MODEL 1
++#include "core/net.h"
++#include "drivers/loopback/loopback_driver.h"
++#endif
+--- /dev/null
++++ b/proof/frama-c/models/spi_callbacks.h
+@@ -0,0 +1,27 @@
++/* Explicitly assumed SPI environment, selected only by diagnostic profiles.
++ * No concrete SPI descriptor exists in this repository. These callbacks may
++ * affect the abstract device token, but preserve ordinary C memory and object
++ * lifetimes. Implementations with software/DMA writes need a wider contract.
++ * No MMIO refinement, hardware correctness, or actual SPI backend is proved.
++ */
++#ifndef PROOF_SPI_CALLBACKS_H
++#define PROOF_SPI_CALLBACKS_H
++#include "core/net.h"
++/*@ ghost extern unsigned char proofSpiDeviceState; */
++/*@ terminates \true; exits \false;
++    assigns proofSpiDeviceState;
++    allocates \nothing; frees \nothing;
++*/
++void proofSpiAssertCs(void);
++/*@ terminates \true; exits \false;
++    assigns proofSpiDeviceState;
++    allocates \nothing; frees \nothing;
++*/
++void proofSpiDeassertCs(void);
++/*@ terminates \true; exits \false;
++    assigns proofSpiDeviceState, \result;
++    allocates \nothing; frees \nothing;
++*/
++uint8_t proofSpiTransfer(uint8_t data);
++#define FRAMAC_SPI_CALLBACK_MODEL 1
++#endif
+--- /dev/null
++++ b/proof/frama-c/models/spi_callbacks_eva.c
+@@ -0,0 +1,12 @@
++#include "proof/frama-c/models/spi_callbacks.h"
++#include <__fc_builtin.h>
++/* Eva-only abstraction: hardware-token values are never observed by the
++ * selected callers; transfer results range over every byte. Entropy is
++ * analysis bookkeeping. These are not verified platform implementations.
++ */
++void proofSpiAssertCs(void) {}
++void proofSpiDeassertCs(void) {}
++uint8_t proofSpiTransfer(uint8_t data)
++{
++   return Frama_C_interval(0, 255);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/blocked_default_interface.c
+@@ -0,0 +1,18 @@
++#include "core/net.c"
++#include <__fc_builtin.h>
++
++void proofEvaGeneratedEntry(void)
++{
++   NetContext local, fallback;
++   NetInterface localInterface, defaultInterface;
++   osMemset(&local, 0, sizeof(local));
++   osMemset(&fallback, 0, sizeof(fallback));
++   osMemset(&localInterface, 0, sizeof(localInterface));
++   osMemset(&defaultInterface, 0, sizeof(defaultInterface));
++   local.interfaces = &localInterface;
++   fallback.interfaces = &defaultInterface;
++   netDefaultContext = Frama_C_interval(0, 1) ? &fallback : NULL;
++   netGetDefaultInterface(NULL);
++   netGetDefaultInterface(&local);
++   netGetDefaultInterface(netDefaultContext);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/blocked_ipv6_string.c
+@@ -0,0 +1,11 @@
++#include "ipv6/ipv6.c"
++#include <__fc_builtin.h>
++
++void proofEvaGeneratedEntry(void)
++{
++   char input[48];
++   Ipv6Addr output;
++   Frama_C_make_unknown(input, sizeof(input));
++   input[47] = '\0';
++   ipv6StringToAddr(input, &output);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/blocked_nic_tick.c
+@@ -0,0 +1,11 @@
++#include "core/nic.c"
++#include <__fc_builtin.h>
++
++void proofEvaGeneratedEntry(void)
++{
++   NetInterface interface;
++   osMemset(&interface, 0, sizeof(interface));
++   interface.configured = Frama_C_interval(0, 1);
++   interface.nicDriver = Frama_C_interval(0, 1) ? &loopbackDriver : NULL;
++   nicTick(&interface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/blocked_spi_bits.c
+@@ -0,0 +1,14 @@
++#include "drivers/eth/enc28j60_driver.c"
++static const SpiDriver proofSpiDriver = {
++   .assertCs = proofSpiAssertCs,
++   .deassertCs = proofSpiDeassertCs,
++   .transfer = proofSpiTransfer
++};
++void proofEvaGeneratedEntry(uint16_t address, uint16_t mask)
++{
++   NetInterface interface;
++   osMemset(&interface, 0, sizeof(interface));
++   interface.spiDriver = &proofSpiDriver;
++   enc28j60SetBit(&interface, address, mask);
++   enc28j60ClearBit(&interface, address, mask);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/blocked_socket_getters.c
+@@ -0,0 +1,19 @@
++/* Concrete disjoint storage for the successful getter paths. Independent WP
++ * covers the complete contracts; this context excludes nullable arguments.
++ */
++#include "core/socket.c"
++#include <__fc_builtin.h>
++
++void proofEvaGeneratedEntry(void)
++{
++   Socket socket;
++   IpAddr address;
++   uint16_t port;
++   osMemset(&socket, 0, sizeof(socket));
++   Frama_C_make_unknown(&socket.localIpAddr, sizeof(socket.localIpAddr));
++   socket.localPort = Frama_C_interval(0, 65535);
++   socketGetLocalAddr(&socket, &address, &port);
++   Frama_C_make_unknown(&socket.remoteIpAddr, sizeof(socket.remoteIpAddr));
++   socket.remotePort = Frama_C_interval(0, 65535);
++   socketGetRemoteAddr(&socket, &address, &port);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/common_helpers.c
+@@ -0,0 +1,15 @@
++#include "proof/frama-c/models/common_helpers.h"
++
++/* No-RTOS leaf validation. Scalar inputs cover their complete types. */
++void proofCommonHelpersEntry(uint16_t a, uint32_t b)
++{
++   OsEvent event;
++   OsMutex mutex;
++   osSetEvent(&event);
++   swapInt16(a);
++   swapInt32(b);
++   osAcquireMutex(&mutex);
++   osReleaseMutex(&mutex);
++   osSuspendAllTasks();
++   osResumeAllTasks();
++}

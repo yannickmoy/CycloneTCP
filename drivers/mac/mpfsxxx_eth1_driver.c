@@ -172,7 +172,7 @@ error_t mpfsxxxEth1Init(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MAC0->SPEC_ADD1_TOP = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -851,7 +851,7 @@ error_t mpfsxxxEth1UpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MAC0->SPEC_ADD1_TOP = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -931,7 +931,7 @@ error_t mpfsxxxEth1UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //The address is activated when SAT register is written
-      MAC0->SPEC_ADD2_BOTTOM = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      MAC0->SPEC_ADD2_BOTTOM = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       MAC0->SPEC_ADD2_TOP = unicastMacAddr[0].w[2];
    }
    else
@@ -944,7 +944,7 @@ error_t mpfsxxxEth1UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //The address is activated when SAT register is written
-      MAC0->SPEC_ADD3_BOTTOM = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      MAC0->SPEC_ADD3_BOTTOM = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       MAC0->SPEC_ADD3_TOP = unicastMacAddr[1].w[2];
    }
    else
@@ -957,7 +957,7 @@ error_t mpfsxxxEth1UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //The address is activated when SAT register is written
-      MAC0->SPEC_ADD4_BOTTOM = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      MAC0->SPEC_ADD4_BOTTOM = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       MAC0->SPEC_ADD4_TOP = unicastMacAddr[2].w[2];
    }
    else

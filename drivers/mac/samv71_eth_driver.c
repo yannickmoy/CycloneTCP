@@ -201,7 +201,7 @@ error_t samv71EthInit(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -875,7 +875,7 @@ error_t samv71EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -955,7 +955,7 @@ error_t samv71EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //The address is activated when SAT register is written
-      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       GMAC_REGS->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
    }
    else
@@ -968,7 +968,7 @@ error_t samv71EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //The address is activated when SAT register is written
-      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       GMAC_REGS->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
    }
    else
@@ -981,7 +981,7 @@ error_t samv71EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //The address is activated when SAT register is written
-      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       GMAC_REGS->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
    }
    else

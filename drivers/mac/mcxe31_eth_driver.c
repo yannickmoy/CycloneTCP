@@ -757,7 +757,7 @@ error_t mcxe31EthUpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      EMAC->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+      EMAC->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       EMAC->MAC_ADDRESS[0].HIGH = interface->macAddr.w[2];
 
       //The MAC supports 2 additional addresses for unicast perfect filtering
@@ -807,7 +807,7 @@ error_t mcxe31EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 1)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         EMAC->MAC_ADDRESS[1].LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+         EMAC->MAC_ADDRESS[1].LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
          EMAC->MAC_ADDRESS[1].HIGH = unicastMacAddr[0].w[2] | EMAC_HIGH_AE_MASK;
       }
       else
@@ -821,7 +821,7 @@ error_t mcxe31EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 2)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         EMAC->MAC_ADDRESS[2].LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+         EMAC->MAC_ADDRESS[2].LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
          EMAC->MAC_ADDRESS[2].HIGH = unicastMacAddr[1].w[2] | EMAC_HIGH_AE_MASK;
       }
       else

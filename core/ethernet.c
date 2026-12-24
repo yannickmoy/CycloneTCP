@@ -653,7 +653,7 @@ error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
    requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
       interface->macAddrFilter[k].refCount > 0 ==>
       \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
-   // Hardware callback effects require a driver-specific contract.
+   // Hardware effects use an explicit abstraction only in opted-in profiles.
    terminates interface->nicDriver == \null;
    behavior no_driver:
       assumes interface->nicDriver == \null;
@@ -669,6 +669,14 @@ error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
    behavior driver:
       assumes interface->nicDriver != \null;
       exits \true;
+#ifdef FRAMAC_NIC_REGISTER_MODEL
+      // Ordinary writes from this body plus the assumed abstract device effects.
+      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         proofNicDeviceState, \result;
+#endif
    complete behaviors;
    disjoint behaviors;
 */
@@ -684,6 +692,7 @@ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
    //Go through the MAC filter table
    /*@
       loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+      loop invariant interface->nicDriver == \at(interface->nicDriver, Pre);
       loop invariant firstFreeEntry == \null ||
          (\exists integer k; 0 <= k < i && firstFreeEntry == &interface->macAddrFilter[k]);
       loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
@@ -740,6 +749,7 @@ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
    firstFreeEntry->addFlag = TRUE;
    firstFreeEntry->deleteFlag = FALSE;
 
+   //@ assert driver_preserved: interface->nicDriver == \at(interface->nicDriver, Pre);
    //Update the MAC filter table
    nicUpdateMacAddrFilter(interface);
 
@@ -978,10 +988,14 @@ NetBuffer *ethAllocBuffer(size_t length, size_t *offset)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(macAddr);
+   requires \separated(macAddr, str + (0 .. strlen(str)));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns macAddr->b[0 .. 5];
+   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
 */
 error_t macStringToAddr(const char_t *str, MacAddr *macAddr)
 {
@@ -990,11 +1004,24 @@ error_t macStringToAddr(const char_t *str, MacAddr *macAddr)
    int_t value = -1;
 
    //Parse input string
+   /*@ loop invariant 0 <= i <= 6;
+       loop invariant -1 <= value <= 255;
+       loop invariant \initialized(macAddr->b + (0 .. i - 1));
+       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
+       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
+       loop assigns str, i, value, error, macAddr->b[0 .. 5];
+       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
+   */
    while(1)
    {
       //Hexadecimal digit found?
       if(isxdigit((uint8_t) *str))
       {
+         /*@ assert ('0' <= *str <= '9') || ('A' <= *str <= 'F') ||
+                     ('a' <= *str <= 'f'); */
          //First digit to be decoded?
          if(value < 0)
          {
@@ -1036,6 +1063,8 @@ error_t macStringToAddr(const char_t *str, MacAddr *macAddr)
 
          //Save the current byte
          macAddr->b[i++] = value;
+         //@ assert \initialized(&macAddr->b[i - 1]);
+         //@ assert \initialized(macAddr->b + (0 .. i - 1));
          //Prepare to decode the next byte
          value = -1;
       }
@@ -1067,7 +1096,9 @@ error_t macStringToAddr(const char_t *str, MacAddr *macAddr)
          break;
       }
 
+      //@ assert -1 <= value <= 255;
       //Point to the next character
+      //@ assert *str != 0;
       str++;
    }
 
@@ -1194,10 +1225,14 @@ const Eui64 EUI64_UNSPECIFIED_ADDR = {{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(eui64);
+   requires \separated(eui64, str + (0 .. strlen(str)));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns eui64->b[0 .. 7];
+   ensures \result == NO_ERROR ==> \initialized(eui64->b + (0 .. 7));
 */
 error_t eui64StringToAddr(const char_t *str, Eui64 *eui64)
 {
@@ -1206,11 +1241,24 @@ error_t eui64StringToAddr(const char_t *str, Eui64 *eui64)
    int_t value = -1;
 
    //Parse input string
+   /*@ loop invariant 0 <= i <= 8;
+       loop invariant -1 <= value <= 255;
+       loop invariant \initialized(eui64->b + (0 .. i - 1));
+       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
+       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
+       loop assigns str, i, value, error, eui64->b[0 .. 7];
+       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
+   */
    while(1)
    {
       //Hexadecimal digit found?
       if(isxdigit((uint8_t) *str))
       {
+         /*@ assert ('0' <= *str <= '9') || ('A' <= *str <= 'F') ||
+                     ('a' <= *str <= 'f'); */
          //First digit to be decoded?
          if(value < 0)
          {
@@ -1252,6 +1300,8 @@ error_t eui64StringToAddr(const char_t *str, Eui64 *eui64)
 
          //Save the current byte
          eui64->b[i++] = value;
+         //@ assert \initialized(&eui64->b[i - 1]);
+         //@ assert \initialized(eui64->b + (0 .. i - 1));
          //Prepare to decode the next byte
          value = -1;
       }
@@ -1283,7 +1333,9 @@ error_t eui64StringToAddr(const char_t *str, Eui64 *eui64)
          break;
       }
 
+      //@ assert -1 <= value <= 255;
       //Point to the next character
+      //@ assert *str != 0;
       str++;
    }
 

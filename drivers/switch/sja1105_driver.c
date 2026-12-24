@@ -1366,7 +1366,7 @@ void sja1105ReadMultipleRegs(NetInterface *interface, uint32_t address,
    //Data phase
    for(i = 0; i < count; i++)
    {
-      data[i] = interface->spiDriver->transfer(0xFF) << 24;
+      data[i] = (uint32_t) interface->spiDriver->transfer(0xFF) << 24;
       data[i] |= interface->spiDriver->transfer(0xFF) << 16;
       data[i] |= interface->spiDriver->transfer(0xFF) << 8;
       data[i] |= interface->spiDriver->transfer(0xFF);

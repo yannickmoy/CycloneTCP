@@ -187,7 +187,7 @@ error_t zynq7000EthInit(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   XEMACPS_LADDR1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   XEMACPS_LADDR1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    XEMACPS_LADDR1H = interface->macAddr.w[2];
 
    //Configure the receive filter
@@ -755,7 +755,7 @@ error_t zynq7000EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   XEMACPS_LADDR1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   XEMACPS_LADDR1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    XEMACPS_LADDR1H = interface->macAddr.w[2];
 
    //Clear hash table

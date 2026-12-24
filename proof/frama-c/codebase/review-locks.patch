@@ -1,0 +1,310 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4434,5 +4434,307 @@
+     "strategy": "Memory",
+     "model": "Typed",
+     "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. Window scaling enabled, shift precondition at most 14; packet fields readable/initialized."
++  },
++  {
++    "file": "core/net.c",
++    "name": "netLock",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "osAcquireMutex"
++    ],
++    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed. After inlining the empty real mutex implementation, no memory access remains; valid context precondition retained and nonempty frame proof required.",
++    "allow_no_rte": true
++  },
++  {
++    "file": "core/net.c",
++    "name": "netUnlock",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "osReleaseMutex"
++    ],
++    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed. After inlining the empty real mutex implementation, no memory access remains; valid context precondition retained and nonempty frame proof required.",
++    "allow_no_rte": true
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetTimeout",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "../Common/os_port_none.c",
++      "core/net.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetTtl",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "../Common/os_port_none.c",
++      "core/net.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Selected no-RTOS profile: use actual os_port_none.c mutex bodies. No external lock implementation assumed."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetMulticastTtl",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetDscp",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "CoreShift",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetVlanPcp",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetVlanDei",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetVmanPcp",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetVmanDei",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketEnableBroadcast",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetKeepAliveParams",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetMaxSegmentSize",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetTxBufferSize",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c",
++      "core/tcp.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex",
++      "tcpGetState"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket_misc.c",
++    "name": "socketUnregisterEvents",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/socket_misc.c",
++    "name": "socketGetEvents",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "core/tcp.c",
++    "name": "tcpGetState",
++    "reviewed": true,
++    "model": "Typed",
++    "strategy": "Memory",
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
+   }
+ ]

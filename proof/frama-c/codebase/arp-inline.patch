@@ -1,0 +1,169 @@
+--- a/ipv4/arp.c
++++ b/ipv4/arp.c
+@@ -106,17 +106,31 @@
+       interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].state,
+       interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].timestamp,
+       interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].queueSize,
+-      arpQueuedBuffers(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
+-         interface != \null && !enable ? ARP_CACHE_SIZE : 0)->chunkCount,
+-      *arpQueuedChunks(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
+-         interface != \null && !enable ? ARP_CACHE_SIZE : 0),
++      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
++         interface != \null && !enable &&
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize },
++      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
++         interface != \null && !enable &&
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize &&
++         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
+       (&__fc_heap_status)[0 .. (interface != \null && !enable ? 0 : -1)], \result
+       \from enable, indirect:interface,
+       interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)],
+-      arpQueuedBuffers(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
+-         interface != \null && !enable ? ARP_CACHE_SIZE : 0)->chunkCount,
+-      *arpQueuedChunks(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
+-         interface != \null && !enable ? ARP_CACHE_SIZE : 0),
++      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
++         interface != \null && !enable &&
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize },
++      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
++         interface != \null && !enable &&
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize &&
++         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
+       systemTicks, __fc_heap_status;
+ #else
+    // Other allocator/hook implementations need their own effects contract.
+--- a/ipv4/arp_cache.c
++++ b/ipv4/arp_cache.c
+@@ -223,15 +223,30 @@
+    requires \separated(interface, &systemTicks);
+    terminates \true;
+ #if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++   // Direct comprehensions avoid WP concretizing a set-valued logic function.
+    // Includes packet descriptor writes and free()'s allocator-model bookkeeping.
+    assigns interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
+       interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,
+       interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,
+-      arpQueuedBuffers(&interface->arpCache[0], ARP_CACHE_SIZE)->chunkCount,
+-      *arpQueuedChunks(&interface->arpCache[0], ARP_CACHE_SIZE), __fc_heap_status
++      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize },
++      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize &&
++         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount }, __fc_heap_status
+       \from interface->arpCache[0 .. ARP_CACHE_SIZE-1],
+-      arpQueuedBuffers(&interface->arpCache[0], ARP_CACHE_SIZE)->chunkCount,
+-      *arpQueuedChunks(&interface->arpCache[0], ARP_CACHE_SIZE),
++      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize },
++      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
++         0 <= a < ARP_CACHE_SIZE &&
++         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
++         0 <= b < interface->arpCache[a].queueSize &&
++         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
+       systemTicks, __fc_heap_status, indirect:interface;
+ #endif
+ */
+@@ -248,8 +263,15 @@
+          interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
+          interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,
+          interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,
+-         \at(arpQueuedBuffers(&interface->arpCache[0], ARP_CACHE_SIZE), Pre)->chunkCount,
+-         *\at(arpQueuedChunks(&interface->arpCache[0], ARP_CACHE_SIZE), Pre),
++         { \at(interface->arpCache[a].queue[b].buffer, Pre)->chunkCount | integer a, b;
++            0 <= a < ARP_CACHE_SIZE &&
++            \at(interface->arpCache[a].state, Pre) == ARP_STATE_INCOMPLETE &&
++            0 <= b < \at(interface->arpCache[a].queueSize, Pre) },
++         { *\at(&interface->arpCache[a].queue[b].buffer->chunk[c], Pre) | integer a, b, c;
++            0 <= a < ARP_CACHE_SIZE &&
++            \at(interface->arpCache[a].state, Pre) == ARP_STATE_INCOMPLETE &&
++            0 <= b < \at(interface->arpCache[a].queueSize, Pre) &&
++            0 <= c < \at(interface->arpCache[a].queue[b].buffer->chunkCount, Pre) },
+          __fc_heap_status;
+ #endif
+       loop variant ARP_CACHE_SIZE - i;
+@@ -333,10 +355,20 @@
+    terminates \false;
+    exits \true;
+ #if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+-   assigns entry->queueSize, arpQueuedBuffers(entry, 1)->chunkCount,
+-      *arpQueuedChunks(entry, 1), __fc_heap_status
+-      \from *entry, arpQueuedBuffers(entry, 1)->chunkCount,
+-      *arpQueuedChunks(entry, 1), __fc_heap_status, indirect:entry;
++   assigns entry->queueSize, { entry->queue[b].buffer->chunkCount | integer b;
++         entry->state == ARP_STATE_INCOMPLETE &&
++         0 <= b < entry->queueSize },
++      { entry->queue[b].buffer->chunk[c] | integer b, c;
++         entry->state == ARP_STATE_INCOMPLETE &&
++         0 <= b < entry->queueSize &&
++         0 <= c < entry->queue[b].buffer->chunkCount }, __fc_heap_status
++      \from *entry, { entry->queue[b].buffer->chunkCount | integer b;
++         entry->state == ARP_STATE_INCOMPLETE &&
++         0 <= b < entry->queueSize },
++      { entry->queue[b].buffer->chunk[c] | integer b, c;
++         entry->state == ARP_STATE_INCOMPLETE &&
++         0 <= b < entry->queueSize &&
++         0 <= c < entry->queue[b].buffer->chunkCount }, __fc_heap_status, indirect:entry;
+ #else
+    // Other allocator/hook implementations need their own effects contract.
+ #endif
+@@ -352,8 +384,13 @@
+       /*@
+          loop invariant 0 <= i <= entry->queueSize;
+ #if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+-         loop assigns i, \at(arpQueuedBuffers(entry, 1), Pre)->chunkCount,
+-            *\at(arpQueuedChunks(entry, 1), Pre), __fc_heap_status;
++         loop assigns i, { \at(entry->queue[b].buffer, Pre)->chunkCount | integer b;
++            \at(entry->state, Pre) == ARP_STATE_INCOMPLETE &&
++            0 <= b < \at(entry->queueSize, Pre) },
++            { *\at(&entry->queue[b].buffer->chunk[c], Pre) | integer b, c;
++            \at(entry->state, Pre) == ARP_STATE_INCOMPLETE &&
++            0 <= b < \at(entry->queueSize, Pre) &&
++            0 <= c < \at(entry->queue[b].buffer->chunkCount, Pre) }, __fc_heap_status;
+ #endif
+          loop variant entry->queueSize - i;
+       */
+--- a/ipv4/arp_cache.h
++++ b/ipv4/arp_cache.h
+@@ -40,20 +40,6 @@
+ extern "C" {
+ #endif
+ 
+-/*@
+-   // Footprints are evaluated in the pre-state of a function contract. Only
+-   // incomplete entries own queued packets; the ranges use their actual counts.
+-   logic set<NetBuffer *> arpQueuedBuffers{L}(ArpCacheEntry *cache, integer count) =
+-      { cache[i].queue[j].buffer | integer i, j;
+-         0 <= i < count && cache[i].state == ARP_STATE_INCOMPLETE &&
+-         0 <= j < cache[i].queueSize };
+-   logic set<ChunkDesc *> arpQueuedChunks{L}(ArpCacheEntry *cache, integer count) =
+-      { &cache[i].queue[j].buffer->chunk[k] | integer i, j, k;
+-         0 <= i < count && cache[i].state == ARP_STATE_INCOMPLETE &&
+-         0 <= j < cache[i].queueSize &&
+-         0 <= k < cache[i].queue[j].buffer->chunkCount };
+-*/
+-
+ //ARP related functions
+ void arpChangeState(ArpCacheEntry *entry, ArpState newState);
+ 
+--- /dev/null
++++ b/proof/frama-c/codebase/arp-inline-selection.json
+@@ -0,0 +1,5 @@
++[
++  "ipv4/arp.c:arpEnable:1",
++  "ipv4/arp_cache.c:arpFlushCache:1",
++  "ipv4/arp_cache.c:arpFlushQueuedPackets:1"
++]

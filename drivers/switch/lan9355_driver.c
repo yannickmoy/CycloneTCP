@@ -1165,7 +1165,7 @@ error_t lan9355AddStaticFdbEntry(NetInterface *interface,
 
    //Copy MAC address (first 32 bits)
    value = entry->macAddr.b[0] | (entry->macAddr.b[1] << 8) |
-      (entry->macAddr.b[2] << 16) | (entry->macAddr.b[3] << 24);
+      (entry->macAddr.b[2] << 16) | ((uint32_t) entry->macAddr.b[3] << 24);
 
    //Write SWE_ALR_WR_DAT_0 register
    lan9355WriteSwitchReg(interface, LAN9355_SWE_ALR_WR_DAT_0, value);
@@ -1220,7 +1220,7 @@ error_t lan9355DeleteStaticFdbEntry(NetInterface *interface,
 
    //Specify the MAC address to remove (first 32 bits)
    value = entry->macAddr.b[0] | (entry->macAddr.b[1] << 8) |
-      (entry->macAddr.b[2] << 16) | (entry->macAddr.b[3] << 24);
+      (entry->macAddr.b[2] << 16) | ((uint32_t) entry->macAddr.b[3] << 24);
 
    //Write SWE_ALR_WR_DAT_0 register
    lan9355WriteSwitchReg(interface, LAN9355_SWE_ALR_WR_DAT_0, value);
@@ -1559,7 +1559,7 @@ void lan9355FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
 
             //Specify the MAC address to remove (first 32 bits)
             value = entry.macAddr.b[0] | (entry.macAddr.b[1] << 8) |
-               (entry.macAddr.b[2] << 16) | (entry.macAddr.b[3] << 24);
+               (entry.macAddr.b[2] << 16) | ((uint32_t) entry.macAddr.b[3] << 24);
 
             //Write SWE_ALR_WR_DAT_0 register
             lan9355WriteSwitchReg(interface, LAN9355_SWE_ALR_WR_DAT_0, value);

@@ -1,0 +1,456 @@
+--- a/ipv4/arp.c
++++ b/ipv4/arp.c
+@@ -101,7 +101,26 @@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++   assigns (&interface->enableArp)[0 .. (interface == \null ? -1 : 0)],
++      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].state,
++      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].timestamp,
++      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].queueSize,
++      arpQueuedBuffers(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
++         interface != \null && !enable ? ARP_CACHE_SIZE : 0)->chunkCount,
++      *arpQueuedChunks(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
++         interface != \null && !enable ? ARP_CACHE_SIZE : 0),
++      (&__fc_heap_status)[0 .. (interface != \null && !enable ? 0 : -1)], \result
++      \from enable, indirect:interface,
++      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)],
++      arpQueuedBuffers(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
++         interface != \null && !enable ? ARP_CACHE_SIZE : 0)->chunkCount,
++      *arpQueuedChunks(interface == \null ? (ArpCacheEntry *)\null : &interface->arpCache[0],
++         interface != \null && !enable ? ARP_CACHE_SIZE : 0),
++      systemTicks, __fc_heap_status;
++#else
++   // Other allocator/hook implementations need their own effects contract.
++#endif
+ */
+ error_t arpEnable(NetInterface *interface, bool_t enable)
+ {
+--- a/ipv4/arp_cache.c
++++ b/ipv4/arp_cache.c
+@@ -222,6 +222,18 @@
+    requires \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state);
+    requires \separated(interface, &systemTicks);
+    terminates \true;
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++   // Includes packet descriptor writes and free()'s allocator-model bookkeeping.
++   assigns interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
++      interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,
++      interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,
++      arpQueuedBuffers(&interface->arpCache[0], ARP_CACHE_SIZE)->chunkCount,
++      *arpQueuedChunks(&interface->arpCache[0], ARP_CACHE_SIZE), __fc_heap_status
++      \from interface->arpCache[0 .. ARP_CACHE_SIZE-1],
++      arpQueuedBuffers(&interface->arpCache[0], ARP_CACHE_SIZE)->chunkCount,
++      *arpQueuedChunks(&interface->arpCache[0], ARP_CACHE_SIZE),
++      systemTicks, __fc_heap_status, indirect:interface;
++#endif
+ */
+ void arpFlushCache(NetInterface *interface)
+ {
+@@ -231,6 +243,15 @@
+    //Loop through ARP cache entries
+    /*@
+       loop invariant 0 <= i <= ARP_CACHE_SIZE;
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++      loop assigns i, entry,
++         interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
++         interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,
++         interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,
++         \at(arpQueuedBuffers(&interface->arpCache[0], ARP_CACHE_SIZE), Pre)->chunkCount,
++         *\at(arpQueuedChunks(&interface->arpCache[0], ARP_CACHE_SIZE), Pre),
++         __fc_heap_status;
++#endif
+       loop variant ARP_CACHE_SIZE - i;
+    */
+    for(i = 0; i < ARP_CACHE_SIZE; i++)
+@@ -311,7 +332,14 @@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++   assigns entry->queueSize, arpQueuedBuffers(entry, 1)->chunkCount,
++      *arpQueuedChunks(entry, 1), __fc_heap_status
++      \from *entry, arpQueuedBuffers(entry, 1)->chunkCount,
++      *arpQueuedChunks(entry, 1), __fc_heap_status, indirect:entry;
++#else
++   // Other allocator/hook implementations need their own effects contract.
++#endif
+ */
+ void arpFlushQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)
+ {
+@@ -321,6 +349,14 @@
+    if(entry->state == ARP_STATE_INCOMPLETE)
+    {
+       //Drop packets that are waiting for address resolution
++      /*@
++         loop invariant 0 <= i <= entry->queueSize;
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++         loop assigns i, \at(arpQueuedBuffers(entry, 1), Pre)->chunkCount,
++            *\at(arpQueuedChunks(entry, 1), Pre), __fc_heap_status;
++#endif
++         loop variant entry->queueSize - i;
++      */
+       for(i = 0; i < entry->queueSize; i++)
+       {
+          //Release memory buffer
+--- a/ipv4/arp_cache.h
++++ b/ipv4/arp_cache.h
+@@ -40,6 +40,20 @@
+ extern "C" {
+ #endif
+ 
++/*@
++   // Footprints are evaluated in the pre-state of a function contract. Only
++   // incomplete entries own queued packets; the ranges use their actual counts.
++   logic set<NetBuffer *> arpQueuedBuffers{L}(ArpCacheEntry *cache, integer count) =
++      { cache[i].queue[j].buffer | integer i, j;
++         0 <= i < count && cache[i].state == ARP_STATE_INCOMPLETE &&
++         0 <= j < cache[i].queueSize };
++   logic set<ChunkDesc *> arpQueuedChunks{L}(ArpCacheEntry *cache, integer count) =
++      { &cache[i].queue[j].buffer->chunk[k] | integer i, j, k;
++         0 <= i < count && cache[i].state == ARP_STATE_INCOMPLETE &&
++         0 <= j < cache[i].queueSize &&
++         0 <= k < cache[i].queue[j].buffer->chunkCount };
++*/
++
+ //ARP related functions
+ void arpChangeState(ArpCacheEntry *entry, ArpState newState);
+ 
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -106,7 +106,12 @@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   assigns __fc_heap_status, __fc_errno, \result
++      \from size, __fc_heap_status, __fc_errno;
++#else
++   // Pool/RTOS/tracing implementations have additional persistent effects.
++#endif
+ */
+ void *memPoolAlloc(size_t size)
+ {
+@@ -178,7 +183,11 @@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   assigns __fc_heap_status \from __fc_heap_status, indirect:p;
++#else
++   // Pool/RTOS/tracing implementations have additional persistent effects.
++#endif
+ */
+ void memPoolFree(void *p)
+ {
+@@ -324,10 +333,23 @@
+  **/
+ 
+ /*@
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid(buffer);
++   requires \initialized(&buffer->chunkCount) && \initialized(&buffer->maxChunkCount);
++   requires buffer->chunkCount <= buffer->maxChunkCount;
++   requires \valid(buffer->chunk + (0 .. buffer->maxChunkCount-1));
++#endif
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   assigns buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount-1],
++      __fc_heap_status
++      \from buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount-1],
++      __fc_heap_status, indirect:buffer;
++#else
++   // Pool/RTOS/tracing implementations have additional persistent effects.
++#endif
+ */
+ void netBufferFree(NetBuffer *buffer)
+ {
+@@ -384,10 +406,25 @@
+  **/
+ 
+ /*@
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid(buffer);
++   requires \initialized(&buffer->chunkCount) && \initialized(&buffer->maxChunkCount);
++   requires buffer->chunkCount <= buffer->maxChunkCount;
++   requires \valid(buffer->chunk + (0 .. buffer->maxChunkCount-1));
++#endif
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   assigns buffer->chunkCount,
++      buffer->chunk[0 .. (length == 0 ? buffer->chunkCount : buffer->maxChunkCount)-1],
++      __fc_heap_status, (&__fc_errno)[0 .. (length == 0 ? -1 : 0)], \result
++      \from buffer->chunkCount, buffer->maxChunkCount,
++      buffer->chunk[0 .. buffer->maxChunkCount-1], length,
++      __fc_heap_status, __fc_errno, indirect:buffer;
++#else
++   // Pool/RTOS/tracing implementations have additional persistent effects.
++#endif
+ */
+ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
+ {
+@@ -399,6 +436,14 @@
+    chunkCount = buffer->chunkCount;
+ 
+    //Loop through data chunks
++   /*@
++      loop invariant 0 <= i <= chunkCount;
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++      loop assigns i, length, chunk,
++         buffer->chunk[0 .. chunkCount-1].length;
++#endif
++      loop variant chunkCount - i;
++   */
+    for(i = 0; i < chunkCount && length > 0; i++)
+    {
+       //Point to the chunk descriptor;
+@@ -425,6 +470,14 @@
+       buffer->chunkCount = i;
+ 
+       //Delete unnecessary data chunks
++      /*@
++         loop invariant 0 <= i <= chunkCount;
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++         loop assigns i, chunk, buffer->chunk[0 .. chunkCount-1],
++            __fc_heap_status;
++#endif
++         loop variant chunkCount - i;
++      */
+       while(i < chunkCount)
+       {
+          //Point to the chunk descriptor;
+@@ -449,6 +502,15 @@
+    else
+    {
+       //Add as many chunks as necessary
++      /*@
++         loop invariant 0 <= i <= buffer->maxChunkCount;
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++         loop assigns i, length, chunk, buffer->chunkCount,
++            buffer->chunk[0 .. \at(buffer->maxChunkCount, Pre)-1],
++            __fc_heap_status, __fc_errno;
++#endif
++         loop variant buffer->maxChunkCount - i;
++      */
+       while(i < buffer->maxChunkCount && length > 0)
+       {
+          //Point to the chunk descriptor;
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1806,11 +1806,23 @@
+   {
+     "name": "arpFlushCache",
+     "file": "ipv4/arp_cache.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "model": "Bytes",
+-    "strategy": "SMT"
++    "inline": [
++      "osFreeMem",
++      "osAllocMem"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c",
++      "core/net_mem.c"
++    ],
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "alias_vars": [
++      "systemTicks",
++      "__fc_heap_status",
++      "__fc_errno"
++    ]
+   },
+   {
+     "name": "ndpFlushNeighborCache",
+@@ -2498,7 +2510,21 @@
+     "name": "arpFlushQueuedPackets",
+     "reviewed": false,
+     "model": "Bytes",
+-    "strategy": "SMT"
++    "strategy": "SMT",
++    "alias_vars": [
++      "systemTicks",
++      "__fc_heap_status",
++      "__fc_errno"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c",
++      "core/net_mem.c"
++    ],
++    "inline": [
++      "osFreeMem",
++      "osAllocMem"
++    ]
+   },
+   {
+     "file": "ipv4/arp_cache.c",
+@@ -2633,7 +2659,9 @@
+       "osReleaseMutex"
+     ],
+     "alias_vars": [
+-      "systemTicks"
++      "systemTicks",
++      "__fc_heap_status",
++      "__fc_errno"
+     ]
+   },
+   {
+@@ -4057,5 +4085,86 @@
+     "name": "netBufferGetLength",
+     "model": "Bytes",
+     "reviewed": true
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "netBufferFree",
++    "reviewed": false,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "alias_vars": [
++      "systemTicks",
++      "__fc_heap_status",
++      "__fc_errno"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "osFreeMem",
++      "osAllocMem"
++    ],
++    "allow_no_rte": true
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "netBufferSetLength",
++    "reviewed": false,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "alias_vars": [
++      "systemTicks",
++      "__fc_heap_status",
++      "__fc_errno"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "osFreeMem",
++      "osAllocMem"
++    ]
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "memPoolFree",
++    "reviewed": false,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "alias_vars": [
++      "systemTicks",
++      "__fc_heap_status",
++      "__fc_errno"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "osFreeMem",
++      "osAllocMem"
++    ]
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "memPoolAlloc",
++    "reviewed": false,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "alias_vars": [
++      "systemTicks",
++      "__fc_heap_status",
++      "__fc_errno"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "inline": [
++      "osFreeMem",
++      "osAllocMem"
++    ]
+   }
+ ]
+--- a/proof/frama-c/codebase/contract-interface-selection.json
++++ b/proof/frama-c/codebase/contract-interface-selection.json
+@@ -1958,5 +1958,21 @@
+   {
+     "source": "core/ethernet.c",
+     "name": "ethAcceptMacAddr"
++  },
++  {
++    "source": "core/net_mem.c",
++    "name": "netBufferFree"
++  },
++  {
++    "source": "core/net_mem.c",
++    "name": "netBufferSetLength"
++  },
++  {
++    "source": "core/net_mem.c",
++    "name": "memPoolFree"
++  },
++  {
++    "source": "core/net_mem.c",
++    "name": "memPoolAlloc"
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -402,6 +402,17 @@
+                 'retained. Actual ARP, buffer-release and no-RTOS clock/mutex/free '
+                 'bodies. Multiple pending packets, larger/multipart buffers, '
+                 'other aliases and storage shapes excluded.'}
++# Verify release helpers in the same constructed ownership context as arpEnable.
++for _arp_release_source, _arp_release_name in (
++        ('ipv4/arp_cache.c', 'arpFlushCache'),
++        ('ipv4/arp_cache.c', 'arpFlushQueuedPackets'),
++        ('core/net_mem.c', 'netBufferFree'),
++        ('core/net_mem.c', 'netBufferSetLength'),
++        ('core/net_mem.c', 'memPoolFree')):
++    EVA_CONTEXTS[(_arp_release_source, _arp_release_name)] = dict(
++        EVA_CONTEXTS[('ipv4/arp.c', 'arpEnable')])
++    EVA_CONTEXTS[(_arp_release_source, _arp_release_name)]['coverage'] += (
++        ' Helper reached through arpEnable; netBufferSetLength only called with length zero.')
+ # These harnesses build their input storage explicitly from ordinary C globals.
+ for _context in EVA_CONTEXTS.values():
+     if '/ip_lessons_' in _context['path']:
+--- /dev/null
++++ b/proof/frama-c/codebase/arp-assigns-selection.json
+@@ -0,0 +1,9 @@
++[
++  "ipv4/arp.c:arpEnable:1",
++  "ipv4/arp_cache.c:arpFlushCache:1",
++  "ipv4/arp_cache.c:arpFlushQueuedPackets:1",
++  "core/net_mem.c:netBufferFree:1",
++  "core/net_mem.c:netBufferSetLength:1",
++  "core/net_mem.c:memPoolFree:1",
++  "core/net_mem.c:memPoolAlloc:1"
++]

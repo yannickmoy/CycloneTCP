@@ -194,7 +194,7 @@ error_t pic32ckEthInit(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ETH_REGS->SA[0].ETH_SAT = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -840,7 +840,7 @@ error_t pic32ckEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ETH_REGS->SA[0].ETH_SAT = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -898,7 +898,7 @@ error_t pic32ckEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //The address is activated when SAT register is written
-      ETH_REGS->SA[1].ETH_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      ETH_REGS->SA[1].ETH_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       ETH_REGS->SA[1].ETH_SAT = unicastMacAddr[0].w[2];
    }
    else
@@ -911,7 +911,7 @@ error_t pic32ckEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //The address is activated when SAT register is written
-      ETH_REGS->SA[2].ETH_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      ETH_REGS->SA[2].ETH_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       ETH_REGS->SA[2].ETH_SAT = unicastMacAddr[1].w[2];
    }
    else
@@ -924,7 +924,7 @@ error_t pic32ckEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //The address is activated when SAT register is written
-      ETH_REGS->SA[3].ETH_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      ETH_REGS->SA[3].ETH_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       ETH_REGS->SA[3].ETH_SAT = unicastMacAddr[2].w[2];
    }
    else

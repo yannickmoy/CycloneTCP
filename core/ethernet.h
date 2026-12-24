@@ -335,10 +335,14 @@ error_t ethDetachLlcRxCallback(NetInterface *interface);
 NetBuffer *ethAllocBuffer(size_t length, size_t *offset);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(macAddr);
+   requires \separated(macAddr, str + (0 .. strlen(str)));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns macAddr->b[0 .. 5];
+   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
 */
 error_t macStringToAddr(const char_t *str, MacAddr *macAddr);
 /*@
@@ -353,10 +357,14 @@ void macAddrToEui64(const MacAddr *macAddr, Eui64 *interfaceId);
 void ethDumpHeader(const EthHeader *ethHeader);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(eui64);
+   requires \separated(eui64, str + (0 .. strlen(str)));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns eui64->b[0 .. 7];
+   ensures \result == NO_ERROR ==> \initialized(eui64->b + (0 .. 7));
 */
 error_t eui64StringToAddr(const char_t *str, Eui64 *eui64);
 /*@

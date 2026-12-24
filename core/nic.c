@@ -373,10 +373,28 @@ bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
+   //Dispatch pilot using existing loopback implementations. Hardware callbacks
+   //are outside this profile; a compatible C function type alone is insufficient.
+   requires \valid_read(interface);
+   requires \initialized(&interface->nicDriver);
+   requires interface->nicDriver != \null ==> \initialized(&interface->configured);
+   requires interface->nicDriver == \null || \valid_read(interface->nicDriver);
+   requires interface->nicDriver != \null ==>
+      \initialized(&interface->nicDriver->disableIrq) &&
+      \initialized(&interface->nicDriver->tick) &&
+      \initialized(&interface->nicDriver->enableIrq);
+   requires interface->nicDriver != \null ==>
+      interface->nicDriver->disableIrq == loopbackDriverDisableIrq &&
+      interface->nicDriver->tick == loopbackDriverTick &&
+      interface->nicDriver->enableIrq == loopbackDriverEnableIrq;
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void nicTick(NetInterface *interface)
 {
@@ -384,14 +402,35 @@ void nicTick(NetInterface *interface)
    if(interface->nicDriver != NULL)
    {
       //Disable interrupts
+      /*@
+#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
+         calls loopbackDriverDisableIrq;
+#else
+         assert \true;
+#endif
+      */
       interface->nicDriver->disableIrq(interface);
 
       //Handle periodic operations
+      /*@
+#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
+         calls loopbackDriverTick;
+#else
+         assert \true;
+#endif
+      */
       interface->nicDriver->tick(interface);
 
       //Re-enable interrupts if necessary
       if(interface->configured)
       {
+         /*@
+#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
+         calls loopbackDriverEnableIrq;
+#else
+         assert \true;
+#endif
+      */
          interface->nicDriver->enableIrq(interface);
       }
    }
@@ -494,6 +533,12 @@ error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
    requires \valid_read(&interface->nicDriver);
    requires \initialized(&interface->nicDriver);
    terminates interface->nicDriver == \null;
+#ifdef FRAMAC_NIC_REGISTER_MODEL
+   // A conditional default frame avoids losing the no-driver case when WP
+   // combines behavior frames. The range is empty for a null driver.
+   assigns (&proofNicDeviceState)[0 .. (interface->nicDriver == \null ? -1 : 0)],
+      \result;
+#endif
    behavior no_driver:
       assumes interface->nicDriver == \null;
       exits \false;
@@ -502,7 +547,16 @@ error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
    behavior driver:
       assumes interface->nicDriver != \null;
       exits \true;
+#ifdef FRAMAC_NIC_REGISTER_MODEL
+      // Explicit external assumption: device effects are represented by this
+      // ghost token; callbacks preserve ordinary C memory. See nic_registers.h.
+      // This frame is not a verification of any concrete MMIO driver.
+      assigns proofNicDeviceState, \result;
+      allocates \nothing;
+      frees \nothing;
+#else
       // Device callbacks need their own implementations/contracts.
+#endif
    complete behaviors;
    disjoint behaviors;
 */

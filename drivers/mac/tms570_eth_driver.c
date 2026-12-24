@@ -230,7 +230,7 @@ error_t tms570EthInit(NetInterface *interface)
    EMAC_MACSRCADDRHI_R = interface->macAddr.b[0] |
       (interface->macAddr.b[1] << 8) |
       (interface->macAddr.b[2] << 16) |
-      (interface->macAddr.b[3] << 24);
+      ((uint32_t) interface->macAddr.b[3] << 24);
 
    //Set the lower 16 bits of the source MAC address
    EMAC_MACSRCADDRLO_R = interface->macAddr.b[4] |
@@ -243,7 +243,7 @@ error_t tms570EthInit(NetInterface *interface)
    EMAC_MACADDRHI_R = interface->macAddr.b[0] |
       (interface->macAddr.b[1] << 8) |
       (interface->macAddr.b[2] << 16) |
-      (interface->macAddr.b[3] << 24);
+      ((uint32_t) interface->macAddr.b[3] << 24);
 
    //Set the lower 16 bits of the destination MAC address
    temp = interface->macAddr.b[4] |

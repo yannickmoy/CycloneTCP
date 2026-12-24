@@ -1,5 +1,8 @@
 # Region attempt: ipv4DropMulticastAddr
 
+A [standalone bug-report package](../bugs/region-string-header/README.md) now
+contains the minimized string-header case, fresh comparison logs and an issue draft.
+
 **Result: unresolved, WP tool error before goal generation.** No new independent
 or Eva+WP success is counted. No production C or ACSL was changed in this attempt.
 Only this target was configured to use Region; the global default is unchanged.

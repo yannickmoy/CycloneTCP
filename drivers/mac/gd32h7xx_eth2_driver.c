@@ -180,7 +180,7 @@ error_t gd32h7xxEth2Init(NetInterface *interface)
    ENET_MAC_CFG(ENET1) = ENET_MAC_CFG_ROD;
 
    //Set the MAC address of the station
-   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET_MAC_ADDR0H(ENET1) = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -692,7 +692,7 @@ error_t gd32h7xxEth2UpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET_MAC_ADDR0H(ENET1) = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -743,7 +743,7 @@ error_t gd32h7xxEth2UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ENET_MAC_ADDR1L(ENET1) = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      ENET_MAC_ADDR1L(ENET1) = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       ENET_MAC_ADDR1H(ENET1) = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
    }
    else
@@ -757,7 +757,7 @@ error_t gd32h7xxEth2UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ENET_MAC_ADDR2L(ENET1) = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      ENET_MAC_ADDR2L(ENET1) = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       ENET_MAC_ADDT2H(ENET1) = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
    }
    else
@@ -771,7 +771,7 @@ error_t gd32h7xxEth2UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ENET_MAC_ADDR3L(ENET1) = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      ENET_MAC_ADDR3L(ENET1) = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       ENET_MAC_ADDR3H(ENET1) = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
    }
    else

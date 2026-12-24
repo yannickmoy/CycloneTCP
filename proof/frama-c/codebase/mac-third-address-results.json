@@ -1,0 +1,179 @@
+{
+  "scope": "Three third-unicast-index corrections; extracted expression RTE and native regression, not complete driver proofs.",
+  "created_unix": 1798048673.536001,
+  "patch": "mac-third-address-fix.patch",
+  "patch_sha256": "b0801935efcc31b5fe1b34acd82733b35d1fb5ba7e1278374249c84705242c59",
+  "sites": [
+    {
+      "source": "drivers/mac/esp32_eth_driver.c",
+      "function": "esp32EthUpdateMacAddrFilter",
+      "line": 836,
+      "old": "((uint32_t) unicastMacAddr[0].w[2] << 16)",
+      "new": "((uint32_t) unicastMacAddr[2].w[1] << 16)",
+      "before_sha256": "cfabc468f94e968a3cb2572c92d3c84c01cd9814999ebd72527a00c00771b8b0",
+      "after_sha256": "264914390bd9669708d87df9c14e1ca668ef78b1527a298b670f59fd2479c940"
+    },
+    {
+      "source": "drivers/mac/m467_eth_driver.c",
+      "function": "m467EthUpdateMacAddrFilter",
+      "line": 762,
+      "old": "((uint32_t) unicastMacAddr[0].w[2] << 16)",
+      "new": "((uint32_t) unicastMacAddr[2].w[1] << 16)",
+      "before_sha256": "734638b8d405e6743c6c51bdb939c618b66bac892c228a1434f0530a6adda004",
+      "after_sha256": "f8020a0681eb62358336b83d3664c0e174c5d390f7a5d5a82feb75c959db5e72"
+    },
+    {
+      "source": "drivers/mac/m5531_eth_driver.c",
+      "function": "m5531EthUpdateMacAddrFilter",
+      "line": 763,
+      "old": "((uint32_t) unicastMacAddr[0].w[2] << 16)",
+      "new": "((uint32_t) unicastMacAddr[2].w[1] << 16)",
+      "before_sha256": "24ef92035e8643c8a727701cb4bdaa1d3a25a450b813a91ebc80355a38639aa3",
+      "after_sha256": "7bead9a673393cef3152cbe51488ca327ebfd1d803d65c72d10388f97685765d"
+    }
+  ],
+  "standalone": {
+    "source": "test_mac_third_address.c",
+    "source_sha256": "caa8e63830f3cdd45606a3409bac4715507e7a2699fc2c50a51e1abb69734f9a",
+    "native_cases": 393216,
+    "original_fails": true,
+    "fixed_passes": true,
+    "wp_scheduled": 6,
+    "wp_valid": 5,
+    "rte_scheduled": 4,
+    "rte_valid": 4,
+    "unresolved": [
+      {
+        "goal": "typed_proofThirdMacLow_ensures",
+        "property": "proofThirdMacLow_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/test_mac_third_address.c",
+        "line": 9,
+        "function": "proofThirdMacLow",
+        "smoke": false,
+        "passed": false,
+        "verdict": "timeout",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00861,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0,
+            "success": 0
+          }
+        ],
+        "tactics": 1,
+        "timeout": 1
+      }
+    ],
+    "limitations": [
+      "Two readable words of the third entry are modeled as a plain struct, not MacAddr union storage or hardware.",
+      "The arithmetic packing postcondition remains unproved by the selected portfolio and bitwise tactic diagnostic.",
+      "These results do not close a whole-function queue entry."
+    ]
+  },
+  "builds": [
+    {
+      "source": "drivers/mac/esp32_eth_driver.c",
+      "native": {
+        "exit_code": 1,
+        "timeout": false
+      },
+      "parse": null,
+      "unchanged_build_result": true,
+      "evidence": "out-mac-third-address/native-parse/drivers__mac__esp32_eth_driver.c"
+    },
+    {
+      "source": "drivers/mac/m467_eth_driver.c",
+      "native": {
+        "exit_code": 0,
+        "timeout": false
+      },
+      "parse": {
+        "exit_code": 0,
+        "timeout": false
+      },
+      "unchanged_build_result": true,
+      "evidence": "out-mac-third-address/native-parse/drivers__mac__m467_eth_driver.c"
+    },
+    {
+      "source": "drivers/mac/m5531_eth_driver.c",
+      "native": {
+        "exit_code": 1,
+        "timeout": false
+      },
+      "parse": null,
+      "unchanged_build_result": true,
+      "evidence": "out-mac-third-address/native-parse/drivers__mac__m5531_eth_driver.c"
+    }
+  ],
+  "baseline_tests": 17,
+  "production_token_baseline_passed": true,
+  "successor_profiles": "sdk-mac-packing-final-profiles.json",
+  "successor_profiles_sha256": "a99563104dc7ae791205f620a2432d58145800a00e747d012a15d60317de5f77",
+  "support_sha256": {
+    "proof/frama-c/approved_baseline.py": "8d09be4b7921d57d4a3e96f5c31422529813c419802400f9284ce08f408b985d",
+    "proof/frama-c/core/test_baseline.py": "72385ee5773e3583e6fa7064d7e143dacf2ecf273c013b93669a2760d0916671",
+    "proof/frama-c/core/strategies.c": "1214cdbf4082748a6e78658249fdb9232ddad4005692093771b8dd08e27484fe",
+    "proof/frama-c/strategies.c": "c60496030cc42d0cfb62cf9078c16c99e7f1f89c1634f012234803705f6ab881"
+  },
+  "evidence_sha256": {
+    "out-mac-third-address/wp-command.txt": "36f7cf818cd6736c4fc18370710f3a3937c568231135d5adaad741d4177d5bb9",
+    "out-mac-third-address/regression-results.json": "95b80a955d932b4fcc647142fce5fce16b547360fa54b90604c1eb93c244f39a",
+    "out-mac-third-address/original-compile-command.json": "4fe50635e5a439132953badfeee26b9e54f5af6511ec581423614cd14c06fd02",
+    "out-mac-third-address/wp.log": "b793ec22cc147898af974001ebe61c7a2c58b12d69a5ea7d2d9703a0c550ebc7",
+    "out-mac-third-address/fixed-compile-command.json": "42ca806a18cfd3ebfcf3cca26706215d41c88c06a9144d938bb8388d032c5570",
+    "out-mac-third-address/fixed.log": "e39eef908c7e74e7f4f49d17dc50557672d79e107bdd550d6e97684613ac89f2",
+    "out-mac-third-address/original.log": "bdea21698966d9ee353d6c7201fde287d262c180afc2f8324dcd927e3e47df66",
+    "out-mac-third-address/profiles-pending.json": "23e7c8db521202819c63378a36fb36ed73bb0e40aa4b17734ecac16307b69e71",
+    "out-mac-third-address/test_third_mac_address.c": "7a90549a10c3e359d252ce29674d29fa4c0cca78e64a88a7b5b06b78203ae4f2",
+    "out-mac-third-address/native-parse-results.json": "d6db2b760d2e89b23016220b63cb37ac3a0eccd102a2b9a46ded291d94f89219",
+    "out-mac-third-address/wp-command.json": "0869aa434146846e20a09a7a8d9329eea1d4e452c5bb6053f88de921b522ac2a",
+    "out-mac-third-address/source-changes.json": "58146de7380d6a52cbf308ae4c783f0ba6ca53448d7315bc1ebe4cb53ddad3cf",
+    "out-mac-third-address/wp.json": "09e9108ff3782e8484d9cb347dd01c3dd3257c391e8d146206db56d313720ef0",
+    "out-mac-third-address/printed/wp.log": "b0a48246256dd7f52049b5190dd69b4ecb9315027c689ba54aaf61fd6118ca43",
+    "out-mac-third-address/final/baseline-tests.log": "1c40a8421743b5685107f3478fafe52d1b0560ff1980ec5ff41f23d7c0dc4ba7",
+    "out-mac-third-address/final/wp-command.txt": "b1a4616e66ab7ea5fb50a7023e951f5a3a303462eee04abb2eec4181aa0859f2",
+    "out-mac-third-address/final/results.json": "6ca6601cb895b132d40436cd5dab07b5e644c46817f03feb972d80898e5e61a0",
+    "out-mac-third-address/final/original-command.json": "282b583f02cb0729f24a9530d07e1c33f3b2f21fa1203963d224500fdfc796e5",
+    "out-mac-third-address/final/original-compile-command.json": "73909f489bdd3e0a7881a34e938654941e489500f75c28599ecb7006a7b7e5a3",
+    "out-mac-third-address/final/wp.log": "2605bd39b2ae6761c40f29de76fa0d62875e80d29c941f9c7c97161fe9516e27",
+    "out-mac-third-address/final/fixed-command.json": "7c473296300bc67c93b0945fce79f0df13a435dea6ff03646d77fc424e34870c",
+    "out-mac-third-address/final/fixed-command.txt": "6321c5ccd58486e925b8531f2f6cf0bffa17b57f0c403570606feb6e8201657d",
+    "out-mac-third-address/final/fixed-compile-command.json": "6d33ad195353a8d2e995b0afa8b5f4a375bb715f9c7679181612e9ec3fba4665",
+    "out-mac-third-address/final/fixed.log": "e39eef908c7e74e7f4f49d17dc50557672d79e107bdd550d6e97684613ac89f2",
+    "out-mac-third-address/final/original.log": "bdea21698966d9ee353d6c7201fde287d262c180afc2f8324dcd927e3e47df66",
+    "out-mac-third-address/final/baseline-tests-command.txt": "dbb76e7d33909861f736b9950e9e17c0fc8d88605abef3b4ba6b5824e8710c38",
+    "out-mac-third-address/final/fixed-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out-mac-third-address/final/production-baseline-command.txt": "743524d511707ff75e82707dcac96306565eb9abd363b69239964c24c3a8f353",
+    "out-mac-third-address/final/original-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out-mac-third-address/final/original-compile-command.txt": "8873c110659915c81782bfaf73025719e6ed5b517001c09d7fdc88bf2afd2d84",
+    "out-mac-third-address/final/wp-command.json": "df1a94a7bdd023832415342f1a2be9a559cbcf287635b42a61302b40045ca8b4",
+    "out-mac-third-address/final/fixed-compile-command.txt": "ce81130585b806f8733ad4543cf1e95d5b75838a848dfb0a8af35c7c1c0c64a5",
+    "out-mac-third-address/final/production-baseline-command.json": "635f86e81f90a4c66ebba5336753c8b480955002c3c46be6429affae5a468122",
+    "out-mac-third-address/final/production-baseline.log": "c86f279e6419375980f67818ada264bcbfa0080822d941e0f5cca4c53d2367da",
+    "out-mac-third-address/final/baseline-tests-command.json": "1d6443dd50b2277345a6e9a6ea1754f5851c52bb84a2bb6cbfb4893aa2308cc5",
+    "out-mac-third-address/final/wp.json": "b336693563eb74e8115687bcbd30e1f9264773fa81b882e685207a71b03561f9",
+    "out-mac-third-address/final/original-command.txt": "b7e97984f3976570105d91b2df150f5d5d2bad2f046292bbe45963a9989c0121",
+    "out-mac-third-address/native-parse/drivers__mac__m5531_eth_driver.c/native-command.txt": "7fae9597bef88a14b4c7f4e34b887dd6b32945338729152017ddafb9389c1429",
+    "out-mac-third-address/native-parse/drivers__mac__m5531_eth_driver.c/native.log": "41b1df2cf6103c7ab00c13a8dd3bfd31be87ddabdc93c9ea2da31a12e60043f3",
+    "out-mac-third-address/native-parse/drivers__mac__m5531_eth_driver.c/result.json": "f16ac22a2eeec66155fdcfe9a65b2f8519291eaddf03abd05fe5e76279782c60",
+    "out-mac-third-address/native-parse/drivers__mac__esp32_eth_driver.c/native-command.txt": "03d9f18c5865c4bc0ac74e074eb10f093689ccdacf1f53fb1b6f35d87e25d870",
+    "out-mac-third-address/native-parse/drivers__mac__esp32_eth_driver.c/native.log": "fea8f773a1c702bdce2e7a61083a4b6c0b6c66019b68a780fd948353e9493f93",
+    "out-mac-third-address/native-parse/drivers__mac__esp32_eth_driver.c/result.json": "aa6d479c7af7adbc4c29e88d880d1ed2a4f94c423ee68e1b4497e5ea2f1823d5",
+    "out-mac-third-address/native-parse/drivers__mac__m467_eth_driver.c/parse-command.txt": "3e6f7578acee4ed9ccf567469f80197d013cceb36547134ac2e427e8e994da56",
+    "out-mac-third-address/native-parse/drivers__mac__m467_eth_driver.c/native-command.txt": "e82177464b7156b6dd0c0ff84de18f6ac0b0332247196c533123b8707be187eb",
+    "out-mac-third-address/native-parse/drivers__mac__m467_eth_driver.c/native.log": "c0fc169ac5348b19ce1acfedf66fd5c35036726b5813219da66eb38721527565",
+    "out-mac-third-address/native-parse/drivers__mac__m467_eth_driver.c/result.json": "aba8f024d4135be09ebff46cf5b96dbf9273e1a86c7efcf920336c893fe8f55d",
+    "out-mac-third-address/native-parse/drivers__mac__m467_eth_driver.c/parsed.c": "325944118c070f5b911688187186e50f1e424d6b2f8b96305ff88a98096f0c06",
+    "out-mac-third-address/native-parse/drivers__mac__m467_eth_driver.c/parse.log": "08f43f79745f221a12525fe303637cdb64606b2902d9fac290deaf9468f6b02c",
+    "out-mac-third-address/bitwise/strategy.c": "9968b4f7bcf909f65ef6338c38c2d80a964ea1fb35a11efb9e8a7ac0b0683fda",
+    "out-mac-third-address/bitwise/wp.log": "11df8c1de59ab749dc4220be8aca2712b8b178397bf3aea4e25c124da5cc8dcb",
+    "out-mac-third-address/bitwise/command.txt": "77107138e6f992d57b74747cbe8a7891653a7bde05e216ad8578f9180b2a2229",
+    "out-mac-third-address/bitwise/result.json": "303a5251d83d50e1c7a479f39ea2c59e79c83ab3a20333f08536f9591f934a81",
+    "out-mac-third-address/bitwise/command.json": "14b2d26ab33a8b291529910697b9e72c37b30bac5ee23b47c9c850454da88fce",
+    "out-mac-third-address/bitwise/wp.json": "162cfb164554619e349b3803ab04058c460522e9f39934a8f5559210697a1769"
+  }
+}

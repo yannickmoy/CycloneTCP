@@ -1,0 +1,2954 @@
+--- a/drivers/mac/am243x_eth_driver.c
++++ b/drivers/mac/am243x_eth_driver.c
+@@ -190,7 +190,7 @@
+    aleRegs->I0_ALE_PORTCTL0[1] = temp | (3 << CSL_ALE_I0_ALE_PORTCTL0_I0_REG_P0_PORTSTATE_SHIFT);
+ 
+    //Set the MAC address of the station
+-   ctrlRegs->ENETPORT[0].PN_SA_H_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ctrlRegs->ENETPORT[0].PN_SA_H_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ctrlRegs->ENETPORT[0].PN_SA_L_REG = interface->macAddr.w[2];
+ 
+    //Configure VLAN identifier and VLAN priority
+@@ -274,7 +274,7 @@
+    aleRegs->I0_ALE_PORTCTL0[2] = temp | (3 << CSL_ALE_I0_ALE_PORTCTL0_I0_REG_P0_PORTSTATE_SHIFT);
+ 
+    //Set the MAC address of the station
+-   ctrlRegs->ENETPORT[1].PN_SA_H_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ctrlRegs->ENETPORT[1].PN_SA_H_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ctrlRegs->ENETPORT[1].PN_SA_L_REG = interface->macAddr.w[2];
+ 
+    //Configure VLAN identifier and VLAN priority
+--- a/drivers/mac/am335x_eth_driver.c
++++ b/drivers/mac/am335x_eth_driver.c
+@@ -217,7 +217,7 @@
+    CPSW_ALE_PORTCTL_R(1) = temp | CPSW_ALE_PORTCTL_PORT_STATE_FORWARD;
+ 
+    //Set the MAC address of the station
+-   CPSW_PORT1_SA_HI_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   CPSW_PORT1_SA_HI_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    CPSW_PORT1_SA_LO_R = interface->macAddr.w[2];
+ 
+    //Configure VLAN identifier and VLAN priority
+@@ -292,7 +292,7 @@
+    CPSW_ALE_PORTCTL_R(2) = temp | CPSW_ALE_PORTCTL_PORT_STATE_FORWARD;
+ 
+    //Set the MAC address of the station
+-   CPSW_PORT2_SA_HI_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   CPSW_PORT2_SA_HI_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    CPSW_PORT2_SA_LO_R = interface->macAddr.w[2];
+ 
+    //Configure VLAN identifier and VLAN priority
+--- a/drivers/mac/am64x_eth_driver.c
++++ b/drivers/mac/am64x_eth_driver.c
+@@ -190,7 +190,7 @@
+    aleRegs->I0_ALE_PORTCTL0[1] = temp | (3 << CSL_ALE_I0_ALE_PORTCTL0_I0_REG_P0_PORTSTATE_SHIFT);
+ 
+    //Set the MAC address of the station
+-   ctrlRegs->ENETPORT[0].PN_SA_H_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ctrlRegs->ENETPORT[0].PN_SA_H_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ctrlRegs->ENETPORT[0].PN_SA_L_REG = interface->macAddr.w[2];
+ 
+    //Configure VLAN identifier and VLAN priority
+@@ -274,7 +274,7 @@
+    aleRegs->I0_ALE_PORTCTL0[2] = temp | (3 << CSL_ALE_I0_ALE_PORTCTL0_I0_REG_P0_PORTSTATE_SHIFT);
+ 
+    //Set the MAC address of the station
+-   ctrlRegs->ENETPORT[1].PN_SA_H_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ctrlRegs->ENETPORT[1].PN_SA_H_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ctrlRegs->ENETPORT[1].PN_SA_L_REG = interface->macAddr.w[2];
+ 
+    //Configure VLAN identifier and VLAN priority
+--- a/drivers/mac/apm32f4xx_eth_driver.c
++++ b/drivers/mac/apm32f4xx_eth_driver.c
+@@ -172,7 +172,7 @@
+    ETH->CFG = ETH_CFG_RESERVED15 | ETH_CFG_DISRXO;
+ 
+    //Set the MAC address of the station
+-   ETH->ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ETH->ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ETH->ADDR0H = interface->macAddr.w[2] | ETH_ADDR0H_AL1;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -664,7 +664,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ETH->ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ETH->ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ETH->ADDR0H = interface->macAddr.w[2] | ETH_ADDR0H_AL1;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -715,7 +715,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ETH->ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ETH->ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ETH->ADDR1H = unicastMacAddr[0].w[2] | ETH_ADDR1H_ADDREN;
+    }
+    else
+@@ -729,7 +729,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ETH->ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ETH->ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ETH->ADDR2H = unicastMacAddr[1].w[2] | ETH_ADDR2H_ADDREN;
+    }
+    else
+@@ -743,7 +743,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ETH->ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ETH->ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ETH->ADDR3H = unicastMacAddr[2].w[2] | ETH_ADDR3H_ADDREN;
+    }
+    else
+--- a/drivers/mac/aps3_eth_driver.c
++++ b/drivers/mac/aps3_eth_driver.c
+@@ -129,7 +129,7 @@
+    eth_mac->sw_reset = 1;
+ 
+    //Set the MAC address of the station
+-   eth_mac->addr_low = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   eth_mac->addr_low = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    eth_mac->addr_high = interface->macAddr.w[2];
+ 
+    //Initialize hash table
+@@ -556,7 +556,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   eth_mac->addr_low = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   eth_mac->addr_low = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    eth_mac->addr_high = interface->macAddr.w[2];
+ 
+    //Clear hash table
+--- a/drivers/mac/at32f4xx_eth_driver.c
++++ b/drivers/mac/at32f4xx_eth_driver.c
+@@ -180,7 +180,7 @@
+    EMAC->ctrl = EMAC_CTRL_RESERVED15 | EMAC_CTRL_DRO;
+ 
+    //Set the MAC address of the station
+-   EMAC->a0l = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC->a0l = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC->a0h = interface->macAddr.w[2] | EMAC_A0H_AE;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -783,7 +783,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   EMAC->a0l = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC->a0l = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC->a0h = interface->macAddr.w[2] | EMAC_A0H_AE;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -834,7 +834,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      EMAC->a1l = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC->a1l = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       EMAC->a1h = unicastMacAddr[0].w[2] | EMAC_A1H_AE;
+    }
+    else
+@@ -848,7 +848,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      EMAC->a2l = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC->a2l = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       EMAC->a2h = unicastMacAddr[1].w[2] | EMAC_A2H_AE;
+    }
+    else
+@@ -862,7 +862,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      EMAC->a3l = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      EMAC->a3l = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       EMAC->a3h = unicastMacAddr[2].w[2] | EMAC_A3H_AE;
+    }
+    else
+--- a/drivers/mac/efm32gg11_eth_driver.c
++++ b/drivers/mac/efm32gg11_eth_driver.c
+@@ -167,7 +167,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ETH->SPECADDR1TOP = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -770,7 +770,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ETH->SPECADDR1TOP = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -828,7 +828,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      ETH->SPECADDR2BOTTOM = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ETH->SPECADDR2BOTTOM = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ETH->SPECADDR2TOP = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -841,7 +841,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      ETH->SPECADDR3BOTTOM = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ETH->SPECADDR3BOTTOM = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ETH->SPECADDR3TOP = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -854,7 +854,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      ETH->SPECADDR4BOTTOM = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ETH->SPECADDR4BOTTOM = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ETH->SPECADDR4TOP = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/esp32_eth_driver.c
++++ b/drivers/mac/esp32_eth_driver.c
+@@ -148,7 +148,7 @@
+ 
+    //Set the MAC address of the station
+    EMAC_ADDR0HIGH_REG = interface->macAddr.w[2];
+-   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+    EMAC_ADDR1HIGH_REG = 0;
+@@ -701,7 +701,7 @@
+ 
+    //Set the MAC address of the station
+    EMAC_ADDR0HIGH_REG = interface->macAddr.w[2];
+-   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+@@ -743,7 +743,7 @@
+    if(j >= 1)
+    {
+       EMAC_ADDR1HIGH_REG = unicastMacAddr[0].w[2] | EMAC_ADDR1HIGH_ADDRESS_ENABLE1;
+-      EMAC_ADDR1LOW_REG = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC_ADDR1LOW_REG = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+    }
+    else
+    {
+@@ -755,7 +755,7 @@
+    if(j >= 2)
+    {
+       EMAC_ADDR2HIGH_REG = unicastMacAddr[1].w[2] | EMAC_ADDR2HIGH_ADDRESS_ENABLE2;
+-      EMAC_ADDR2LOW_REG = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC_ADDR2LOW_REG = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+    }
+    else
+    {
+@@ -767,7 +767,7 @@
+    if(j >= 3)
+    {
+       EMAC_ADDR3HIGH_REG = unicastMacAddr[2].w[2] | EMAC_ADDR3HIGH_ADDRESS_ENABLE3;
+-      EMAC_ADDR3LOW_REG = unicastMacAddr[2].w[0] | (unicastMacAddr[0].w[2] << 16);
++      EMAC_ADDR3LOW_REG = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[0].w[2] << 16);
+    }
+    else
+    {
+--- a/drivers/mac/f2838x_eth_driver.c
++++ b/drivers/mac/f2838x_eth_driver.c
+@@ -661,7 +661,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETHERNET_MAC_ADDRESS0_LOW_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETHERNET_MAC_ADDRESS0_LOW_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETHERNET_MAC_ADDRESS0_HIGH_R = interface->macAddr.w[2];
+ 
+       //The MAC supports 7 additional addresses for unicast perfect filtering
+@@ -712,7 +712,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETHERNET_MAC_ADDRESS1_LOW_R = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETHERNET_MAC_ADDRESS1_LOW_R = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETHERNET_MAC_ADDRESS1_HIGH_R = unicastMacAddr[0].w[2] | ETHERNET_MAC_ADDRESS1_HIGH_AE;
+       }
+       else
+@@ -726,7 +726,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETHERNET_MAC_ADDRESS2_LOW_R = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETHERNET_MAC_ADDRESS2_LOW_R = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETHERNET_MAC_ADDRESS2_HIGH_R = unicastMacAddr[1].w[2] | ETHERNET_MAC_ADDRESS2_HIGH_AE;
+       }
+       else
+@@ -740,7 +740,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETHERNET_MAC_ADDRESS3_LOW_R = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETHERNET_MAC_ADDRESS3_LOW_R = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETHERNET_MAC_ADDRESS3_HIGH_R = unicastMacAddr[2].w[2] | ETHERNET_MAC_ADDRESS3_HIGH_AE;
+       }
+       else
+--- a/drivers/mac/f28m35x_eth_driver.c
++++ b/drivers/mac/f28m35x_eth_driver.c
+@@ -149,7 +149,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC_IA1_R = interface->macAddr.w[2];
+ 
+    //Enable automatic CRC generation and packet padding
+@@ -655,7 +655,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC_IA1_R = interface->macAddr.w[2];
+ 
+    //This flag will be set if multicast addresses should be accepted
+--- a/drivers/mac/fm3_eth1_driver.c
++++ b/drivers/mac/fm3_eth1_driver.c
+@@ -175,7 +175,7 @@
+    FM3_ETHERNET_MAC0->MCR_f.DO = 1;
+ 
+    //Set the MAC address of the station
+-   FM3_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   FM3_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    FM3_ETHERNET_MAC0->MAR0H = interface->macAddr.w[2];
+ 
+    //Initialize hash table
+@@ -678,7 +678,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   FM3_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   FM3_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    FM3_ETHERNET_MAC0->MAR0H = interface->macAddr.w[2];
+ 
+    //Clear hash table
+--- a/drivers/mac/fm3_eth2_driver.c
++++ b/drivers/mac/fm3_eth2_driver.c
+@@ -175,7 +175,7 @@
+    FM3_ETHERNET_MAC1->MCR_f.DO = 1;
+ 
+    //Set the MAC address of the station
+-   FM3_ETHERNET_MAC1->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   FM3_ETHERNET_MAC1->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    FM3_ETHERNET_MAC1->MAR0H = interface->macAddr.w[2];
+ 
+    //Initialize hash table
+@@ -678,7 +678,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   FM3_ETHERNET_MAC1->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   FM3_ETHERNET_MAC1->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    FM3_ETHERNET_MAC1->MAR0H = interface->macAddr.w[2];
+ 
+    //Clear hash table
+--- a/drivers/mac/fm4_eth_driver.c
++++ b/drivers/mac/fm4_eth_driver.c
+@@ -175,7 +175,7 @@
+    FM4_ETHERNET_MAC0->MCR_f.DO = 1;
+ 
+    //Set the MAC address of the station
+-   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    FM4_ETHERNET_MAC0->MAR0H = interface->macAddr.w[2];
+ 
+    //Initialize hash table
+@@ -699,7 +699,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   FM4_ETHERNET_MAC0->MAR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    FM4_ETHERNET_MAC0->MAR0H = interface->macAddr.w[2];
+ 
+    //Clear hash table
+--- a/drivers/mac/gd32e5xx_eth_driver.c
++++ b/drivers/mac/gd32e5xx_eth_driver.c
+@@ -170,7 +170,7 @@
+    ENET_MAC_CFG = ENET_MAC_CFG_ROD;
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -665,7 +665,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -716,7 +716,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ENET_MAC_ADDR1H = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
+    }
+    else
+@@ -730,7 +730,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ENET_MAC_ADDT2H = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
+    }
+    else
+@@ -744,7 +744,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ENET_MAC_ADDR3H = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
+    }
+    else
+--- a/drivers/mac/gd32f2xx_eth_driver.c
++++ b/drivers/mac/gd32f2xx_eth_driver.c
+@@ -170,7 +170,7 @@
+    ENET_MAC_CFG = ENET_MAC_CFG_ROD;
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -649,7 +649,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -700,7 +700,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ENET_MAC_ADDR1H = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
+    }
+    else
+@@ -714,7 +714,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ENET_MAC_ADDT2H = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
+    }
+    else
+@@ -728,7 +728,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ENET_MAC_ADDR3H = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
+    }
+    else
+--- a/drivers/mac/gd32f3xx_eth_driver.c
++++ b/drivers/mac/gd32f3xx_eth_driver.c
+@@ -170,7 +170,7 @@
+    ENET_MAC_CFG = ENET_MAC_CFG_ROD;
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -662,7 +662,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -713,7 +713,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ENET_MAC_ADDR1H = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
+    }
+    else
+@@ -727,7 +727,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ENET_MAC_ADDT2H = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
+    }
+    else
+@@ -741,7 +741,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ENET_MAC_ADDR3H = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
+    }
+    else
+--- a/drivers/mac/gd32f4xx_eth_driver.c
++++ b/drivers/mac/gd32f4xx_eth_driver.c
+@@ -170,7 +170,7 @@
+    ENET_MAC_CFG = ENET_MAC_CFG_ROD;
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -685,7 +685,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -736,7 +736,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ENET_MAC_ADDR1H = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
+    }
+    else
+@@ -750,7 +750,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ENET_MAC_ADDT2H = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
+    }
+    else
+@@ -764,7 +764,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ENET_MAC_ADDR3H = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
+    }
+    else
+--- a/drivers/mac/gd32f5xx_eth_driver.c
++++ b/drivers/mac/gd32f5xx_eth_driver.c
+@@ -170,7 +170,7 @@
+    ENET_MAC_CFG = ENET_MAC_CFG_ROD;
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -688,7 +688,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -739,7 +739,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ENET_MAC_ADDR1H = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
+    }
+    else
+@@ -753,7 +753,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ENET_MAC_ADDT2H = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
+    }
+    else
+@@ -767,7 +767,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ENET_MAC_ADDR3H = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
+    }
+    else
+--- a/drivers/mac/gd32h7xx_eth1_driver.c
++++ b/drivers/mac/gd32h7xx_eth1_driver.c
+@@ -174,7 +174,7 @@
+    ENET_MAC_CFG(ENET0) = ENET_MAC_CFG_ROD;
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L(ENET0) = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L(ENET0) = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H(ENET0) = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -693,7 +693,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L(ENET0) = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L(ENET0) = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H(ENET0) = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -744,7 +744,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR1L(ENET0) = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ENET_MAC_ADDR1L(ENET0) = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ENET_MAC_ADDR1H(ENET0) = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
+    }
+    else
+@@ -758,7 +758,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR2L(ENET0) = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ENET_MAC_ADDR2L(ENET0) = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ENET_MAC_ADDT2H(ENET0) = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
+    }
+    else
+@@ -772,7 +772,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR3L(ENET0) = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ENET_MAC_ADDR3L(ENET0) = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ENET_MAC_ADDR3H(ENET0) = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
+    }
+    else
+--- a/drivers/mac/gd32h7xx_eth2_driver.c
++++ b/drivers/mac/gd32h7xx_eth2_driver.c
+@@ -174,7 +174,7 @@
+    ENET_MAC_CFG(ENET1) = ENET_MAC_CFG_ROD;
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H(ENET1) = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -626,7 +626,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC_ADDR0L(ENET1) = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H(ENET1) = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -677,7 +677,7 @@
+    if(j >= 1)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR1L(ENET1) = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ENET_MAC_ADDR1L(ENET1) = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ENET_MAC_ADDR1H(ENET1) = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
+    }
+    else
+@@ -691,7 +691,7 @@
+    if(j >= 2)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR2L(ENET1) = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ENET_MAC_ADDR2L(ENET1) = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ENET_MAC_ADDT2H(ENET1) = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
+    }
+    else
+@@ -705,7 +705,7 @@
+    if(j >= 3)
+    {
+       //When the AE bit is set, the entry is used for perfect filtering
+-      ENET_MAC_ADDR3L(ENET1) = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ENET_MAC_ADDR3L(ENET1) = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ENET_MAC_ADDR3H(ENET1) = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
+    }
+    else
+--- a/drivers/mac/lm3s_eth_driver.c
++++ b/drivers/mac/lm3s_eth_driver.c
+@@ -141,7 +141,7 @@
+    lm3sEthWritePhyReg(PHY_MR23, PHY_MR23_LED0_RXTX | PHY_MR23_LED1_LINK);
+ 
+    //Set the MAC address of the station
+-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC_IA1_R = interface->macAddr.w[2];
+ 
+    //Enable automatic CRC generation and packet padding
+@@ -556,7 +556,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC_IA1_R = interface->macAddr.w[2];
+ 
+    //This flag will be set if multicast addresses should be accepted
+--- a/drivers/mac/lpc18xx_eth_driver.c
++++ b/drivers/mac/lpc18xx_eth_driver.c
+@@ -183,7 +183,7 @@
+    LPC_ETHERNET->MAC_CONFIG = ETHERNET_MAC_CONFIG_DO_Msk;
+ 
+    //Set the MAC address of the station
+-   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    LPC_ETHERNET->MAC_ADDR0_HIGH = interface->macAddr.w[2];
+ 
+    //Initialize hash table
+@@ -668,7 +668,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    LPC_ETHERNET->MAC_ADDR0_HIGH = interface->macAddr.w[2];
+ 
+    //Clear hash table
+--- a/drivers/mac/lpc43xx_eth_driver.c
++++ b/drivers/mac/lpc43xx_eth_driver.c
+@@ -187,7 +187,7 @@
+    LPC_ETHERNET->MAC_CONFIG = ETHERNET_MAC_CONFIG_DO_Msk;
+ 
+    //Set the MAC address of the station
+-   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    LPC_ETHERNET->MAC_ADDR0_HIGH = interface->macAddr.w[2];
+ 
+    //Initialize hash table
+@@ -672,7 +672,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    LPC_ETHERNET->MAC_ADDR0_HIGH = interface->macAddr.w[2];
+ 
+    //Clear hash table
+--- a/drivers/mac/lpc54xxx_eth_driver.c
++++ b/drivers/mac/lpc54xxx_eth_driver.c
+@@ -177,7 +177,7 @@
+    ENET->MAC_EXT_CONFIG = temp | LPC54XXX_ETH_RX_BUFFER_SIZE;
+ 
+    //Set the MAC address of the station
+-   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET->MAC_ADDR_HIGH = interface->macAddr.w[2];
+ 
+    //Configure the receive filter
+@@ -742,7 +742,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET->MAC_ADDR_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET->MAC_ADDR_HIGH = interface->macAddr.w[2];
+ 
+    //This flag will be set if multicast addresses should be accepted
+--- a/drivers/mac/m467_eth_driver.c
++++ b/drivers/mac/m467_eth_driver.c
+@@ -627,7 +627,7 @@
+ 
+    //Set the MAC address of the station
+    EMAC_MAC_ADDR0_HIGH = interface->macAddr.w[2];
+-   EMAC_MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC_MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+@@ -669,7 +669,7 @@
+    if(j >= 1)
+    {
+       EMAC_MAC_ADDR1_HIGH = unicastMacAddr[0].w[2] | EMAC_MAC_ADDR1_HIGH_AE;
+-      EMAC_MAC_ADDR1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC_MAC_ADDR1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+    }
+    else
+    {
+@@ -681,7 +681,7 @@
+    if(j >= 2)
+    {
+       EMAC_MAC_ADDR2_HIGH = unicastMacAddr[1].w[2] | EMAC_MAC_ADDR2_HIGH_AE;
+-      EMAC_MAC_ADDR2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC_MAC_ADDR2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+    }
+    else
+    {
+@@ -693,7 +693,7 @@
+    if(j >= 3)
+    {
+       EMAC_MAC_ADDR3_HIGH = unicastMacAddr[2].w[2] | EMAC_MAC_ADDR3_HIGH_AE;
+-      EMAC_MAC_ADDR3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[0].w[2] << 16);
++      EMAC_MAC_ADDR3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[0].w[2] << 16);
+    }
+    else
+    {
+--- a/drivers/mac/m5531_eth_driver.c
++++ b/drivers/mac/m5531_eth_driver.c
+@@ -628,7 +628,7 @@
+ 
+    //Set the MAC address of the station
+    EMAC_MAC_ADDR0_HIGH = interface->macAddr.w[2];
+-   EMAC_MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC_MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+@@ -670,7 +670,7 @@
+    if(j >= 1)
+    {
+       EMAC_MAC_ADDR1_HIGH = unicastMacAddr[0].w[2] | EMAC_MAC_ADDR1_HIGH_AE;
+-      EMAC_MAC_ADDR1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC_MAC_ADDR1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+    }
+    else
+    {
+@@ -682,7 +682,7 @@
+    if(j >= 2)
+    {
+       EMAC_MAC_ADDR2_HIGH = unicastMacAddr[1].w[2] | EMAC_MAC_ADDR2_HIGH_AE;
+-      EMAC_MAC_ADDR2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC_MAC_ADDR2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+    }
+    else
+    {
+@@ -694,7 +694,7 @@
+    if(j >= 3)
+    {
+       EMAC_MAC_ADDR3_HIGH = unicastMacAddr[2].w[2] | EMAC_MAC_ADDR3_HIGH_AE;
+-      EMAC_MAC_ADDR3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[0].w[2] << 16);
++      EMAC_MAC_ADDR3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[0].w[2] << 16);
+    }
+    else
+    {
+--- a/drivers/mac/mcxe31_eth_driver.c
++++ b/drivers/mac/mcxe31_eth_driver.c
+@@ -691,7 +691,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      EMAC->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      EMAC->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       EMAC->MAC_ADDRESS[0].HIGH = interface->macAddr.w[2];
+ 
+       //The MAC supports 2 additional addresses for unicast perfect filtering
+@@ -741,7 +741,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC->MAC_ADDRESS[1].LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         EMAC->MAC_ADDRESS[1].LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          EMAC->MAC_ADDRESS[1].HIGH = unicastMacAddr[0].w[2] | EMAC_HIGH_AE_MASK;
+       }
+       else
+@@ -755,7 +755,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC->MAC_ADDRESS[2].LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         EMAC->MAC_ADDRESS[2].LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          EMAC->MAC_ADDRESS[2].HIGH = unicastMacAddr[1].w[2] | EMAC_HIGH_AE_MASK;
+       }
+       else
+--- a/drivers/mac/mcxn54_eth_driver.c
++++ b/drivers/mac/mcxn54_eth_driver.c
+@@ -182,7 +182,7 @@
+    ENET->MAC_EXT_CONFIGURATION = temp | MCXN54_ETH_RX_BUFFER_SIZE;
+ 
+    //Set the MAC address of the station
+-   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+    //Configure the receive filter
+@@ -664,7 +664,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+    //This flag will be set if multicast addresses should be accepted
+--- a/drivers/mac/mcxn94_eth_driver.c
++++ b/drivers/mac/mcxn94_eth_driver.c
+@@ -182,7 +182,7 @@
+    ENET->MAC_EXT_CONFIGURATION = temp | MCXN94_ETH_RX_BUFFER_SIZE;
+ 
+    //Set the MAC address of the station
+-   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+    //Configure the receive filter
+@@ -719,7 +719,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+    //This flag will be set if multicast addresses should be accepted
+--- a/drivers/mac/mimxrt1170_eth3_driver.c
++++ b/drivers/mac/mimxrt1170_eth3_driver.c
+@@ -865,7 +865,7 @@
+    ENET_QOS->MAC_PACKET_FILTER = 0;
+ 
+    //Set the MAC address of the station
+-   ENET_QOS->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_QOS->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_QOS->MAC_ADDRESS[0].HIGH = interface->macAddr.w[2];
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+@@ -879,7 +879,7 @@
+       if(entry->refCount > 0)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ENET_QOS->MAC_ADDRESS[j].LOW = entry->addr.w[0] | (entry->addr.w[1] << 16);
++         ENET_QOS->MAC_ADDRESS[j].LOW = entry->addr.w[0] | ((uint32_t) entry->addr.w[1] << 16);
+          ENET_QOS->MAC_ADDRESS[j].HIGH = entry->addr.w[2] | ENET_QOS_HIGH_AE_MASK;
+ 
+          //Next entry
+--- a/drivers/mac/mpfsxxx_eth1_driver.c
++++ b/drivers/mac/mpfsxxx_eth1_driver.c
+@@ -166,7 +166,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC0->SPEC_ADD1_TOP = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -785,7 +785,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC0->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC0->SPEC_ADD1_TOP = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -865,7 +865,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      MAC0->SPEC_ADD2_BOTTOM = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      MAC0->SPEC_ADD2_BOTTOM = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       MAC0->SPEC_ADD2_TOP = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -878,7 +878,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      MAC0->SPEC_ADD3_BOTTOM = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      MAC0->SPEC_ADD3_BOTTOM = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       MAC0->SPEC_ADD3_TOP = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -891,7 +891,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      MAC0->SPEC_ADD4_BOTTOM = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      MAC0->SPEC_ADD4_BOTTOM = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       MAC0->SPEC_ADD4_TOP = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/mpfsxxx_eth2_driver.c
++++ b/drivers/mac/mpfsxxx_eth2_driver.c
+@@ -162,7 +162,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   MAC1->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC1->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC1->SPEC_ADD1_TOP = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -772,7 +772,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   MAC1->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MAC1->SPEC_ADD1_BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MAC1->SPEC_ADD1_TOP = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -852,7 +852,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      MAC1->SPEC_ADD2_BOTTOM = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      MAC1->SPEC_ADD2_BOTTOM = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       MAC1->SPEC_ADD2_TOP = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -865,7 +865,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      MAC1->SPEC_ADD3_BOTTOM = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      MAC1->SPEC_ADD3_BOTTOM = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       MAC1->SPEC_ADD3_TOP = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -878,7 +878,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      MAC1->SPEC_ADD4_BOTTOM = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      MAC1->SPEC_ADD4_BOTTOM = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       MAC1->SPEC_ADD4_TOP = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/msp432e4_eth_driver.c
++++ b/drivers/mac/msp432e4_eth_driver.c
+@@ -788,7 +788,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      EMAC0_ADDR0L_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      EMAC0_ADDR0L_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       EMAC0_ADDR0H_R = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -839,7 +839,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC0_ADDR1L_R = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         EMAC0_ADDR1L_R = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          EMAC0_ADDR1H_R = unicastMacAddr[0].w[2] | EMAC_ADDR1H_AE;
+       }
+       else
+@@ -853,7 +853,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC0_ADDR2L_R = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         EMAC0_ADDR2L_R = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          EMAC0_ADDR2H_R = unicastMacAddr[1].w[2] | EMAC_ADDR2H_AE;
+       }
+       else
+@@ -867,7 +867,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC0_ADDR3L_R = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         EMAC0_ADDR3L_R = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          EMAC0_ADDR3H_R = unicastMacAddr[2].w[2] | EMAC_ADDR3H_AE;
+       }
+       else
+--- a/drivers/mac/pic32ck_eth_driver.c
++++ b/drivers/mac/pic32ck_eth_driver.c
+@@ -188,7 +188,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ETH_REGS->SA[0].ETH_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -774,7 +774,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ETH_REGS->SA[0].ETH_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ETH_REGS->SA[0].ETH_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -832,7 +832,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      ETH_REGS->SA[1].ETH_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      ETH_REGS->SA[1].ETH_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       ETH_REGS->SA[1].ETH_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -845,7 +845,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      ETH_REGS->SA[2].ETH_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      ETH_REGS->SA[2].ETH_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       ETH_REGS->SA[2].ETH_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -858,7 +858,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      ETH_REGS->SA[3].ETH_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      ETH_REGS->SA[3].ETH_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       ETH_REGS->SA[3].ETH_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/pic32cx_eth_driver.c
++++ b/drivers/mac/pic32cx_eth_driver.c
+@@ -165,7 +165,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -752,7 +752,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -810,7 +810,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC_REGS->SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC_REGS->SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -823,7 +823,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC_REGS->SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC_REGS->SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -836,7 +836,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC_REGS->SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC_REGS->SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/pic32cz_eth_driver.c
++++ b/drivers/mac/pic32cz_eth_driver.c
+@@ -228,7 +228,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -1039,7 +1039,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -1119,7 +1119,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC_REGS->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -1132,7 +1132,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC_REGS->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -1145,7 +1145,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC_REGS->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/s32k344_eth_driver.c
++++ b/drivers/mac/s32k344_eth_driver.c
+@@ -998,7 +998,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      IP_EMAC->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      IP_EMAC->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       IP_EMAC->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+       //The MAC supports 2 additional addresses for unicast perfect filtering
+@@ -1048,7 +1048,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         IP_EMAC->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         IP_EMAC->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          IP_EMAC->MAC_ADDRESS1_HIGH = unicastMacAddr[0].w[2] | EMAC_MAC_ADDRESS1_HIGH_AE_MASK;
+       }
+       else
+@@ -1062,7 +1062,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         IP_EMAC->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         IP_EMAC->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          IP_EMAC->MAC_ADDRESS2_HIGH = unicastMacAddr[1].w[2] | EMAC_MAC_ADDRESS2_HIGH_AE_MASK;
+       }
+       else
+--- a/drivers/mac/sam3x_eth_driver.c
++++ b/drivers/mac/sam3x_eth_driver.c
+@@ -161,7 +161,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   EMAC->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC->EMAC_SA[0].EMAC_SAxT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -690,7 +690,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   EMAC->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC->EMAC_SA[0].EMAC_SAxT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -748,7 +748,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      EMAC->EMAC_SA[1].EMAC_SAxB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC->EMAC_SA[1].EMAC_SAxB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       EMAC->EMAC_SA[1].EMAC_SAxT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -761,7 +761,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      EMAC->EMAC_SA[2].EMAC_SAxB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC->EMAC_SA[2].EMAC_SAxB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       EMAC->EMAC_SA[2].EMAC_SAxT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -774,7 +774,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      EMAC->EMAC_SA[3].EMAC_SAxB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      EMAC->EMAC_SA[3].EMAC_SAxB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       EMAC->EMAC_SA[3].EMAC_SAxT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sam4e_eth_driver.c
++++ b/drivers/mac/sam4e_eth_driver.c
+@@ -161,7 +161,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -696,7 +696,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -754,7 +754,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -767,7 +767,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -780,7 +780,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sam7x_eth_driver.c
++++ b/drivers/mac/sam7x_eth_driver.c
+@@ -161,7 +161,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    AT91C_BASE_EMAC->EMAC_SA1H = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -698,7 +698,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    AT91C_BASE_EMAC->EMAC_SA1H = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -756,7 +756,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAH register is written
+-      AT91C_BASE_EMAC->EMAC_SA2L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      AT91C_BASE_EMAC->EMAC_SA2L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       AT91C_BASE_EMAC->EMAC_SA2H = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -769,7 +769,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAH register is written
+-      AT91C_BASE_EMAC->EMAC_SA3L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      AT91C_BASE_EMAC->EMAC_SA3L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       AT91C_BASE_EMAC->EMAC_SA3H = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -782,7 +782,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAH register is written
+-      AT91C_BASE_EMAC->EMAC_SA4L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      AT91C_BASE_EMAC->EMAC_SA4L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       AT91C_BASE_EMAC->EMAC_SA4H = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sam9263_eth_driver.c
++++ b/drivers/mac/sam9263_eth_driver.c
+@@ -161,7 +161,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    AT91C_BASE_EMAC->EMAC_SA1H = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -711,7 +711,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   AT91C_BASE_EMAC->EMAC_SA1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    AT91C_BASE_EMAC->EMAC_SA1H = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -769,7 +769,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAH register is written
+-      AT91C_BASE_EMAC->EMAC_SA2L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      AT91C_BASE_EMAC->EMAC_SA2L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       AT91C_BASE_EMAC->EMAC_SA2H = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -782,7 +782,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAH register is written
+-      AT91C_BASE_EMAC->EMAC_SA3L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      AT91C_BASE_EMAC->EMAC_SA3L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       AT91C_BASE_EMAC->EMAC_SA3H = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -795,7 +795,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAH register is written
+-      AT91C_BASE_EMAC->EMAC_SA4L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      AT91C_BASE_EMAC->EMAC_SA4L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       AT91C_BASE_EMAC->EMAC_SA4H = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sam9x6_eth1_driver.c
++++ b/drivers/mac/sam9x6_eth1_driver.c
+@@ -167,7 +167,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   EMAC0_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC0_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC0_REGS->EMAC_SA[0].EMAC_SAxT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -713,7 +713,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   EMAC0_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC0_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC0_REGS->EMAC_SA[0].EMAC_SAxT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -771,7 +771,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAH register is written
+-      EMAC0_REGS->EMAC_SA[1].EMAC_SAxB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC0_REGS->EMAC_SA[1].EMAC_SAxB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       EMAC0_REGS->EMAC_SA[1].EMAC_SAxT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -784,7 +784,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAH register is written
+-      EMAC0_REGS->EMAC_SA[2].EMAC_SAxB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC0_REGS->EMAC_SA[2].EMAC_SAxB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       EMAC0_REGS->EMAC_SA[2].EMAC_SAxT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -797,7 +797,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAH register is written
+-      EMAC0_REGS->EMAC_SA[3].EMAC_SAxB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      EMAC0_REGS->EMAC_SA[3].EMAC_SAxB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       EMAC0_REGS->EMAC_SA[4].EMAC_SAxT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sam9x6_eth2_driver.c
++++ b/drivers/mac/sam9x6_eth2_driver.c
+@@ -167,7 +167,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   EMAC1_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC1_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC1_REGS->EMAC_SA[0].EMAC_SAxT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -684,7 +684,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   EMAC1_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC1_REGS->EMAC_SA[0].EMAC_SAxB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC1_REGS->EMAC_SA[0].EMAC_SAxT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -742,7 +742,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAH register is written
+-      EMAC1_REGS->EMAC_SA[1].EMAC_SAxB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC1_REGS->EMAC_SA[1].EMAC_SAxB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       EMAC1_REGS->EMAC_SA[1].EMAC_SAxT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -755,7 +755,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAH register is written
+-      EMAC1_REGS->EMAC_SA[2].EMAC_SAxB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC1_REGS->EMAC_SA[2].EMAC_SAxB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       EMAC1_REGS->EMAC_SA[2].EMAC_SAxT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -768,7 +768,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAH register is written
+-      EMAC1_REGS->EMAC_SA[3].EMAC_SAxB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      EMAC1_REGS->EMAC_SA[3].EMAC_SAxB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       EMAC1_REGS->EMAC_SA[3].EMAC_SAxT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sama5d2_eth_driver.c
++++ b/drivers/mac/sama5d2_eth_driver.c
+@@ -198,7 +198,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC0->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -767,7 +767,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC0->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -825,7 +825,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC0->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC0->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -838,7 +838,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC0->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC0->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -851,7 +851,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC0->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC0->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sama5d3_eth1_driver.c
++++ b/drivers/mac/sama5d3_eth1_driver.c
+@@ -168,7 +168,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC0->EMAC_SA[0].EMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -704,7 +704,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC0->EMAC_SA[0].EMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -784,7 +784,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      EMAC0->EMAC_SA[1].EMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      EMAC0->EMAC_SA[1].EMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       EMAC0->EMAC_SA[1].EMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -797,7 +797,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      EMAC0->EMAC_SA[2].EMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      EMAC0->EMAC_SA[2].EMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       EMAC0->EMAC_SA[2].EMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -810,7 +810,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      EMAC0->EMAC_SA[3].EMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      EMAC0->EMAC_SA[3].EMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       EMAC0->EMAC_SA[3].EMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sama5d3_eth2_driver.c
++++ b/drivers/mac/sama5d3_eth2_driver.c
+@@ -168,7 +168,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC0->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -710,7 +710,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC0->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -790,7 +790,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC0->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC0->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -803,7 +803,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC0->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC0->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -816,7 +816,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC0->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC0->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sama5d4_eth1_driver.c
++++ b/drivers/mac/sama5d4_eth1_driver.c
+@@ -166,7 +166,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC0->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -705,7 +705,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC0->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC0->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -785,7 +785,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC0->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC0->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -798,7 +798,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC0->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC0->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -811,7 +811,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC0->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC0->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC0->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sama5d4_eth2_driver.c
++++ b/drivers/mac/sama5d4_eth2_driver.c
+@@ -166,7 +166,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC1->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC1->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC1->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -680,7 +680,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC1->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC1->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC1->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -760,7 +760,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC1->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC1->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC1->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -773,7 +773,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC1->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC1->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC1->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -786,7 +786,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC1->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC1->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC1->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/same53_eth_driver.c
++++ b/drivers/mac/same53_eth_driver.c
+@@ -162,7 +162,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -739,7 +739,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -797,7 +797,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC_REGS->SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC_REGS->SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -810,7 +810,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC_REGS->SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC_REGS->SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -823,7 +823,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC_REGS->SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC_REGS->SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/same54_eth_driver.c
++++ b/drivers/mac/same54_eth_driver.c
+@@ -162,7 +162,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -892,7 +892,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -950,7 +950,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC_REGS->SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC_REGS->SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -963,7 +963,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC_REGS->SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC_REGS->SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -976,7 +976,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC_REGS->SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC_REGS->SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/same70_eth_driver.c
++++ b/drivers/mac/same70_eth_driver.c
+@@ -195,7 +195,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -809,7 +809,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -889,7 +889,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC_REGS->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -902,7 +902,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC_REGS->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -915,7 +915,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC_REGS->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/samv71_eth_driver.c
++++ b/drivers/mac/samv71_eth_driver.c
+@@ -195,7 +195,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -809,7 +809,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   GMAC_REGS->GMAC_SA[0].GMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    GMAC_REGS->GMAC_SA[0].GMAC_SAT = interface->macAddr.w[2];
+ 
+    //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -889,7 +889,7 @@
+    if(j >= 1)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      GMAC_REGS->GMAC_SA[1].GMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       GMAC_REGS->GMAC_SA[1].GMAC_SAT = unicastMacAddr[0].w[2];
+    }
+    else
+@@ -902,7 +902,7 @@
+    if(j >= 2)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++      GMAC_REGS->GMAC_SA[2].GMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+       GMAC_REGS->GMAC_SA[2].GMAC_SAT = unicastMacAddr[1].w[2];
+    }
+    else
+@@ -915,7 +915,7 @@
+    if(j >= 3)
+    {
+       //The address is activated when SAT register is written
+-      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++      GMAC_REGS->GMAC_SA[3].GMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+       GMAC_REGS->GMAC_SA[3].GMAC_SAT = unicastMacAddr[2].w[2];
+    }
+    else
+--- a/drivers/mac/sc589_eth1_driver.c
++++ b/drivers/mac/sc589_eth1_driver.c
+@@ -736,7 +736,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       *pREG_EMAC0_ADDR0_HI = interface->macAddr.w[2];
+ 
+       //The MAC supports one additional address for unicast perfect filtering
+@@ -785,7 +785,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          *pREG_EMAC0_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR1_HI_AE;
+       }
+       else
+--- a/drivers/mac/sc589_eth2_driver.c
++++ b/drivers/mac/sc589_eth2_driver.c
+@@ -653,7 +653,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       *pREG_EMAC1_ADDR0_HI = interface->macAddr.w[2];
+ 
+       //The MAC supports one additional address for unicast perfect filtering
+@@ -702,7 +702,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          *pREG_EMAC1_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR1_HI_AE;
+       }
+       else
+--- a/drivers/mac/sc594_eth1_driver.c
++++ b/drivers/mac/sc594_eth1_driver.c
+@@ -689,7 +689,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       *pREG_EMAC0_ADDR0_HI = interface->macAddr.w[2];
+ 
+       //The MAC supports one additional address for unicast perfect filtering
+@@ -738,7 +738,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          *pREG_EMAC0_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR1_HI_AE;
+       }
+       else
+--- a/drivers/mac/sc594_eth2_driver.c
++++ b/drivers/mac/sc594_eth2_driver.c
+@@ -661,7 +661,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       *pREG_EMAC1_ADDR0_HI = interface->macAddr.w[2];
+ 
+       //The MAC supports one additional address for unicast perfect filtering
+@@ -710,7 +710,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          *pREG_EMAC1_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR1_HI_AE;
+       }
+       else
+--- a/drivers/mac/sc598_eth1_driver.c
++++ b/drivers/mac/sc598_eth1_driver.c
+@@ -702,7 +702,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       *pREG_EMAC0_ADDR0_HI = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -759,7 +759,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          *pREG_EMAC0_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR_HI_AE;
+       }
+       else
+@@ -773,7 +773,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR2_LO = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         *pREG_EMAC0_ADDR2_LO = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          *pREG_EMAC0_ADDR2_HI = unicastMacAddr[1].w[2] | BITM_EMAC_ADDR_HI_AE;
+       }
+       else
+@@ -787,7 +787,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR3_LO = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         *pREG_EMAC0_ADDR3_LO = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          *pREG_EMAC0_ADDR3_HI = unicastMacAddr[2].w[2] | BITM_EMAC_ADDR_HI_AE;
+       }
+       else
+--- a/drivers/mac/sc598_eth2_driver.c
++++ b/drivers/mac/sc598_eth2_driver.c
+@@ -679,7 +679,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      *pREG_EMAC1_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       *pREG_EMAC1_ADDR0_HI = interface->macAddr.w[2];
+ 
+       //The MAC supports one additional address for unicast perfect filtering
+@@ -728,7 +728,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         *pREG_EMAC1_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          *pREG_EMAC1_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR_HI_AE;
+       }
+       else
+--- a/drivers/mac/sc835_eth_driver.c
++++ b/drivers/mac/sc835_eth_driver.c
+@@ -700,7 +700,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      *pREG_EMAC0_ADDR0_LO = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       *pREG_EMAC0_ADDR0_HI = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -757,7 +757,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         *pREG_EMAC0_ADDR1_LO = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          *pREG_EMAC0_ADDR1_HI = unicastMacAddr[0].w[2] | BITM_EMAC_ADDR_HI_AE;
+       }
+       else
+@@ -771,7 +771,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR2_LO = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         *pREG_EMAC0_ADDR2_LO = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          *pREG_EMAC0_ADDR2_HI = unicastMacAddr[1].w[2] | BITM_EMAC_ADDR_HI_AE;
+       }
+       else
+@@ -785,7 +785,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         *pREG_EMAC0_ADDR3_LO = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         *pREG_EMAC0_ADDR3_LO = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          *pREG_EMAC0_ADDR3_HI = unicastMacAddr[2].w[2] | BITM_EMAC_ADDR_HI_AE;
+       }
+       else
+--- a/drivers/mac/stm32c5xx_eth_driver.c
++++ b/drivers/mac/stm32c5xx_eth_driver.c
+@@ -702,7 +702,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH1->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH1->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH1->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -753,7 +753,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH1->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH1->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -767,7 +767,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH1->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH1->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -781,7 +781,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH1->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH1->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32f1xx_eth_driver.c
++++ b/drivers/mac/stm32f1xx_eth_driver.c
+@@ -770,7 +770,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -821,7 +821,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -835,7 +835,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -849,7 +849,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32f2xx_eth_driver.c
++++ b/drivers/mac/stm32f2xx_eth_driver.c
+@@ -756,7 +756,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -807,7 +807,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -821,7 +821,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -835,7 +835,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32f4xx_eth_driver.c
++++ b/drivers/mac/stm32f4xx_eth_driver.c
+@@ -1024,7 +1024,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -1075,7 +1075,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -1089,7 +1089,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -1103,7 +1103,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32f7xx_eth_driver.c
++++ b/drivers/mac/stm32f7xx_eth_driver.c
+@@ -816,7 +816,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -867,7 +867,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -881,7 +881,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -895,7 +895,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32h5xx_eth_driver.c
++++ b/drivers/mac/stm32h5xx_eth_driver.c
+@@ -810,7 +810,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -861,7 +861,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACAHR_AE;
+       }
+       else
+@@ -875,7 +875,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACAHR_AE;
+       }
+       else
+@@ -889,7 +889,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACAHR_AE;
+       }
+       else
+--- a/drivers/mac/stm32h7rsxx_eth_driver.c
++++ b/drivers/mac/stm32h7rsxx_eth_driver.c
+@@ -743,7 +743,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -794,7 +794,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACAHR_AE;
+       }
+       else
+@@ -808,7 +808,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACAHR_AE;
+       }
+       else
+@@ -822,7 +822,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACAHR_AE;
+       }
+       else
+--- a/drivers/mac/stm32h7xx_eth_driver.c
++++ b/drivers/mac/stm32h7xx_eth_driver.c
+@@ -804,7 +804,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -855,7 +855,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACAHR_AE;
+       }
+       else
+@@ -869,7 +869,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACAHR_AE;
+       }
+       else
+@@ -883,7 +883,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACAHR_AE;
+       }
+       else
+--- a/drivers/mac/stm32mp13xx_eth1_driver.c
++++ b/drivers/mac/stm32mp13xx_eth1_driver.c
+@@ -692,7 +692,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -743,7 +743,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -757,7 +757,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -771,7 +771,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32mp13xx_eth2_driver.c
++++ b/drivers/mac/stm32mp13xx_eth2_driver.c
+@@ -703,7 +703,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH2->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH2->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH2->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -754,7 +754,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH2->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH2->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH2->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -768,7 +768,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH2->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH2->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH2->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -782,7 +782,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH2->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH2->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH2->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32mp1xx_eth_driver.c
++++ b/drivers/mac/stm32mp1xx_eth_driver.c
+@@ -753,7 +753,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -804,7 +804,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -818,7 +818,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -832,7 +832,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32mp2xx_eth1_driver.c
++++ b/drivers/mac/stm32mp2xx_eth1_driver.c
+@@ -636,7 +636,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH1->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH1->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH1->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -687,7 +687,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH1->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH1->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -701,7 +701,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH1->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH1->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -715,7 +715,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH1->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH1->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32mp2xx_eth2_driver.c
++++ b/drivers/mac/stm32mp2xx_eth2_driver.c
+@@ -636,7 +636,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH2->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH2->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH2->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -687,7 +687,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH2->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH2->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH2->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
+       }
+       else
+@@ -701,7 +701,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH2->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH2->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH2->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
+       }
+       else
+@@ -715,7 +715,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH2->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH2->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH2->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
+       }
+       else
+--- a/drivers/mac/stm32n6xx_eth_driver.c
++++ b/drivers/mac/stm32n6xx_eth_driver.c
+@@ -723,7 +723,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH1->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH1->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH1->MACA0HR = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -774,7 +774,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH1->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH1->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACAxHR_AE;
+       }
+       else
+@@ -788,7 +788,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH1->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH1->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACAxHR_AE;
+       }
+       else
+@@ -802,7 +802,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH1->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH1->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH1->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACAxHR_AE;
+       }
+       else
+--- a/drivers/mac/str912_eth_driver.c
++++ b/drivers/mac/str912_eth_driver.c
+@@ -169,7 +169,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   ENET_MAC->MAL = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC->MAL = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC->MAH = interface->macAddr.w[2];
+ 
+    //Initialize hash table
+@@ -624,7 +624,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   ENET_MAC->MAL = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   ENET_MAC->MAL = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC->MAH = interface->macAddr.w[2];
+ 
+    //Clear hash table
+--- a/drivers/mac/tc2xx_eth_driver.c
++++ b/drivers/mac/tc2xx_eth_driver.c
+@@ -196,7 +196,7 @@
+    MODULE_ETH.MAC_CONFIGURATION.B.DO = 1;
+ 
+    //Set the MAC address of the station
+-   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MODULE_ETH.MAC_ADDRESS_G0[0].HIGH.U = interface->macAddr.w[2];
+ 
+    //The MAC supports 15 additional addresses for unicast perfect filtering
+@@ -829,7 +829,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MODULE_ETH.MAC_ADDRESS_G0[0].LOW.U = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MODULE_ETH.MAC_ADDRESS_G0[0].HIGH.U = interface->macAddr.w[2];
+ 
+    //The MAC supports 15 additional addresses for unicast perfect filtering
+@@ -881,7 +881,7 @@
+    for(i = 0; i < 15; i++)
+    {
+       //Set current entry
+-      MODULE_ETH.MAC_ADDRESS_G0[i + 1].LOW.U = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++      MODULE_ETH.MAC_ADDRESS_G0[i + 1].LOW.U = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+       MODULE_ETH.MAC_ADDRESS_G0[i + 1].HIGH.U = unicastMacAddr[0].w[2];
+ 
+       //When the AE bit is set, the entry is used for perfect filtering
+--- a/drivers/mac/tc3xx_eth_driver.c
++++ b/drivers/mac/tc3xx_eth_driver.c
+@@ -862,7 +862,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   MODULE_GETH.MAC_ADDRESS_LOW0.U = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   MODULE_GETH.MAC_ADDRESS_LOW0.U = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    MODULE_GETH.MAC_ADDRESS_HIGH0.U = interface->macAddr.w[2];
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+@@ -881,7 +881,7 @@
+          macAddressHigh = &MODULE_GETH.MAC_ADDRESS_HIGH1 + 2 * j;
+ 
+          //When the AE bit is set, the entry is used for perfect filtering
+-         macAddressLow->U = entry->addr.w[0] | (entry->addr.w[1] << 16);
++         macAddressLow->U = entry->addr.w[0] | ((uint32_t) entry->addr.w[1] << 16);
+          macAddressHigh->U = entry->addr.w[2] | ETH_MAC_ADDRESS_HIGH_AE;
+ 
+          //Next entry
+--- a/drivers/mac/tm4c129_eth_driver.c
++++ b/drivers/mac/tm4c129_eth_driver.c
+@@ -821,7 +821,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      EMAC0_ADDR0L_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      EMAC0_ADDR0L_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       EMAC0_ADDR0H_R = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -872,7 +872,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC0_ADDR1L_R = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         EMAC0_ADDR1L_R = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          EMAC0_ADDR1H_R = unicastMacAddr[0].w[2] | EMAC_ADDR1H_AE;
+       }
+       else
+@@ -886,7 +886,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC0_ADDR2L_R = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         EMAC0_ADDR2L_R = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          EMAC0_ADDR2H_R = unicastMacAddr[1].w[2] | EMAC_ADDR2H_AE;
+       }
+       else
+@@ -900,7 +900,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         EMAC0_ADDR3L_R = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         EMAC0_ADDR3L_R = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          EMAC0_ADDR3H_R = unicastMacAddr[2].w[2] | EMAC_ADDR3H_AE;
+       }
+       else
+--- a/drivers/mac/xmc4400_eth_driver.c
++++ b/drivers/mac/xmc4400_eth_driver.c
+@@ -662,7 +662,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -713,7 +713,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH0->MAC_ADDRESS1_HIGH = unicastMacAddr[0].w[2] | ETH_MAC_ADDRESS1_HIGH_AE_Msk;
+       }
+       else
+@@ -727,7 +727,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH0->MAC_ADDRESS2_HIGH = unicastMacAddr[1].w[2] | ETH_MAC_ADDRESS2_HIGH_AE_Msk;
+       }
+       else
+@@ -741,7 +741,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH0->MAC_ADDRESS3_HIGH = unicastMacAddr[2].w[2] | ETH_MAC_ADDRESS3_HIGH_AE_Msk;
+       }
+       else
+--- a/drivers/mac/xmc4500_eth_driver.c
++++ b/drivers/mac/xmc4500_eth_driver.c
+@@ -656,7 +656,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -707,7 +707,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH0->MAC_ADDRESS1_HIGH = unicastMacAddr[0].w[2] | ETH_MAC_ADDRESS1_HIGH_AE_Msk;
+       }
+       else
+@@ -721,7 +721,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH0->MAC_ADDRESS2_HIGH = unicastMacAddr[1].w[2] | ETH_MAC_ADDRESS2_HIGH_AE_Msk;
+       }
+       else
+@@ -735,7 +735,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH0->MAC_ADDRESS3_HIGH = unicastMacAddr[2].w[2] | ETH_MAC_ADDRESS3_HIGH_AE_Msk;
+       }
+       else
+--- a/drivers/mac/xmc4700_eth_driver.c
++++ b/drivers/mac/xmc4700_eth_driver.c
+@@ -656,7 +656,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -707,7 +707,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH0->MAC_ADDRESS1_HIGH = unicastMacAddr[0].w[2] | ETH_MAC_ADDRESS1_HIGH_AE_Msk;
+       }
+       else
+@@ -721,7 +721,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH0->MAC_ADDRESS2_HIGH = unicastMacAddr[1].w[2] | ETH_MAC_ADDRESS2_HIGH_AE_Msk;
+       }
+       else
+@@ -735,7 +735,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH0->MAC_ADDRESS3_HIGH = unicastMacAddr[2].w[2] | ETH_MAC_ADDRESS3_HIGH_AE_Msk;
+       }
+       else
+--- a/drivers/mac/xmc4800_eth_driver.c
++++ b/drivers/mac/xmc4800_eth_driver.c
+@@ -656,7 +656,7 @@
+    else
+    {
+       //Set the MAC address of the station
+-      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+       //The MAC supports 3 additional addresses for unicast perfect filtering
+@@ -707,7 +707,7 @@
+       if(j >= 1)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
++         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
+          ETH0->MAC_ADDRESS1_HIGH = unicastMacAddr[0].w[2] | ETH_MAC_ADDRESS1_HIGH_AE_Msk;
+       }
+       else
+@@ -721,7 +721,7 @@
+       if(j >= 2)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
++         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
+          ETH0->MAC_ADDRESS2_HIGH = unicastMacAddr[1].w[2] | ETH_MAC_ADDRESS2_HIGH_AE_Msk;
+       }
+       else
+@@ -735,7 +735,7 @@
+       if(j >= 3)
+       {
+          //When the AE bit is set, the entry is used for perfect filtering
+-         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
++         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
+          ETH0->MAC_ADDRESS3_HIGH = unicastMacAddr[2].w[2] | ETH_MAC_ADDRESS3_HIGH_AE_Msk;
+       }
+       else
+--- a/drivers/mac/zynq7000_eth_driver.c
++++ b/drivers/mac/zynq7000_eth_driver.c
+@@ -181,7 +181,7 @@
+    }
+ 
+    //Set the MAC address of the station
+-   XEMACPS_LADDR1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   XEMACPS_LADDR1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    XEMACPS_LADDR1H = interface->macAddr.w[2];
+ 
+    //Configure the receive filter
+@@ -695,7 +695,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
+-   XEMACPS_LADDR1L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
++   XEMACPS_LADDR1L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    XEMACPS_LADDR1H = interface->macAddr.w[2];
+ 
+    //Clear hash table

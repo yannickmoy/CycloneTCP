@@ -344,10 +344,14 @@ uint16_t stm32mp13xxEth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *) data + (0 .. length - 1));
+   requires \initialized((const uint8_t *) data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *) data)[0 .. length - 1],
+      indirect:data;
 */
 uint32_t stm32mp13xxEth1CalcCrc(const void *data, size_t length);
 

@@ -136,7 +136,7 @@ error_t lan9250Init(NetInterface *interface)
    //Set the lower 32 bits of the MAC address
    lan9250WriteMacReg(interface, LAN9250_HMAC_ADDRL, interface->macAddr.b[0] |
       (interface->macAddr.b[1] << 8) | (interface->macAddr.b[2] << 16) |
-      (interface->macAddr.b[3] << 24));
+      ((uint32_t) interface->macAddr.b[3] << 24));
 
    //Set the upper 16 bits of the MAC address
    lan9250WriteMacReg(interface, LAN9250_HMAC_ADDRH, interface->macAddr.b[4] |
@@ -231,16 +231,37 @@ void lan9250Tick(NetInterface *interface)
  **/
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->enableIrq) &&
+       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lan9250EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
    if(interface->extIntDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+          calls proofExtIntEnableIrq;
+#else
+          assert \true;
+#endif
+      */
       interface->extIntDriver->enableIrq();
    }
 }
@@ -252,16 +273,37 @@ void lan9250EnableIrq(NetInterface *interface)
  **/
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->disableIrq) &&
+       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lan9250DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
    if(interface->extIntDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+          calls proofExtIntDisableIrq;
+#else
+          assert \true;
+#endif
+      */
       interface->extIntDriver->disableIrq();
    }
 }
@@ -791,7 +833,7 @@ uint32_t lan9250ReadSysReg(NetInterface *interface, uint16_t address)
    data = interface->spiDriver->transfer(0x00);
    data |= interface->spiDriver->transfer(0x00) << 8;
    data |= interface->spiDriver->transfer(0x00) << 16;
-   data |= interface->spiDriver->transfer(0x00) << 24;
+   data |= (uint32_t) interface->spiDriver->transfer(0x00) << 24;
 
    //Terminate the operation by raising the CS pin
    interface->spiDriver->deassertCs();
@@ -1222,10 +1264,14 @@ void lan9250ReadFifo(NetInterface *interface, uint8_t *data, size_t length)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t lan9250CalcCrc(const void *data, size_t length)
 {
@@ -1240,9 +1286,19 @@ uint32_t lan9250CalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
+   /*@ loop invariant 0 <= i <= length;
+       loop invariant \initialized(&crc);
+       loop assigns i, j, crc;
+       loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
+      /*@ loop invariant 0 <= j <= 8;
+          loop invariant \initialized(&crc);
+          loop assigns j, crc;
+          loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

@@ -223,10 +223,35 @@ error_t mimxrt1060Eth2SendPacket(NetInterface *interface,
 error_t mimxrt1060Eth2ReceivePacket(NetInterface *interface);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+#if defined(ENET2) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   // The platform maps these physical registers. This is an explicit environment
+   // requirement, not a claim that the host C runtime allocates peripheral memory.
+   requires \object_pointer(ENET2);
+   requires \valid(&ENET2->PALR) && \valid(&ENET2->PAUR);
+   requires \valid(&ENET2->IALR) && \valid(&ENET2->IAUR);
+   requires \valid(&ENET2->GALR) && \valid(&ENET2->GAUR);
+   requires \separated(interface, ENET2);
+   terminates \true;
+   exits \false;
+   assigns ENET2->PALR, ENET2->PAUR, ENET2->IALR, ENET2->IAUR,
+      ENET2->GALR, ENET2->GAUR, \result
+      \from interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
+      indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   ensures \result == NO_ERROR;
+#else
+   // The register-only guarantees require SDK declarations and a resolved trace
+   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
+   // No bounded effects or termination guarantee is claimed here otherwise.
+#endif
 */
 error_t mimxrt1060Eth2UpdateMacAddrFilter(NetInterface *interface);
 /*@
@@ -256,10 +281,15 @@ uint16_t mimxrt1060Eth2ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t mimxrt1060Eth2CalcCrc(const void *data, size_t length);
 

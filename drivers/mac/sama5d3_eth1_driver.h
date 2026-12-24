@@ -146,10 +146,15 @@ extern const NicDriver sama5d3Eth1Driver;
 */
 error_t sama5d3Eth1Init(NetInterface *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if !defined(CONFIG_BOARD_SAMA5D3_XPLAINED)
+   //Only the selected empty default hook; board overrides need their own frame.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \nothing;
+#else
+   terminates \false;
+   exits \true;
+#endif
 */
 void sama5d3Eth1InitGpio(NetInterface *interface);
 /*@

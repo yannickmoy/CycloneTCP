@@ -1,0 +1,23 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -320,7 +320,7 @@
+       }
+ 
+       //Make sure the length of the Will message payload is acceptable
+-      if(osStrlen(message) > MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN)
++      if(length > MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN)
+       {
+          return ERROR_INVALID_LENGTH;
+       }
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -340,7 +340,8 @@
+          //Short topic names are topic names that have a fixed length of two
+          //octets. They are short enough for being carried together with the
+          //data within PUBLISH messages
+-         publish->topicId = htons((topicName[0] << 8) | topicName[1]);
++         publish->topicId = htons(((uint8_t) topicName[0] << 8) |
++            (uint8_t) topicName[1]);
+       }
+       else
+       {

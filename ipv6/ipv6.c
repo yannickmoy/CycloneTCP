@@ -2704,10 +2704,14 @@ error_t ipv6FormatFragmentHeader(uint32_t fragId, size_t fragOffset,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(ipAddr);
+   requires \separated(str + (0 .. strlen(str)), ipAddr);
+   terminates \true;
+   exits \false;
+   assigns ipAddr->w[0 .. 7];
+   ensures \result == NO_ERROR ==> \initialized(ipAddr->w + (0 .. 7));
 */
 error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
 {
@@ -2734,11 +2738,22 @@ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
    if(osStrncmp(str, "::", 2) == 0)
    {
       //The address starts with the "::" symbol
+      //@ assert strlen(str) >= 2;
       compressed = TRUE;
       str += 2;
    }
 
    //Parse input string
+   /*@ loop invariant 0 <= j <= n <= 8;
+       loop invariant \initialized(words + (0 .. n - 1));
+       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
+       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
+       loop assigns str, n, j, digits, value, compressed, error, words[0 .. 7];
+       loop variant 8 - n;
+   */
    while(*str != '\0')
    {
       //An IPv6 address consists of eight 16-bit words
@@ -2752,6 +2767,15 @@ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
       value = 0;
 
       //Each 16-bit word is represented by one to four hexadecimal digits
+      /*@ loop invariant 0 <= digits <= 4;
+          loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
+          loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+          loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+          loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
+          loop assigns digits, value, str;
+          loop variant 4 - digits;
+      */
       for(digits = 0; digits < 4 && isxdigit((uint8_t) *str); digits++)
       {
          //Update the value of the current 16-bit word
@@ -2780,6 +2804,7 @@ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
       }
 
       //Save the current 16-bit word
+      //@ assert n < 8;
       words[n++] = (uint16_t) value;
 
       //The words are separated by a ":" symbol
@@ -2857,20 +2882,42 @@ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
    if(!error)
    {
       //Copy the words that precede the "::" symbol
+      /*@ loop invariant 0 <= i <= j <= n <= 8;
+          loop invariant \initialized(words + (0 .. n - 1));
+          loop invariant \initialized(ipAddr->w + (0 .. i - 1));
+          loop assigns i, ipAddr->w[0 .. 7];
+          loop variant j - i;
+      */
       for(i = 0; i < j; i++)
       {
          ipAddr->w[i] = htons(words[i]);
       }
 
       //The "::" symbol represents one or more 16-bit words of zeros
+      /*@ loop invariant 0 <= j <= n <= 8;
+          loop invariant j <= i <= j + 8 - n <= 8;
+          loop invariant \initialized(words + (0 .. n - 1));
+          loop invariant \initialized(ipAddr->w + (0 .. i - 1));
+          loop assigns i, ipAddr->w[0 .. 7];
+          loop variant j + 8 - n - i;
+      */
       for(; i < (j + 8 - n); i++)
       {
          ipAddr->w[i] = 0;
       }
 
       //Copy the words that follow the "::" symbol
+      /*@ loop invariant 0 <= j <= n <= 8;
+          loop invariant j + 8 - n <= i <= 8;
+          loop invariant \initialized(words + (0 .. n - 1));
+          loop invariant \initialized(ipAddr->w + (0 .. i - 1));
+          loop assigns i, ipAddr->w[0 .. 7];
+          loop variant 8 - i;
+      */
       for(; i < 8; i++)
       {
+         //@ assert 8 <= i + n < n + 8;
+         //@ assert \initialized(&words[i + n - 8]);
          ipAddr->w[i] = htons(words[i + n - 8]);
       }
    }

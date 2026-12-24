@@ -1,0 +1,362 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -213,7 +213,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(message);
++   requires valid_read_string(topicName);
++   requires \initialized(topicName + (0 .. strlen(topicName)));
++   requires topicName[0] != '\0' ==> \initialized(&flags);
++   //Reserve the flags byte and the largest header; buffer has an extra NUL byte.
++   requires strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE -
++      sizeof(MqttSnWillTopic) - sizeof(MqttSnExtHeader);
++   //The flags/string writes must preserve the nonempty source until strlen.
++   requires topicName[0] != '\0' ==>
++      \separated(message, topicName + (0 .. strlen(topicName)));
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -106,7 +106,16 @@
+    uint16_t duration, const char_t *clientId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(message);
++   requires valid_read_string(topicName);
++   requires \initialized(topicName + (0 .. strlen(topicName)));
++   requires topicName[0] != '\0' ==> \initialized(&flags);
++   //Reserve the flags byte and the largest header; buffer has an extra NUL byte.
++   requires strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE -
++      sizeof(MqttSnWillTopic) - sizeof(MqttSnExtHeader);
++   //The flags/string writes must preserve the nonempty source until strlen.
++   requires topicName[0] != '\0' ==>
++      \separated(message, topicName + (0 .. strlen(topicName)));
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -1550,6 +1550,12 @@
+ EVA_CONTEXTS[('core/socket.c', 'socketBind')] = {'path': 'proof/frama-c/codebase/contexts/shared_socket_bind.c', 'units': [], 'lib_entry': False, 'coverage': 'Separate initialized socket and input; arbitrary initialized address representations, all uint16 ports, socket types 0..6. Includes null-argument errors and exact self-copy or disjoint input. Other heap layouts and type values excluded.'}
+ 
+ 
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnFormatWillTopic')] = {
++    'path': 'proof/frama-c/codebase/contexts/mqtt_willtopic.c',
++    'units': [], 'lib_entry': False,
++    'coverage': 'Separate local message and topic storage; initially uninitialized output, all flag bytes, arbitrary initialized topic bytes with a final NUL. Covers topic lengths 0..MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnWillTopic)-sizeof(MqttSnExtHeader), including both header formats. Other heaps and empty-topic aliases are excluded.'}
++
++
+ # Explicit MMIO access models in the concrete PHY backend experiments.
+ EVA_EXTRA_UNITS[('drivers/mac/stm32f4xx_eth_driver.c', 'stm32f4xxEthReadPhyReg')] = ['proof/frama-c/models/mmio32_eva.c']
+ EVA_EXTRA_UNITS[('drivers/mac/at32f4xx_eth_driver.c', 'at32f4xxEthReadPhyReg')] = ['proof/frama-c/models/mmio32_eva.c']
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mqtt_willtopic.c
+@@ -0,0 +1,19 @@
++#include "mqtt_sn/mqtt_sn_message.c"
++#include <__fc_builtin.h>
++
++/* All topic lengths permitted by the contract, including an empty topic;
++ * arbitrary initialized bytes and all flag values. The output starts
++ * uninitialized. This context uses separate local objects, not every heap
++ * layout or the empty-string alias case allowed by the contract. */
++void proofEvaGeneratedEntry(void)
++{
++   MqttSnMessage message;
++   MqttSnFlags flags;
++   char topicName[MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnWillTopic) -
++      sizeof(MqttSnExtHeader) + 1];
++
++   flags.all = Frama_C_unsigned_char_interval(0, 255);
++   Frama_C_make_unknown(topicName, sizeof(topicName));
++   topicName[sizeof(topicName) - 1] = '\0';
++   mqttSnFormatWillTopic(&message, flags, topicName);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/mqtt-willtopic-selection.json
+@@ -0,0 +1,3 @@
++[
++  "mqtt_sn/mqtt_sn_message.c:mqttSnFormatWillTopic:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/mqtt-willtopic-targets.json
+@@ -0,0 +1,13 @@
++[
++  {
++    "file": "mqtt_sn/mqtt_sn_message.c",
++    "name": "mqttSnFormatWillTopic",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "units": ["../Common/cpu_endian.c"],
++    "inline": ["swapInt16"],
++    "review_reason": "Retry after adding validity, initialization, bounded string and guarded separation requirements; retain Typed union diagnostics for review."
++  }
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/mqtt-willtopic-results.json
+@@ -0,0 +1,103 @@
++{
++  "function": "mqttSnFormatWillTopic",
++  "source": "mqtt_sn/mqtt_sn_message.c",
++  "model": "Typed",
++  "status": "all-selected-goals-valid-model-and-callee-review-outstanding",
++  "accepted_unconditional_certificate": false,
++  "runner_status": "unproved",
++  "independent_wp": {
++    "valid": 18,
++    "total": 18,
++    "provers": {
++      "qed": 14,
++      "Alt-Ergo:2.4.3": 4
++    }
++  },
++  "eva": {
++    "status": "completed",
++    "target_properties": 18,
++    "target_status_counts": {
++      "Valid": 17,
++      "Unknown": 1
++    },
++    "wrapper_call_precondition_status_counts": {
++      "Valid": 6
++    },
++    "unproved_target_properties": [
++      {
++        "directory": "mqtt_sn",
++        "file": "mqtt_sn_message.c",
++        "line": "258",
++        "function": "mqttSnFormatWillTopic",
++        "property kind": "precondition of mqttSnFormatHeader",
++        "status": "Unknown",
++        "property": "\\initialized(&message->buffer[0 .. length - 1])"
++      }
++    ],
++    "entry_context": {
++      "path": "proof/frama-c/codebase/contexts/mqtt_willtopic.c",
++      "units": [],
++      "lib_entry": false,
++      "coverage": "Separate local message and topic storage; initially uninitialized output, all flag bytes, arbitrary initialized topic bytes with a final NUL. Covers topic lengths 0..MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnWillTopic)-sizeof(MqttSnExtHeader), including both header formats. Other heaps and empty-topic aliases are excluded."
++    }
++  },
++  "combined": {
++    "target_properties": 20,
++    "target_status_counts": {
++      "Valid": 20
++    },
++    "wrapper_call_precondition_status_counts": {
++      "Valid": 6
++    },
++    "unproved_target_properties": [],
++    "warnings": [
++      "might be unsound",
++      "No 'assigns' specification"
++    ]
++  },
++  "combined_wp": {
++    "valid": 3,
++    "total": 3
++  },
++  "callee_properties_remaining": [
++    {
++      "directory": "mqtt_sn",
++      "file": "mqtt_sn_message.c",
++      "line": "67",
++      "function": "mqttSnFormatHeader",
++      "property kind": "postcondition",
++      "status": "Unknown",
++      "property": "\\initialized(&\\old(message)->buffer[0 .. \\old(message)->length])"
++    }
++  ],
++  "assumptions": [
++    "User-requested local-no-non-escaping libc model and trusted library contracts",
++    "Typed union and representation-cast warnings require review",
++    "Generated context covers separate local storage and all supported topic lengths, not every heap or empty-topic alias"
++  ],
++  "validation": {
++    "native_compile": "passed",
++    "frama_c_parse": "passed",
++    "production_token_equivalence": "passed",
++    "policy_tests": 26,
++    "gui_command_preparations": 3
++  },
++  "input_hashes": {
++    "mqtt_sn/mqtt_sn_message.c": "ab440c7dba0285b63cf86d1e2886f69da7f997353a0b2d971fa566ed3f4b6013",
++    "mqtt_sn/mqtt_sn_message.h": "f0a580ed597ef95880697b5d2559d62f8ce513aebf97b54d71138accad79a93c",
++    "proof/frama-c/proof_policy.py": "08bebf3e786771072f3861f18335025713d05baba43683cd776881033b2d4969",
++    "proof/frama-c/codebase/contexts/mqtt_willtopic.c": "4faa3d9c332bca94e3f24ea0ef728a317339b6f29353bac926a85b3f07e617ee",
++    "proof/frama-c/codebase/mqtt-willtopic-targets.json": "ba9e649bc9519f7a7e74549a0b3b4a38ca70aedd2823fd9bca2f52dbf53f3a2f",
++    "proof/frama-c/codebase/mqtt-willtopic-selection.json": "9c86315dea57dca26ec834e53a50c3137a45e51c1f10cbf2cc535a3500afa4ae"
++  },
++  "evidence": {
++    "proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/summary.json": "b3e25db1cda06b705c2c458e710f5da5e41419d1083b6d08f81489cec6e0868b",
++    "proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/run-inputs.json": "595facbabeda606edd0a950c514dfee1629f6cada718b518eb0a11a9d1a8ad77",
++    "proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/mqtt_sn__mqtt_sn_message.c/mqttSnFormatWillTopic/report.json": "e3f709255c216aa85a3ca922a269b419c2571a27e658b19fdf9537f8f6bffd5b",
++    "proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/mqtt_sn__mqtt_sn_message.c/mqttSnFormatWillTopic/eva/mqttSnFormatWillTopic/result.json": "5494e13716debb862fd8ee017698ed03903ddfa586720894498ed6f97d3262d4",
++    "proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/mqtt_sn__mqtt_sn_message.c/mqttSnFormatWillTopic/eva/mqttSnFormatWillTopic/report.csv": "361cdade6aaf490a09b3e7d80917a37150701537adcfed9b6756dfe383d473f6",
++    "proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/mqtt_sn__mqtt_sn_message.c/mqttSnFormatWillTopic/eva/mqttSnFormatWillTopic/combined/report.json": "37af029c169b224266bf2ff9fd050126520cb0568778b9909e5923a071fc102d",
++    "proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/mqtt_sn__mqtt_sn_message.c/mqttSnFormatWillTopic/eva/mqttSnFormatWillTopic/combined/properties.csv": "8a5ba2ea557d7e2ceed86e4288046597411ece4c007d1234c24221c84ef7cfd8"
++  },
++  "online_notes": "UNION_BITFIELD_ONLINE_NOTES.md"
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/MQTT_WILLTOPIC_CONTRACTS.md
+@@ -0,0 +1,99 @@
++# mqttSnFormatWillTopic: input requirements and Typed replay
++
++The final Frama-C 33.0 replay proves **18/18 independent WP goals** (14 Qed,
++four Alt-Ergo), and **20/20 target properties** in the combined Eva+WP report.
++The combined WP phase has three goals, all proved by Qed. All six preconditions
++at the constructed harness call are Valid. See [the recorded results](mqtt-willtopic-results.json).
++
++These are successful goal results, not an unconditional memory-model certificate.
++The runner retains `unproved` because the Typed union warning and missing-assigns
++diagnostic require review. No selected goal remains unproved. No broad proof count
++has been promoted by this retry.
++
++## Applied contract
++
++The declaration and definition now require:
++
++- writable `message` storage;
++- a valid, initialized, NUL-terminated `topicName`;
++- initialized `flags` when the topic is nonempty;
++- `strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnWillTopic) - sizeof(MqttSnExtHeader)`;
++- separation of a nonempty source string from `message`.
++
++The bound propagates `mqttSnFormatHeader`'s payload capacity requirement. In the
++documented profile the limit is 1019 topic bytes: one flags byte and a four-byte
++extended header fit in 1024 message bytes. The message's backing array has 1025
++bytes, reserving the last slot for the helper's terminating NUL. Empty topics
++remain valid, including aliases into message storage; no flags are consumed on
++that branch. No executable production C was changed. The previous conservative
++termination/exit clauses and absence of an explicit frame were left unchanged.
++
++The production caller `mqttSnClientSendWillTopic` now owes these requirements at
++its call. This retry does not establish that caller's complete proof or recursively
++propagate its obligations to application entry points.
++
++## Eva context and remaining review
++
++The [explicit harness](contexts/mqtt_willtopic.c) supplies separate local message
++and topic arrays, all flag values, and arbitrary initialized topic bytes with a
++final NUL. It covers every length 0..1019 in this configuration, including empty
++topics and both header formats. Output storage starts uninitialized. Other heap
++layouts and the legal empty-topic alias case are outside this context.
++
++Raw Eva proves 17/18 target checks. Its remaining check is the payload-initialization
++precondition of `mqttSnFormatHeader`; the final combined WP run discharges it.
++Eva reaches all 34 statements in the analyzed three-function call chain. It loses
++the variable-length initialized-prefix correlation through the `strcpy` model;
++its report also leaves the header helper's initialized-output postcondition Unknown.
++That callee postcondition is not recertified by the target's green property table.
++The target has no output postcondition relying on it in this retry.
++
++The initial same-signature automatic wrapper proved only 15/18 target checks after
++the first requirements were added, because its shallow synthesized string object
++could not establish the string-library requirements. The explicit context fixed
++those checks. Adding the guarded initialization requirement for the by-value flags
++then closed all selected WP goals; before it, the full-range context retained one
++initialization goal. Those intermediate attempts remain in separate directories.
++
++Typed still warns at the union-containing assignment and the byte-buffer-to-packet
++cast. Eva validates the reached pointer-alignment and memory-access checks, but this
++does not validate arbitrary Typed representation reasoning. The skipped generic
++`valid_function` warning has no corresponding indirect call in this function.
++The local string model remains `local-no-non-escaping`; libc specifications are
++trusted. The portfolio is configured for Qed, Alt-Ergo, Z3 and CVC5; only Qed and
++Alt-Ergo were needed in the final independent report.
++
++Native compilation, Frama-C parsing and production-token equivalence passed.
++The 26 existing proof-policy tests passed. GUI commands were prepared with
++`gui.py --print`; no GUI was opened by the agent.
++
++## Replay
++
++From the CycloneTCP root, using a fresh output directory:
++
++```sh
++PATH=/home/moy/framac_by_llm_project/.proof-tools/bin:/home/moy/.opam/default/bin:$PATH \
++python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual \
++  --selection-file proof/frama-c/codebase/mqtt-willtopic-selection.json \
++  --target-overrides proof/frama-c/codebase/mqtt-willtopic-targets.json \
++  --out proof/frama-c/codebase/out-mqtt-willtopic-replay \
++  --jobs 1 --prover-jobs 2 --timeout 5 --wall-timeout 60 \
++  --eva-timeout 60 --context-wp-timeout 60 \
++  --contract-interfaces --context-after-proved --continue-on-model-warnings \
++  --string-model local-no-non-escaping --eva-before-wp
++```
++
++Open the final saved Eva+WP context:
++
++```sh
++python3 proof/frama-c/gui.py \
++  proof/frama-c/codebase/out-mqtt-willtopic-contracts/final-initialized-flags/mqtt_sn__mqtt_sn_message.c/mqttSnFormatWillTopic/eva/mqttSnFormatWillTopic/combined/command.txt
++```
++
++Use the outer function directory's `command.txt` for independent WP, or
++`eva/mqttSnFormatWillTopic/command.txt` to regenerate Eva. The GUI helper writes
++fresh outputs, preserving the historical evidence. The [incremental patch](mqtt-willtopic-contracts.patch)
++contains this task's contracts and replay materials, against the saved pre-task
++working-tree state; it is not a standalone diff against pristine upstream.
++
++The [online workaround search](UNION_BITFIELD_ONLINE_NOTES.md) is documented separately.
+--- /dev/null
++++ b/proof/frama-c/codebase/UNION_BITFIELD_ONLINE_NOTES.md
+@@ -0,0 +1,52 @@
++# Union/bitfield workaround search
++
++Checked 2026-12-24 for the aggregate assignment in `mqttSnFormatWillTopic`.
++The installed tool is Frama-C 33.0 (Arsenic). No confirmed, source-preserving
++WP switch workaround for this exact case was found in the online material reviewed.
++
++## What is documented
++
++- The [WP 31 manual, section 3.8](https://frama-c.com/download/wp-manual-31.0-Gallium.pdf#page=60)
++  recommends `Bytes+raw` when an unaliased union would otherwise be represented
++  by the Hoare model. This changes variable representation; it does not promise
++  support for C bitfields. Its adjacent Region section describes dispatching
++  heterogeneous regions to Bytes, so Region is not an independently established
++  cure for a Bytes operation that is unsupported.
++- A [developer explanation from July 2020](https://www.frama-c.com/html/fc-discuss/2020-July/msg00011.html)
++  describes the restrictions behind Typed and heterogeneous accesses. Its
++  `Typed+cast` suggestion is explicitly unsound without manual side-condition
++  checking. That historical explanation is not evidence that current Bytes is
++  unimplemented, nor permission to accept a result after suppressing warnings.
++- A [November 2024 answer about type-punning](https://stackoverflow.com/questions/79212808/verifying-a-type-punning-multibyte-optimization)
++  identifies missing relationships between differently typed views and bit
++  operations. It concerns a related example, not a tested fix for this function.
++
++The generic online WP manual currently identifies itself as version 34. Its
++description of `-wp-havoc` concerns aggregate-copy encoding. The installed 33.0
++help already reports the newer memcpy encoding as its default (`-wp-no-havoc`);
++the recorded failure occurs with that default. It is not a missing option here.
++
++## Local checks and practical avenues
++
++The controlled four-way check is retained under
++`out-model-selector-check-20261224-052254/comparison.json`, with the same source,
++contracts, configuration and Qed-only settings:
++
++| Model | Diagnostic |
++| --- | --- |
++| `Bytes` | Six bitfield rejection errors |
++| `Bytes+raw` | Same six errors |
++| `Typed` | Union soundness warning |
++| `Typed+raw` | Same union warning |
++
++Eva uses a different memory abstraction and analyzes the actual union/bitfield
++copy. The current contract/context retry consequently keeps plain `Typed` for WP
++as requested, and records Eva's independently established runtime checks. Any
++remaining WP-dependent representation reasoning still requires review; using Eva
++first does not certify every goal generated under an unsuitable WP model.
++
++A possible code-design alternative, not applied or claimed as an online-tested
++fix, is explicit byte serialization and masks instead of a packed union/bitfield
++overlay. That would require layout/endianness and behavioral validation. Merely
++changing a whole-union assignment to an `.all` assignment is not established as
++a general sound workaround, because accesses through other views may remain.

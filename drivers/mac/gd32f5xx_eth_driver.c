@@ -176,7 +176,7 @@ error_t gd32f5xxEthInit(NetInterface *interface)
    ENET_MAC_CFG = ENET_MAC_CFG_ROD;
 
    //Set the MAC address of the station
-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -754,7 +754,7 @@ error_t gd32f5xxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   ENET_MAC_ADDR0L = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -805,7 +805,7 @@ error_t gd32f5xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      ENET_MAC_ADDR1L = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       ENET_MAC_ADDR1H = unicastMacAddr[0].w[2] | ENET_MAC_ADDR1H_AFE;
    }
    else
@@ -819,7 +819,7 @@ error_t gd32f5xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      ENET_MAC_ADDR2L = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       ENET_MAC_ADDT2H = unicastMacAddr[1].w[2] | ENET_MAC_ADDR2H_AFE;
    }
    else
@@ -833,7 +833,7 @@ error_t gd32f5xxEthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //When the AE bit is set, the entry is used for perfect filtering
-      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      ENET_MAC_ADDR3L = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       ENET_MAC_ADDR3H = unicastMacAddr[2].w[2] | ENET_MAC_ADDR3H_AFE;
    }
    else

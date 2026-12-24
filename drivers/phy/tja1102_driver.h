@@ -347,17 +347,45 @@ void tja1102InitHook(NetInterface *interface);
 void tja1102Tick(NetInterface *interface);
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->enableIrq) &&
+       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void tja1102EnableIrq(NetInterface *interface);
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->disableIrq) &&
+       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void tja1102DisableIrq(NetInterface *interface);
 

@@ -156,6 +156,7 @@ extern void *memmove(void *dest, const void *src, size_t n);
   @ assigns ((char*)s)[0..n - 1] \from c;
   @ assigns \result \from s;
   @ ensures acsl_c_equiv: memset((char*)s,c,n);
+  @ ensures initialized_s: \initialized((char*)s + (0..n-1));
   @ ensures result_ptr: \result == s;
   @*/
 extern void *memset(void *s, int c, size_t n);

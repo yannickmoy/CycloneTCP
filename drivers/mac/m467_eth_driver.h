@@ -671,10 +671,15 @@ extern const NicDriver m467EthDriver;
 */
 error_t m467EthInit(NetInterface *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if !defined(USE_NUMAKER_IOT_M467)
+   //Only the selected empty default hook; board overrides need their own frame.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void m467EthInitGpio(NetInterface *interface);
 /*@

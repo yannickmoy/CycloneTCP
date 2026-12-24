@@ -1,0 +1,129 @@
+--- a/ipv4/arp.c
++++ b/ipv4/arp.c
+@@ -91,6 +91,13 @@
+    requires interface == \null || \valid(interface);
+    requires interface == \null || \initialized(&interface->netContext);
+    requires interface == \null || \valid(interface->netContext);
++   requires interface != \null && !enable ==>
++      (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==>
++         \initialized(&interface->arpCache[k].state));
++#if defined(_OS_PORT_NONE_H)
++   requires interface != \null && !enable ==>
++      \separated(interface, &systemTicks);
++#endif
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+@@ -116,6 +123,9 @@
+       arpFlushCache(interface);
+    }
+ 
++   //Expose preservation of the lock context across the flag/cache updates.
++   //@ assert net_context_initialized: \initialized(&interface->netContext);
++   //@ assert net_context_preserved: interface->netContext == \at(interface->netContext, Pre);
+    //Release exclusive access
+    netUnlock(interface->netContext);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -2623,13 +2623,17 @@
+     "strategy": "SMT",
+     "units": [
+       "core/net.c",
+-      "../Common/os_port_none.c"
+-    ],
+-    "inline": [
+-      "netLock",
+-      "netUnlock",
+-      "osAcquireMutex",
+-      "osReleaseMutex"
++      "../Common/os_port_none.c",
++      "ipv4/arp_cache.c"
++    ],
++    "inline": [
++      "netLock",
++      "netUnlock",
++      "osAcquireMutex",
++      "osReleaseMutex"
++    ],
++    "alias_vars": [
++      "systemTicks"
+     ]
+   },
+   {
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -392,6 +392,16 @@
+                                                        'Actual NIC/Ethernet bodies; other '
+                                                        'addresses, hardware callbacks and storage '
+                                                        'layouts excluded.'}})
++EVA_CONTEXTS[('ipv4/arp.c', 'arpEnable')] = {
++    'path': 'proof/frama-c/codebase/contexts/ip_lessons_arpEnable.c',
++    'units': ['ipv4/arp_cache.c', 'core/net_mem.c'],
++    'coverage': 'One separate initialized interface/network; null and non-null '
++                'arguments at separate call sites, enable 0/1, each ARP state '
++                '0..6. Slot zero may own one queued heap buffer with zero or '
++                'one 16-byte heap chunk; other queues empty. Allocation failures '
++                'retained. Actual ARP, buffer-release and no-RTOS clock/mutex/free '
++                'bodies. Multiple pending packets, larger/multipart buffers, '
++                'other aliases and storage shapes excluded.'}
+ # These harnesses build their input storage explicitly from ordinary C globals.
+ for _context in EVA_CONTEXTS.values():
+     if '/ip_lessons_' in _context['path']:
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ip_lessons_arpEnable.c
+@@ -0,0 +1,50 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* Finite context: both argument branches and enable values, all cache states.
++ * Slot zero can own one queued heap buffer with zero or one data chunk; other
++ * queues are empty. Allocation failures are retained. Other ownership graphs,
++ * multiple pending packets and larger/multipart buffers are not covered. */
++#include "ipv4/arp.c"
++#include <__fc_builtin.h>
++#include <stdlib.h>
++static NetContext proofNetwork;
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void)
++{
++   bool_t enable = Frama_C_interval(0, 1);
++   osMemset(&proofNetwork, 0, sizeof(proofNetwork));
++   osMemset(&proofInterface, 0, sizeof(proofInterface));
++   proofInterface.netContext = &proofNetwork;
++   proofNetwork.interfaces = &proofInterface;
++   proofNetwork.numInterfaces = 1;
++   proofInterface.enableArp = Frama_C_interval(0, 1);
++   for(int i = 0; i < ARP_CACHE_SIZE; i++)
++   {
++      proofInterface.arpCache[i].state = Frama_C_interval(ARP_STATE_NONE,
++         ARP_STATE_PERMANENT);
++      proofInterface.arpCache[i].queueSize = 0;
++   }
++   // One uniquely allocated queued buffer with one uniquely allocated chunk.
++   if(proofInterface.arpCache[0].state == ARP_STATE_INCOMPLETE &&
++      Frama_C_interval(0, 1))
++   {
++      NetBuffer *buffer = malloc(sizeof(NetBuffer) + sizeof(ChunkDesc));
++      if(buffer != NULL)
++      {
++         osMemset(buffer, 0, sizeof(NetBuffer) + sizeof(ChunkDesc));
++         buffer->maxChunkCount = 1;
++         buffer->chunk[0].address = malloc(16);
++         if(buffer->chunk[0].address != NULL)
++         {
++            buffer->chunkCount = 1;
++            buffer->chunk[0].size = 16;
++            buffer->chunk[0].length = 16;
++         }
++         proofInterface.arpCache[0].queue[0].buffer = buffer;
++         proofInterface.arpCache[0].queueSize = 1;
++      }
++   }
++   if(Frama_C_interval(0, 1))
++      (void) arpEnable(NULL, enable);
++   else
++      (void) arpEnable(&proofInterface, enable);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/arp-enable-selection.json
+@@ -0,0 +1 @@
++["ipv4/arp.c:arpEnable:1"]

@@ -276,16 +276,37 @@ void enc28j60Tick(NetInterface *interface)
  **/
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->enableIrq) &&
+       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void enc28j60EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
    if(interface->extIntDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+          calls proofExtIntEnableIrq;
+#else
+          assert \true;
+#endif
+      */
       interface->extIntDriver->enableIrq();
    }
 }
@@ -297,16 +318,37 @@ void enc28j60EnableIrq(NetInterface *interface)
  **/
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->disableIrq) &&
+       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void enc28j60DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
    if(interface->extIntDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+          calls proofExtIntDisableIrq;
+#else
+          assert \true;
+#endif
+      */
       interface->extIntDriver->disableIrq();
    }
 }
@@ -1032,22 +1074,67 @@ void enc28j60ReadBuffer(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+   //Application SPI callbacks are absent from this tree. The named targets
+   //carry an explicitly assumed hardware-only frame, not a verified backend.
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+   requires \valid_read(interface->spiDriver);
+   requires \initialized(&interface->spiDriver->assertCs);
+   requires \initialized(&interface->spiDriver->deassertCs);
+   requires \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver->assertCs == proofSpiAssertCs;
+   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
+   requires interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+   allocates \nothing;
+   frees \nothing;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void enc28j60SetBit(NetInterface *interface, uint16_t address, uint16_t mask)
 {
    //Pull the CS pin low
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiAssertCs;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->assertCs();
 
    //Write opcode and register address
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiTransfer;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->transfer(ENC28J60_CMD_BFS | (address & REG_ADDR_MASK));
    //Write bit mask
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiTransfer;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->transfer(mask);
 
    //Terminate the operation by raising the CS pin
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiDeassertCs;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->deassertCs();
 }
 
@@ -1060,22 +1147,67 @@ void enc28j60SetBit(NetInterface *interface, uint16_t address, uint16_t mask)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+   //Application SPI callbacks are absent from this tree. The named targets
+   //carry an explicitly assumed hardware-only frame, not a verified backend.
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+   requires \valid_read(interface->spiDriver);
+   requires \initialized(&interface->spiDriver->assertCs);
+   requires \initialized(&interface->spiDriver->deassertCs);
+   requires \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver->assertCs == proofSpiAssertCs;
+   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
+   requires interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+   allocates \nothing;
+   frees \nothing;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask)
 {
    //Pull the CS pin low
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiAssertCs;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->assertCs();
 
    //Write opcode and register address
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiTransfer;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->transfer(ENC28J60_CMD_BFC | (address & REG_ADDR_MASK));
    //Write bit mask
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiTransfer;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->transfer(mask);
 
    //Terminate the operation by raising the CS pin
+   /*@
+#ifdef FRAMAC_SPI_CALLBACK_MODEL
+      calls proofSpiDeassertCs;
+#else
+      assert \true;
+#endif
+   */
    interface->spiDriver->deassertCs();
 }
 
@@ -1088,10 +1220,14 @@ void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t enc28j60CalcCrc(const void *data, size_t length)
 {
@@ -1106,9 +1242,19 @@ uint32_t enc28j60CalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
+   /*@ loop invariant 0 <= i <= length;
+       loop invariant \initialized(&crc);
+       loop assigns i, j, crc;
+       loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
+      /*@ loop invariant 0 <= j <= 8;
+          loop invariant \initialized(&crc);
+          loop assigns j, crc;
+          loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

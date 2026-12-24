@@ -1,0 +1,483 @@
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -588,11 +588,22 @@
+       }
+    }
+ 
++   /*@ assert leading_remaining: length <= \at(length,Pre); */
++   /*@ assert leading_position:
++      p == (const uint8_t *)data + (\at(length,Pre)-length);
++   */
+    //Pointer not aligned on a 32-bit boundary?
+    if(((uintptr_t) p & 2) != 0)
+    {
+       if(length >= 2)
+       {
++         /*@ assert leading_byte_0: \initialized(p); */
++         /*@ assert leading_byte_1: \initialized(p+1); */
++         /*@ ghost
++#if defined(FRAMAC_BYTE_WORD_PROOFS)
++         proofByteWord16(p);
++#endif
++      */
+          //Update checksum value
+          checksum += (uint32_t) *((uint16_t *) p);
+ 
+@@ -614,6 +625,15 @@
+    */
+    while(length >= 4)
+    {
++      /*@ assert word_byte_0: \initialized(p); */
++      /*@ assert word_byte_1: \initialized(p+1); */
++      /*@ assert word_byte_2: \initialized(p+2); */
++      /*@ assert word_byte_3: \initialized(p+3); */
++      /*@ ghost
++#if defined(FRAMAC_BYTE_WORD_PROOFS)
++         proofByteWord32(p);
++#endif
++      */
+       //Update checksum value
+       temp = checksum + *((uint32_t *) p);
+ 
+@@ -641,6 +661,11 @@
+    {
+       /*@ assert trailing_byte_0: \initialized(p); */
+       /*@ assert trailing_byte_1: \initialized(p+1); */
++      /*@ ghost
++#if defined(FRAMAC_BYTE_WORD_PROOFS)
++         proofByteWord16(p);
++#endif
++      */
+       //Update checksum value
+       checksum += (uint32_t) *((uint16_t *) p);
+ 
+--- a/drivers/switch/ksz8863_driver.c
++++ b/drivers/switch/ksz8863_driver.c
+@@ -621,10 +621,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> \valid_read(interface);
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8863_PORT1 <= port <= KSZ8863_PORT3 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8863GetLinkSpeed(NetInterface *interface, uint8_t port)
+ {
+@@ -681,10 +694,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> \valid_read(interface);
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_UNKNOWN_DUPLEX_MODE ||
++      \result == NIC_HALF_DUPLEX_MODE || \result == NIC_FULL_DUPLEX_MODE;
++   ensures !( KSZ8863_PORT1 <= port <= KSZ8863_PORT3 ) ==>
++      \result == NIC_UNKNOWN_DUPLEX_MODE;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ NicDuplexMode ksz8863GetDuplexMode(NetInterface *interface, uint8_t port)
+ {
+--- a/drivers/switch/ksz8863_driver.h
++++ b/drivers/switch/ksz8863_driver.h
+@@ -893,17 +893,43 @@
+ */
+ bool_t ksz8863GetLinkState(NetInterface *interface, uint8_t port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> \valid_read(interface);
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8863_PORT1 <= port <= KSZ8863_PORT3 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8863GetLinkSpeed(NetInterface *interface, uint8_t port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> \valid_read(interface);
++   requires (KSZ8863_PORT1 <= port <= KSZ8863_PORT3) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_UNKNOWN_DUPLEX_MODE ||
++      \result == NIC_HALF_DUPLEX_MODE || \result == NIC_FULL_DUPLEX_MODE;
++   ensures !( KSZ8863_PORT1 <= port <= KSZ8863_PORT3 ) ==>
++      \result == NIC_UNKNOWN_DUPLEX_MODE;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ NicDuplexMode ksz8863GetDuplexMode(NetInterface *interface, uint8_t port);
+ 
+--- a/drivers/switch/ksz8864_driver.c
++++ b/drivers/switch/ksz8864_driver.c
+@@ -574,10 +574,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2) ==> \valid_read(interface);
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == FALSE || \result == TRUE;
++   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT3 ) ==>
++      \result == FALSE;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ bool_t ksz8864GetLinkState(NetInterface *interface, uint8_t port)
+ {
+@@ -617,10 +629,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> \valid_read(interface);
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT4 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8864GetLinkSpeed(NetInterface *interface, uint8_t port)
+ {
+@@ -682,10 +707,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> \valid_read(interface);
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_UNKNOWN_DUPLEX_MODE ||
++      \result == NIC_HALF_DUPLEX_MODE || \result == NIC_FULL_DUPLEX_MODE;
++   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT4 ) ==>
++      \result == NIC_UNKNOWN_DUPLEX_MODE;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ NicDuplexMode ksz8864GetDuplexMode(NetInterface *interface, uint8_t port)
+ {
+--- a/drivers/switch/ksz8864_driver.h
++++ b/drivers/switch/ksz8864_driver.h
+@@ -960,24 +960,62 @@
+    size_t *length, NetRxAncillary *ancillary);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2) ==> \valid_read(interface);
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == FALSE || \result == TRUE;
++   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT3 ) ==>
++      \result == FALSE;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ bool_t ksz8864GetLinkState(NetInterface *interface, uint8_t port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> \valid_read(interface);
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT4 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8864GetLinkSpeed(NetInterface *interface, uint8_t port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> \valid_read(interface);
++   requires (port == KSZ8864_PORT1 || port == KSZ8864_PORT2 || port == KSZ8864_PORT4) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_UNKNOWN_DUPLEX_MODE ||
++      \result == NIC_HALF_DUPLEX_MODE || \result == NIC_FULL_DUPLEX_MODE;
++   ensures !( KSZ8864_PORT1 <= port <= KSZ8864_PORT4 ) ==>
++      \result == NIC_UNKNOWN_DUPLEX_MODE;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ NicDuplexMode ksz8864GetDuplexMode(NetInterface *interface, uint8_t port);
+ 
+--- a/drivers/switch/ksz8873_driver.c
++++ b/drivers/switch/ksz8873_driver.c
+@@ -621,10 +621,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8873_PORT1 <= port <= KSZ8873_PORT3) ==> \valid_read(interface);
++   requires (KSZ8873_PORT1 <= port <= KSZ8873_PORT3) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8873_PORT1 <= port <= KSZ8873_PORT3 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8873GetLinkSpeed(NetInterface *interface, uint8_t port)
+ {
+--- a/drivers/switch/ksz8873_driver.h
++++ b/drivers/switch/ksz8873_driver.h
+@@ -890,10 +890,23 @@
+ */
+ bool_t ksz8873GetLinkState(NetInterface *interface, uint8_t port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8873_PORT1 <= port <= KSZ8873_PORT3) ==> \valid_read(interface);
++   requires (KSZ8873_PORT1 <= port <= KSZ8873_PORT3) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8873_PORT1 <= port <= KSZ8873_PORT3 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8873GetLinkSpeed(NetInterface *interface, uint8_t port);
+ /*@
+--- a/drivers/switch/ksz8895_driver.c
++++ b/drivers/switch/ksz8895_driver.c
+@@ -609,10 +609,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> \valid_read(interface);
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8895_PORT1 <= port <= KSZ8895_PORT5 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8895GetLinkSpeed(NetInterface *interface, uint8_t port)
+ {
+@@ -669,10 +682,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> \valid_read(interface);
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_UNKNOWN_DUPLEX_MODE ||
++      \result == NIC_HALF_DUPLEX_MODE || \result == NIC_FULL_DUPLEX_MODE;
++   ensures !( KSZ8895_PORT1 <= port <= KSZ8895_PORT5 ) ==>
++      \result == NIC_UNKNOWN_DUPLEX_MODE;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   //Unmodeled board effects remain open.
++#endif
+ */
+ NicDuplexMode ksz8895GetDuplexMode(NetInterface *interface, uint8_t port)
+ {
+--- a/drivers/switch/ksz8895_driver.h
++++ b/drivers/switch/ksz8895_driver.h
+@@ -1060,17 +1060,43 @@
+ */
+ bool_t ksz8895GetLinkState(NetInterface *interface, uint8_t port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> \valid_read(interface);
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_LINK_SPEED_UNKNOWN ||
++      \result == NIC_LINK_SPEED_10MBPS || \result == NIC_LINK_SPEED_100MBPS;
++   ensures !( KSZ8895_PORT1 <= port <= KSZ8895_PORT5 ) ==>
++      \result == NIC_LINK_SPEED_UNKNOWN;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ uint32_t ksz8895GetLinkSpeed(NetInterface *interface, uint8_t port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_SWITCH_BUS_MODEL)
++   //Conditional on the existing board-bus model and ReadSwitchReg contract.
++   //Ports that do not access the bus accept a null interface.
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> \valid_read(interface);
++   requires (KSZ8895_PORT1 <= port <= KSZ8895_PORT5) ==> proofSwitchBusReady(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
++   ensures \result == NIC_UNKNOWN_DUPLEX_MODE ||
++      \result == NIC_HALF_DUPLEX_MODE || \result == NIC_FULL_DUPLEX_MODE;
++   ensures !( KSZ8895_PORT1 <= port <= KSZ8895_PORT5 ) ==>
++      \result == NIC_UNKNOWN_DUPLEX_MODE;
++#else
++   terminates \false;
++   exits \true;
++   //Unmodeled board effects remain open.
++#endif
+ */
+ NicDuplexMode ksz8895GetDuplexMode(NetInterface *interface, uint8_t port);
+ 

@@ -1,0 +1,41 @@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -48,6 +48,17 @@
+ }
+ 
+ EVA_CONTEXTS.update({
++    ('coap/coap_message.c', 'coapCompareToken'): {
++        'path': 'proof/frama-c/codebase/contexts/coap_compare_token.c',
++        'units': [],
++        'lib_entry': False,
++        'coverage': ('Two initialized local byte arrays, each containing a packed '
++                     'header plus 15 trailing bytes. Arbitrary header/token bytes '
++                     'cover all four-bit token lengths 0..15, equal and unequal '
++                     'lengths, and matching/nonmatching tokens. Separate-buffer '
++                     'and same-pointer calls are included; shifted overlaps and '
++                     'other storage shapes are not covered.'),
++    },
+     ('coap/coap_message.c', 'coapGetType'): {'path': 'proof/frama-c/codebase/contexts/coap_get_type.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+     ('coap/coap_message.c', 'coapGetPayload'): {'path': 'proof/frama-c/codebase/contexts/coap_get_payload.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+     ('coap/coap_client_request.c', 'coapClientGetType'): {'path': 'proof/frama-c/codebase/contexts/coap_client_get_type.c', 'units': [], 'coverage': 'Initialized local packet buffer with arbitrary bytes and length 0..COAP_MAX_MSG_SIZE; separate local outputs. Client wrappers additionally exercise null arguments. Larger parser buffers and other storage/aliasing layouts are not covered.'},
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/coap_compare_token.c
+@@ -0,0 +1,18 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* Analysis storage for a flexible-array header and every four-bit token length.
++ * Distinct buffers and a same-pointer call; shifted overlaps are not covered. */
++#include "coap/coap_message.c"
++#include "__fc_builtin.h"
++
++void proofEvaGeneratedEntry(void)
++{
++   uint8_t first[sizeof(CoapMessageHeader) + 15];
++   uint8_t second[sizeof(CoapMessageHeader) + 15];
++   Frama_C_make_unknown((char *)first, sizeof(first));
++   Frama_C_make_unknown((char *)second, sizeof(second));
++
++   const CoapMessageHeader *header1 = (const CoapMessageHeader *)first;
++   const CoapMessageHeader *header2 = (const CoapMessageHeader *)second;
++   (void)coapCompareToken(header1, header2);
++   (void)coapCompareToken(header1, header1);
++}

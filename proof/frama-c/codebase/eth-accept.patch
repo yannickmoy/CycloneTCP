@@ -1,0 +1,47 @@
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -684,6 +684,7 @@
+    //Go through the MAC filter table
+    /*@
+       loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++      loop invariant interface->nicDriver == \at(interface->nicDriver, Pre);
+       loop invariant firstFreeEntry == \null ||
+          (\exists integer k; 0 <= k < i && firstFreeEntry == &interface->macAddrFilter[k]);
+       loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
+@@ -740,6 +741,7 @@
+    firstFreeEntry->addFlag = TRUE;
+    firstFreeEntry->deleteFlag = FALSE;
+ 
++   //@ assert driver_preserved: interface->nicDriver == \at(interface->nicDriver, Pre);
+    //Update the MAC filter table
+    nicUpdateMacAddrFilter(interface);
+ 
+--- a/proof/frama-c/codebase/contexts/ip_lessons_ethAcceptMacAddr.c
++++ b/proof/frama-c/codebase/contexts/ip_lessons_ethAcceptMacAddr.c
+@@ -7,5 +7,14 @@
+    MacAddr addr;
+    osMemset(&addr, 0, sizeof(addr));
+    addr.b[0]=1; addr.b[2]=0x5E; addr.b[3]=1; addr.b[4]=2; addr.b[5]=3;
+-   (void) ethAcceptMacAddr(interface, &addr);
++   /* Keep all three choices, but give each call a definite interface object.
++    * A merged pointer to three offsets lost the non-null firstFreeEntry state
++    * in Eva; separate call sites retain the free-slot insertion paths.
++    */
++   if(interface == &proofInterfaces[0])
++      (void) ethAcceptMacAddr(&proofInterfaces[0], &addr);
++   else if(interface == &proofInterfaces[1])
++      (void) ethAcceptMacAddr(&proofInterfaces[1], &addr);
++   else
++      (void) ethAcceptMacAddr(&proofInterfaces[2], &addr);
+ }
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -387,6 +387,8 @@
+                                                        'in-pool/null parents including cycles, '
+                                                        'matching/nonmatching MAC slots, refcounts '
+                                                        '0..3, fixed MAC group 01:00:5e:01:02:03. '
++                                                       'All three starting interfaces are retained '
++                                                       'through separate call sites with definite addresses. '
+                                                        'Actual NIC/Ethernet bodies; other '
+                                                        'addresses, hardware callbacks and storage '
+                                                        'layouts excluded.'}})

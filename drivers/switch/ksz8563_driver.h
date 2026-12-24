@@ -1680,53 +1680,167 @@ uint16_t ksz8563ReadMmdReg(NetInterface *interface, uint8_t port,
    uint8_t devAddr, uint16_t regAddr);
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ksz8563WriteSwitchReg8(NetInterface *interface, uint16_t address,
    uint8_t data);
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint8_t ksz8563ReadSwitchReg8(NetInterface *interface, uint16_t address);
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ksz8563WriteSwitchReg16(NetInterface *interface, uint16_t address,
    uint16_t data);
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t ksz8563ReadSwitchReg16(NetInterface *interface, uint16_t address);
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ksz8563WriteSwitchReg32(NetInterface *interface, uint16_t address,
    uint32_t data);
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint32_t ksz8563ReadSwitchReg32(NetInterface *interface, uint16_t address);
 

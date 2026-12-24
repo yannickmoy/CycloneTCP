@@ -702,7 +702,7 @@ error_t stm32mp2xxEth2UpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      ETH2->MACA0LR = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+      ETH2->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       ETH2->MACA0HR = interface->macAddr.w[2];
 
       //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -753,7 +753,7 @@ error_t stm32mp2xxEth2UpdateMacAddrFilter(NetInterface *interface)
       if(j >= 1)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH2->MACA1LR = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+         ETH2->MACA1LR = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
          ETH2->MACA1HR = unicastMacAddr[0].w[2] | ETH_MACA1HR_AE;
       }
       else
@@ -767,7 +767,7 @@ error_t stm32mp2xxEth2UpdateMacAddrFilter(NetInterface *interface)
       if(j >= 2)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH2->MACA2LR = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+         ETH2->MACA2LR = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
          ETH2->MACA2HR = unicastMacAddr[1].w[2] | ETH_MACA2HR_AE;
       }
       else
@@ -781,7 +781,7 @@ error_t stm32mp2xxEth2UpdateMacAddrFilter(NetInterface *interface)
       if(j >= 3)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH2->MACA3LR = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+         ETH2->MACA3LR = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
          ETH2->MACA3HR = unicastMacAddr[2].w[2] | ETH_MACA3HR_AE;
       }
       else

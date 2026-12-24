@@ -1242,17 +1242,45 @@ void adin1110InitHook(NetInterface *interface);
 void adin1110Tick(NetInterface *interface);
 
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->enableIrq) &&
+       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void adin1110EnableIrq(NetInterface *interface);
 /*@
+#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
+   // Application callback unavailable: assume the named external device-only
+   // contract; actual backend effects and ISR concurrency are not proved.
+   requires \valid_read(interface);
+   requires \initialized(&interface->extIntDriver);
+   requires interface->extIntDriver == \null ||
+      (\valid_read(interface->extIntDriver) &&
+       \initialized(&interface->extIntDriver->disableIrq) &&
+       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
+   terminates \true;
+   exits \false;
+   assigns proofExtIntDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void adin1110DisableIrq(NetInterface *interface);
 /*@
@@ -1380,17 +1408,20 @@ void adin1110ReadFifo(NetInterface *interface, uint16_t *header,
    uint8_t *data, size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from data;
+   ensures bit_result: \result <= 1;
 */
 uint32_t adin1110CalcParity(uint32_t data);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint8_t adin1110CalcCrc(const uint8_t *data, size_t length);
 

@@ -174,10 +174,15 @@ error_t mqttSnFormatSearchGw(MqttSnMessage *message,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+requires \valid(message);
+   requires valid_read_string(clientId);
+   requires \initialized(clientId + (0 .. strlen(clientId)));
+   requires \initialized(&flags);
+   requires strlen(clientId) <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnConnect) - sizeof(MqttSnExtHeader);
+   requires \separated(message, clientId + (0 .. strlen(clientId)));
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Effects remain open; this pass checks RTE and callee requirements.
 */
 error_t mqttSnFormatConnect(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t duration, const char_t *clientId)
@@ -213,7 +218,16 @@ error_t mqttSnFormatConnect(MqttSnMessage *message, MqttSnFlags flags,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(message);
+   requires valid_read_string(topicName);
+   requires \initialized(topicName + (0 .. strlen(topicName)));
+   requires topicName[0] != '\0' ==> \initialized(&flags);
+   //Reserve the flags byte and the largest header; buffer has an extra NUL byte.
+   requires strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE -
+      sizeof(MqttSnWillTopic) - sizeof(MqttSnExtHeader);
+   //The flags/string writes must preserve the nonempty source until strlen.
+   requires topicName[0] != '\0' ==>
+      \separated(message, topicName + (0 .. strlen(topicName)));
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
@@ -377,10 +391,18 @@ error_t mqttSnFormatRegAck(MqttSnMessage *message, uint16_t msgId,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+requires \valid(message);
+   requires \initialized(&flags);
+   requires flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME && topicName != \null ==> valid_read_string(topicName);
+   requires flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME && topicName != \null ==> \initialized(topicName + (0 .. strlen(topicName)));
+   requires flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME && topicName != \null ==> \separated(message,topicName + (0 .. strlen(topicName)));
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_ID || flags.topicIdType == MQTT_SN_PREDEFINED_TOPIC_ID || (flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME && topicName != \null && strlen(topicName) == 2)) ==> dataLen <= MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnPublish)-sizeof(MqttSnExtHeader);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_ID || flags.topicIdType == MQTT_SN_PREDEFINED_TOPIC_ID || (flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME && topicName != \null && strlen(topicName) == 2)) ==> valid_read_or_empty(data,dataLen);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_ID || flags.topicIdType == MQTT_SN_PREDEFINED_TOPIC_ID || (flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME && topicName != \null && strlen(topicName) == 2)) ==> \initialized(data + (0 .. dataLen-1));
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_ID || flags.topicIdType == MQTT_SN_PREDEFINED_TOPIC_ID || (flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME && topicName != \null && strlen(topicName) == 2)) ==> \separated(message,data + (0 .. dataLen-1));
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Effects remain open; this pass checks RTE and callee requirements.
 */
 error_t mqttSnFormatPublish(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t msgId, uint16_t topicId, const char_t *topicName,
@@ -415,7 +437,8 @@ error_t mqttSnFormatPublish(MqttSnMessage *message, MqttSnFlags flags,
          //Short topic names are topic names that have a fixed length of two
          //octets. They are short enough for being carried together with the
          //data within PUBLISH messages
-         publish->topicId = htons((topicName[0] << 8) | topicName[1]);
+         publish->topicId = htons(((uint8_t) topicName[0] << 8) |
+            (uint8_t) topicName[1]);
       }
       else
       {
@@ -623,10 +646,16 @@ error_t mqttSnFormatPubComp(MqttSnMessage *message, uint16_t msgId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+requires \valid(message);
+   requires \initialized(&flags);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> valid_read_string(topicName);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \initialized(topicName + (0 .. strlen(topicName)));
+   requires flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME && topicName != \null ==>
+      strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnSubscribe)-sizeof(MqttSnExtHeader);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \separated(message,topicName + (0 .. strlen(topicName)));
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Effects remain open; this pass checks RTE and callee requirements.
 */
 error_t mqttSnFormatSubscribe(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t msgId, uint16_t topicId, const char_t *topicName)
@@ -714,10 +743,16 @@ error_t mqttSnFormatSubscribe(MqttSnMessage *message, MqttSnFlags flags,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+requires \valid(message);
+   requires \initialized(&flags);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> valid_read_string(topicName);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \initialized(topicName + (0 .. strlen(topicName)));
+   requires flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME && topicName != \null ==>
+      strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnUnsubscribe)-sizeof(MqttSnExtHeader);
+   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \separated(message,topicName + (0 .. strlen(topicName)));
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Effects remain open; this pass checks RTE and callee requirements.
 */
 error_t mqttSnFormatUnsubscribe(MqttSnMessage *message, MqttSnFlags flags,
    uint16_t msgId, uint16_t topicId, const char_t *topicName)
@@ -909,10 +944,15 @@ error_t mqttSnFormatDisconnect(MqttSnMessage *message,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+requires \valid(message);
+   requires valid_read_string(topicName);
+   requires \initialized(topicName + (0 .. strlen(topicName)));
+   requires topicName[0] != '\0' ==> \initialized(&flags);
+   requires strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnWillTopicUpd) - sizeof(MqttSnExtHeader);
+   requires topicName[0] != '\0' ==> \separated(message, topicName + (0 .. strlen(topicName)));
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Effects remain open; this pass checks RTE and callee requirements.
 */
 error_t mqttSnFormatWillTopicUpd(MqttSnMessage *message, MqttSnFlags flags,
    const char_t *topicName)
@@ -1287,10 +1327,19 @@ error_t mqttSnParseRegAck(const MqttSnMessage *message, uint16_t *msgId,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= message->length <= MQTT_SN_MAX_MSG_SIZE;
+   requires \initialized(message->buffer + (message->pos .. message->length-1));
+   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(flags);
+   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(msgId);
+   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(topicId);
+   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(data);
+   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(dataLen);
+   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \separated(message,flags,msgId,topicId,data,dataLen);
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Effects remain open; this pass checks RTE and callee requirements.
 */
 error_t mqttSnParsePublish(const MqttSnMessage *message, MqttSnFlags *flags,
    uint16_t *msgId, uint16_t *topicId, const uint8_t **data, size_t *dataLen)
@@ -1492,10 +1541,18 @@ error_t mqttSnParsePubComp(const MqttSnMessage *message, uint16_t *msgId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= message->length <= MQTT_SN_MAX_MSG_SIZE;
+   requires \initialized(message->buffer + (message->pos .. message->length-1));
+   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(flags);
+   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(msgId);
+   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(topicId);
+   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(returnCode);
+   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \separated(message,flags,msgId,topicId,returnCode);
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Effects remain open; this pass checks RTE and callee requirements.
 */
 error_t mqttSnParseSubAck(const MqttSnMessage *message, MqttSnFlags *flags,
    uint16_t *msgId, uint16_t *topicId, MqttSnReturnCode *returnCode)

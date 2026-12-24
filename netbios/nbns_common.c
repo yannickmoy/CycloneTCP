@@ -87,10 +87,23 @@ error_t nbnsInit(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pseudoHeader) && \initialized(&pseudoHeader->length);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \valid_read(buffer);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \initialized(&buffer->chunkCount);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \valid(interface);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \valid_read(udpHeader);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \initialized(&pseudoHeader->ipv4Data);
+   //The flexible payload is supplied through buffer; only fixed UDP fields are required.
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \initialized(&udpHeader->srcPort);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \initialized(&udpHeader->destPort);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \initialized(&udpHeader->length);
+   requires pseudoHeader->length == sizeof(Ipv4PseudoHeader) ==> \initialized(&udpHeader->checksum);
+   terminates \false; exits \true;
+   //Callee effects remain open; this pass does not assume protocol handlers pure.
 */
 void nbnsProcessMessage(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,

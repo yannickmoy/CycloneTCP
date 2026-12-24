@@ -1635,10 +1635,20 @@ NetInterface *socketGetInterface(Socket *socket)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires socket == \null || localIpAddr == \null || \valid(socket);
+   requires socket != \null && localIpAddr != \null ==> \initialized(&socket->type);
+   requires socket != \null && localIpAddr != \null &&
+      (socket->type == SOCKET_TYPE_STREAM || socket->type == SOCKET_TYPE_DGRAM ||
+       socket->type == SOCKET_TYPE_RAW_IP) ==>
+      \valid_read(localIpAddr) && \initialized(localIpAddr);
+   //C aggregate assignment allows exact self-copy, but not partial overlap.
+   requires socket != \null && localIpAddr != \null ==>
+      localIpAddr == &socket->localIpAddr || \separated(socket, localIpAddr);
    terminates \true;
    exits \false;
    assigns socket->localIpAddr, socket->localPort;
+   ensures \result == NO_ERROR ==> \initialized(&socket->localIpAddr) &&
+      \initialized(&socket->localPort);
 */
 error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
    uint16_t localPort)
@@ -1659,6 +1669,7 @@ error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
 
    //Associate the specified IP address and port number
    socket->localIpAddr = *localIpAddr;
+   //@ assert \initialized(&socket->localIpAddr);
    socket->localPort = localPort;
 
    //No error to report

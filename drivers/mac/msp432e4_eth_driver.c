@@ -854,7 +854,7 @@ error_t msp432e4EthUpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      EMAC0_ADDR0L_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+      EMAC0_ADDR0L_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       EMAC0_ADDR0H_R = interface->macAddr.w[2];
 
       //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -905,7 +905,7 @@ error_t msp432e4EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 1)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         EMAC0_ADDR1L_R = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+         EMAC0_ADDR1L_R = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
          EMAC0_ADDR1H_R = unicastMacAddr[0].w[2] | EMAC_ADDR1H_AE;
       }
       else
@@ -919,7 +919,7 @@ error_t msp432e4EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 2)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         EMAC0_ADDR2L_R = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+         EMAC0_ADDR2L_R = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
          EMAC0_ADDR2H_R = unicastMacAddr[1].w[2] | EMAC_ADDR2H_AE;
       }
       else
@@ -933,7 +933,7 @@ error_t msp432e4EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 3)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         EMAC0_ADDR3L_R = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+         EMAC0_ADDR3L_R = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
          EMAC0_ADDR3H_R = unicastMacAddr[2].w[2] | EMAC_ADDR3H_AE;
       }
       else

@@ -1,0 +1,1666 @@
+--- a/drivers/mac/mimxrt1020_eth_driver.c
++++ b/drivers/mac/mimxrt1020_eth_driver.c
+@@ -927,10 +927,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1020EthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -967,6 +992,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -976,11 +1012,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1020EthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1020_eth_driver.h
++++ b/drivers/mac/mimxrt1020_eth_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1020EthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1020EthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1040_eth_driver.c
++++ b/drivers/mac/mimxrt1040_eth_driver.c
+@@ -926,10 +926,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1040EthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -966,6 +991,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -975,11 +1011,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1040EthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1040_eth_driver.h
++++ b/drivers/mac/mimxrt1040_eth_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1040EthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1040EthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1050_eth_driver.c
++++ b/drivers/mac/mimxrt1050_eth_driver.c
+@@ -936,10 +936,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1050EthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -976,6 +1001,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -985,11 +1021,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1050EthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1050_eth_driver.h
++++ b/drivers/mac/mimxrt1050_eth_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1050EthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1050EthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1060_eth1_driver.c
++++ b/drivers/mac/mimxrt1060_eth1_driver.c
+@@ -929,10 +929,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1060Eth1UpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -969,6 +994,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -978,11 +1014,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1060Eth1CalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1060_eth1_driver.h
++++ b/drivers/mac/mimxrt1060_eth1_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1060Eth1ReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1060Eth1UpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1060_eth2_driver.c
++++ b/drivers/mac/mimxrt1060_eth2_driver.c
+@@ -722,10 +722,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET2);
++   requires \valid(&ENET2->PALR) && \valid(&ENET2->PAUR);
++   requires \valid(&ENET2->IALR) && \valid(&ENET2->IAUR);
++   requires \valid(&ENET2->GALR) && \valid(&ENET2->GAUR);
++   requires \separated(interface, ENET2);
++   terminates \true;
++   exits \false;
++   assigns ENET2->PALR, ENET2->PAUR, ENET2->IALR, ENET2->IAUR,
++      ENET2->GALR, ENET2->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1060Eth2UpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -762,6 +787,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -771,11 +807,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1060Eth2CalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1060_eth2_driver.h
++++ b/drivers/mac/mimxrt1060_eth2_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1060Eth2ReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET2) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET2);
++   requires \valid(&ENET2->PALR) && \valid(&ENET2->PAUR);
++   requires \valid(&ENET2->IALR) && \valid(&ENET2->IAUR);
++   requires \valid(&ENET2->GALR) && \valid(&ENET2->GAUR);
++   requires \separated(interface, ENET2);
++   terminates \true;
++   exits \false;
++   assigns ENET2->PALR, ENET2->PAUR, ENET2->IALR, ENET2->IAUR,
++      ENET2->GALR, ENET2->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1060Eth2UpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1160_eth1_driver.c
++++ b/drivers/mac/mimxrt1160_eth1_driver.c
+@@ -930,10 +930,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1160Eth1UpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -970,6 +995,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -979,11 +1015,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1160Eth1CalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1160_eth1_driver.h
++++ b/drivers/mac/mimxrt1160_eth1_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1160Eth1ReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1160Eth1UpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1160_eth2_driver.c
++++ b/drivers/mac/mimxrt1160_eth2_driver.c
+@@ -957,10 +957,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET_1G);
++   requires \valid(&ENET_1G->PALR) && \valid(&ENET_1G->PAUR);
++   requires \valid(&ENET_1G->IALR) && \valid(&ENET_1G->IAUR);
++   requires \valid(&ENET_1G->GALR) && \valid(&ENET_1G->GAUR);
++   requires \separated(interface, ENET_1G);
++   terminates \true;
++   exits \false;
++   assigns ENET_1G->PALR, ENET_1G->PAUR, ENET_1G->IALR, ENET_1G->IAUR,
++      ENET_1G->GALR, ENET_1G->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1160Eth2UpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -997,6 +1022,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -1006,11 +1042,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1160Eth2CalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1160_eth2_driver.h
++++ b/drivers/mac/mimxrt1160_eth2_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1160Eth2ReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET_1G) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET_1G);
++   requires \valid(&ENET_1G->PALR) && \valid(&ENET_1G->PAUR);
++   requires \valid(&ENET_1G->IALR) && \valid(&ENET_1G->IAUR);
++   requires \valid(&ENET_1G->GALR) && \valid(&ENET_1G->GAUR);
++   requires \separated(interface, ENET_1G);
++   terminates \true;
++   exits \false;
++   assigns ENET_1G->PALR, ENET_1G->PAUR, ENET_1G->IALR, ENET_1G->IAUR,
++      ENET_1G->GALR, ENET_1G->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1160Eth2UpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1170_eth1_driver.c
++++ b/drivers/mac/mimxrt1170_eth1_driver.c
+@@ -930,10 +930,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1170Eth1UpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -970,6 +995,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -979,11 +1015,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1170Eth1CalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1170_eth1_driver.h
++++ b/drivers/mac/mimxrt1170_eth1_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1170Eth1ReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1170Eth1UpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mimxrt1170_eth2_driver.c
++++ b/drivers/mac/mimxrt1170_eth2_driver.c
+@@ -957,10 +957,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET_1G);
++   requires \valid(&ENET_1G->PALR) && \valid(&ENET_1G->PAUR);
++   requires \valid(&ENET_1G->IALR) && \valid(&ENET_1G->IAUR);
++   requires \valid(&ENET_1G->GALR) && \valid(&ENET_1G->GAUR);
++   requires \separated(interface, ENET_1G);
++   terminates \true;
++   exits \false;
++   assigns ENET_1G->PALR, ENET_1G->PAUR, ENET_1G->IALR, ENET_1G->IAUR,
++      ENET_1G->GALR, ENET_1G->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t mimxrt1170Eth2UpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -997,6 +1022,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -1006,11 +1042,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mimxrt1170Eth2CalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mimxrt1170_eth2_driver.h
++++ b/drivers/mac/mimxrt1170_eth2_driver.h
+@@ -223,10 +223,35 @@
+ error_t mimxrt1170Eth2ReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET_1G) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET_1G);
++   requires \valid(&ENET_1G->PALR) && \valid(&ENET_1G->PAUR);
++   requires \valid(&ENET_1G->IALR) && \valid(&ENET_1G->IAUR);
++   requires \valid(&ENET_1G->GALR) && \valid(&ENET_1G->GAUR);
++   requires \separated(interface, ENET_1G);
++   terminates \true;
++   exits \false;
++   assigns ENET_1G->PALR, ENET_1G->PAUR, ENET_1G->IALR, ENET_1G->IAUR,
++      ENET_1G->GALR, ENET_1G->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mimxrt1170Eth2UpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mk6x_eth_driver.c
++++ b/drivers/mac/mk6x_eth_driver.c
+@@ -921,10 +921,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mk6xEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -961,6 +986,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -970,11 +1006,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mk6xEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mk6x_eth_driver.h
++++ b/drivers/mac/mk6x_eth_driver.h
+@@ -231,10 +231,35 @@
+ error_t mk6xEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mk6xEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/mkv5x_eth_driver.c
++++ b/drivers/mac/mkv5x_eth_driver.c
+@@ -822,10 +822,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing requires its own I/O effects contract.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mkv5xEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -862,6 +887,17 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++          \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++          interface->macAddrFilter[n].refCount > 0 ==>
++          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop invariant \initialized(unicastHashTable + (0 .. 1));
++       loop invariant \initialized(multicastHashTable + (0 .. 1));
++       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -871,11 +907,14 @@
+       if(entry->refCount > 0)
+       {
+          //Compute CRC over the current MAC address
++         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+          crc = mkv5xEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+          //The upper 6 bits in the CRC register are used to index the
+          //contents of the hash table
+          k = (crc >> 26) & 0x3F;
++         //@ assert k < 64;
++         //@ assert k / 32 < 2;
+ 
+          //Multicast address?
+          if(macIsMulticastAddr(&entry->addr))
+--- a/drivers/mac/mkv5x_eth_driver.h
++++ b/drivers/mac/mkv5x_eth_driver.h
+@@ -223,10 +223,35 @@
+ error_t mkv5xEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // The platform maps these physical registers. This is an explicit environment
++   // requirement, not a claim that the host C runtime allocates peripheral memory.
++   requires \object_pointer(ENET);
++   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
++   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
++   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
++   requires \separated(interface, ENET);
++   terminates \true;
++   exits \false;
++   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
++      ENET->GALR, ENET->GAUR, \result
++      \from interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
++      indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   ensures \result == NO_ERROR;
++#else
++   // The register-only guarantees require SDK declarations and a resolved trace
++   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
++   // No bounded effects or termination guarantee is claimed here otherwise.
++#endif
+ */
+ error_t mkv5xEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1020EthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1020_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1020EthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1040EthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1040_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1040EthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1050EthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1050_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1050EthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1060Eth1UpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1060_eth1_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1060Eth1UpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1060Eth2UpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1060_eth2_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1060Eth2UpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1160Eth1UpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1160_eth1_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1160Eth1UpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1160Eth2UpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1160_eth2_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1160Eth2UpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1170Eth1UpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1170_eth1_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1170Eth1UpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mimxrt1170Eth2UpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1170_eth2_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1170Eth2UpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mk6xEthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mk6x_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mk6xEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_mkv5xEthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mkv5x_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mkv5xEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mimxrt1020_filter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/mimxrt1020_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   mimxrt1020EthUpdateMacAddrFilter(&proofInterface);
++}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -5032,5 +5032,170 @@
+     "model": "Bytes",
+     "strategy": "SMT",
+     "review_reason": "Reviewed pure CRC body, token-identical to separately proved reflected/non-reflected helper family. Explicit initialized readable bytes, counter bound, loop frames/invariants/variants; no callees, globals or hardware operations. RTE and termination only."
++  },
++  {
++    "file": "drivers/mac/mimxrt1020_eth_driver.c",
++    "name": "mimxrt1020EthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x402D8000-0x402d8127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1020EthCalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1040_eth_driver.c",
++    "name": "mimxrt1040EthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x402D8000-0x402d8127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1040EthCalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1050_eth_driver.c",
++    "name": "mimxrt1050EthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x402D8000-0x402d8127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1050EthCalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1060_eth1_driver.c",
++    "name": "mimxrt1060Eth1UpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x402D8000-0x402d8127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x402D8000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1060Eth1CalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1060_eth2_driver.c",
++    "name": "mimxrt1060Eth2UpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x402D4000-0x402d4127",
++    "assumed_external_contracts": [
++      "The platform maps ENET2 at 0x402D4000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1060Eth2CalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1160_eth1_driver.c",
++    "name": "mimxrt1160Eth1UpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x40424000-0x40424127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x40424000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1160Eth1CalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1160_eth2_driver.c",
++    "name": "mimxrt1160Eth2UpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x40420000-0x40420127",
++    "assumed_external_contracts": [
++      "The platform maps ENET_1G at 0x40420000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1160Eth2CalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1170_eth1_driver.c",
++    "name": "mimxrt1170Eth1UpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x40424000-0x40424127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x40424000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1170Eth1CalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mimxrt1170_eth2_driver.c",
++    "name": "mimxrt1170Eth2UpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x40420000-0x40420127",
++    "assumed_external_contracts": [
++      "The platform maps ENET_1G at 0x40420000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mimxrt1170Eth2CalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mk6x_eth_driver.c",
++    "name": "mk6xEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x400C0000-0x400c0127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x400C0000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mk6xEthCalcCrc"
++    ]
++  },
++  {
++    "file": "drivers/mac/mkv5x_eth_driver.c",
++    "name": "mkv5xEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "absolute_valid_range": "0x400C0000-0x400c0127",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x400C0000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Full filter body and actual pure CRC callee reviewed. Guarded input initialization, register effects/dependencies, loop invariants/variant and local index hints. Explicit register mapping is conditional, not a verified allocator/device. Inline the actual CRC body to discharge scalar-return initialization; all inlined runtime checks remain enabled. DriverHash uses the built-in mask tactic before CoreShift.",
++    "inline": [
++      "mkv5xEthCalcCrc"
++    ]
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -321,6 +321,7 @@
+                         proof_cpp=cpp + ''.join(' -include '+shlex.quote(str(ROOT/header)) for header in model_headers)
+                         cmd=['frama-c','-wp-why3-config',str(why3),'-machdep','x86_64','-cpp-extra-args='+proof_cpp,*units,
+                              'proof/frama-c/strategies.c','proof/frama-c/core/strategies.c']
++                        cmd+=policy.absolute_address_options(item)
+                         if inline:cmd+=['-inline-calls',','.join(inline),'-inline-stmt-contracts']
+                         cmd+=['-then','-wp','-wp-rte','-wp-fct',','.join(names),'-rte-initialized',','.join(names+inline),
+                               '-warn-invalid-pointer','-wp-no-init-const','-wp-no-init-summarize-array','-wp-literals',
+--- a/proof/frama-c/core/strategies.c
++++ b/proof/frama-c/core/strategies.c
+@@ -4,3 +4,10 @@
+     \wp::strategy CoreShift:
+       \tactic("Wp.shift", \ingoal(x: (_ << _)), \select(x), \children(CoreSMT)), CoreSMT;
+ */
++
++/* Normalize the six-bit MAC hash mask before the existing shift strategy.
++ * This is a built-in proof transformation, not an additional assumption. */
++/*@ \wp::strategy DriverHash:
++  \tactic("Wp.modmask", \ingoal(x: (_ & 63)), \select(x), \children(CoreShift)),
++  CoreShift;
++*/
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -651,12 +651,37 @@
+     }
+ 
+ 
++# Register-filter contexts: the target-local address ranges remain explicit assumptions.
++for _source, _function in [('drivers/mac/mimxrt1020_eth_driver.c', 'mimxrt1020EthUpdateMacAddrFilter'), ('drivers/mac/mimxrt1040_eth_driver.c', 'mimxrt1040EthUpdateMacAddrFilter'), ('drivers/mac/mimxrt1050_eth_driver.c', 'mimxrt1050EthUpdateMacAddrFilter'), ('drivers/mac/mimxrt1060_eth1_driver.c', 'mimxrt1060Eth1UpdateMacAddrFilter'), ('drivers/mac/mimxrt1060_eth2_driver.c', 'mimxrt1060Eth2UpdateMacAddrFilter'), ('drivers/mac/mimxrt1160_eth1_driver.c', 'mimxrt1160Eth1UpdateMacAddrFilter'), ('drivers/mac/mimxrt1160_eth2_driver.c', 'mimxrt1160Eth2UpdateMacAddrFilter'), ('drivers/mac/mimxrt1170_eth1_driver.c', 'mimxrt1170Eth1UpdateMacAddrFilter'), ('drivers/mac/mimxrt1170_eth2_driver.c', 'mimxrt1170Eth2UpdateMacAddrFilter'), ('drivers/mac/mk6x_eth_driver.c', 'mk6xEthUpdateMacAddrFilter'), ('drivers/mac/mkv5x_eth_driver.c', 'mkv5xEthUpdateMacAddrFilter')]:
++    EVA_CONTEXTS[(_source, _function)] = {
++        'path': 'proof/frama-c/codebase/contexts/filter_' + _function + '.c',
++        'units': [], 'lib_entry': False,
++        'coverage': 'One static interface with arbitrary initialized MAC-address/filter bytes, other fields initially zero. Free and occupied entries, unicast and multicast addresses are allowed. The separately supplied physical register interval remains an environment assumption; no real peripheral or concurrency semantics.'
++    }
++
++
+ EVA_EXTRA_UNITS = {
+     ('coap/coap_message.c', 'coapGetPayload'): ['coap/coap_option.c'],
+     ('coap/coap_client_request.c', 'coapClientGetPayload'):
+         ['coap/coap_message.c', 'coap/coap_option.c'],
+     ('coap/coap_client_request.c', 'coapClientGetType'): ['coap/coap_message.c'],
+ }
++
++
++def absolute_address_options(target):
++    """Keep absolute-address assumptions explicit and target-local."""
++    value = (target or {}).get('absolute_valid_range')
++    if value is None:
++        return []
++    if not target.get('assumed_external_contracts'):
++        raise ValueError('Absolute register range requires recorded environment assumptions')
++    match = re.fullmatch(r'(0[xX][0-9a-fA-F]+|[0-9]+)-(0[xX][0-9a-fA-F]+|[0-9]+)', value)
++    if not match:
++        raise ValueError('Invalid absolute register range')
++    lo, hi = (int(x, 16 if x.lower().startswith('0x') else 10) for x in match.groups())
++    if not 0 <= lo <= hi < 2**64:
++        raise ValueError('Absolute register range must be ordered and fit 64 bits')
++    return ['-absolute-valid-range', value]
+ 
+ 
+ def mark_external_model(result, assumptions):
+--- a/proof/frama-c/test_proof_policy.py
++++ b/proof/frama-c/test_proof_policy.py
+@@ -12,6 +12,26 @@
+ 
+ 
+ class PolicyTests(unittest.TestCase):
++    def test_absolute_address_assumption_is_target_local_and_explicit(self):
++        self.assertEqual(policy.absolute_address_options(None), [])
++        self.assertEqual(policy.absolute_address_options({}), [])
++        with self.assertRaisesRegex(ValueError, 'recorded environment'):
++            policy.absolute_address_options({'absolute_valid_range': '0x1000-0x101f'})
++        target = {'absolute_valid_range': '0x1000-0x101f',
++                  'assumed_external_contracts': ['Explicit device register mapping']}
++        self.assertEqual(policy.absolute_address_options(target),
++                         ['-absolute-valid-range', '0x1000-0x101f'])
++        result = {'status': 'proved', 'context_proof': {'status': 'context_proved'}}
++        policy.mark_external_model(result, target['assumed_external_contracts'])
++        self.assertEqual(result['status'], 'external_model_conditional')
++        self.assertEqual(result['context_proof']['status'], 'external_model_context_conditional')
++
++    def test_absolute_address_range_validation(self):
++        for value in ('0x2000-0x1000', '0-18446744073709551616', '-1-100', 'all'):
++            with self.subTest(value=value), self.assertRaises(ValueError):
++                policy.absolute_address_options({'absolute_valid_range': value,
++                                                'assumed_external_contracts': ['mapping']})
++
+     def test_log_scan_matches_full_text_across_chunk_boundaries(self):
+         marker = 'Values at end of function f:'
+         cases = [

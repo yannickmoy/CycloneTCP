@@ -169,7 +169,7 @@ error_t avr32EthInit(NetInterface *interface)
    AVR32_MACB.sa1b = interface->macAddr.b[0] |
       (interface->macAddr.b[1] << 8) |
       (interface->macAddr.b[2] << 16) |
-      (interface->macAddr.b[3] << 24);
+      ((uint32_t) interface->macAddr.b[3] << 24);
 
    AVR32_MACB.sa1t = interface->macAddr.b[4] |
       (interface->macAddr.b[5] << 8);
@@ -764,7 +764,7 @@ error_t avr32EthUpdateMacAddrFilter(NetInterface *interface)
    AVR32_MACB.sa1b = interface->macAddr.b[0] |
       (interface->macAddr.b[1] << 8) |
       (interface->macAddr.b[2] << 16) |
-      (interface->macAddr.b[3] << 24);
+      ((uint32_t) interface->macAddr.b[3] << 24);
 
    AVR32_MACB.sa1t = interface->macAddr.b[4] |
       (interface->macAddr.b[5] << 8);

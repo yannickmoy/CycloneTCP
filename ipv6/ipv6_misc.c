@@ -721,12 +721,62 @@ void ipv6AddDefaultRouter(NetInterface *interface, const Ipv6Addr *addr,
  * @param[in] addr IPv6 address of the router to be removed from the list
  **/
 
+#if (NDP_SUPPORT == ENABLED)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(interface);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   //Match the bytewise memcmp requirement across the union representation.
+   requires \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+      \initialized(&interface->ipv6Context.routerList[k].permanent);
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      interface->ipv6Context.routerList[k].lifetime != 0 ==>
+      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
+   requires \separated(addr, interface->ipv6Context.routerList + (0 .. IPV6_ROUTER_LIST_SIZE - 1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime
+      \from interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
+      IPV6_UNSPECIFIED_ADDR, indirect:interface, indirect:addr,
+      indirect:addr->b[0 .. 15],
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
+
+   assigns ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1]
+      \from ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1],
+      indirect:interface, indirect:addr, indirect:addr->b[0 .. 15],
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
 */
+#else
+/*@
+   requires \valid(interface);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   //Match the bytewise memcmp requirement across the union representation.
+   requires \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+      \initialized(&interface->ipv6Context.routerList[k].permanent);
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      interface->ipv6Context.routerList[k].lifetime != 0 ==>
+      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
+   requires \separated(addr, interface->ipv6Context.routerList + (0 .. IPV6_ROUTER_LIST_SIZE - 1));
+   terminates \true;
+   exits \false;
+   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime
+      \from interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
+      IPV6_UNSPECIFIED_ADDR, indirect:interface, indirect:addr,
+      indirect:addr->b[0 .. 15],
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
+*/
+#endif
 void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
 {
    uint_t i;
@@ -738,6 +788,19 @@ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
    flag = FALSE;
 
    //Loop through the Default Router List
+   /*@ loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+       loop invariant \forall integer k; i <= k < IPV6_ROUTER_LIST_SIZE ==>
+          \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+          \initialized(&interface->ipv6Context.routerList[k].permanent);
+       loop invariant \forall integer k; i <= k < IPV6_ROUTER_LIST_SIZE ==>
+          interface->ipv6Context.routerList[k].lifetime != 0 ==>
+          \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
+       loop assigns i, flag, entry,
+          interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+          interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
+       loop variant IPV6_ROUTER_LIST_SIZE - i;
+   */
    for(i = 0; i < IPV6_ROUTER_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -747,6 +810,9 @@ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
       if(entry->lifetime)
       {
          //Check whether the current entry matches the specified router address
+         /*@ assert compared_address_initialized:
+            \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+         */
          if(ipv6CompAddr(&entry->addr, addr))
          {
             //The router address should be preserved if it has been manually assigned

@@ -1,0 +1,448 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -84,7 +84,13 @@
+    requires \valid(settings);
+    requires \initialized(&OS_TASK_DEFAULT_PARAMS);
+    requires \separated(settings, &OS_TASK_DEFAULT_PARAMS);
+-   assigns *settings;
++   //The whole-object frame also covers padding left unchanged by field stores.
++   assigns *settings \from *settings, OS_TASK_DEFAULT_PARAMS, indirect:settings;
++   ensures \initialized(&settings->task.stackSize);
++   ensures \initialized(&settings->task.priority);
++   ensures \initialized(&settings->interfaces);
++   ensures \initialized(&settings->numInterfaces);
++   ensures settings->interfaces == \null && settings->numInterfaces == 0;
+ */
+ void netGetDefaultSettings(NetSettings *settings)
+ {
+@@ -600,7 +606,8 @@
+ /*@
+    requires \initialized(&netDefaultContext);
+    requires netDefaultContext == \null || \valid(netDefaultContext);
+-   assigns \nothing;
++   assigns \result \from netDefaultContext;
++   ensures \result == netDefaultContext;
+ */
+ NetContext *netGetDefaultContext(void)
+ {
+--- a/drivers/eth/adin1110_driver.c
++++ b/drivers/eth/adin1110_driver.c
+@@ -1503,10 +1503,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t adin1110CalcParity(uint32_t data)
+ {
+--- a/drivers/eth/adin1110_driver.h
++++ b/drivers/eth/adin1110_driver.h
+@@ -1380,10 +1380,10 @@
+    uint8_t *data, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t adin1110CalcParity(uint32_t data);
+ /*@
+--- a/drivers/eth/adin1111_driver.c
++++ b/drivers/eth/adin1111_driver.c
+@@ -1503,10 +1503,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t adin1111CalcParity(uint32_t data)
+ {
+--- a/drivers/eth/adin1111_driver.h
++++ b/drivers/eth/adin1111_driver.h
+@@ -1380,10 +1380,10 @@
+    uint8_t *data, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t adin1111CalcParity(uint32_t data);
+ /*@
+--- a/drivers/eth/lan8650_driver.c
++++ b/drivers/eth/lan8650_driver.c
+@@ -1111,10 +1111,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t lan8650CalcParity(uint32_t data)
+ {
+--- a/drivers/eth/lan8650_driver.h
++++ b/drivers/eth/lan8650_driver.h
+@@ -891,10 +891,10 @@
+ int8_t lan8650ReadIndirectReg(NetInterface *interface, uint8_t address);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t lan8650CalcParity(uint32_t data);
+ 
+--- a/drivers/eth/lan8651_driver.c
++++ b/drivers/eth/lan8651_driver.c
+@@ -1111,10 +1111,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t lan8651CalcParity(uint32_t data)
+ {
+--- a/drivers/eth/lan8651_driver.h
++++ b/drivers/eth/lan8651_driver.h
+@@ -891,10 +891,10 @@
+ int8_t lan8651ReadIndirectReg(NetInterface *interface, uint8_t address);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t lan8651CalcParity(uint32_t data);
+ 
+--- a/drivers/eth/ncn26010_driver.c
++++ b/drivers/eth/ncn26010_driver.c
+@@ -948,10 +948,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t ncn26010CalcParity(uint32_t data)
+ {
+--- a/drivers/eth/ncn26010_driver.h
++++ b/drivers/eth/ncn26010_driver.h
+@@ -748,10 +748,10 @@
+    uint_t num);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t ncn26010CalcParity(uint32_t data);
+ 
+--- a/drivers/eth/ncv7410_driver.c
++++ b/drivers/eth/ncv7410_driver.c
+@@ -947,10 +947,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t ncv7410CalcParity(uint32_t data)
+ {
+--- a/drivers/eth/ncv7410_driver.h
++++ b/drivers/eth/ncv7410_driver.h
+@@ -777,10 +777,10 @@
+    uint_t num);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t ncv7410CalcParity(uint32_t data);
+ 
+--- a/drivers/switch/adin2111_driver.c
++++ b/drivers/switch/adin2111_driver.c
+@@ -1927,10 +1927,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t adin2111CalcParity(uint32_t data)
+ {
+--- a/drivers/switch/adin2111_driver.h
++++ b/drivers/switch/adin2111_driver.h
+@@ -1548,10 +1548,10 @@
+    uint16_t *header, uint8_t *data, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from data;
++   ensures bit_result: \result <= 1;
+ */
+ uint32_t adin2111CalcParity(uint32_t data);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4231,5 +4231,208 @@
+     "units": [],
+     "inline": [],
+     "reviewed": true
++  },
++  {
++    "file": "core/net.c",
++    "name": "netGetDefaultContext",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Bytes",
++    "alias_vars": [
++      "netDefaultContext"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netGetDefaultSettings",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Bytes",
++    "alias_vars": [
++      "OS_TASK_DEFAULT_PARAMS"
++    ]
++  },
++  {
++    "file": "drivers/eth/adin1110_driver.c",
++    "name": "adin1110CalcParity",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Typed",
++    "allow_no_rte": true,
++    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
++  },
++  {
++    "file": "drivers/eth/adin1111_driver.c",
++    "name": "adin1111CalcParity",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Typed",
++    "allow_no_rte": true,
++    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
++  },
++  {
++    "file": "drivers/eth/lan8650_driver.c",
++    "name": "lan8650CalcParity",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Typed",
++    "allow_no_rte": true,
++    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
++  },
++  {
++    "file": "drivers/eth/lan8651_driver.c",
++    "name": "lan8651CalcParity",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Typed",
++    "allow_no_rte": true,
++    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
++  },
++  {
++    "file": "drivers/eth/ncn26010_driver.c",
++    "name": "ncn26010CalcParity",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Typed",
++    "allow_no_rte": true,
++    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
++  },
++  {
++    "file": "drivers/eth/ncv7410_driver.c",
++    "name": "ncv7410CalcParity",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Typed",
++    "allow_no_rte": true,
++    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
++  },
++  {
++    "file": "drivers/switch/adin2111_driver.c",
++    "name": "adin2111CalcParity",
++    "reviewed": true,
++    "strategy": "SMT",
++    "model": "Typed",
++    "allow_no_rte": true,
++    "review_reason": "Reviewed full compiled body: unsigned uint32_t XOR/complement/AND and constant shifts 1,2,4,8,16; no memory accesses, calls or loops. Constant-safe guards simplified; require nonempty frame and bit-result proof."
++  },
++  {
++    "file": "core/bsd_socket_misc.c",
++    "name": "socketFdZero",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/bsd_socket_misc.c",
++    "name": "socketFdSet",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/bsd_socket_misc.c",
++    "name": "socketFdClr",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/bsd_socket_misc.c",
++    "name": "socketFdIsSet",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/bsd_socket_misc.c",
++    "name": "socketSetErrnoCode",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. BSD_SOCKET_SET_ERRNO expands to no operation in the selected profile; other platform errno hooks excluded."
++  },
++  {
++    "file": "core/bsd_socket_misc.c",
++    "name": "socketTranslateErrorCode",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. BSD_SOCKET_SET_ERRNO expands to no operation in the selected profile; other platform errno hooks excluded."
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "memPoolGetStats",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. Fixed pool disabled: zero-valued output branch only, with nullable/aliased outputs allowed."
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netStopTimer",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netTimerRunning",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/ping.c",
++    "name": "pingSetTimeout",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/ping.c",
++    "name": "pingBindToInterface",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetInterface",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketGetInterface",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/tcp.c",
++    "name": "tcpIsPortInUse",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used."
++  },
++  {
++    "file": "core/tcp_misc.c",
++    "name": "tcpIsDuplicateAck",
++    "reviewed": true,
++    "strategy": "Memory",
++    "model": "Typed",
++    "review_reason": "Reviewed source and compiled body: scalar/field operations and bounded loops with existing validity, initialization and frame contracts; no callee contracts used. Window scaling enabled, shift precondition at most 14; packet fields readable/initialized."
+   }
+ ]

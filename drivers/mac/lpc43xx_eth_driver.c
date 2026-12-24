@@ -193,7 +193,7 @@ error_t lpc43xxEthInit(NetInterface *interface)
    LPC_ETHERNET->MAC_CONFIG = ETHERNET_MAC_CONFIG_DO_Msk;
 
    //Set the MAC address of the station
-   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    LPC_ETHERNET->MAC_ADDR0_HIGH = interface->macAddr.w[2];
 
    //Initialize hash table
@@ -738,7 +738,7 @@ error_t lpc43xxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   LPC_ETHERNET->MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    LPC_ETHERNET->MAC_ADDR0_HIGH = interface->macAddr.w[2];
 
    //Clear hash table

@@ -154,7 +154,7 @@ error_t esp32EthInit(NetInterface *interface)
 
    //Set the MAC address of the station
    EMAC_ADDR0HIGH_REG = interface->macAddr.w[2];
-   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
    EMAC_ADDR1HIGH_REG = 0;
@@ -767,7 +767,7 @@ error_t esp32EthUpdateMacAddrFilter(NetInterface *interface)
 
    //Set the MAC address of the station
    EMAC_ADDR0HIGH_REG = interface->macAddr.w[2];
-   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   EMAC_ADDR0LOW_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
@@ -809,7 +809,7 @@ error_t esp32EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       EMAC_ADDR1HIGH_REG = unicastMacAddr[0].w[2] | EMAC_ADDR1HIGH_ADDRESS_ENABLE1;
-      EMAC_ADDR1LOW_REG = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      EMAC_ADDR1LOW_REG = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
    }
    else
    {
@@ -821,7 +821,7 @@ error_t esp32EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       EMAC_ADDR2HIGH_REG = unicastMacAddr[1].w[2] | EMAC_ADDR2HIGH_ADDRESS_ENABLE2;
-      EMAC_ADDR2LOW_REG = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      EMAC_ADDR2LOW_REG = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
    }
    else
    {
@@ -833,7 +833,7 @@ error_t esp32EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       EMAC_ADDR3HIGH_REG = unicastMacAddr[2].w[2] | EMAC_ADDR3HIGH_ADDRESS_ENABLE3;
-      EMAC_ADDR3LOW_REG = unicastMacAddr[2].w[0] | (unicastMacAddr[0].w[2] << 16);
+      EMAC_ADDR3LOW_REG = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
    }
    else
    {

@@ -210,10 +210,15 @@ extern const NicDriver stm32f4xxEthDriver;
 */
 error_t stm32f4xxEthInit(NetInterface *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if !defined(USE_MCBSTM32F400) && !defined(USE_STM324x9I_EVAL) && !defined(USE_STM324xG_EVAL) && !defined(USE_STM32F469I_EVAL) && !defined(USE_STM32F4XX_NUCLEO_144) && !defined(USE_STM32F4_DISCO) && !defined(USE_STM32_E407) && !defined(USE_STM32_P407)
+   //Only the selected empty default hook; board overrides need their own frame.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void stm32f4xxEthInitGpio(NetInterface *interface);
 /*@
@@ -272,10 +277,51 @@ error_t stm32f4xxEthSendPacket(NetInterface *interface,
 error_t stm32f4xxEthReceivePacket(NetInterface *interface);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(&interface->promiscuous);
+   requires !interface->promiscuous ==>
+      \initialized(&interface->acceptAllMulticast);
+   requires !interface->promiscuous ==>
+      \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; !interface->promiscuous &&
+      0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; !interface->promiscuous &&
+      0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+#if defined(ETH) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   // The platform maps these physical registers as ordinary volatile memory.
+   // This explicit environment assumption does not verify physical device effects.
+   requires \object_pointer(ETH);
+   requires \valid(&ETH->MACFFR);
+   requires \valid(&ETH->MACA0LR);
+   requires \valid(&ETH->MACA0HR);
+   requires \valid(&ETH->MACA1LR);
+   requires \valid(&ETH->MACA1HR);
+   requires \valid(&ETH->MACA2LR);
+   requires \valid(&ETH->MACA2HR);
+   requires \valid(&ETH->MACA3LR);
+   requires \valid(&ETH->MACA3HR);
+   requires \valid(&ETH->MACHTLR);
+   requires \valid(&ETH->MACHTHR);
+   requires \separated(interface, ETH);
+   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH);
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns ETH->MACFFR, ETH->MACA0LR, ETH->MACA0HR, ETH->MACA1LR, ETH->MACA1HR, ETH->MACA2LR, ETH->MACA2HR, ETH->MACA3LR, ETH->MACA3HR, ETH->MACHTLR, ETH->MACHTHR
+      \from ETH->MACFFR, ETH->MACA0LR, ETH->MACA0HR, ETH->MACA1LR, ETH->MACA1HR, ETH->MACA2LR, ETH->MACA2HR, ETH->MACA3LR, ETH->MACA3HR, ETH->MACHTLR, ETH->MACHTHR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      MAC_UNSPECIFIED_ADDR,
+      interface->promiscuous, interface->acceptAllMulticast,
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Register guarantees require the SDK type and resolved debug level.
+#endif
 */
 error_t stm32f4xxEthUpdateMacAddrFilter(NetInterface *interface);
 /*@
@@ -296,19 +342,37 @@ void stm32f4xxEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data);
 
 /*@
+#if defined(FRAMAC_STM32F4_PHY_MODEL)
+   // Actual backend body under ordinary mapped-register assumptions. Hardware
+   // progress, external interference and termination of the busy wait are not
+   // claimed. Callers must establish readable initialized register storage.
+   requires opcode == SMI_OPCODE_READ ==> \object_pointer(ETH);
+   requires opcode == SMI_OPCODE_READ ==>
+      \valid(&ETH->MACMIIAR) && \initialized(&ETH->MACMIIAR) &&
+      \valid_read(&ETH->MACMIIDR) && \initialized(&ETH->MACMIIDR);
+   terminates \false;
+   exits \false;
+   assigns ETH->MACMIIAR, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \false;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t stm32f4xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t stm32f4xxEthCalcCrc(const void *data, size_t length);
 

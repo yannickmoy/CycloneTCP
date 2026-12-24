@@ -43,6 +43,13 @@ def tokens(text):
              r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
              r'[ \t]*#endif[ \t]*(?=\r?$)')
     text = re.sub(guard, '', text, flags=re.M)
+    # The router-removal contract has an NDP-specific destination-cache frame.
+    # Both branches must consist solely of one ACSL comment; never strip code.
+    comment = r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
+    ndp_contract = (r'^[ \t]*#if[ \t]+\(NDP_SUPPORT[ \t]*==[ \t]*ENABLED\)[ \t]*\r?\n'
+                    + comment + r'[ \t]*#else[ \t]*\r?\n' + comment
+                    + r'[ \t]*#endif[ \t]*(?=\r?$)')
+    text = re.sub(ndp_contract, '', text, flags=re.M)
     # Recognize literals before comments, so comment-like text inside a C
     # string remains significant. Includes multi-character C punctuators.
     pattern = r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*[\s\S]*?\*/|//[^\n]*|\s+|[A-Za-z_][A-Za-z_0-9]*|(?:\d[\w.]*|\.\d[\w.]*)(?:[+-]\d+)?|>>=|<<=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|/=|%=|\+=|-=|&=|\^=|\|=|\#\#|.'''

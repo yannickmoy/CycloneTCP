@@ -1,0 +1,77 @@
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -639,6 +639,8 @@
+    //Add left-over 16-bit word, if any
+    if(length >= 2)
+    {
++      /*@ assert trailing_byte_0: \initialized(p); */
++      /*@ assert trailing_byte_1: \initialized(p+1); */
+       //Update checksum value
+       checksum += (uint32_t) *((uint16_t *) p);
+ 
+@@ -696,7 +698,9 @@
+    requires length <= UINT_MAX ?
+       (buffer->chunkCount == 1 ?
+          netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+-         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++         (buffer->chunkCount == 2 ?
++            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
+       netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+@@ -854,7 +858,9 @@
+    requires length <= UINT_MAX ?
+       (buffer->chunkCount == 1 ?
+          netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+-         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++         (buffer->chunkCount == 2 ?
++            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
+       netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+--- a/core/ip.h
++++ b/core/ip.h
+@@ -333,7 +333,9 @@
+    requires length <= UINT_MAX ?
+       (buffer->chunkCount == 1 ?
+          netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+-         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++         (buffer->chunkCount == 2 ?
++            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
+       netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+@@ -368,7 +370,9 @@
+    requires length <= UINT_MAX ?
+       (buffer->chunkCount == 1 ?
+          netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
+-         netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length)) :
++         (buffer->chunkCount == 2 ?
++            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
++            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
+       netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
+    terminates \true;
+    exits \false;
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -117,6 +117,17 @@
+       \initialized((uint8_t *)chunk->address +
+          (offset .. (offset + length < chunk->length ?
+             offset + length : chunk->length) - 1));
++
++   //An explicit two-chunk case permits Eva to evaluate concatenated packets.
++   //The exact two-descriptor expansion lets Eva check header/payload buffers.
++   predicate netBufferTwoChunkRangeInitialized{L}(ChunkDesc *chunks,
++      integer offset, integer length) =
++      length <= 0 ||
++      (offset >= chunks[0].length ?
++         netBufferChunkRangeInitialized(chunks+1, offset-chunks[0].length, length) :
++         (netBufferChunkRangeInitialized(chunks, offset, length) &&
++          netBufferChunkRangeInitialized(chunks+1, 0,
++             length-(chunks[0].length-offset))));
+ 
+    //Count decreases at each recursive step. A request past the descriptors
+    //needs no extra storage: the checksum loop stops at chunkCount.

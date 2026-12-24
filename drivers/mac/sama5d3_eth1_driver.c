@@ -174,7 +174,7 @@ error_t sama5d3Eth1Init(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    EMAC0->EMAC_SA[0].EMAC_SAT = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -232,10 +232,15 @@ error_t sama5d3Eth1Init(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if !defined(CONFIG_BOARD_SAMA5D3_XPLAINED)
+   //Only the selected empty default hook; board overrides need their own frame.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \nothing;
+#else
+   terminates \false;
+   exits \true;
+#endif
 */
 __weak_func void sama5d3Eth1InitGpio(NetInterface *interface)
 {
@@ -770,7 +775,7 @@ error_t sama5d3Eth1UpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   EMAC0->EMAC_SA[0].EMAC_SAB = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    EMAC0->EMAC_SA[0].EMAC_SAT = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -850,7 +855,7 @@ error_t sama5d3Eth1UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //The address is activated when SAT register is written
-      EMAC0->EMAC_SA[1].EMAC_SAB = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      EMAC0->EMAC_SA[1].EMAC_SAB = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       EMAC0->EMAC_SA[1].EMAC_SAT = unicastMacAddr[0].w[2];
    }
    else
@@ -863,7 +868,7 @@ error_t sama5d3Eth1UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //The address is activated when SAT register is written
-      EMAC0->EMAC_SA[2].EMAC_SAB = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      EMAC0->EMAC_SA[2].EMAC_SAB = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       EMAC0->EMAC_SA[2].EMAC_SAT = unicastMacAddr[1].w[2];
    }
    else
@@ -876,7 +881,7 @@ error_t sama5d3Eth1UpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //The address is activated when SAT register is written
-      EMAC0->EMAC_SA[3].EMAC_SAB = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      EMAC0->EMAC_SA[3].EMAC_SAB = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       EMAC0->EMAC_SA[3].EMAC_SAT = unicastMacAddr[2].w[2];
    }
    else

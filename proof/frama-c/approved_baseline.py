@@ -16,10 +16,111 @@ RUNTIME_PATCH = 'proof/frama-c/codebase/runtime-fixes.patch'
 RUNTIME_PATCH_SHA256 = '292e7c7b1f0c59d1b4474d6a2949760812f51c44fb73977e13e65eff6a645323'
 RETURN_TEMPORARY_PATCH = 'proof/frama-c/codebase/ipv4-hole-return-temporary.patch'
 RETURN_TEMPORARY_PATCH_SHA256 = '788437713ec68c3b1ff50cf59ee72868ed3e5fb3d252c3907d7a39be6ad5705e'
+RAND_RANGE_PATCH = 'proof/frama-c/codebase/rand-range-fix.patch'
+RAND_RANGE_PATCH_SHA256 = '5c62d78a1582e8374d22c5646a3e468f47629d2a61f9f9d9635221a43e22bfd8'
+MAC_BYTE_SHIFT_PATCH = 'proof/frama-c/codebase/mac-byte-shift-fix.patch'
+MAC_BYTE_SHIFT_PATCH_SHA256 = '79f7ba101569fc2c25bf33ebc0e42d4f42b1f24cbbe324aec680481fdddc295f'
+MAC_WORD_SHIFT_PATCH = 'proof/frama-c/codebase/mac-word-shift-fix.patch'
+MAC_WORD_SHIFT_PATCH_SHA256 = '3f2c5d07ca15cedf59a84a8e59e36a7efc8384c269ffda85f338c60f6e36e60d'
+MAC_WORD_SHIFT_FILES = ('drivers/mac/am243x_eth_driver.c',
+ 'drivers/mac/am335x_eth_driver.c',
+ 'drivers/mac/am64x_eth_driver.c',
+ 'drivers/mac/apm32f4xx_eth_driver.c',
+ 'drivers/mac/aps3_eth_driver.c',
+ 'drivers/mac/at32f4xx_eth_driver.c',
+ 'drivers/mac/efm32gg11_eth_driver.c',
+ 'drivers/mac/esp32_eth_driver.c',
+ 'drivers/mac/f2838x_eth_driver.c',
+ 'drivers/mac/f28m35x_eth_driver.c',
+ 'drivers/mac/fm3_eth1_driver.c',
+ 'drivers/mac/fm3_eth2_driver.c',
+ 'drivers/mac/fm4_eth_driver.c',
+ 'drivers/mac/gd32e5xx_eth_driver.c',
+ 'drivers/mac/gd32f2xx_eth_driver.c',
+ 'drivers/mac/gd32f3xx_eth_driver.c',
+ 'drivers/mac/gd32f4xx_eth_driver.c',
+ 'drivers/mac/gd32f5xx_eth_driver.c',
+ 'drivers/mac/gd32h7xx_eth1_driver.c',
+ 'drivers/mac/gd32h7xx_eth2_driver.c',
+ 'drivers/mac/lm3s_eth_driver.c',
+ 'drivers/mac/lpc18xx_eth_driver.c',
+ 'drivers/mac/lpc43xx_eth_driver.c',
+ 'drivers/mac/lpc54xxx_eth_driver.c',
+ 'drivers/mac/m467_eth_driver.c',
+ 'drivers/mac/m5531_eth_driver.c',
+ 'drivers/mac/mcxe31_eth_driver.c',
+ 'drivers/mac/mcxn54_eth_driver.c',
+ 'drivers/mac/mcxn94_eth_driver.c',
+ 'drivers/mac/mimxrt1170_eth3_driver.c',
+ 'drivers/mac/mpfsxxx_eth1_driver.c',
+ 'drivers/mac/mpfsxxx_eth2_driver.c',
+ 'drivers/mac/msp432e4_eth_driver.c',
+ 'drivers/mac/pic32ck_eth_driver.c',
+ 'drivers/mac/pic32cx_eth_driver.c',
+ 'drivers/mac/pic32cz_eth_driver.c',
+ 'drivers/mac/s32k344_eth_driver.c',
+ 'drivers/mac/sam3x_eth_driver.c',
+ 'drivers/mac/sam4e_eth_driver.c',
+ 'drivers/mac/sam7x_eth_driver.c',
+ 'drivers/mac/sam9263_eth_driver.c',
+ 'drivers/mac/sam9x6_eth1_driver.c',
+ 'drivers/mac/sam9x6_eth2_driver.c',
+ 'drivers/mac/sama5d2_eth_driver.c',
+ 'drivers/mac/sama5d3_eth1_driver.c',
+ 'drivers/mac/sama5d3_eth2_driver.c',
+ 'drivers/mac/sama5d4_eth1_driver.c',
+ 'drivers/mac/sama5d4_eth2_driver.c',
+ 'drivers/mac/same53_eth_driver.c',
+ 'drivers/mac/same54_eth_driver.c',
+ 'drivers/mac/same70_eth_driver.c',
+ 'drivers/mac/samv71_eth_driver.c',
+ 'drivers/mac/sc589_eth1_driver.c',
+ 'drivers/mac/sc589_eth2_driver.c',
+ 'drivers/mac/sc594_eth1_driver.c',
+ 'drivers/mac/sc594_eth2_driver.c',
+ 'drivers/mac/sc598_eth1_driver.c',
+ 'drivers/mac/sc598_eth2_driver.c',
+ 'drivers/mac/sc835_eth_driver.c',
+ 'drivers/mac/stm32c5xx_eth_driver.c',
+ 'drivers/mac/stm32f1xx_eth_driver.c',
+ 'drivers/mac/stm32f2xx_eth_driver.c',
+ 'drivers/mac/stm32f4xx_eth_driver.c',
+ 'drivers/mac/stm32f7xx_eth_driver.c',
+ 'drivers/mac/stm32h5xx_eth_driver.c',
+ 'drivers/mac/stm32h7rsxx_eth_driver.c',
+ 'drivers/mac/stm32h7xx_eth_driver.c',
+ 'drivers/mac/stm32mp13xx_eth1_driver.c',
+ 'drivers/mac/stm32mp13xx_eth2_driver.c',
+ 'drivers/mac/stm32mp1xx_eth_driver.c',
+ 'drivers/mac/stm32mp2xx_eth1_driver.c',
+ 'drivers/mac/stm32mp2xx_eth2_driver.c',
+ 'drivers/mac/stm32n6xx_eth_driver.c',
+ 'drivers/mac/str912_eth_driver.c',
+ 'drivers/mac/tc2xx_eth_driver.c',
+ 'drivers/mac/tc3xx_eth_driver.c',
+ 'drivers/mac/tm4c129_eth_driver.c',
+ 'drivers/mac/xmc4400_eth_driver.c',
+ 'drivers/mac/xmc4500_eth_driver.c',
+ 'drivers/mac/xmc4700_eth_driver.c',
+ 'drivers/mac/xmc4800_eth_driver.c',
+ 'drivers/mac/zynq7000_eth_driver.c')
+MAC_BYTE_SHIFT_FILES = ('drivers/eth/adin1110_driver.c', 'drivers/eth/adin1111_driver.c', 'drivers/eth/lan8650_driver.c', 'drivers/eth/lan8651_driver.c', 'drivers/eth/lan9250_driver.c', 'drivers/eth/ncn26010_driver.c', 'drivers/eth/ncv7410_driver.c', 'drivers/mac/am243x_eth_driver.c', 'drivers/mac/am335x_eth_driver.c', 'drivers/mac/am64x_eth_driver.c', 'drivers/mac/avr32_eth_driver.c', 'drivers/mac/m2sxxx_eth_driver.c', 'drivers/mac/m487_eth_driver.c', 'drivers/mac/mcf5225x_eth_driver.c', 'drivers/mac/mcimx6ul_eth1_driver.c', 'drivers/mac/mcimx6ul_eth2_driver.c', 'drivers/mac/mcxe24_eth_driver.c', 'drivers/mac/mimxrt1020_eth_driver.c', 'drivers/mac/mimxrt1040_eth_driver.c', 'drivers/mac/mimxrt1050_eth_driver.c', 'drivers/mac/mimxrt1060_eth1_driver.c', 'drivers/mac/mimxrt1060_eth2_driver.c', 'drivers/mac/mimxrt1160_eth1_driver.c', 'drivers/mac/mimxrt1160_eth2_driver.c', 'drivers/mac/mimxrt1170_eth1_driver.c', 'drivers/mac/mimxrt1170_eth2_driver.c', 'drivers/mac/mk6x_eth_driver.c', 'drivers/mac/mk7x_eth_driver.c', 'drivers/mac/mkv5x_eth_driver.c', 'drivers/mac/mpc5748_eth1_driver.c', 'drivers/mac/mpc5748_eth2_driver.c', 'drivers/mac/mpc5777_eth_driver.c', 'drivers/mac/nuc472_eth_driver.c', 'drivers/mac/omapl138_eth_driver.c', 'drivers/mac/ra6_eth_driver.c', 'drivers/mac/ra8_eth_driver.c', 'drivers/mac/rm57_eth_driver.c', 'drivers/mac/rx62n_eth_driver.c', 'drivers/mac/rx63n_eth_driver.c', 'drivers/mac/rx65n_eth_driver.c', 'drivers/mac/rza1_eth_driver.c', 'drivers/mac/rza2_eth1_driver.c', 'drivers/mac/rza2_eth2_driver.c', 'drivers/mac/s32k148_eth_driver.c', 'drivers/mac/s5d9_eth_driver.c', 'drivers/mac/s7g2_eth1_driver.c', 'drivers/mac/s7g2_eth2_driver.c', 'drivers/mac/tms570_eth_driver.c', 'drivers/switch/adin2111_driver.c', 'drivers/switch/ksz8563_driver.c', 'drivers/switch/ksz8565_driver.c', 'drivers/switch/ksz8567_driver.c', 'drivers/switch/ksz9477_driver.c', 'drivers/switch/ksz9563_driver.c', 'drivers/switch/ksz9567_driver.c', 'drivers/switch/ksz9893_driver.c', 'drivers/switch/ksz9896_driver.c', 'drivers/switch/ksz9897_driver.c', 'drivers/switch/lan9303_driver.c', 'drivers/switch/lan9353_driver.c', 'drivers/switch/lan9354_driver.c', 'drivers/switch/lan9355_driver.c', 'drivers/switch/lan9370_driver.c', 'drivers/switch/lan9646_driver.c')
+MAC_THIRD_ADDRESS_PATCH = 'proof/frama-c/codebase/mac-third-address-fix.patch'
+MAC_THIRD_ADDRESS_PATCH_SHA256 = 'b0801935efcc31b5fe1b34acd82733b35d1fb5ba7e1278374249c84705242c59'
 FILES = ('core/bsd_socket_options.c', 'core/tcp_misc.c', 'ipv4/ipv4_misc.c',
          'mibs/mib_common.c', 'http/http_client.c', 'snmp/snmp_agent_message.c',
-         'ipv4/ipv4_frag.c')
-INPUTS = ['proof/frama-c/approved_baseline.py', PATCH, PREFIX_PATCH, RUNTIME_PATCH, RETURN_TEMPORARY_PATCH]
+         'ipv4/ipv4_frag.c', 'core/net_misc.c') + MAC_BYTE_SHIFT_FILES + tuple(name for name in MAC_WORD_SHIFT_FILES
+                                    if name not in MAC_BYTE_SHIFT_FILES)
+INPUTS = ['proof/frama-c/approved_baseline.py', PATCH, PREFIX_PATCH, RUNTIME_PATCH, RETURN_TEMPORARY_PATCH, RAND_RANGE_PATCH, MAC_BYTE_SHIFT_PATCH, MAC_WORD_SHIFT_PATCH, MAC_THIRD_ADDRESS_PATCH]
+SPI_BYTE_SHIFT_PATCH = 'proof/frama-c/codebase/spi-byte-shift-fix.patch'
+SPI_BYTE_SHIFT_PATCH_SHA256 = '9f556c57450ff265c82cc0934f272499d41200b8f794763204eabf4090f61371'
+SPI_BYTE_SHIFT_FILES = ('drivers/eth/adin1110_driver.c', 'drivers/eth/adin1111_driver.c', 'drivers/eth/lan8650_driver.c', 'drivers/eth/lan8651_driver.c', 'drivers/eth/lan9250_driver.c', 'drivers/eth/ncn26010_driver.c', 'drivers/eth/ncv7410_driver.c', 'drivers/switch/adin2111_driver.c', 'drivers/switch/ksz8563_driver.c', 'drivers/switch/ksz8565_driver.c', 'drivers/switch/ksz8567_driver.c', 'drivers/switch/ksz9477_driver.c', 'drivers/switch/ksz9563_driver.c', 'drivers/switch/ksz9567_driver.c', 'drivers/switch/ksz9893_driver.c', 'drivers/switch/ksz9896_driver.c', 'drivers/switch/ksz9897_driver.c', 'drivers/switch/lan9370_driver.c', 'drivers/switch/lan9646_driver.c', 'drivers/switch/sja1105_driver.c')
+FILES += tuple(name for name in SPI_BYTE_SHIFT_FILES if name not in FILES)
+INPUTS += [SPI_BYTE_SHIFT_PATCH]
+MQTT_BYTE_SAFETY_PATCH = 'proof/frama-c/codebase/mqtt-byte-safety-fixes.patch'
+MQTT_BYTE_SAFETY_PATCH_SHA256 = '9f129e4296137e12a1b44aee367e41b17aadc70a0edf16985ca949f8da2cf58b'
+FILES += ('mqtt_sn/mqtt_sn_client.c', 'mqtt_sn/mqtt_sn_message.c')
+INPUTS += [MQTT_BYTE_SAFETY_PATCH]
 CONFIG_SHA256 = {
     'config/fs_port_config.h': 'ca31568f7c1207914bb566c043f3168d68e2a985e98900c2a418a818b1ea4b9b',
     'config/fs_port_custom.h': '7ca9a8eef540176f43af8c8b2aafb4cf015aca4f57db79fbf9e065ac19eb83aa',
@@ -36,7 +137,7 @@ def corrected_sources(root, patch_bytes):
             path.write_bytes(subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root))
         subprocess.run(['git', 'apply', '--check', '-'], input=patch_bytes, cwd=folder, check=True, capture_output=True)
         subprocess.run(['git', 'apply', '-'], input=patch_bytes, cwd=folder, check=True, capture_output=True)
-        return {name: (folder / name).read_text() for name in FILES}
+        return {name: (folder / name).read_text(errors='surrogateescape') for name in FILES}
 
 def expected_source(root, name):
     # These user-supplied POSIX configuration headers were added after BASE.
@@ -58,8 +159,26 @@ def expected_source(root, name):
     temporary_bytes = (root / RETURN_TEMPORARY_PATCH).read_bytes()
     if hashlib.sha256(temporary_bytes).hexdigest() != RETURN_TEMPORARY_PATCH_SHA256:
         raise RuntimeError('Authorized return-temporary refactoring differs from its reviewed digest')
+    range_bytes = (root / RAND_RANGE_PATCH).read_bytes()
+    if hashlib.sha256(range_bytes).hexdigest() != RAND_RANGE_PATCH_SHA256:
+        raise RuntimeError('Authorized random-range runtime patch differs from its reviewed digest')
+    mac_shift_bytes = (root / MAC_BYTE_SHIFT_PATCH).read_bytes()
+    if hashlib.sha256(mac_shift_bytes).hexdigest() != MAC_BYTE_SHIFT_PATCH_SHA256:
+        raise RuntimeError('Authorized MAC-byte shift patch differs from its reviewed digest')
+    mac_word_shift_bytes = (root / MAC_WORD_SHIFT_PATCH).read_bytes()
+    if hashlib.sha256(mac_word_shift_bytes).hexdigest() != MAC_WORD_SHIFT_PATCH_SHA256:
+        raise RuntimeError('Authorized MAC-word shift patch differs from its reviewed digest')
+    mac_third_address_bytes = (root / MAC_THIRD_ADDRESS_PATCH).read_bytes()
+    if hashlib.sha256(mac_third_address_bytes).hexdigest() != MAC_THIRD_ADDRESS_PATCH_SHA256:
+        raise RuntimeError('Authorized MAC-third-address patch differs from its reviewed digest')
+    spi_shift_bytes = (root / SPI_BYTE_SHIFT_PATCH).read_bytes()
+    if hashlib.sha256(spi_shift_bytes).hexdigest() != SPI_BYTE_SHIFT_PATCH_SHA256:
+        raise RuntimeError('Authorized SPI-byte shift patch differs from its reviewed digest')
+    mqtt_bytes = (root / MQTT_BYTE_SAFETY_PATCH).read_bytes()
+    if hashlib.sha256(mqtt_bytes).hexdigest() != MQTT_BYTE_SAFETY_PATCH_SHA256:
+        raise RuntimeError('Authorized MQTT byte-safety patch differs from its reviewed digest')
     if name in FILES:
-        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes + temporary_bytes)[name]
+        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes + temporary_bytes + range_bytes + mac_shift_bytes + mac_word_shift_bytes + mac_third_address_bytes + spi_shift_bytes + mqtt_bytes)[name]
     # Some upstream driver comments use legacy encodings. Preserve every byte
     # while comparing C tokens instead of rejecting an otherwise unchanged file.
     return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root).decode(

@@ -756,10 +756,14 @@ error_t ipv6FormatFragmentHeader(uint32_t fragId, size_t fragOffset,
    uint8_t *nextHeader, NetBuffer *buffer, size_t *offset);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(ipAddr);
+   requires \separated(str + (0 .. strlen(str)), ipAddr);
+   terminates \true;
+   exits \false;
+   assigns ipAddr->w[0 .. 7];
+   ensures \result == NO_ERROR ==> \initialized(ipAddr->w + (0 .. 7));
 */
 error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr);
 /*@

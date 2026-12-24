@@ -265,17 +265,15 @@ systime_t netGetRemainingTime(NetTimer *timer);
 */
 void netInitRand(NetContext *context);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
 */
 uint32_t netGenerateRand(NetContext *context);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
 */
 uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max);
 /*@
@@ -286,10 +284,9 @@ uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max);
 */
 void netGenerateRandData(NetContext *context, uint8_t *data, size_t length);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
 */
 uint32_t netGenerateRandBit(NetRandState *state);
 

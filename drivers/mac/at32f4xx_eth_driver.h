@@ -419,10 +419,51 @@ error_t at32f4xxEthSendPacket(NetInterface *interface,
 error_t at32f4xxEthReceivePacket(NetInterface *interface);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+#if defined(EMAC) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(EMAC);
+   requires \valid(&(EMAC->a0h));
+   requires \valid(&(EMAC->a0l));
+   requires \valid(&(EMAC->a1h));
+   requires \valid(&(EMAC->a1l));
+   requires \valid(&(EMAC->a2h));
+   requires \valid(&(EMAC->a2l));
+   requires \valid(&(EMAC->a3h));
+   requires \valid(&(EMAC->a3l));
+   requires \valid(&(EMAC->hth));
+   requires \valid(&(EMAC->htl));
+   requires \separated(interface, EMAC);
+   requires \separated(&MAC_UNSPECIFIED_ADDR, EMAC);
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns EMAC->a0h,
+      EMAC->a0l,
+      EMAC->a1h,
+      EMAC->a1l,
+      EMAC->a2h,
+      EMAC->a2l,
+      EMAC->a3h,
+      EMAC->a3l,
+      EMAC->hth,
+      EMAC->htl
+      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Register guarantees require SDK definitions and a resolved trace level.
+#endif
 */
 error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface);
 /*@
@@ -443,19 +484,36 @@ void at32f4xxEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data);
 
 /*@
+#if defined(FRAMAC_AT32F4_PHY_MODEL)
+   // Explicit mapped-register/per-access model; no hardware progress or
+   // concurrent effects are proved. The busy wait may be nonterminating.
+   requires opcode == SMI_OPCODE_READ ==> \object_pointer(EMAC);
+   requires opcode == SMI_OPCODE_READ ==>
+      \valid(&EMAC->miiaddr) && \initialized(&EMAC->miiaddr) &&
+      \valid_read(&EMAC->miidt) && \initialized(&EMAC->miidt);
+   terminates \false;
+   exits \false;
+   assigns EMAC->miiaddr, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \false;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t at32f4xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t at32f4xxEthCalcCrc(const void *data, size_t length);
 

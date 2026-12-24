@@ -555,10 +555,36 @@ error_t coapServerWritePayload(CoapServerContext *context, const void *data,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (COAP_SERVER_OBSERVE_SUPPORT == ENABLED)
+   requires writable_on_success: observer == \null ||
+      (type != COAP_TYPE_CON && type != COAP_TYPE_NON) || \valid(observer);
    terminates \true;
    exits \false;
-   assigns ((char *)observer)[..];
+   behavior invalid_observer:
+      assumes observer == \null;
+      assigns \result \from indirect:observer, indirect:type;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_type:
+      assumes observer != \null &&
+         type != COAP_TYPE_CON && type != COAP_TYPE_NON;
+      assigns \result \from indirect:observer, indirect:type;
+      ensures \result == ERROR_INVALID_TYPE;
+   behavior success:
+      assumes observer != \null &&
+         (type == COAP_TYPE_CON || type == COAP_TYPE_NON);
+      assigns observer->type \from type, indirect:observer, indirect:type;
+      assigns \result \from indirect:observer, indirect:type;
+      ensures \result == NO_ERROR;
+      ensures observer->type == type;
+      ensures \initialized(&observer->type);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
 */
 error_t coapServerSetNotificationType(CoapObserver *observer,
    CoapMessageType type)

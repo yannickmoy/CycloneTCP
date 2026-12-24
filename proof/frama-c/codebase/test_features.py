@@ -20,6 +20,15 @@ class FeatureTests(unittest.TestCase):
     def test_ip_profile_not_overridden(self):
         m=self.module();self.assertTrue(hasattr(m,'entry_overrides'),'entry feature selector missing')
         self.assertEqual(m.entry_overrides('ipv4/ipv4.c','#if NET_RTOS_SUPPORT == ENABLED',100),{})
+    def test_coap_server_profile_includes_observer_implementation(self):
+        m=self.module()
+        for file in ('coap/coap_server.c', 'coap/coap_server_request.c'):
+            flags=m.entry_overrides(file,(m.ROOT/file).read_text())
+            self.assertEqual(flags['COAP_SERVER_SUPPORT'],'ENABLED')
+            self.assertEqual(flags['COAP_SERVER_OBSERVE_SUPPORT'],'ENABLED')
+        client=m.entry_overrides('coap/coap_client.c',
+                                (m.ROOT/'coap/coap_client.c').read_text())
+        self.assertNotIn('COAP_SERVER_OBSERVE_SUPPORT',client)
     def test_dns_sd_enables_its_required_mdns_responder(self):
         flags=self.module().entry_overrides('dns_sd/dns_sd_responder.c','#if DNS_SD_RESPONDER_SUPPORT == ENABLED',100)
         self.assertEqual(flags.get('MDNS_RESPONDER_SUPPORT'),'ENABLED')

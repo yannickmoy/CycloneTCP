@@ -1,0 +1,3361 @@
+--- a/drivers/mac/gd32f2xx_eth_driver.h
++++ b/drivers/mac/gd32f2xx_eth_driver.h
+@@ -189,10 +189,51 @@
+ error_t gd32f2xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/stm32h7xx_eth_driver.c
++++ b/drivers/mac/stm32h7xx_eth_driver.c
+@@ -843,10 +843,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH);
++   requires \valid(&(ETH->MACA0HR));
++   requires \valid(&(ETH->MACA0LR));
++   requires \valid(&(ETH->MACA1HR));
++   requires \valid(&(ETH->MACA1LR));
++   requires \valid(&(ETH->MACA2HR));
++   requires \valid(&(ETH->MACA2LR));
++   requires \valid(&(ETH->MACA3HR));
++   requires \valid(&(ETH->MACA3LR));
++   requires \valid(&(ETH->MACHT0R));
++   requires \valid(&(ETH->MACHT1R));
++   requires \valid(&(ETH->MACPFR));
++   requires \separated(interface, ETH);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR
++      \from ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t stm32h7xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -870,6 +930,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+@@ -877,6 +938,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -884,6 +946,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -896,11 +968,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = stm32h7xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/stm32n6xx_eth_driver.c
++++ b/drivers/mac/stm32n6xx_eth_driver.c
+@@ -762,10 +762,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH1);
++   requires \valid(&(ETH1->MACA0HR));
++   requires \valid(&(ETH1->MACA0LR));
++   requires \valid(&(ETH1->MACA1HR));
++   requires \valid(&(ETH1->MACA1LR));
++   requires \valid(&(ETH1->MACA2HR));
++   requires \valid(&(ETH1->MACA2LR));
++   requires \valid(&(ETH1->MACA3HR));
++   requires \valid(&(ETH1->MACA3LR));
++   requires \valid(&(ETH1->MACHT0R));
++   requires \valid(&(ETH1->MACHT1R));
++   requires \valid(&(ETH1->MACPFR));
++   requires \separated(interface, ETH1);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH1);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH1->MACA0HR,
++      ETH1->MACA0LR,
++      ETH1->MACA1HR,
++      ETH1->MACA1LR,
++      ETH1->MACA2HR,
++      ETH1->MACA2LR,
++      ETH1->MACA3HR,
++      ETH1->MACA3LR,
++      ETH1->MACHT0R,
++      ETH1->MACHT1R,
++      ETH1->MACPFR
++      \from ETH1->MACA0HR,
++      ETH1->MACA0LR,
++      ETH1->MACA1HR,
++      ETH1->MACA1LR,
++      ETH1->MACA2HR,
++      ETH1->MACA2LR,
++      ETH1->MACA3HR,
++      ETH1->MACA3LR,
++      ETH1->MACHT0R,
++      ETH1->MACHT1R,
++      ETH1->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -789,6 +849,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH1->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH1->MACA0HR = interface->macAddr.w[2];
+ 
+@@ -796,6 +857,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -803,6 +865,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -815,11 +887,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = stm32n6xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/at32f4xx_eth_driver.c
++++ b/drivers/mac/at32f4xx_eth_driver.c
+@@ -830,10 +830,53 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(EMAC);
++   requires \valid(&(EMAC->a0h));
++   requires \valid(&(EMAC->a0l));
++   requires \valid(&(EMAC->a1h));
++   requires \valid(&(EMAC->a1l));
++   requires \valid(&(EMAC->a2h));
++   requires \valid(&(EMAC->a2l));
++   requires \valid(&(EMAC->a3h));
++   requires \valid(&(EMAC->a3l));
++   requires \valid(&(EMAC->hth));
++   requires \valid(&(EMAC->htl));
++   requires \separated(interface, EMAC);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, EMAC);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns EMAC->a0h,
++      EMAC->a0l,
++      EMAC->a1h,
++      EMAC->a1l,
++      EMAC->a2h,
++      EMAC->a2l,
++      EMAC->a3h,
++      EMAC->a3l,
++      EMAC->hth,
++      EMAC->htl
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -849,6 +892,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
++   //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+    EMAC->a0l = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    EMAC->a0h = interface->macAddr.w[2] | EMAC_A0H_AE;
+ 
+@@ -856,6 +900,7 @@
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++   /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+    //The hash table is used for multicast address filtering
+    hashTable[0] = 0;
+@@ -863,6 +908,15 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant 0 <= j <= 3;
++       loop invariant \initialized(hashTable + (0 .. 1));
++       loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -875,11 +929,14 @@
+          if(macIsMulticastAddr(&entry->addr))
+          {
+             //Compute CRC over the current MAC address
++            //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+             crc = at32f4xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+             //The upper 6 bits in the CRC register are used to index the
+             //contents of the hash table
+             k = (crc >> 26) & 0x3F;
++            //@ assert k < 64;
++            //@ assert k / 32 < 2;
+ 
+             //Update hash table contents
+             hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/stm32h7rsxx_eth_driver.c
++++ b/drivers/mac/stm32h7rsxx_eth_driver.c
+@@ -782,10 +782,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH);
++   requires \valid(&(ETH->MACA0HR));
++   requires \valid(&(ETH->MACA0LR));
++   requires \valid(&(ETH->MACA1HR));
++   requires \valid(&(ETH->MACA1LR));
++   requires \valid(&(ETH->MACA2HR));
++   requires \valid(&(ETH->MACA2LR));
++   requires \valid(&(ETH->MACA3HR));
++   requires \valid(&(ETH->MACA3LR));
++   requires \valid(&(ETH->MACHT0R));
++   requires \valid(&(ETH->MACHT1R));
++   requires \valid(&(ETH->MACPFR));
++   requires \separated(interface, ETH);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR
++      \from ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t stm32h7rsxxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -809,6 +869,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+@@ -816,6 +877,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -823,6 +885,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -835,11 +907,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = stm32h7rsxxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/stm32h5xx_eth_driver.c
++++ b/drivers/mac/stm32h5xx_eth_driver.c
+@@ -849,10 +849,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH);
++   requires \valid(&(ETH->MACA0HR));
++   requires \valid(&(ETH->MACA0LR));
++   requires \valid(&(ETH->MACA1HR));
++   requires \valid(&(ETH->MACA1LR));
++   requires \valid(&(ETH->MACA2HR));
++   requires \valid(&(ETH->MACA2LR));
++   requires \valid(&(ETH->MACA3HR));
++   requires \valid(&(ETH->MACA3LR));
++   requires \valid(&(ETH->MACHT0R));
++   requires \valid(&(ETH->MACHT1R));
++   requires \valid(&(ETH->MACPFR));
++   requires \separated(interface, ETH);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR
++      \from ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t stm32h5xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -876,6 +936,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH->MACA0HR = interface->macAddr.w[2];
+ 
+@@ -883,6 +944,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -890,6 +952,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -902,11 +974,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = stm32h5xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/gd32f4xx_eth_driver.c
++++ b/drivers/mac/gd32f4xx_eth_driver.c
+@@ -732,10 +732,53 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t gd32f4xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -751,6 +794,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
++   //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+    ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+@@ -758,6 +802,7 @@
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++   /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+    //The hash table is used for multicast address filtering
+    hashTable[0] = 0;
+@@ -765,6 +810,15 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant 0 <= j <= 3;
++       loop invariant \initialized(hashTable + (0 .. 1));
++       loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -777,11 +831,14 @@
+          if(macIsMulticastAddr(&entry->addr))
+          {
+             //Compute CRC over the current MAC address
++            //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+             crc = gd32f4xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+             //The upper 6 bits in the CRC register are used to index the
+             //contents of the hash table
+             k = (crc >> 26) & 0x3F;
++            //@ assert k < 64;
++            //@ assert k / 32 < 2;
+ 
+             //Update hash table contents
+             hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/xmc4400_eth_driver.h
++++ b/drivers/mac/xmc4400_eth_driver.h
+@@ -340,10 +340,68 @@
+ error_t xmc4400EthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH0) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t xmc4400EthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/xmc4500_eth_driver.h
++++ b/drivers/mac/xmc4500_eth_driver.h
+@@ -340,10 +340,68 @@
+ error_t xmc4500EthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH0) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/stm32h7rsxx_eth_driver.h
++++ b/drivers/mac/stm32h7rsxx_eth_driver.h
+@@ -307,10 +307,68 @@
+ error_t stm32h7rsxxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH);
++   requires \valid(&(ETH->MACA0HR));
++   requires \valid(&(ETH->MACA0LR));
++   requires \valid(&(ETH->MACA1HR));
++   requires \valid(&(ETH->MACA1LR));
++   requires \valid(&(ETH->MACA2HR));
++   requires \valid(&(ETH->MACA2LR));
++   requires \valid(&(ETH->MACA3HR));
++   requires \valid(&(ETH->MACA3LR));
++   requires \valid(&(ETH->MACHT0R));
++   requires \valid(&(ETH->MACHT1R));
++   requires \valid(&(ETH->MACPFR));
++   requires \separated(interface, ETH);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR
++      \from ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t stm32h7rsxxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/xmc4700_eth_driver.h
++++ b/drivers/mac/xmc4700_eth_driver.h
+@@ -340,10 +340,68 @@
+ error_t xmc4700EthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH0) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t xmc4700EthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/gd32f3xx_eth_driver.h
++++ b/drivers/mac/gd32f3xx_eth_driver.h
+@@ -197,10 +197,51 @@
+ error_t gd32f3xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t gd32f3xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/xmc4400_eth_driver.c
++++ b/drivers/mac/xmc4400_eth_driver.c
+@@ -701,10 +701,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t xmc4400EthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -728,6 +788,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+@@ -735,6 +796,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -742,6 +804,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -754,11 +826,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = xmc4400EthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/xmc4500_eth_driver.c
++++ b/drivers/mac/xmc4500_eth_driver.c
+@@ -695,10 +695,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -722,6 +782,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+@@ -729,6 +790,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -736,6 +798,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -748,11 +820,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = xmc4500EthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/gd32e5xx_eth_driver.h
++++ b/drivers/mac/gd32e5xx_eth_driver.h
+@@ -197,10 +197,51 @@
+ error_t gd32e5xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t gd32e5xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/gd32f3xx_eth_driver.c
++++ b/drivers/mac/gd32f3xx_eth_driver.c
+@@ -709,10 +709,53 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t gd32f3xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -728,6 +771,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
++   //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+    ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+@@ -735,6 +779,7 @@
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++   /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+    //The hash table is used for multicast address filtering
+    hashTable[0] = 0;
+@@ -742,6 +787,15 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant 0 <= j <= 3;
++       loop invariant \initialized(hashTable + (0 .. 1));
++       loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -754,11 +808,14 @@
+          if(macIsMulticastAddr(&entry->addr))
+          {
+             //Compute CRC over the current MAC address
++            //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+             crc = gd32f3xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+             //The upper 6 bits in the CRC register are used to index the
+             //contents of the hash table
+             k = (crc >> 26) & 0x3F;
++            //@ assert k < 64;
++            //@ assert k / 32 < 2;
+ 
+             //Update hash table contents
+             hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/at32f4xx_eth_driver.h
++++ b/drivers/mac/at32f4xx_eth_driver.h
+@@ -419,10 +419,51 @@
+ error_t at32f4xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(EMAC) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(EMAC);
++   requires \valid(&(EMAC->a0h));
++   requires \valid(&(EMAC->a0l));
++   requires \valid(&(EMAC->a1h));
++   requires \valid(&(EMAC->a1l));
++   requires \valid(&(EMAC->a2h));
++   requires \valid(&(EMAC->a2l));
++   requires \valid(&(EMAC->a3h));
++   requires \valid(&(EMAC->a3l));
++   requires \valid(&(EMAC->hth));
++   requires \valid(&(EMAC->htl));
++   requires \separated(interface, EMAC);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, EMAC);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns EMAC->a0h,
++      EMAC->a0l,
++      EMAC->a1h,
++      EMAC->a1l,
++      EMAC->a2h,
++      EMAC->a2l,
++      EMAC->a3h,
++      EMAC->a3l,
++      EMAC->hth,
++      EMAC->htl
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t at32f4xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/stm32n6xx_eth_driver.h
++++ b/drivers/mac/stm32n6xx_eth_driver.h
+@@ -318,10 +318,68 @@
+ error_t stm32n6xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH1) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH1);
++   requires \valid(&(ETH1->MACA0HR));
++   requires \valid(&(ETH1->MACA0LR));
++   requires \valid(&(ETH1->MACA1HR));
++   requires \valid(&(ETH1->MACA1LR));
++   requires \valid(&(ETH1->MACA2HR));
++   requires \valid(&(ETH1->MACA2LR));
++   requires \valid(&(ETH1->MACA3HR));
++   requires \valid(&(ETH1->MACA3LR));
++   requires \valid(&(ETH1->MACHT0R));
++   requires \valid(&(ETH1->MACHT1R));
++   requires \valid(&(ETH1->MACPFR));
++   requires \separated(interface, ETH1);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH1);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH1->MACA0HR,
++      ETH1->MACA0LR,
++      ETH1->MACA1HR,
++      ETH1->MACA1LR,
++      ETH1->MACA2HR,
++      ETH1->MACA2LR,
++      ETH1->MACA3HR,
++      ETH1->MACA3LR,
++      ETH1->MACHT0R,
++      ETH1->MACHT1R,
++      ETH1->MACPFR
++      \from ETH1->MACA0HR,
++      ETH1->MACA0LR,
++      ETH1->MACA1HR,
++      ETH1->MACA1LR,
++      ETH1->MACA2HR,
++      ETH1->MACA2LR,
++      ETH1->MACA3HR,
++      ETH1->MACA3LR,
++      ETH1->MACHT0R,
++      ETH1->MACHT1R,
++      ETH1->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/stm32h5xx_eth_driver.h
++++ b/drivers/mac/stm32h5xx_eth_driver.h
+@@ -302,10 +302,68 @@
+ error_t stm32h5xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH);
++   requires \valid(&(ETH->MACA0HR));
++   requires \valid(&(ETH->MACA0LR));
++   requires \valid(&(ETH->MACA1HR));
++   requires \valid(&(ETH->MACA1LR));
++   requires \valid(&(ETH->MACA2HR));
++   requires \valid(&(ETH->MACA2LR));
++   requires \valid(&(ETH->MACA3HR));
++   requires \valid(&(ETH->MACA3LR));
++   requires \valid(&(ETH->MACHT0R));
++   requires \valid(&(ETH->MACHT1R));
++   requires \valid(&(ETH->MACPFR));
++   requires \separated(interface, ETH);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR
++      \from ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t stm32h5xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/gd32f2xx_eth_driver.c
++++ b/drivers/mac/gd32f2xx_eth_driver.c
+@@ -696,10 +696,53 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -715,6 +758,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
++   //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+    ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+@@ -722,6 +766,7 @@
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++   /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+    //The hash table is used for multicast address filtering
+    hashTable[0] = 0;
+@@ -729,6 +774,15 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant 0 <= j <= 3;
++       loop invariant \initialized(hashTable + (0 .. 1));
++       loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -741,11 +795,14 @@
+          if(macIsMulticastAddr(&entry->addr))
+          {
+             //Compute CRC over the current MAC address
++            //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+             crc = gd32f2xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+             //The upper 6 bits in the CRC register are used to index the
+             //contents of the hash table
+             k = (crc >> 26) & 0x3F;
++            //@ assert k < 64;
++            //@ assert k / 32 < 2;
+ 
+             //Update hash table contents
+             hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/xmc4700_eth_driver.c
++++ b/drivers/mac/xmc4700_eth_driver.c
+@@ -695,10 +695,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t xmc4700EthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -722,6 +782,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+@@ -729,6 +790,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -736,6 +798,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -748,11 +820,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = xmc4700EthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/xmc4800_eth_driver.h
++++ b/drivers/mac/xmc4800_eth_driver.h
+@@ -340,10 +340,68 @@
+ error_t xmc4800EthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH0) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t xmc4800EthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/gd32e5xx_eth_driver.c
++++ b/drivers/mac/gd32e5xx_eth_driver.c
+@@ -712,10 +712,53 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t gd32e5xxEthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -731,6 +774,7 @@
+    TRACE_DEBUG("Updating MAC filter...\r\n");
+ 
+    //Set the MAC address of the station
++   //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+    ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
+ 
+@@ -738,6 +782,7 @@
+    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+    unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++   /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+    //The hash table is used for multicast address filtering
+    hashTable[0] = 0;
+@@ -745,6 +790,15 @@
+ 
+    //The MAC address filter contains the list of MAC addresses to accept
+    //when receiving an Ethernet frame
++   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++       loop invariant 0 <= j <= 3;
++       loop invariant \initialized(hashTable + (0 .. 1));
++       loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++       loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++       loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
+    for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -757,11 +811,14 @@
+          if(macIsMulticastAddr(&entry->addr))
+          {
+             //Compute CRC over the current MAC address
++            //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+             crc = gd32e5xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+             //The upper 6 bits in the CRC register are used to index the
+             //contents of the hash table
+             k = (crc >> 26) & 0x3F;
++            //@ assert k < 64;
++            //@ assert k / 32 < 2;
+ 
+             //Update hash table contents
+             hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/xmc4800_eth_driver.c
++++ b/drivers/mac/xmc4800_eth_driver.c
+@@ -695,10 +695,70 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH0);
++   requires \valid(&(ETH0->HASH_TABLE_HIGH));
++   requires \valid(&(ETH0->HASH_TABLE_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
++   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
++   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
++   requires \valid(&(ETH0->MAC_FRAME_FILTER));
++   requires \separated(interface, ETH0);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER
++      \from ETH0->HASH_TABLE_HIGH,
++      ETH0->HASH_TABLE_LOW,
++      ETH0->MAC_ADDRESS0_HIGH,
++      ETH0->MAC_ADDRESS0_LOW,
++      ETH0->MAC_ADDRESS1_HIGH,
++      ETH0->MAC_ADDRESS1_LOW,
++      ETH0->MAC_ADDRESS2_HIGH,
++      ETH0->MAC_ADDRESS2_LOW,
++      ETH0->MAC_ADDRESS3_HIGH,
++      ETH0->MAC_ADDRESS3_LOW,
++      ETH0->MAC_FRAME_FILTER,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Enabled debug tracing needs its own I/O effects contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t xmc4800EthUpdateMacAddrFilter(NetInterface *interface)
+ {
+@@ -722,6 +782,7 @@
+    else
+    {
+       //Set the MAC address of the station
++      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+       ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
+       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
+ 
+@@ -729,6 +790,7 @@
+       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
+       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
++      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+ 
+       //The hash table is used for multicast address filtering
+       hashTable[0] = 0;
+@@ -736,6 +798,16 @@
+ 
+       //The MAC address filter contains the list of MAC addresses to accept
+       //when receiving an Ethernet frame
++      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++          loop invariant 0 <= j <= 3;
++          loop invariant \initialized(hashTable + (0 .. 1));
++          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
++          loop invariant \initialized(&interface->acceptAllMulticast);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
++          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
++          loop variant MAC_ADDR_FILTER_SIZE - i;
++      */
+       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
+       {
+          //Point to the current entry
+@@ -748,11 +820,14 @@
+             if(macIsMulticastAddr(&entry->addr))
+             {
+                //Compute CRC over the current MAC address
++               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+                crc = xmc4800EthCalcCrc(&entry->addr, sizeof(MacAddr));
+ 
+                //The upper 6 bits in the CRC register are used to index the
+                //contents of the hash table
+                k = (crc >> 26) & 0x3F;
++               //@ assert k < 64;
++               //@ assert k / 32 < 2;
+ 
+                //Update hash table contents
+                hashTable[k / 32] |= (1U << (k % 32));
+--- a/drivers/mac/stm32h7xx_eth_driver.h
++++ b/drivers/mac/stm32h7xx_eth_driver.h
+@@ -307,10 +307,68 @@
+ error_t stm32h7xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(&interface->promiscuous);
++   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
++   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ETH) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(ETH);
++   requires \valid(&(ETH->MACA0HR));
++   requires \valid(&(ETH->MACA0LR));
++   requires \valid(&(ETH->MACA1HR));
++   requires \valid(&(ETH->MACA1LR));
++   requires \valid(&(ETH->MACA2HR));
++   requires \valid(&(ETH->MACA2LR));
++   requires \valid(&(ETH->MACA3HR));
++   requires \valid(&(ETH->MACA3LR));
++   requires \valid(&(ETH->MACHT0R));
++   requires \valid(&(ETH->MACHT1R));
++   requires \valid(&(ETH->MACPFR));
++   requires \separated(interface, ETH);
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH);
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR
++      \from ETH->MACA0HR,
++      ETH->MACA0LR,
++      ETH->MACA1HR,
++      ETH->MACA1LR,
++      ETH->MACA2HR,
++      ETH->MACA2LR,
++      ETH->MACA3HR,
++      ETH->MACA3LR,
++      ETH->MACHT0R,
++      ETH->MACHT1R,
++      ETH->MACPFR,
++      MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      interface->promiscuous, interface->acceptAllMulticast,
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t stm32h7xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/drivers/mac/gd32f4xx_eth_driver.h
++++ b/drivers/mac/gd32f4xx_eth_driver.h
+@@ -197,10 +197,51 @@
+ error_t gd32f4xxEthReceivePacket(NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(interface);
++   requires \initialized(interface->macAddr.b + (0 .. 5));
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[n].refCount);
++   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[n].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
++#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   // Physical registers are mapped by the platform as ordinary volatile memory.
++   // This is an explicit environment assumption, not a proof of device effects.
++   requires \object_pointer(((volatile uint8_t *)ENET));
++   requires \valid(&(ENET_MAC_ADDR0H));
++   requires \valid(&(ENET_MAC_ADDR0L));
++   requires \valid(&(ENET_MAC_ADDR1H));
++   requires \valid(&(ENET_MAC_ADDR1L));
++   requires \valid(&(ENET_MAC_ADDR2L));
++   requires \valid(&(ENET_MAC_ADDR3H));
++   requires \valid(&(ENET_MAC_ADDR3L));
++   requires \valid(&(ENET_MAC_ADDT2H));
++   requires \valid(&(ENET_MAC_HLH));
++   requires \valid(&(ENET_MAC_HLL));
++   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
++   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
++   terminates \true;
++   exits \false;
++   assigns ENET_MAC_ADDR0H,
++      ENET_MAC_ADDR0L,
++      ENET_MAC_ADDR1H,
++      ENET_MAC_ADDR1L,
++      ENET_MAC_ADDR2L,
++      ENET_MAC_ADDR3H,
++      ENET_MAC_ADDR3L,
++      ENET_MAC_ADDT2H,
++      ENET_MAC_HLH,
++      ENET_MAC_HLL
++      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
++      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++      indirect:interface, indirect:interface->macAddr,
++      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   // Register guarantees require SDK definitions and a resolved trace level.
++#endif
+ */
+ error_t gd32f4xxEthUpdateMacAddrFilter(NetInterface *interface);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -807,6 +807,502 @@
+                                                                                          'covered.'}})
+ 
+ 
++EVA_CONTEXTS.update({('drivers/mac/at32f4xx_eth_driver.c', 'at32f4xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_at32f4xxEthUpdateMacAddrFilter.c',
++                                                                           'units': ['core/ethernet.c'],
++                                                                           'lib_entry': False,
++                                                                           'coverage': 'One static '
++                                                                                       'interface '
++                                                                                       'with '
++                                                                                       'arbitrary '
++                                                                                       'initialized '
++                                                                                       'MAC/filter '
++                                                                                       'data. '
++                                                                                       'Free/occupied '
++                                                                                       'and '
++                                                                                       'unicast/multicast '
++                                                                                       'entries '
++                                                                                       'allowed. '
++                                                                                       'Actual CRC '
++                                                                                       'body and '
++                                                                                       'Ethernet '
++                                                                                       'constants '
++                                                                                       'included. '
++                                                                                       'Ordinary-volatile '
++                                                                                       'register '
++                                                                                       'mapping is '
++                                                                                       'explicitly '
++                                                                                       'assumed; '
++                                                                                       'other '
++                                                                                       'storage '
++                                                                                       'shapes, '
++                                                                                       'physical '
++                                                                                       'device '
++                                                                                       'side '
++                                                                                       'effects '
++                                                                                       'and '
++                                                                                       'concurrency '
++                                                                                       'not '
++                                                                                       'covered.'},
++ ('drivers/mac/gd32e5xx_eth_driver.c', 'gd32e5xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_gd32e5xxEthUpdateMacAddrFilter.c',
++                                                                           'units': ['core/ethernet.c'],
++                                                                           'lib_entry': False,
++                                                                           'coverage': 'One static '
++                                                                                       'interface '
++                                                                                       'with '
++                                                                                       'arbitrary '
++                                                                                       'initialized '
++                                                                                       'MAC/filter '
++                                                                                       'data. '
++                                                                                       'Free/occupied '
++                                                                                       'and '
++                                                                                       'unicast/multicast '
++                                                                                       'entries '
++                                                                                       'allowed. '
++                                                                                       'Actual CRC '
++                                                                                       'body and '
++                                                                                       'Ethernet '
++                                                                                       'constants '
++                                                                                       'included. '
++                                                                                       'Ordinary-volatile '
++                                                                                       'register '
++                                                                                       'mapping is '
++                                                                                       'explicitly '
++                                                                                       'assumed; '
++                                                                                       'other '
++                                                                                       'storage '
++                                                                                       'shapes, '
++                                                                                       'physical '
++                                                                                       'device '
++                                                                                       'side '
++                                                                                       'effects '
++                                                                                       'and '
++                                                                                       'concurrency '
++                                                                                       'not '
++                                                                                       'covered.'},
++ ('drivers/mac/gd32f2xx_eth_driver.c', 'gd32f2xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_gd32f2xxEthUpdateMacAddrFilter.c',
++                                                                           'units': ['core/ethernet.c'],
++                                                                           'lib_entry': False,
++                                                                           'coverage': 'One static '
++                                                                                       'interface '
++                                                                                       'with '
++                                                                                       'arbitrary '
++                                                                                       'initialized '
++                                                                                       'MAC/filter '
++                                                                                       'data. '
++                                                                                       'Free/occupied '
++                                                                                       'and '
++                                                                                       'unicast/multicast '
++                                                                                       'entries '
++                                                                                       'allowed. '
++                                                                                       'Actual CRC '
++                                                                                       'body and '
++                                                                                       'Ethernet '
++                                                                                       'constants '
++                                                                                       'included. '
++                                                                                       'Ordinary-volatile '
++                                                                                       'register '
++                                                                                       'mapping is '
++                                                                                       'explicitly '
++                                                                                       'assumed; '
++                                                                                       'other '
++                                                                                       'storage '
++                                                                                       'shapes, '
++                                                                                       'physical '
++                                                                                       'device '
++                                                                                       'side '
++                                                                                       'effects '
++                                                                                       'and '
++                                                                                       'concurrency '
++                                                                                       'not '
++                                                                                       'covered.'},
++ ('drivers/mac/gd32f3xx_eth_driver.c', 'gd32f3xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_gd32f3xxEthUpdateMacAddrFilter.c',
++                                                                           'units': ['core/ethernet.c'],
++                                                                           'lib_entry': False,
++                                                                           'coverage': 'One static '
++                                                                                       'interface '
++                                                                                       'with '
++                                                                                       'arbitrary '
++                                                                                       'initialized '
++                                                                                       'MAC/filter '
++                                                                                       'data. '
++                                                                                       'Free/occupied '
++                                                                                       'and '
++                                                                                       'unicast/multicast '
++                                                                                       'entries '
++                                                                                       'allowed. '
++                                                                                       'Actual CRC '
++                                                                                       'body and '
++                                                                                       'Ethernet '
++                                                                                       'constants '
++                                                                                       'included. '
++                                                                                       'Ordinary-volatile '
++                                                                                       'register '
++                                                                                       'mapping is '
++                                                                                       'explicitly '
++                                                                                       'assumed; '
++                                                                                       'other '
++                                                                                       'storage '
++                                                                                       'shapes, '
++                                                                                       'physical '
++                                                                                       'device '
++                                                                                       'side '
++                                                                                       'effects '
++                                                                                       'and '
++                                                                                       'concurrency '
++                                                                                       'not '
++                                                                                       'covered.'},
++ ('drivers/mac/gd32f4xx_eth_driver.c', 'gd32f4xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_gd32f4xxEthUpdateMacAddrFilter.c',
++                                                                           'units': ['core/ethernet.c'],
++                                                                           'lib_entry': False,
++                                                                           'coverage': 'One static '
++                                                                                       'interface '
++                                                                                       'with '
++                                                                                       'arbitrary '
++                                                                                       'initialized '
++                                                                                       'MAC/filter '
++                                                                                       'data. '
++                                                                                       'Free/occupied '
++                                                                                       'and '
++                                                                                       'unicast/multicast '
++                                                                                       'entries '
++                                                                                       'allowed. '
++                                                                                       'Actual CRC '
++                                                                                       'body and '
++                                                                                       'Ethernet '
++                                                                                       'constants '
++                                                                                       'included. '
++                                                                                       'Ordinary-volatile '
++                                                                                       'register '
++                                                                                       'mapping is '
++                                                                                       'explicitly '
++                                                                                       'assumed; '
++                                                                                       'other '
++                                                                                       'storage '
++                                                                                       'shapes, '
++                                                                                       'physical '
++                                                                                       'device '
++                                                                                       'side '
++                                                                                       'effects '
++                                                                                       'and '
++                                                                                       'concurrency '
++                                                                                       'not '
++                                                                                       'covered.'},
++ ('drivers/mac/stm32h5xx_eth_driver.c', 'stm32h5xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_stm32h5xxEthUpdateMacAddrFilter.c',
++                                                                             'units': ['core/ethernet.c'],
++                                                                             'lib_entry': False,
++                                                                             'coverage': 'One '
++                                                                                         'static '
++                                                                                         'interface '
++                                                                                         'with '
++                                                                                         'arbitrary '
++                                                                                         'initialized '
++                                                                                         'MAC/filter '
++                                                                                         'data and '
++                                                                                         'both '
++                                                                                         'mode '
++                                                                                         'flags. '
++                                                                                         'Free/occupied '
++                                                                                         'and '
++                                                                                         'unicast/multicast '
++                                                                                         'entries '
++                                                                                         'allowed. '
++                                                                                         'Actual '
++                                                                                         'CRC body '
++                                                                                         'and '
++                                                                                         'Ethernet '
++                                                                                         'constants '
++                                                                                         'included. '
++                                                                                         'Ordinary-volatile '
++                                                                                         'register '
++                                                                                         'mapping '
++                                                                                         'is '
++                                                                                         'explicitly '
++                                                                                         'assumed; '
++                                                                                         'other '
++                                                                                         'storage '
++                                                                                         'shapes, '
++                                                                                         'physical '
++                                                                                         'device '
++                                                                                         'side '
++                                                                                         'effects '
++                                                                                         'and '
++                                                                                         'concurrency '
++                                                                                         'not '
++                                                                                         'covered.'},
++ ('drivers/mac/stm32h7rsxx_eth_driver.c', 'stm32h7rsxxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_stm32h7rsxxEthUpdateMacAddrFilter.c',
++                                                                                 'units': ['core/ethernet.c'],
++                                                                                 'lib_entry': False,
++                                                                                 'coverage': 'One '
++                                                                                             'static '
++                                                                                             'interface '
++                                                                                             'with '
++                                                                                             'arbitrary '
++                                                                                             'initialized '
++                                                                                             'MAC/filter '
++                                                                                             'data '
++                                                                                             'and '
++                                                                                             'both '
++                                                                                             'mode '
++                                                                                             'flags. '
++                                                                                             'Free/occupied '
++                                                                                             'and '
++                                                                                             'unicast/multicast '
++                                                                                             'entries '
++                                                                                             'allowed. '
++                                                                                             'Actual '
++                                                                                             'CRC '
++                                                                                             'body '
++                                                                                             'and '
++                                                                                             'Ethernet '
++                                                                                             'constants '
++                                                                                             'included. '
++                                                                                             'Ordinary-volatile '
++                                                                                             'register '
++                                                                                             'mapping '
++                                                                                             'is '
++                                                                                             'explicitly '
++                                                                                             'assumed; '
++                                                                                             'other '
++                                                                                             'storage '
++                                                                                             'shapes, '
++                                                                                             'physical '
++                                                                                             'device '
++                                                                                             'side '
++                                                                                             'effects '
++                                                                                             'and '
++                                                                                             'concurrency '
++                                                                                             'not '
++                                                                                             'covered.'},
++ ('drivers/mac/stm32h7xx_eth_driver.c', 'stm32h7xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_stm32h7xxEthUpdateMacAddrFilter.c',
++                                                                             'units': ['core/ethernet.c'],
++                                                                             'lib_entry': False,
++                                                                             'coverage': 'One '
++                                                                                         'static '
++                                                                                         'interface '
++                                                                                         'with '
++                                                                                         'arbitrary '
++                                                                                         'initialized '
++                                                                                         'MAC/filter '
++                                                                                         'data and '
++                                                                                         'both '
++                                                                                         'mode '
++                                                                                         'flags. '
++                                                                                         'Free/occupied '
++                                                                                         'and '
++                                                                                         'unicast/multicast '
++                                                                                         'entries '
++                                                                                         'allowed. '
++                                                                                         'Actual '
++                                                                                         'CRC body '
++                                                                                         'and '
++                                                                                         'Ethernet '
++                                                                                         'constants '
++                                                                                         'included. '
++                                                                                         'Ordinary-volatile '
++                                                                                         'register '
++                                                                                         'mapping '
++                                                                                         'is '
++                                                                                         'explicitly '
++                                                                                         'assumed; '
++                                                                                         'other '
++                                                                                         'storage '
++                                                                                         'shapes, '
++                                                                                         'physical '
++                                                                                         'device '
++                                                                                         'side '
++                                                                                         'effects '
++                                                                                         'and '
++                                                                                         'concurrency '
++                                                                                         'not '
++                                                                                         'covered.'},
++ ('drivers/mac/stm32n6xx_eth_driver.c', 'stm32n6xxEthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_stm32n6xxEthUpdateMacAddrFilter.c',
++                                                                             'units': ['core/ethernet.c'],
++                                                                             'lib_entry': False,
++                                                                             'coverage': 'One '
++                                                                                         'static '
++                                                                                         'interface '
++                                                                                         'with '
++                                                                                         'arbitrary '
++                                                                                         'initialized '
++                                                                                         'MAC/filter '
++                                                                                         'data and '
++                                                                                         'both '
++                                                                                         'mode '
++                                                                                         'flags. '
++                                                                                         'Free/occupied '
++                                                                                         'and '
++                                                                                         'unicast/multicast '
++                                                                                         'entries '
++                                                                                         'allowed. '
++                                                                                         'Actual '
++                                                                                         'CRC body '
++                                                                                         'and '
++                                                                                         'Ethernet '
++                                                                                         'constants '
++                                                                                         'included. '
++                                                                                         'Ordinary-volatile '
++                                                                                         'register '
++                                                                                         'mapping '
++                                                                                         'is '
++                                                                                         'explicitly '
++                                                                                         'assumed; '
++                                                                                         'other '
++                                                                                         'storage '
++                                                                                         'shapes, '
++                                                                                         'physical '
++                                                                                         'device '
++                                                                                         'side '
++                                                                                         'effects '
++                                                                                         'and '
++                                                                                         'concurrency '
++                                                                                         'not '
++                                                                                         'covered.'},
++ ('drivers/mac/xmc4400_eth_driver.c', 'xmc4400EthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_xmc4400EthUpdateMacAddrFilter.c',
++                                                                         'units': ['core/ethernet.c'],
++                                                                         'lib_entry': False,
++                                                                         'coverage': 'One static '
++                                                                                     'interface '
++                                                                                     'with '
++                                                                                     'arbitrary '
++                                                                                     'initialized '
++                                                                                     'MAC/filter '
++                                                                                     'data and '
++                                                                                     'both mode '
++                                                                                     'flags. '
++                                                                                     'Free/occupied '
++                                                                                     'and '
++                                                                                     'unicast/multicast '
++                                                                                     'entries '
++                                                                                     'allowed. '
++                                                                                     'Actual CRC '
++                                                                                     'body and '
++                                                                                     'Ethernet '
++                                                                                     'constants '
++                                                                                     'included. '
++                                                                                     'Ordinary-volatile '
++                                                                                     'register '
++                                                                                     'mapping is '
++                                                                                     'explicitly '
++                                                                                     'assumed; '
++                                                                                     'other '
++                                                                                     'storage '
++                                                                                     'shapes, '
++                                                                                     'physical '
++                                                                                     'device side '
++                                                                                     'effects and '
++                                                                                     'concurrency '
++                                                                                     'not '
++                                                                                     'covered.'},
++ ('drivers/mac/xmc4500_eth_driver.c', 'xmc4500EthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_xmc4500EthUpdateMacAddrFilter.c',
++                                                                         'units': ['core/ethernet.c'],
++                                                                         'lib_entry': False,
++                                                                         'coverage': 'One static '
++                                                                                     'interface '
++                                                                                     'with '
++                                                                                     'arbitrary '
++                                                                                     'initialized '
++                                                                                     'MAC/filter '
++                                                                                     'data and '
++                                                                                     'both mode '
++                                                                                     'flags. '
++                                                                                     'Free/occupied '
++                                                                                     'and '
++                                                                                     'unicast/multicast '
++                                                                                     'entries '
++                                                                                     'allowed. '
++                                                                                     'Actual CRC '
++                                                                                     'body and '
++                                                                                     'Ethernet '
++                                                                                     'constants '
++                                                                                     'included. '
++                                                                                     'Ordinary-volatile '
++                                                                                     'register '
++                                                                                     'mapping is '
++                                                                                     'explicitly '
++                                                                                     'assumed; '
++                                                                                     'other '
++                                                                                     'storage '
++                                                                                     'shapes, '
++                                                                                     'physical '
++                                                                                     'device side '
++                                                                                     'effects and '
++                                                                                     'concurrency '
++                                                                                     'not '
++                                                                                     'covered.'},
++ ('drivers/mac/xmc4700_eth_driver.c', 'xmc4700EthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_xmc4700EthUpdateMacAddrFilter.c',
++                                                                         'units': ['core/ethernet.c'],
++                                                                         'lib_entry': False,
++                                                                         'coverage': 'One static '
++                                                                                     'interface '
++                                                                                     'with '
++                                                                                     'arbitrary '
++                                                                                     'initialized '
++                                                                                     'MAC/filter '
++                                                                                     'data and '
++                                                                                     'both mode '
++                                                                                     'flags. '
++                                                                                     'Free/occupied '
++                                                                                     'and '
++                                                                                     'unicast/multicast '
++                                                                                     'entries '
++                                                                                     'allowed. '
++                                                                                     'Actual CRC '
++                                                                                     'body and '
++                                                                                     'Ethernet '
++                                                                                     'constants '
++                                                                                     'included. '
++                                                                                     'Ordinary-volatile '
++                                                                                     'register '
++                                                                                     'mapping is '
++                                                                                     'explicitly '
++                                                                                     'assumed; '
++                                                                                     'other '
++                                                                                     'storage '
++                                                                                     'shapes, '
++                                                                                     'physical '
++                                                                                     'device side '
++                                                                                     'effects and '
++                                                                                     'concurrency '
++                                                                                     'not '
++                                                                                     'covered.'},
++ ('drivers/mac/xmc4800_eth_driver.c', 'xmc4800EthUpdateMacAddrFilter'): {'path': 'proof/frama-c/codebase/contexts/filter_xmc4800EthUpdateMacAddrFilter.c',
++                                                                         'units': ['core/ethernet.c'],
++                                                                         'lib_entry': False,
++                                                                         'coverage': 'One static '
++                                                                                     'interface '
++                                                                                     'with '
++                                                                                     'arbitrary '
++                                                                                     'initialized '
++                                                                                     'MAC/filter '
++                                                                                     'data and '
++                                                                                     'both mode '
++                                                                                     'flags. '
++                                                                                     'Free/occupied '
++                                                                                     'and '
++                                                                                     'unicast/multicast '
++                                                                                     'entries '
++                                                                                     'allowed. '
++                                                                                     'Actual CRC '
++                                                                                     'body and '
++                                                                                     'Ethernet '
++                                                                                     'constants '
++                                                                                     'included. '
++                                                                                     'Ordinary-volatile '
++                                                                                     'register '
++                                                                                     'mapping is '
++                                                                                     'explicitly '
++                                                                                     'assumed; '
++                                                                                     'other '
++                                                                                     'storage '
++                                                                                     'shapes, '
++                                                                                     'physical '
++                                                                                     'device side '
++                                                                                     'effects and '
++                                                                                     'concurrency '
++                                                                                     'not '
++                                                                                     'covered.'}})
++
++
+ def absolute_address_options(target):
+     """Keep absolute-address assumptions explicit and target-local."""
+     value = (target or {}).get('absolute_valid_range')
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -5285,5 +5285,291 @@
+       "MAC_UNSPECIFIED_ADDR",
+       "unicastMacAddr"
+     ]
++  },
++  {
++    "file": "drivers/mac/at32f4xx_eth_driver.c",
++    "name": "at32f4xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "at32f4xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002805f",
++    "assumed_external_contracts": [
++      "The platform maps EMAC at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/gd32e5xx_eth_driver.c",
++    "name": "gd32e5xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "gd32e5xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002805f",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/gd32f2xx_eth_driver.c",
++    "name": "gd32f2xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "gd32f2xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002805f",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/gd32f3xx_eth_driver.c",
++    "name": "gd32f3xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "gd32f3xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002805f",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/gd32f4xx_eth_driver.c",
++    "name": "gd32f4xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "gd32f4xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002805f",
++    "assumed_external_contracts": [
++      "The platform maps ENET at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/stm32h5xx_eth_driver.c",
++    "name": "stm32h5xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "stm32h5xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002831f",
++    "assumed_external_contracts": [
++      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/stm32h7rsxx_eth_driver.c",
++    "name": "stm32h7rsxxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "stm32h7rsxxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002831f",
++    "assumed_external_contracts": [
++      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/stm32h7xx_eth_driver.c",
++    "name": "stm32h7xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "stm32h7xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x40028000-0x4002831f",
++    "assumed_external_contracts": [
++      "The platform maps ETH at 0x40028000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/stm32n6xx_eth_driver.c",
++    "name": "stm32n6xxEthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "stm32n6xxEthCalcCrc"
++    ],
++    "absolute_valid_range": "0x48036000-0x4803631f",
++    "assumed_external_contracts": [
++      "The platform maps ETH1 at 0x48036000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/xmc4400_eth_driver.c",
++    "name": "xmc4400EthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "xmc4400EthCalcCrc"
++    ],
++    "absolute_valid_range": "0x5000c000-0x5000c05f",
++    "assumed_external_contracts": [
++      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/xmc4500_eth_driver.c",
++    "name": "xmc4500EthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "xmc4500EthCalcCrc"
++    ],
++    "absolute_valid_range": "0x5000c000-0x5000c05f",
++    "assumed_external_contracts": [
++      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/xmc4700_eth_driver.c",
++    "name": "xmc4700EthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "xmc4700EthCalcCrc"
++    ],
++    "absolute_valid_range": "0x5000c000-0x5000c05f",
++    "assumed_external_contracts": [
++      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
++  },
++  {
++    "file": "drivers/mac/xmc4800_eth_driver.c",
++    "name": "xmc4800EthUpdateMacAddrFilter",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "DriverHash",
++    "alias_vars": [
++      "MAC_UNSPECIFIED_ADDR",
++      "unicastMacAddr"
++    ],
++    "units": [
++      "core/ethernet.c"
++    ],
++    "inline": [
++      "xmc4800EthCalcCrc"
++    ],
++    "absolute_valid_range": "0x5000c000-0x5000c05f",
++    "assumed_external_contracts": [
++      "The platform maps ETH0 at 0x5000c000 as valid ordinary volatile memory. Physical device side effects, asynchronous updates and concurrency are not verified."
++    ],
++    "review_reason": "Register addresses/widths obtained from pinned SDK headers; target source body inspected. Contracts follow actual mode guards, bounded effects and zero-address dependency; loop bounds/initialization/frame/variant and five checked hints. Requires fresh native, model and callee/context validation; no inherited certificate."
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_at32f4xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/at32f4xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   at32f4xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_gd32e5xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/gd32e5xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   gd32e5xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_gd32f2xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/gd32f2xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   gd32f2xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_gd32f3xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/gd32f3xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   gd32f3xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_gd32f4xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,8 @@
++#include "drivers/mac/gd32f4xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   gd32f4xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_stm32h5xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/stm32h5xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   stm32h5xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_stm32h7rsxxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/stm32h7rsxx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   stm32h7rsxxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_stm32h7xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/stm32h7xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   stm32h7xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_stm32n6xxEthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/stm32n6xx_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   stm32n6xxEthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_xmc4400EthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/xmc4400_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   xmc4400EthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_xmc4500EthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/xmc4500_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   xmc4500EthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_xmc4700EthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/xmc4700_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   xmc4700EthUpdateMacAddrFilter(&proofInterface);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/filter_xmc4800EthUpdateMacAddrFilter.c
+@@ -0,0 +1,10 @@
++#include "drivers/mac/xmc4800_eth_driver.c"
++#include <__fc_builtin.h>
++static NetInterface proofInterface;
++void proofEvaGeneratedEntry(void) {
++   Frama_C_make_unknown(&proofInterface.macAddr, sizeof(proofInterface.macAddr));
++   Frama_C_make_unknown(proofInterface.macAddrFilter, sizeof(proofInterface.macAddrFilter));
++   Frama_C_make_unknown(&proofInterface.promiscuous, sizeof(proofInterface.promiscuous));
++   Frama_C_make_unknown(&proofInterface.acceptAllMulticast, sizeof(proofInterface.acceptAllMulticast));
++   xmc4800EthUpdateMacAddrFilter(&proofInterface);
++}

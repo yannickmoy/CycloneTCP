@@ -1007,10 +1007,18 @@ void ipv4ProcessPacket(NetInterface *interface, Ipv4Header *packet,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires \valid(interface);
+   requires offset <= SIZE_MAX-sizeof(Ipv4Header);
+   requires \valid(ancillary);
+   requires \separated(interface,buffer,ancillary);
+   terminates \false; exits \true;
+   //Callee effects remain open; this pass does not assume protocol handlers pure.
 */
 void ipv4ProcessDatagram(NetInterface *interface, const NetBuffer *buffer,
    size_t offset, NetRxAncillary *ancillary)

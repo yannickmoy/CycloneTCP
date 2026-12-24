@@ -695,10 +695,70 @@ error_t xmc4500EthReceivePacket(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   requires \valid_read(interface);
+   requires \initialized(&interface->promiscuous);
+   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
+   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(ETH0);
+   requires \valid(&(ETH0->HASH_TABLE_HIGH));
+   requires \valid(&(ETH0->HASH_TABLE_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS0_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS0_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS1_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS1_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS2_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS2_LOW));
+   requires \valid(&(ETH0->MAC_ADDRESS3_HIGH));
+   requires \valid(&(ETH0->MAC_ADDRESS3_LOW));
+   requires \valid(&(ETH0->MAC_FRAME_FILTER));
+   requires \separated(interface, ETH0);
+   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH0);
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns ETH0->HASH_TABLE_HIGH,
+      ETH0->HASH_TABLE_LOW,
+      ETH0->MAC_ADDRESS0_HIGH,
+      ETH0->MAC_ADDRESS0_LOW,
+      ETH0->MAC_ADDRESS1_HIGH,
+      ETH0->MAC_ADDRESS1_LOW,
+      ETH0->MAC_ADDRESS2_HIGH,
+      ETH0->MAC_ADDRESS2_LOW,
+      ETH0->MAC_ADDRESS3_HIGH,
+      ETH0->MAC_ADDRESS3_LOW,
+      ETH0->MAC_FRAME_FILTER
+      \from ETH0->HASH_TABLE_HIGH,
+      ETH0->HASH_TABLE_LOW,
+      ETH0->MAC_ADDRESS0_HIGH,
+      ETH0->MAC_ADDRESS0_LOW,
+      ETH0->MAC_ADDRESS1_HIGH,
+      ETH0->MAC_ADDRESS1_LOW,
+      ETH0->MAC_ADDRESS2_HIGH,
+      ETH0->MAC_ADDRESS2_LOW,
+      ETH0->MAC_ADDRESS3_HIGH,
+      ETH0->MAC_ADDRESS3_LOW,
+      ETH0->MAC_FRAME_FILTER,
+      MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      interface->promiscuous, interface->acceptAllMulticast,
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Enabled debug tracing needs its own I/O effects contract.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
 {
@@ -722,13 +782,15 @@ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+      ETH0->MAC_ADDRESS0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       ETH0->MAC_ADDRESS0_HIGH = interface->macAddr.w[2];
 
       //The MAC supports 3 additional addresses for unicast perfect filtering
       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
+      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
 
       //The hash table is used for multicast address filtering
       hashTable[0] = 0;
@@ -736,6 +798,16 @@ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
 
       //The MAC address filter contains the list of MAC addresses to accept
       //when receiving an Ethernet frame
+      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+          loop invariant 0 <= j <= 3;
+          loop invariant \initialized(hashTable + (0 .. 1));
+          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
+          loop invariant \initialized(&interface->acceptAllMulticast);
+          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
+          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
+          loop variant MAC_ADDR_FILTER_SIZE - i;
+      */
       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
       {
          //Point to the current entry
@@ -748,11 +820,14 @@ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
             if(macIsMulticastAddr(&entry->addr))
             {
                //Compute CRC over the current MAC address
+               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
                crc = xmc4500EthCalcCrc(&entry->addr, sizeof(MacAddr));
 
                //The upper 6 bits in the CRC register are used to index the
                //contents of the hash table
                k = (crc >> 26) & 0x3F;
+               //@ assert k < 64;
+               //@ assert k / 32 < 2;
 
                //Update hash table contents
                hashTable[k / 32] |= (1U << (k % 32));
@@ -773,7 +848,7 @@ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 1)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+         ETH0->MAC_ADDRESS1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
          ETH0->MAC_ADDRESS1_HIGH = unicastMacAddr[0].w[2] | ETH_MAC_ADDRESS1_HIGH_AE_Msk;
       }
       else
@@ -787,7 +862,7 @@ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 2)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+         ETH0->MAC_ADDRESS2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
          ETH0->MAC_ADDRESS2_HIGH = unicastMacAddr[1].w[2] | ETH_MAC_ADDRESS2_HIGH_AE_Msk;
       }
       else
@@ -801,7 +876,7 @@ error_t xmc4500EthUpdateMacAddrFilter(NetInterface *interface)
       if(j >= 3)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+         ETH0->MAC_ADDRESS3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
          ETH0->MAC_ADDRESS3_HIGH = unicastMacAddr[2].w[2] | ETH_MAC_ADDRESS3_HIGH_AE_Msk;
       }
       else
@@ -996,10 +1071,15 @@ uint16_t xmc4500EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t xmc4500EthCalcCrc(const void *data, size_t length)
 {
@@ -1014,9 +1094,19 @@ uint32_t xmc4500EthCalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
+   /*@ loop invariant 0 <= i <= length;
+       loop invariant \initialized(&crc);
+       loop assigns i, j, crc;
+       loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
+      /*@ loop invariant 0 <= j <= 8;
+          loop invariant \initialized(&crc);
+          loop assigns j, crc;
+          loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

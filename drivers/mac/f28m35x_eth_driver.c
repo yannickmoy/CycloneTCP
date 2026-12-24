@@ -155,7 +155,7 @@ error_t f28m35xEthInit(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MAC_IA1_R = interface->macAddr.w[2];
 
    //Enable automatic CRC generation and packet padding
@@ -715,7 +715,7 @@ error_t f28m35xEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   MAC_IA0_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   MAC_IA0_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    MAC_IA1_R = interface->macAddr.w[2];
 
    //This flag will be set if multicast addresses should be accepted

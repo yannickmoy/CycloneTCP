@@ -449,10 +449,14 @@ uint16_t nicGetVmanId(NetInterface *interface);
 bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
+   //The target restriction and complete contract are attached to the definition,
+   //after NetInterface is complete. This declaration adds no weaker guarantee.
+   requires \true;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void nicTick(NetInterface *interface);
 

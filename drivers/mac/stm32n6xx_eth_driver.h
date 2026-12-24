@@ -318,10 +318,68 @@ error_t stm32n6xxEthSendPacket(NetInterface *interface,
 error_t stm32n6xxEthReceivePacket(NetInterface *interface);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(interface);
+   requires \initialized(&interface->promiscuous);
+   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
+   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+#if defined(ETH1) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(ETH1);
+   requires \valid(&(ETH1->MACA0HR));
+   requires \valid(&(ETH1->MACA0LR));
+   requires \valid(&(ETH1->MACA1HR));
+   requires \valid(&(ETH1->MACA1LR));
+   requires \valid(&(ETH1->MACA2HR));
+   requires \valid(&(ETH1->MACA2LR));
+   requires \valid(&(ETH1->MACA3HR));
+   requires \valid(&(ETH1->MACA3LR));
+   requires \valid(&(ETH1->MACHT0R));
+   requires \valid(&(ETH1->MACHT1R));
+   requires \valid(&(ETH1->MACPFR));
+   requires \separated(interface, ETH1);
+   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH1);
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns ETH1->MACA0HR,
+      ETH1->MACA0LR,
+      ETH1->MACA1HR,
+      ETH1->MACA1LR,
+      ETH1->MACA2HR,
+      ETH1->MACA2LR,
+      ETH1->MACA3HR,
+      ETH1->MACA3LR,
+      ETH1->MACHT0R,
+      ETH1->MACHT1R,
+      ETH1->MACPFR
+      \from ETH1->MACA0HR,
+      ETH1->MACA0LR,
+      ETH1->MACA1HR,
+      ETH1->MACA1LR,
+      ETH1->MACA2HR,
+      ETH1->MACA2LR,
+      ETH1->MACA3HR,
+      ETH1->MACA3LR,
+      ETH1->MACHT0R,
+      ETH1->MACHT1R,
+      ETH1->MACPFR,
+      MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      interface->promiscuous, interface->acceptAllMulticast,
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Register guarantees require SDK definitions and a resolved trace level.
+#endif
 */
 error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface);
 /*@
@@ -351,10 +409,15 @@ uint16_t stm32n6xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
 */
 uint32_t stm32n6xxEthCalcCrc(const void *data, size_t length);
 

@@ -1337,10 +1337,20 @@ void ndpProcessNeighborSol(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires \valid(interface);
+   requires \valid_read(pseudoHeader) && \initialized(pseudoHeader);
+   requires \valid_read(ancillary) && \initialized(&ancillary->ttl);
+   requires \initialized(&interface->ndpContext.reachableTime);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state) && \initialized(&interface->ipv6Context.addrList[k].addr);
+   requires \separated(interface,buffer,ancillary,pseudoHeader);
+   terminates \false; exits \true;
+   //Callee effects remain open; this pass does not assume protocol handlers pure.
 */
 void ndpProcessNeighborAdv(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
@@ -1423,8 +1433,14 @@ void ndpProcessNeighborAdv(NetInterface *interface,
    }
 
    //Duplicate address detection
+   /*@ loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+       loop assigns i,addrEntry,interface->ipv6Context.addrList[0 .. IPV6_ADDR_LIST_SIZE-1].duplicate;
+       loop variant IPV6_ADDR_LIST_SIZE-i;
+   */
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
+      //Keep the bounded increment fact before the bytewise address comparison.
+      //@ assert index_increment: i < (uint_t)(i + 1);
       //Point to the current entry
       addrEntry = &interface->ipv6Context.addrList[i];
 

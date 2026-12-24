@@ -223,7 +223,7 @@ error_t am335xEthInitPort1(NetInterface *interface)
    CPSW_ALE_PORTCTL_R(1) = temp | CPSW_ALE_PORTCTL_PORT_STATE_FORWARD;
 
    //Set the MAC address of the station
-   CPSW_PORT1_SA_HI_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   CPSW_PORT1_SA_HI_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    CPSW_PORT1_SA_LO_R = interface->macAddr.w[2];
 
    //Configure VLAN identifier and VLAN priority
@@ -304,7 +304,7 @@ error_t am335xEthInitPort2(NetInterface *interface)
    CPSW_ALE_PORTCTL_R(2) = temp | CPSW_ALE_PORTCTL_PORT_STATE_FORWARD;
 
    //Set the MAC address of the station
-   CPSW_PORT2_SA_HI_R = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   CPSW_PORT2_SA_HI_R = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    CPSW_PORT2_SA_LO_R = interface->macAddr.w[2];
 
    //Configure VLAN identifier and VLAN priority
@@ -1991,7 +1991,7 @@ error_t am335xEthAddVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
       entry.word1 |= (macAddr->b[0] << 8) | macAddr->b[1];
 
       //Copy the lower 32 bits of the unicast address
-      entry.word0 |= (macAddr->b[2] << 24) | (macAddr->b[3] << 16) |
+      entry.word0 |= ((uint32_t) macAddr->b[2] << 24) | (macAddr->b[3] << 16) |
          (macAddr->b[4] << 8) | macAddr->b[5];
 
       //Add a new entry to the ALE table

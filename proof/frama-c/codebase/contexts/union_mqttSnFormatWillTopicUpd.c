@@ -1,0 +1,10 @@
+#include "mqtt_sn/mqtt_sn_message.c"
+#include <__fc_builtin.h>
+void proofEvaGeneratedEntry(void)
+{
+ MqttSnMessage message; MqttSnFlags flags;
+ char text[MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnWillTopicUpd)-sizeof(MqttSnExtHeader)+1];
+ flags.all=Frama_C_unsigned_char_interval(0,255);
+ Frama_C_make_unknown(text,sizeof(text)); text[sizeof(text)-1]=0;
+ mqttSnFormatWillTopicUpd(&message,flags,text);
+}

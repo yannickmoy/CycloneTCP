@@ -931,7 +931,7 @@ error_t mimxrt1170Eth3UpdateMacAddrFilter(NetInterface *interface)
    ENET_QOS->MAC_PACKET_FILTER = 0;
 
    //Set the MAC address of the station
-   ENET_QOS->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ENET_QOS->MAC_ADDRESS[0].LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET_QOS->MAC_ADDRESS[0].HIGH = interface->macAddr.w[2];
 
    //The MAC address filter contains the list of MAC addresses to accept
@@ -945,7 +945,7 @@ error_t mimxrt1170Eth3UpdateMacAddrFilter(NetInterface *interface)
       if(entry->refCount > 0)
       {
          //When the AE bit is set, the entry is used for perfect filtering
-         ENET_QOS->MAC_ADDRESS[j].LOW = entry->addr.w[0] | (entry->addr.w[1] << 16);
+         ENET_QOS->MAC_ADDRESS[j].LOW = entry->addr.w[0] | ((uint32_t) entry->addr.w[1] << 16);
          ENET_QOS->MAC_ADDRESS[j].HIGH = entry->addr.w[2] | ENET_QOS_HIGH_AE_MASK;
 
          //Next entry

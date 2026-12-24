@@ -90,7 +90,11 @@ typedef struct
       0 <= count && \valid_read(chunks + (0 .. count-1));
 
    predicate netBufferChunkMetadataInitialized{L}(ChunkDesc *chunks, integer count) =
-      \initialized(chunks + (0 .. count-1));
+      //Allocators initialize the fields, not structure padding. No consumer
+      //of this metadata predicate reads a descriptor's padding bytes.
+      \forall integer k; 0 <= k < count ==>
+         \initialized(&chunks[k].address) &&
+         \initialized(&chunks[k].length) && \initialized(&chunks[k].size);
 
    predicate netBufferChunksReadable{L}(ChunkDesc *chunks, integer count) =
       \forall integer k; 0 <= k < count ==>
@@ -103,6 +107,40 @@ typedef struct
    predicate netBufferChunksInitialized{L}(ChunkDesc *chunks, integer count) =
       \forall integer k; 0 <= k < count ==>
          \initialized((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
+
+   //A ranged consumer reads only the intersection of its request and a chunk.
+   //Reserved transmit headers and bytes after the slice may be unwritten.
+   //This nonrecursive definition is also directly evaluable by Eva.
+   predicate netBufferChunkRangeInitialized{L}(ChunkDesc *chunk,
+      integer offset, integer length) =
+      length <= 0 || offset >= chunk->length ||
+      \initialized((uint8_t *)chunk->address +
+         (offset .. (offset + length < chunk->length ?
+            offset + length : chunk->length) - 1));
+
+   //An explicit two-chunk case permits Eva to evaluate concatenated packets.
+   //The exact two-descriptor expansion lets Eva check header/payload buffers.
+   predicate netBufferTwoChunkRangeInitialized{L}(ChunkDesc *chunks,
+      integer offset, integer length) =
+      length <= 0 ||
+      (offset >= chunks[0].length ?
+         netBufferChunkRangeInitialized(chunks+1, offset-chunks[0].length, length) :
+         (netBufferChunkRangeInitialized(chunks, offset, length) &&
+          netBufferChunkRangeInitialized(chunks+1, 0,
+             length-(chunks[0].length-offset))));
+
+   //Count decreases at each recursive step. A request past the descriptors
+   //needs no extra storage: the checksum loop stops at chunkCount.
+   predicate netBufferRangeInitializedTail{L}(ChunkDesc *chunks, integer count,
+      integer offset, integer length) =
+      count <= 0 || length <= 0 ||
+      (count == 1 ? netBufferChunkRangeInitialized(chunks, offset, length) :
+       (offset >= chunks[0].length ?
+          netBufferRangeInitializedTail(chunks + 1, count - 1,
+             offset - chunks[0].length, length) :
+          (netBufferChunkRangeInitialized(chunks, offset, length) &&
+           netBufferRangeInitializedTail(chunks + 1, count - 1, 0,
+              length - (chunks[0].length - offset)))));
 
    predicate netBufferContainsRange{L}(ChunkDesc *chunks, integer count,
       void *pointer, integer length) =
@@ -198,10 +236,41 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length);
 void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(dest);
+   requires \valid_read(src);
+   requires \initialized(&dest->chunkCount) &&
+      \initialized(&dest->maxChunkCount) && \initialized(&src->chunkCount);
+   requires dest->chunkCount <= dest->maxChunkCount;
+   requires \valid(dest->chunk + (0 .. dest->maxChunkCount-1));
+   requires \valid_read(src->chunk + (0 .. src->chunkCount-1));
+   requires \forall integer k; 0 <= k < src->chunkCount ==>
+      \initialized(&src->chunk[k].address) &&
+      \initialized(&src->chunk[k].length);
+   //Only descriptor fields are read; payload bytes may be unwritten.
+   requires netBufferChunksReadable(&src->chunk[0],src->chunkCount);
+   //Empty chunks may carry null or a live object/one-past pointer.
+   requires \forall integer k; 0 <= k < src->chunkCount ==>
+      (src->chunk[k].address == \null ||
+         \object_pointer((uint8_t *)src->chunk[k].address));
+   requires src == dest ||
+      \separated(dest, dest->chunk + (0 .. dest->maxChunkCount-1),
+         src, src->chunk + (0 .. src->chunkCount-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns dest->chunkCount,
+      dest->chunk[dest->chunkCount .. dest->maxChunkCount-1];
+   ensures \old(dest->chunkCount) <= dest->chunkCount <=
+      \old(dest->maxChunkCount);
+   ensures dest->maxChunkCount == \old(dest->maxChunkCount);
+   ensures \result == NO_ERROR || \result == ERROR_FAILURE ||
+      \result == ERROR_INVALID_PARAMETER;
+   ensures \result == ERROR_INVALID_PARAMETER ==>
+      dest->chunkCount == \old(dest->chunkCount);
+   ensures \forall integer k;
+      \old(dest->chunkCount) <= k < dest->chunkCount ==>
+      \initialized(&dest->chunk[k].address) &&
+      \initialized(&dest->chunk[k].length) &&
+      \initialized(&dest->chunk[k].size) && dest->chunk[k].size == 0;
 */
 error_t netBufferConcat(NetBuffer *dest,
    const NetBuffer *src, size_t srcOffset, size_t length);

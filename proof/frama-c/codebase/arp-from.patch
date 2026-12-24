@@ -1,0 +1,18 @@
+--- a/ipv4/arp_cache.c
++++ b/ipv4/arp_cache.c
+@@ -56,7 +56,14 @@
+ /*@
+    requires \valid(entry);
+    requires \separated(entry, &systemTicks);
+-   assigns entry->timestamp, entry->state;
++#if !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
++   // The bare-metal no-RTOS clock reads systemTicks.
++   assigns entry->timestamp \from systemTicks, indirect:entry;
++#else
++   // Host clock backends have external dependencies not modeled here.
++   assigns entry->timestamp;
++#endif
++   assigns entry->state \from newState, indirect:entry;
+ */
+ #endif
+ void arpChangeState(ArpCacheEntry *entry, ArpState newState)

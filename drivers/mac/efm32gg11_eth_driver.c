@@ -173,7 +173,7 @@ error_t efm32gg11EthInit(NetInterface *interface)
    }
 
    //Set the MAC address of the station
-   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ETH->SPECADDR1TOP = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -836,7 +836,7 @@ error_t efm32gg11EthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ETH->SPECADDR1BOTTOM = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ETH->SPECADDR1TOP = interface->macAddr.w[2];
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
@@ -894,7 +894,7 @@ error_t efm32gg11EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       //The address is activated when SAT register is written
-      ETH->SPECADDR2BOTTOM = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      ETH->SPECADDR2BOTTOM = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
       ETH->SPECADDR2TOP = unicastMacAddr[0].w[2];
    }
    else
@@ -907,7 +907,7 @@ error_t efm32gg11EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       //The address is activated when SAT register is written
-      ETH->SPECADDR3BOTTOM = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      ETH->SPECADDR3BOTTOM = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
       ETH->SPECADDR3TOP = unicastMacAddr[1].w[2];
    }
    else
@@ -920,7 +920,7 @@ error_t efm32gg11EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       //The address is activated when SAT register is written
-      ETH->SPECADDR4BOTTOM = unicastMacAddr[2].w[0] | (unicastMacAddr[2].w[1] << 16);
+      ETH->SPECADDR4BOTTOM = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
       ETH->SPECADDR4TOP = unicastMacAddr[2].w[2];
    }
    else

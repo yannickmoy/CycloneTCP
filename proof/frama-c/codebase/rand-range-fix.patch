@@ -1,0 +1,17 @@
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -1079,8 +1079,13 @@
+ {
+    uint32_t value;
+ 
++   //The full uint32_t range cannot be represented by a 32-bit modulus
++   if(min == 0 && max == UINT32_MAX)
++   {
++      value = netGenerateRand(context);
++   }
+    //Valid parameters?
+-   if(max > min)
++   else if(max > min)
+    {
+       //Pick up a random value in the given range
+       value = min + (netGenerateRand(context) % (max - min + 1));

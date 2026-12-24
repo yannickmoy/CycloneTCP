@@ -1,0 +1,825 @@
+--- a/drivers/eth/adin1110_driver.c
++++ b/drivers/eth/adin1110_driver.c
+@@ -1532,10 +1532,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint8_t adin1110CalcCrc(const uint8_t *data, size_t length)
+ {
+@@ -1547,12 +1550,22 @@
+    crc = 0x00;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= data[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x80) != 0)
+--- a/drivers/eth/adin1110_driver.h
++++ b/drivers/eth/adin1110_driver.h
+@@ -1387,10 +1387,13 @@
+ */
+ uint32_t adin1110CalcParity(uint32_t data);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint8_t adin1110CalcCrc(const uint8_t *data, size_t length);
+ 
+--- a/drivers/eth/adin1111_driver.c
++++ b/drivers/eth/adin1111_driver.c
+@@ -1532,10 +1532,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint8_t adin1111CalcCrc(const uint8_t *data, size_t length)
+ {
+@@ -1547,12 +1550,22 @@
+    crc = 0x00;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= data[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x80) != 0)
+--- a/drivers/eth/adin1111_driver.h
++++ b/drivers/eth/adin1111_driver.h
+@@ -1387,10 +1387,13 @@
+ */
+ uint32_t adin1111CalcParity(uint32_t data);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint8_t adin1111CalcCrc(const uint8_t *data, size_t length);
+ 
+--- a/drivers/eth/dm9000_driver.c
++++ b/drivers/eth/dm9000_driver.c
+@@ -816,10 +816,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t dm9000CalcCrc(const void *data, size_t length)
+ {
+@@ -834,12 +838,22 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= p[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/eth/dm9000_driver.h
++++ b/drivers/eth/dm9000_driver.h
+@@ -657,10 +657,14 @@
+ uint16_t dm9000ReadPhyReg(uint8_t address);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t dm9000CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/eth/enc28j60_driver.c
++++ b/drivers/eth/enc28j60_driver.c
+@@ -1088,10 +1088,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t enc28j60CalcCrc(const void *data, size_t length)
+ {
+@@ -1106,9 +1110,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/eth/enc28j60_driver.h
++++ b/drivers/eth/enc28j60_driver.h
+@@ -641,10 +641,14 @@
+ void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t enc28j60CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/eth/enc424j600_driver.c
++++ b/drivers/eth/enc424j600_driver.c
+@@ -1065,10 +1065,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t enc424j600CalcCrc(const void *data, size_t length)
+ {
+@@ -1083,9 +1087,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/eth/enc424j600_driver.h
++++ b/drivers/eth/enc424j600_driver.h
+@@ -726,10 +726,14 @@
+    uint16_t mask);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t enc424j600CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/eth/enc624j600_driver.c
++++ b/drivers/eth/enc624j600_driver.c
+@@ -1065,10 +1065,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t enc624j600CalcCrc(const void *data, size_t length)
+ {
+@@ -1083,9 +1087,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/eth/enc624j600_driver.h
++++ b/drivers/eth/enc624j600_driver.h
+@@ -726,10 +726,14 @@
+    uint16_t mask);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t enc624j600CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/eth/ksz8851_driver.c
++++ b/drivers/eth/ksz8851_driver.c
+@@ -968,10 +968,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t ksz8851CalcCrc(const void *data, size_t length)
+ {
+@@ -986,9 +990,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/eth/ksz8851_driver.h
++++ b/drivers/eth/ksz8851_driver.h
+@@ -646,10 +646,14 @@
+ void ksz8851ClearBit(NetInterface *interface, uint8_t address, uint16_t mask);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t ksz8851CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/eth/lan9250_driver.c
++++ b/drivers/eth/lan9250_driver.c
+@@ -1222,10 +1222,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t lan9250CalcCrc(const void *data, size_t length)
+ {
+@@ -1240,9 +1244,19 @@
+    crc = 0xFFFFFFFF;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Update CRC value
+--- a/drivers/eth/lan9250_driver.h
++++ b/drivers/eth/lan9250_driver.h
+@@ -956,10 +956,14 @@
+ void lan9250ReadFifo(NetInterface *interface, uint8_t *data, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length <= (uint_t) -1;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint32_t lan9250CalcCrc(const void *data, size_t length);
+ 
+--- a/drivers/switch/adin2111_driver.c
++++ b/drivers/switch/adin2111_driver.c
+@@ -1956,10 +1956,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint8_t adin2111CalcCrc(const uint8_t *data, size_t length)
+ {
+@@ -1971,12 +1974,22 @@
+    crc = 0x00;
+ 
+    //Loop through data
++   /*@ loop invariant 0 <= i <= length;
++       loop invariant \initialized(&crc);
++       loop assigns i, j, crc;
++       loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Update CRC value
+       crc ^= data[i];
+ 
+       //The message is processed bit by bit
++      /*@ loop invariant 0 <= j <= 8;
++          loop invariant \initialized(&crc);
++          loop assigns j, crc;
++          loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          if((crc & 0x80) != 0)
+--- a/drivers/switch/adin2111_driver.h
++++ b/drivers/switch/adin2111_driver.h
+@@ -1555,10 +1555,13 @@
+ */
+ uint32_t adin2111CalcParity(uint32_t data);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
++   requires \initialized((const uint8_t *)data + (0 .. length - 1));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
++      indirect:length, indirect:data,
++      indirect:((const uint8_t *)data)[0 .. length - 1];
+ */
+ uint8_t adin2111CalcCrc(const uint8_t *data, size_t length);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4736,5 +4736,77 @@
+       "osReleaseMutex"
+     ],
+     "review_reason": "Reviewed nullable/error branches, scalar range guards and exact field effects; actual no-RTOS lock bodies included/inlined. Existing guarded validity and initialization contracts retained. Enabled VLAN/VMAN/TCP/keep-alive bodies must remain present in the compiled profile."
++  },
++  {
++    "file": "drivers/eth/adin1110_driver.c",
++    "name": "adin1110CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "CoreShift",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/eth/adin1111_driver.c",
++    "name": "adin1111CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "CoreShift",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/eth/dm9000_driver.c",
++    "name": "dm9000CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/eth/enc28j60_driver.c",
++    "name": "enc28j60CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/eth/enc424j600_driver.c",
++    "name": "enc424j600CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/eth/enc624j600_driver.c",
++    "name": "enc624j600CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/eth/ksz8851_driver.c",
++    "name": "ksz8851CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/eth/lan9250_driver.c",
++    "name": "lan9250CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
++  },
++  {
++    "file": "drivers/switch/adin2111_driver.c",
++    "name": "adin2111CalcCrc",
++    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "CoreShift",
++    "review_reason": "Reviewed pure CRC body with explicit byte input requirements, loop bounds/frames/variants and initialized accumulator; no opaque callees. RTE/termination only, not CRC functional correctness."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -528,6 +528,118 @@
+ INPUTS += ['proof/frama-c/codebase/contexts/nic_initialized_pool.h']
+ INPUTS += ['proof/frama-c/codebase/contexts/ip_checksum_chunks.h']
+ 
++# Constructed byte-buffer contexts for reviewed driver CRC helpers.
++EVA_CONTEXTS.update({('drivers/eth/adin1110_driver.c', 'adin1110CalcCrc'): {'coverage': 'Arbitrary initialized bytes '
++                                                                    'in one 64-byte array, length '
++                                                                    '0..64, and NULL with zero '
++                                                                    'length. No target global '
++                                                                    'reads; other buffer sizes, '
++                                                                    'aliases and storage shapes '
++                                                                    'are outside this context. '
++                                                                    'Independent WP covers the '
++                                                                    'stated contract.',
++                                                        'lib_entry': False,
++                                                        'path': 'proof/frama-c/codebase/contexts/crc_adin1110CalcCrc.c',
++                                                        'units': []},
++ ('drivers/eth/adin1111_driver.c', 'adin1111CalcCrc'): {'coverage': 'Arbitrary initialized bytes '
++                                                                    'in one 64-byte array, length '
++                                                                    '0..64, and NULL with zero '
++                                                                    'length. No target global '
++                                                                    'reads; other buffer sizes, '
++                                                                    'aliases and storage shapes '
++                                                                    'are outside this context. '
++                                                                    'Independent WP covers the '
++                                                                    'stated contract.',
++                                                        'lib_entry': False,
++                                                        'path': 'proof/frama-c/codebase/contexts/crc_adin1111CalcCrc.c',
++                                                        'units': []},
++ ('drivers/eth/dm9000_driver.c', 'dm9000CalcCrc'): {'coverage': 'Arbitrary initialized bytes in '
++                                                                'one 64-byte array, length 0..64, '
++                                                                'and NULL with zero length. No '
++                                                                'target global reads; other buffer '
++                                                                'sizes, aliases and storage shapes '
++                                                                'are outside this context. '
++                                                                'Independent WP covers the stated '
++                                                                'contract.',
++                                                    'lib_entry': False,
++                                                    'path': 'proof/frama-c/codebase/contexts/crc_dm9000CalcCrc.c',
++                                                    'units': []},
++ ('drivers/eth/enc28j60_driver.c', 'enc28j60CalcCrc'): {'coverage': 'Arbitrary initialized bytes '
++                                                                    'in one 64-byte array, length '
++                                                                    '0..64, and NULL with zero '
++                                                                    'length. No target global '
++                                                                    'reads; other buffer sizes, '
++                                                                    'aliases and storage shapes '
++                                                                    'are outside this context. '
++                                                                    'Independent WP covers the '
++                                                                    'stated contract.',
++                                                        'lib_entry': False,
++                                                        'path': 'proof/frama-c/codebase/contexts/crc_enc28j60CalcCrc.c',
++                                                        'units': []},
++ ('drivers/eth/enc424j600_driver.c', 'enc424j600CalcCrc'): {'coverage': 'Arbitrary initialized '
++                                                                        'bytes in one 64-byte '
++                                                                        'array, length 0..64, and '
++                                                                        'NULL with zero length. No '
++                                                                        'target global reads; '
++                                                                        'other buffer sizes, '
++                                                                        'aliases and storage '
++                                                                        'shapes are outside this '
++                                                                        'context. Independent WP '
++                                                                        'covers the stated '
++                                                                        'contract.',
++                                                            'lib_entry': False,
++                                                            'path': 'proof/frama-c/codebase/contexts/crc_enc424j600CalcCrc.c',
++                                                            'units': []},
++ ('drivers/eth/enc624j600_driver.c', 'enc624j600CalcCrc'): {'coverage': 'Arbitrary initialized '
++                                                                        'bytes in one 64-byte '
++                                                                        'array, length 0..64, and '
++                                                                        'NULL with zero length. No '
++                                                                        'target global reads; '
++                                                                        'other buffer sizes, '
++                                                                        'aliases and storage '
++                                                                        'shapes are outside this '
++                                                                        'context. Independent WP '
++                                                                        'covers the stated '
++                                                                        'contract.',
++                                                            'lib_entry': False,
++                                                            'path': 'proof/frama-c/codebase/contexts/crc_enc624j600CalcCrc.c',
++                                                            'units': []},
++ ('drivers/eth/ksz8851_driver.c', 'ksz8851CalcCrc'): {'coverage': 'Arbitrary initialized bytes in '
++                                                                  'one 64-byte array, length '
++                                                                  '0..64, and NULL with zero '
++                                                                  'length. No target global reads; '
++                                                                  'other buffer sizes, aliases and '
++                                                                  'storage shapes are outside this '
++                                                                  'context. Independent WP covers '
++                                                                  'the stated contract.',
++                                                      'lib_entry': False,
++                                                      'path': 'proof/frama-c/codebase/contexts/crc_ksz8851CalcCrc.c',
++                                                      'units': []},
++ ('drivers/eth/lan9250_driver.c', 'lan9250CalcCrc'): {'coverage': 'Arbitrary initialized bytes in '
++                                                                  'one 64-byte array, length '
++                                                                  '0..64, and NULL with zero '
++                                                                  'length. No target global reads; '
++                                                                  'other buffer sizes, aliases and '
++                                                                  'storage shapes are outside this '
++                                                                  'context. Independent WP covers '
++                                                                  'the stated contract.',
++                                                      'lib_entry': False,
++                                                      'path': 'proof/frama-c/codebase/contexts/crc_lan9250CalcCrc.c',
++                                                      'units': []},
++ ('drivers/switch/adin2111_driver.c', 'adin2111CalcCrc'): {'coverage': 'Arbitrary initialized '
++                                                                       'bytes in one 64-byte '
++                                                                       'array, length 0..64, and '
++                                                                       'NULL with zero length. No '
++                                                                       'target global reads; other '
++                                                                       'buffer sizes, aliases and '
++                                                                       'storage shapes are outside '
++                                                                       'this context. Independent '
++                                                                       'WP covers the stated '
++                                                                       'contract.',
++                                                           'lib_entry': False,
++                                                           'path': 'proof/frama-c/codebase/contexts/crc_adin2111CalcCrc.c',
++                                                           'units': []}})
++
+ # Real callee bodies needed by Eva for return/output correlations. These are
+ # deliberately absent from the fresh, modular WP command.
+ EVA_EXTRA_UNITS = {
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_adin1110CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/adin1110_driver.c"
++#define PROOF_CRC adin1110CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_adin1111CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/adin1111_driver.c"
++#define PROOF_CRC adin1111CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_adin2111CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/switch/adin2111_driver.c"
++#define PROOF_CRC adin2111CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_dm9000CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/dm9000_driver.c"
++#define PROOF_CRC dm9000CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_enc28j60CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/enc28j60_driver.c"
++#define PROOF_CRC enc28j60CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_enc424j600CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/enc424j600_driver.c"
++#define PROOF_CRC enc424j600CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_enc624j600CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/enc624j600_driver.c"
++#define PROOF_CRC enc624j600CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_initialized64.h
+@@ -0,0 +1,12 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* A finite, initialized byte-buffer context, not all contract-allowed buffers. */
++#include <__fc_builtin.h>
++static uint8_t proofPayload[64];
++void proofEvaGeneratedEntry(void)
++{
++   size_t length = Frama_C_interval(0, sizeof(proofPayload));
++   Frama_C_make_unknown(proofPayload, sizeof(proofPayload));
++   PROOF_CRC(proofPayload, length);
++   if(length == 0)
++      PROOF_CRC(NULL, 0);
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_ksz8851CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/ksz8851_driver.c"
++#define PROOF_CRC ksz8851CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/crc_lan9250CalcCrc.c
+@@ -0,0 +1,4 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "drivers/eth/lan9250_driver.c"
++#define PROOF_CRC lan9250CalcCrc
++#include "proof/frama-c/codebase/contexts/crc_initialized64.h"

@@ -162,10 +162,15 @@ extern const NicDriver nuc472EthDriver;
 */
 error_t nuc472EthInit(NetInterface *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if !defined(USE_NUMAKER_PFM_NUC472) && !defined(USE_NUTINY_SDK_NUC472)
+   //Only the selected empty default hook; board overrides need their own frame.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \nothing;
+#else
+   terminates \false;
+   exits \true;
+#endif
 */
 void nuc472EthInitGpio(NetInterface *interface);
 /*@

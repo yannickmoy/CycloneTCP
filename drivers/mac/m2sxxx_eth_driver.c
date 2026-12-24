@@ -179,13 +179,13 @@ error_t m2sxxxEthInit(NetInterface *interface)
 
    //Set the upper 16 bits of the MAC address
    MAC->STATION_ADDRESS2 = (interface->macAddr.b[0] << 16) |
-      (interface->macAddr.b[1] << 24);
+      ((uint32_t) interface->macAddr.b[1] << 24);
 
    //Set the lower 32 bits of the MAC address
    MAC->STATION_ADDRESS1 = interface->macAddr.b[2] |
       (interface->macAddr.b[3] << 8) |
       (interface->macAddr.b[4] << 16) |
-      (interface->macAddr.b[5] << 24);
+      ((uint32_t) interface->macAddr.b[5] << 24);
 
    //Maximum frame length to be accepted
    MAC->MAX_FRAME_LENGTH = M2SXXX_ETH_RX_BUFFER_SIZE;

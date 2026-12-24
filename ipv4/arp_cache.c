@@ -56,7 +56,14 @@
 /*@
    requires \valid(entry);
    requires \separated(entry, &systemTicks);
-   assigns entry->timestamp, entry->state;
+#if !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   // The bare-metal no-RTOS clock reads systemTicks.
+   assigns entry->timestamp \from systemTicks, indirect:entry;
+#else
+   // Host clock backends have external dependencies not modeled here.
+   assigns entry->timestamp;
+#endif
+   assigns entry->state \from newState, indirect:entry;
 */
 #endif
 void arpChangeState(ArpCacheEntry *entry, ArpState newState)
@@ -215,6 +222,33 @@ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
    requires \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state);
    requires \separated(interface, &systemTicks);
    terminates \true;
+#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   // Direct comprehensions avoid WP concretizing a set-valued logic function.
+   // Includes packet descriptor writes and free()'s allocator-model bookkeeping.
+   assigns interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
+      interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,
+      interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,
+      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize },
+      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize &&
+         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount }, __fc_heap_status
+      \from interface->arpCache[0 .. ARP_CACHE_SIZE-1],
+      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize },
+      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize &&
+         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
+      systemTicks, __fc_heap_status, indirect:interface;
+#endif
 */
 void arpFlushCache(NetInterface *interface)
 {
@@ -224,6 +258,22 @@ void arpFlushCache(NetInterface *interface)
    //Loop through ARP cache entries
    /*@
       loop invariant 0 <= i <= ARP_CACHE_SIZE;
+#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+      loop assigns i, entry,
+         interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
+         interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,
+         interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,
+         { \at(interface->arpCache[a].queue[b].buffer, Pre)->chunkCount | integer a, b;
+            0 <= a < ARP_CACHE_SIZE &&
+            \at(interface->arpCache[a].state, Pre) == ARP_STATE_INCOMPLETE &&
+            0 <= b < \at(interface->arpCache[a].queueSize, Pre) },
+         { *\at(&interface->arpCache[a].queue[b].buffer->chunk[c], Pre) | integer a, b, c;
+            0 <= a < ARP_CACHE_SIZE &&
+            \at(interface->arpCache[a].state, Pre) == ARP_STATE_INCOMPLETE &&
+            0 <= b < \at(interface->arpCache[a].queueSize, Pre) &&
+            0 <= c < \at(interface->arpCache[a].queue[b].buffer->chunkCount, Pre) },
+         __fc_heap_status;
+#endif
       loop variant ARP_CACHE_SIZE - i;
    */
    for(i = 0; i < ARP_CACHE_SIZE; i++)
@@ -304,7 +354,24 @@ void arpSendQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   assigns entry->queueSize, { entry->queue[b].buffer->chunkCount | integer b;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize },
+      { entry->queue[b].buffer->chunk[c] | integer b, c;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize &&
+         0 <= c < entry->queue[b].buffer->chunkCount }, __fc_heap_status
+      \from *entry, { entry->queue[b].buffer->chunkCount | integer b;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize },
+      { entry->queue[b].buffer->chunk[c] | integer b, c;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize &&
+         0 <= c < entry->queue[b].buffer->chunkCount }, __fc_heap_status, indirect:entry;
+#else
+   // Other allocator/hook implementations need their own effects contract.
+#endif
 */
 void arpFlushQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)
 {
@@ -314,6 +381,19 @@ void arpFlushQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)
    if(entry->state == ARP_STATE_INCOMPLETE)
    {
       //Drop packets that are waiting for address resolution
+      /*@
+         loop invariant 0 <= i <= entry->queueSize;
+#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+         loop assigns i, { \at(entry->queue[b].buffer, Pre)->chunkCount | integer b;
+            \at(entry->state, Pre) == ARP_STATE_INCOMPLETE &&
+            0 <= b < \at(entry->queueSize, Pre) },
+            { *\at(&entry->queue[b].buffer->chunk[c], Pre) | integer b, c;
+            \at(entry->state, Pre) == ARP_STATE_INCOMPLETE &&
+            0 <= b < \at(entry->queueSize, Pre) &&
+            0 <= c < \at(entry->queue[b].buffer->chunkCount, Pre) }, __fc_heap_status;
+#endif
+         loop variant entry->queueSize - i;
+      */
       for(i = 0; i < entry->queueSize; i++)
       {
          //Release memory buffer

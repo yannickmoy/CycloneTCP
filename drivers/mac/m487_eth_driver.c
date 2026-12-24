@@ -169,11 +169,11 @@ error_t m487EthInit(NetInterface *interface)
    EMAC->CAM0M = interface->macAddr.b[3] |
       (interface->macAddr.b[2] << 8) |
       (interface->macAddr.b[1] << 16) |
-      (interface->macAddr.b[0] << 24);
+      ((uint32_t) interface->macAddr.b[0] << 24);
 
    //Set the lower 16 bits of the MAC address
    EMAC->CAM0L = (interface->macAddr.b[5] << 16) |
-      (interface->macAddr.b[4] << 24);
+      ((uint32_t) interface->macAddr.b[4] << 24);
 
    //Enable the corresponding CAM entry
    EMAC->CAMEN = EMAC_CAMEN_CAMxEN_Msk << 0;

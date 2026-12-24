@@ -1168,7 +1168,7 @@ error_t ksz8563AddStaticFdbEntry(NetInterface *interface,
       ksz8563WriteSwitchReg32(interface, KSZ8563_STATIC_TABLE_ENTRY3, value);
 
       //Copy MAC address (last 32 bits)
-      value = (entry->macAddr.b[2] << 24) | (entry->macAddr.b[3] << 16) |
+      value = ((uint32_t) entry->macAddr.b[2] << 24) | (entry->macAddr.b[3] << 16) |
          (entry->macAddr.b[4] << 8) | entry->macAddr.b[5];
 
       //Write the Static Address Table Entry 4 register
@@ -1849,10 +1849,29 @@ uint16_t ksz8563ReadMmdReg(NetInterface *interface, uint8_t port,
  **/
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ksz8563WriteSwitchReg8(NetInterface *interface, uint16_t address,
    uint8_t data)
@@ -1868,18 +1887,67 @@ void ksz8563WriteSwitchReg8(NetInterface *interface, uint16_t address,
       command |= (address << 5) & KSZ8563_SPI_CMD_ADDR;
 
       //Pull the CS pin low
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiAssertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->assertCs();
 
       //Write 32-bit command
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 24) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 16) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(command & 0xFF);
 
       //Write 8-bit data
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(data);
 
       //Terminate the operation by raising the CS pin
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiDeassertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->deassertCs();
    }
    else
@@ -1898,10 +1966,29 @@ void ksz8563WriteSwitchReg8(NetInterface *interface, uint16_t address,
  **/
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint8_t ksz8563ReadSwitchReg8(NetInterface *interface, uint16_t address)
 {
@@ -1917,18 +2004,67 @@ uint8_t ksz8563ReadSwitchReg8(NetInterface *interface, uint16_t address)
       command |= (address << 5) & KSZ8563_SPI_CMD_ADDR;
 
       //Pull the CS pin low
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiAssertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->assertCs();
 
       //Write 32-bit command
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 24) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 16) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(command & 0xFF);
 
       //Read 8-bit data
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       data = interface->spiDriver->transfer(0xFF);
 
       //Terminate the operation by raising the CS pin
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiDeassertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->deassertCs();
    }
    else
@@ -1951,10 +2087,29 @@ uint8_t ksz8563ReadSwitchReg8(NetInterface *interface, uint16_t address)
  **/
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ksz8563WriteSwitchReg16(NetInterface *interface, uint16_t address,
    uint16_t data)
@@ -1970,19 +2125,75 @@ void ksz8563WriteSwitchReg16(NetInterface *interface, uint16_t address,
       command |= (address << 5) & KSZ8563_SPI_CMD_ADDR;
 
       //Pull the CS pin low
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiAssertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->assertCs();
 
       //Write 32-bit command
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 24) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 16) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(command & 0xFF);
 
       //Write 16-bit data
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((data >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(data & 0xFF);
 
       //Terminate the operation by raising the CS pin
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiDeassertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->deassertCs();
    }
    else
@@ -2001,10 +2212,29 @@ void ksz8563WriteSwitchReg16(NetInterface *interface, uint16_t address,
  **/
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t ksz8563ReadSwitchReg16(NetInterface *interface, uint16_t address)
 {
@@ -2020,19 +2250,75 @@ uint16_t ksz8563ReadSwitchReg16(NetInterface *interface, uint16_t address)
       command |= (address << 5) & KSZ8563_SPI_CMD_ADDR;
 
       //Pull the CS pin low
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiAssertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->assertCs();
 
       //Write 32-bit command
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 24) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 16) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(command & 0xFF);
 
       //Read 16-bit data
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       data = interface->spiDriver->transfer(0xFF) << 8;
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       data |= interface->spiDriver->transfer(0xFF);
 
       //Terminate the operation by raising the CS pin
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiDeassertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->deassertCs();
    }
    else
@@ -2055,10 +2341,29 @@ uint16_t ksz8563ReadSwitchReg16(NetInterface *interface, uint16_t address)
  **/
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ksz8563WriteSwitchReg32(NetInterface *interface, uint16_t address,
    uint32_t data)
@@ -2074,21 +2379,91 @@ void ksz8563WriteSwitchReg32(NetInterface *interface, uint16_t address,
       command |= (address << 5) & KSZ8563_SPI_CMD_ADDR;
 
       //Pull the CS pin low
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiAssertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->assertCs();
 
       //Write 32-bit command
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 24) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 16) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(command & 0xFF);
 
       //Write 32-bit data
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((data >> 24) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((data >> 16) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((data >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(data & 0xFF);
 
       //Terminate the operation by raising the CS pin
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiDeassertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->deassertCs();
    }
    else
@@ -2107,10 +2482,29 @@ void ksz8563WriteSwitchReg32(NetInterface *interface, uint16_t address,
  **/
 
 /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+   // The board SPI backend is absent. This profile assumes the named callbacks
+   // preserve ordinary C storage/lifetimes and affect only the ghost device state.
+   // It does not verify a physical SPI controller, DMA or interrupt interference.
+   requires \valid_read(interface) && \initialized(&interface->spiDriver);
+   requires interface->spiDriver != \null ==> \valid_read(interface->spiDriver);
+   requires interface->spiDriver != \null ==>
+      \initialized(&interface->spiDriver->assertCs) &&
+      \initialized(&interface->spiDriver->deassertCs) &&
+      \initialized(&interface->spiDriver->transfer);
+   requires interface->spiDriver != \null ==>
+      interface->spiDriver->assertCs == proofSpiAssertCs &&
+      interface->spiDriver->deassertCs == proofSpiDeassertCs &&
+      interface->spiDriver->transfer == proofSpiTransfer;
+   terminates \true;
+   exits \false;
+   assigns proofSpiDeviceState, \result;
+#else
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint32_t ksz8563ReadSwitchReg32(NetInterface *interface, uint16_t address)
 {
@@ -2126,21 +2520,91 @@ uint32_t ksz8563ReadSwitchReg32(NetInterface *interface, uint16_t address)
       command |= (address << 5) & KSZ8563_SPI_CMD_ADDR;
 
       //Pull the CS pin low
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiAssertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->assertCs();
 
       //Write 32-bit command
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 24) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 16) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer((command >> 8) & 0xFF);
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->transfer(command & 0xFF);
 
       //Read 32-bit data
-      data = interface->spiDriver->transfer(0xFF) << 24;
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
+      data = (uint32_t) interface->spiDriver->transfer(0xFF) << 24;
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       data |= interface->spiDriver->transfer(0xFF) << 16;
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       data |= interface->spiDriver->transfer(0xFF) << 8;
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiTransfer;
+#else
+         assert \true;
+#endif
+      */
       data |= interface->spiDriver->transfer(0xFF);
 
       //Terminate the operation by raising the CS pin
+      /*@
+#if defined(FRAMAC_SPI_CALLBACK_MODEL)
+         calls proofSpiDeassertCs;
+#else
+         assert \true;
+#endif
+      */
       interface->spiDriver->deassertCs();
    }
    else

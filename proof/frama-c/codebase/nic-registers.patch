@@ -1,0 +1,96 @@
+--- a/core/nic.c
++++ b/core/nic.c
+@@ -494,6 +494,12 @@
+    requires \valid_read(&interface->nicDriver);
+    requires \initialized(&interface->nicDriver);
+    terminates interface->nicDriver == \null;
++#ifdef FRAMAC_NIC_REGISTER_MODEL
++   // A conditional default frame avoids losing the no-driver case when WP
++   // combines behavior frames. The range is empty for a null driver.
++   assigns (&proofNicDeviceState)[0 .. (interface->nicDriver == \null ? -1 : 0)],
++      \result;
++#endif
+    behavior no_driver:
+       assumes interface->nicDriver == \null;
+       exits \false;
+@@ -502,7 +508,16 @@
+    behavior driver:
+       assumes interface->nicDriver != \null;
+       exits \true;
++#ifdef FRAMAC_NIC_REGISTER_MODEL
++      // Explicit external assumption: device effects are represented by this
++      // ghost token; callbacks preserve ordinary C memory. See nic_registers.h.
++      // This frame is not a verification of any concrete MMIO driver.
++      assigns proofNicDeviceState, \result;
++      allocates \nothing;
++      frees \nothing;
++#else
+       // Device callbacks need their own implementations/contracts.
++#endif
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -653,7 +653,7 @@
+    requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
+       interface->macAddrFilter[k].refCount > 0 ==>
+       \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
+-   // Hardware callback effects require a driver-specific contract.
++   // Hardware effects use an explicit abstraction only in opted-in profiles.
+    terminates interface->nicDriver == \null;
+    behavior no_driver:
+       assumes interface->nicDriver == \null;
+@@ -669,6 +669,14 @@
+    behavior driver:
+       assumes interface->nicDriver != \null;
+       exits \true;
++#ifdef FRAMAC_NIC_REGISTER_MODEL
++      // Ordinary writes from this body plus the assumed abstract device effects.
++      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         proofNicDeviceState, \result;
++#endif
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4040,6 +4040,12 @@
+     ],
+     "alias_vars": [
+       "MAC_UNSPECIFIED_ADDR"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/nic_registers.h"
++    ],
++    "assumed_external_contracts": [
++      "nicUpdateMacAddrFilter driver behavior: abstract device writes affect only ghost proofNicDeviceState; no ordinary C memory writes, allocation or deallocation; MMIO refinement and callback implementations unverified"
+     ]
+   },
+   {
+--- /dev/null
++++ b/proof/frama-c/models/nic_registers.h
+@@ -0,0 +1,20 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#ifndef PROOF_NIC_REGISTERS_H
++#define PROOF_NIC_REGISTERS_H
++
++/* Opt-in external device abstraction. This ghost byte is an effects token:
++ * its value has no interpretation and does not encode a physical register bank.
++ * A driver may change it arbitrarily to represent device/interrupt-controller
++ * writes. No value-dependent hardware properties are claimed.
++ *
++ * The driver behavior of nicUpdateMacAddrFilter assumes that its callbacks
++ * (including nested PHY/switch callbacks) modify only this abstract device
++ * state: no ordinary C memory writes, allocation or deallocation. A concrete
++ * driver that writes software state or performs DMA needs an extended frame.
++ * Real MMIO-to-ghost refinement is an external assumption, not a proof of the
++ * hardware implementation. This header is forced in only by selected proof
++ * profiles; it is never part of the native executable.
++ */
++/*@ ghost extern unsigned char proofNicDeviceState; */
++#define FRAMAC_NIC_REGISTER_MODEL 1
++#endif

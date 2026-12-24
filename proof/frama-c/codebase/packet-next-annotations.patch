@@ -1,0 +1,26 @@
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -90,7 +90,11 @@
+       0 <= count && \valid_read(chunks + (0 .. count-1));
+ 
+    predicate netBufferChunkMetadataInitialized{L}(ChunkDesc *chunks, integer count) =
+-      \initialized(chunks + (0 .. count-1));
++      //Allocators initialize the fields, not structure padding. No consumer
++      //of this metadata predicate reads a descriptor's padding bytes.
++      \forall integer k; 0 <= k < count ==>
++         \initialized(&chunks[k].address) &&
++         \initialized(&chunks[k].length) && \initialized(&chunks[k].size);
+ 
+    predicate netBufferChunksReadable{L}(ChunkDesc *chunks, integer count) =
+       \forall integer k; 0 <= k < count ==>
+--- a/ipv6/ndp.c
++++ b/ipv6/ndp.c
+@@ -1439,6 +1439,8 @@
+    */
+    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+    {
++      //Keep the bounded increment fact before the bytewise address comparison.
++      //@ assert index_increment: i < (uint_t)(i + 1);
+       //Point to the current entry
+       addrEntry = &interface->ipv6Context.addrList[i];
+ 

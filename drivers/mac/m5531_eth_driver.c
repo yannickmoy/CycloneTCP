@@ -694,7 +694,7 @@ error_t m5531EthUpdateMacAddrFilter(NetInterface *interface)
 
    //Set the MAC address of the station
    EMAC_MAC_ADDR0_HIGH = interface->macAddr.w[2];
-   EMAC_MAC_ADDR0_LOW = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   EMAC_MAC_ADDR0_LOW = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
 
    //The MAC supports 3 additional addresses for unicast perfect filtering
    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
@@ -736,7 +736,7 @@ error_t m5531EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 1)
    {
       EMAC_MAC_ADDR1_HIGH = unicastMacAddr[0].w[2] | EMAC_MAC_ADDR1_HIGH_AE;
-      EMAC_MAC_ADDR1_LOW = unicastMacAddr[0].w[0] | (unicastMacAddr[0].w[1] << 16);
+      EMAC_MAC_ADDR1_LOW = unicastMacAddr[0].w[0] | ((uint32_t) unicastMacAddr[0].w[1] << 16);
    }
    else
    {
@@ -748,7 +748,7 @@ error_t m5531EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 2)
    {
       EMAC_MAC_ADDR2_HIGH = unicastMacAddr[1].w[2] | EMAC_MAC_ADDR2_HIGH_AE;
-      EMAC_MAC_ADDR2_LOW = unicastMacAddr[1].w[0] | (unicastMacAddr[1].w[1] << 16);
+      EMAC_MAC_ADDR2_LOW = unicastMacAddr[1].w[0] | ((uint32_t) unicastMacAddr[1].w[1] << 16);
    }
    else
    {
@@ -760,7 +760,7 @@ error_t m5531EthUpdateMacAddrFilter(NetInterface *interface)
    if(j >= 3)
    {
       EMAC_MAC_ADDR3_HIGH = unicastMacAddr[2].w[2] | EMAC_MAC_ADDR3_HIGH_AE;
-      EMAC_MAC_ADDR3_LOW = unicastMacAddr[2].w[0] | (unicastMacAddr[0].w[2] << 16);
+      EMAC_MAC_ADDR3_LOW = unicastMacAddr[2].w[0] | ((uint32_t) unicastMacAddr[2].w[1] << 16);
    }
    else
    {

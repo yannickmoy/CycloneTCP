@@ -1121,7 +1121,14 @@ void ipv4UpdateOutStats(NetInterface *interface, Ipv4Addr destIpAddr,
    requires \initialized(&interface->ipv4IfStats);
    requires \initialized(&interface->netContext->ipv4SystemStats);
    terminates \true;
-   assigns interface->ipv4IfStats, interface->netContext->ipv4SystemStats;
+   exits \false;
+   //The counters depend on their previous values; error selects which one
+   //is incremented. The interface pointers only select the output locations.
+   assigns interface->ipv4IfStats \from interface->ipv4IfStats,
+      indirect:interface, indirect:error;
+   assigns interface->netContext->ipv4SystemStats
+      \from interface->netContext->ipv4SystemStats,
+      indirect:interface, indirect:interface->netContext, indirect:error;
 */
 void ipv4UpdateErrorStats(NetInterface *interface, error_t error)
 {

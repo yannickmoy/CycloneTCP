@@ -196,7 +196,7 @@ error_t am243xEthInitPort1(NetInterface *interface)
    aleRegs->I0_ALE_PORTCTL0[1] = temp | (3 << CSL_ALE_I0_ALE_PORTCTL0_I0_REG_P0_PORTSTATE_SHIFT);
 
    //Set the MAC address of the station
-   ctrlRegs->ENETPORT[0].PN_SA_H_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ctrlRegs->ENETPORT[0].PN_SA_H_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ctrlRegs->ENETPORT[0].PN_SA_L_REG = interface->macAddr.w[2];
 
    //Configure VLAN identifier and VLAN priority
@@ -286,7 +286,7 @@ error_t am243xEthInitPort2(NetInterface *interface)
    aleRegs->I0_ALE_PORTCTL0[2] = temp | (3 << CSL_ALE_I0_ALE_PORTCTL0_I0_REG_P0_PORTSTATE_SHIFT);
 
    //Set the MAC address of the station
-   ctrlRegs->ENETPORT[1].PN_SA_H_REG = interface->macAddr.w[0] | (interface->macAddr.w[1] << 16);
+   ctrlRegs->ENETPORT[1].PN_SA_H_REG = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ctrlRegs->ENETPORT[1].PN_SA_L_REG = interface->macAddr.w[2];
 
    //Configure VLAN identifier and VLAN priority
@@ -1571,7 +1571,7 @@ error_t am243xEthAddVlanAddrEntry(uint_t port, uint_t vlanId, MacAddr *macAddr)
       entry.word1 |= (macAddr->b[0] << 8) | macAddr->b[1];
 
       //Copy the lower 32 bits of the unicast address
-      entry.word0 |= (macAddr->b[2] << 24) | (macAddr->b[3] << 16) |
+      entry.word0 |= ((uint32_t) macAddr->b[2] << 24) | (macAddr->b[3] << 16) |
          (macAddr->b[4] << 8) | macAddr->b[5];
 
       //Add a new entry to the ALE table

@@ -146,10 +146,15 @@ extern const NicDriver sam9x6Eth1Driver;
 */
 error_t sam9x6Eth1Init(NetInterface *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if !defined(USE_SAM9X6_CURIOSITY) && !defined(USE_SAM9X6_EK)
+   //Only the selected empty default hook; board overrides need their own frame.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void sam9x6Eth1InitGpio(NetInterface *interface);
 /*@
