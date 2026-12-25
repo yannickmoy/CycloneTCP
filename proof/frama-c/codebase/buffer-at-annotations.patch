@@ -1,0 +1,81 @@
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -559,7 +559,7 @@
+  **/
+ 
+ /*@
+-   requires \valid_read(buffer);
++   requires \valid_read(&buffer->chunkCount);
+    requires \initialized(&buffer->chunkCount);
+    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+@@ -578,6 +578,9 @@
+     (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+    ensures \result == \null ||
+       netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, \result, length);
++   ensures empty: buffer->chunkCount==0 ==> \result==\null;
++   ensures first_chunk: buffer->chunkCount>0 && \old(offset)<buffer->chunk[0].length ==>
++      (uint8_t *)\result==(\old(offset)+length<=buffer->chunk[0].length ? (uint8_t *)buffer->chunk[0].address+\old(offset) : (uint8_t *)\null);
+ */
+ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
+ {
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -235,7 +235,7 @@
+ error_t netBufferSetLength(NetBuffer *buffer, size_t length);
+ 
+ /*@
+-   requires \valid_read(buffer);
++   requires \valid_read(&buffer->chunkCount);
+    requires \initialized(&buffer->chunkCount);
+    requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+    requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+@@ -254,6 +254,9 @@
+     (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+    ensures \result == \null ||
+       netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, \result, length);
++   ensures empty: buffer->chunkCount==0 ==> \result==\null;
++   ensures first_chunk: buffer->chunkCount>0 && \old(offset)<buffer->chunk[0].length ==>
++      (uint8_t *)\result==(\old(offset)+length<=buffer->chunk[0].length ? (uint8_t *)buffer->chunk[0].address+\old(offset) : (uint8_t *)\null);
+ */
+ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1639,12 +1639,6 @@
+     "file": "coap/coap_option.c",
+     "name": "coapParseOptions",
+     "reviewed": true
+-  },
+-  {
+-    "file": "core/net_mem.c",
+-    "name": "netBufferAt",
+-    "reviewed": true,
+-    "model": "Bytes"
+   },
+   {
+     "file": "ipv4/ipv4_frag.c",
+@@ -11488,5 +11482,15 @@
+       "OS_TASK_DEFAULT_PARAMS",
+       "DHCPV6_ALL_SERVERS_ADDR"
+     ]
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "netBufferAt",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2795,3 +2795,5 @@
+ EVA_CONTEXTS[('core/bsd_socket_misc.c', 'socketCmsgFirstHdr')] = {'path': 'proof/frama-c/codebase/contexts/bsd_first_header_socketCmsgFirstHdr.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL message, all short lengths with unwritten control field, full size_t long lengths with NULL and live unwritten header, actual readonly message/header. Exact returned pointer and no writes. Retains previous typed-header storage precondition for reached casts; no header-content initialization.'}
+ 
+ EVA_CONTEXTS[('dhcpv6/dhcpv6_relay.c', 'dhcpv6RelayGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/dhcpv6_relay_defaults_dhcpv6RelayGetDefaultSettings.c', 'units': ['../Common/os_port_none.c', 'dhcpv6/dhcpv6_common.c'], 'lib_entry': False, 'coverage': 'Initially unwritten settings; exact task/scalar/array/address defaults and initialization; repeated defaults after live/one-past interfaces and changed full-width scalars; arbitrary neighboring markers and unwritten pointee. Actual no-RTOS task and DHCPv6 multicast constants included.'}
++
++EVA_CONTEXTS[('core/net_mem.c', 'netBufferAt')] = {'path': 'proof/frama-c/codebase/contexts/buffer_at_netBufferAt.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual flexible-array allocation using existing malloc/free models; counts 0,1,3; unwritten payload, empty chunks, exact first/later slices, crossing and one-past-end NULL results, SIZE_MAX offsets/lengths under existing nonwrap requirement, payload aliasing descriptor metadata and no-write markers. Existing metadata requirements retained.'}

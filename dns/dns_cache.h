@@ -115,12 +115,7 @@ typedef struct
 
 
 //DNS related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/*@ terminates \true; exits \false; */
 error_t dnsInit(NetContext *context);
 
 /*@

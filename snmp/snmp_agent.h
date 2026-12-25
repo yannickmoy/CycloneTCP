@@ -213,6 +213,39 @@ struct _SnmpAgentContext
 
 
 //SNMP agent related functions
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
+   ensures settings->task.stackSize==SNMP_AGENT_STACK_SIZE;
+   ensures \initialized(&settings->task.stackSize);
+   ensures settings->task.priority==SNMP_AGENT_PRIORITY;
+   ensures \initialized(&settings->task.priority);
+   assigns settings->netContext \from indirect:settings;
+   ensures settings->netContext==\null;
+   ensures \initialized(&settings->netContext);
+   assigns settings->interface \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   assigns settings->versionMin \from indirect:settings;
+   ensures settings->versionMin==SNMP_VERSION_1;
+   ensures \initialized(&settings->versionMin);
+   assigns settings->versionMax \from indirect:settings;
+   ensures settings->versionMax==SNMP_VERSION_3;
+   ensures \initialized(&settings->versionMax);
+   assigns settings->port \from indirect:settings;
+   ensures settings->port==SNMP_PORT;
+   ensures \initialized(&settings->port);
+   assigns settings->trapPort \from indirect:settings;
+   ensures settings->trapPort==SNMP_TRAP_PORT;
+   ensures \initialized(&settings->trapPort);
+   assigns settings->randCallback \from indirect:settings;
+   ensures settings->randCallback==\null;
+   ensures \initialized(&settings->randCallback);
+*/
+#endif
 void snmpAgentGetDefaultSettings(SnmpAgentSettings *settings);
 
 error_t snmpAgentInit(SnmpAgentContext *context,
@@ -227,7 +260,69 @@ error_t snmpAgentUnloadMib(SnmpAgentContext *context, const MibModule *module);
 error_t snmpAgentSetVersion(SnmpAgentContext *context,
    SnmpVersion versionMin, SnmpVersion versionMax);
 
+/*@
+#if (SNMP_V3_SUPPORT == ENABLED && defined(FRAMAC_SNMP_BOOT_CLOCK))
+   requires context != \null && engineBoots >= 0 ==> \valid(context);
+   requires context != \null && engineBoots >= 0 ==> \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   behavior invalid_context:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_value:
+      assumes context != \null && engineBoots < 0;
+      assigns \nothing;
+      ensures \result == ERROR_OUT_OF_RANGE;
+   behavior success:
+      assumes context != \null && engineBoots >= 0;
+      assigns context->systemTime \from systemTicks, indirect: context, indirect: engineBoots;
+      assigns context->engineBoots \from engineBoots, indirect: context, indirect: engineBoots;
+      assigns context->engineTime \from indirect: context, indirect: engineBoots;
+      assigns \result \from indirect: context, indirect: engineBoots;
+      ensures \result == NO_ERROR;
+      ensures context->engineBoots == engineBoots;
+      ensures context->engineTime == 0;
+      ensures \initialized(&context->systemTime);
+      ensures \initialized(&context->engineBoots);
+      ensures \initialized(&context->engineTime);
+   complete behaviors;
+   disjoint behaviors;
+#elif (SNMP_V3_SUPPORT != ENABLED)
+   terminates \true; exits \false;
+   assigns \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#else
+   //Other clock backends remain outside the reviewed proof interface.
+   terminates \false; exits \true;
+#endif
+*/
 error_t snmpAgentSetEngineBoots(SnmpAgentContext *context, int32_t engineBoots);
+/*@
+#if (SNMP_V3_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H))
+   requires context != \null && engineBoots != \null ==>
+      \valid(context) && \valid(engineBoots) && \initialized(&context->engineBoots);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || engineBoots == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && engineBoots != \null;
+      assigns *engineBoots \from context->engineBoots, indirect: context, indirect: engineBoots;
+      assigns \result \from indirect: context, indirect: engineBoots;
+      ensures \result == NO_ERROR;
+      ensures \initialized(engineBoots);
+      ensures *engineBoots == \old(context->engineBoots);
+   complete behaviors;
+   disjoint behaviors;
+#elif (SNMP_V3_SUPPORT != ENABLED)
+   terminates \true; exits \false;
+   assigns \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
 error_t snmpAgentGetEngineBoots(SnmpAgentContext *context, int32_t *engineBoots);
 
 error_t snmpAgentSetEnterpriseOid(SnmpAgentContext *context,

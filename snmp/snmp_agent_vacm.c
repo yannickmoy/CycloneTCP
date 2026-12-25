@@ -241,10 +241,21 @@ error_t snmpIsAccessAllowed(SnmpAgentContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(context);
+   requires (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==> \initialized(&context->groupTable[k].status));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+      assigns \result \from context, indirect: context, indirect: context->groupTable[0 .. SNMP_AGENT_GROUP_TABLE_SIZE-1].status;
+      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
+      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==>
+         context->groupTable[k].status != MIB_ROW_STATUS_UNUSED && context->groupTable[k].status != MIB_ROW_STATUS_NOT_READY);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE &&
+         \result == &context->groupTable[k] &&
+         ((context->groupTable[k].status == MIB_ROW_STATUS_UNUSED &&
+           (\forall integer j; 0 <= j < k ==> context->groupTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
+          (context->groupTable[k].status == MIB_ROW_STATUS_NOT_READY &&
+           (\forall integer j; 0 <= j < SNMP_AGENT_GROUP_TABLE_SIZE ==> context->groupTable[j].status != MIB_ROW_STATUS_UNUSED) &&
+           (\forall integer j; 0 <= j < k ==> context->groupTable[j].status != MIB_ROW_STATUS_NOT_READY))));
 */
 SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context)
 {
@@ -255,6 +266,13 @@ SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context)
    entry = NULL;
 
    //Loop through the list of groups
+   /*@
+      loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_GROUP_TABLE_SIZE;
+      loop invariant no_selection: entry == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->groupTable[k].status != MIB_ROW_STATUS_UNUSED;
+      loop assigns i, entry;
+      loop variant SNMP_AGENT_GROUP_TABLE_SIZE - i;
+   */
    for(i = 0; i < SNMP_AGENT_GROUP_TABLE_SIZE; i++)
    {
       //Check current status
@@ -268,9 +286,19 @@ SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context)
    }
 
    //Check whether the group table runs out of space
+   /*@ assert first_pass_exhausted: entry == \null ==>
+      (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==> context->groupTable[k].status != MIB_ROW_STATUS_UNUSED); */
    if(entry == NULL)
    {
       //Loop through the list of groups
+      /*@
+         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_GROUP_TABLE_SIZE;
+         loop invariant no_selection: entry == \null;
+         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->groupTable[k].status != MIB_ROW_STATUS_NOT_READY;
+         loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==> context->groupTable[k].status != MIB_ROW_STATUS_UNUSED;
+         loop assigns i, entry;
+         loop variant SNMP_AGENT_GROUP_TABLE_SIZE - i;
+      */
       for(i = 0; i < SNMP_AGENT_GROUP_TABLE_SIZE; i++)
       {
          //Check current status
@@ -355,10 +383,21 @@ SnmpGroupEntry *snmpFindGroupEntry(SnmpAgentContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(context);
+   requires (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==> \initialized(&context->accessTable[k].status));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+      assigns \result \from context, indirect: context, indirect: context->accessTable[0 .. SNMP_AGENT_ACCESS_TABLE_SIZE-1].status;
+      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
+      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==>
+         context->accessTable[k].status != MIB_ROW_STATUS_UNUSED && context->accessTable[k].status != MIB_ROW_STATUS_NOT_READY);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE &&
+         \result == &context->accessTable[k] &&
+         ((context->accessTable[k].status == MIB_ROW_STATUS_UNUSED &&
+           (\forall integer j; 0 <= j < k ==> context->accessTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
+          (context->accessTable[k].status == MIB_ROW_STATUS_NOT_READY &&
+           (\forall integer j; 0 <= j < SNMP_AGENT_ACCESS_TABLE_SIZE ==> context->accessTable[j].status != MIB_ROW_STATUS_UNUSED) &&
+           (\forall integer j; 0 <= j < k ==> context->accessTable[j].status != MIB_ROW_STATUS_NOT_READY))));
 */
 SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context)
 {
@@ -369,6 +408,13 @@ SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context)
    entry = NULL;
 
    //Loop through the list of access rights
+   /*@
+      loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_ACCESS_TABLE_SIZE;
+      loop invariant no_selection: entry == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->accessTable[k].status != MIB_ROW_STATUS_UNUSED;
+      loop assigns i, entry;
+      loop variant SNMP_AGENT_ACCESS_TABLE_SIZE - i;
+   */
    for(i = 0; i < SNMP_AGENT_ACCESS_TABLE_SIZE; i++)
    {
       //Check current status
@@ -382,9 +428,19 @@ SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context)
    }
 
    //Check whether the group table runs out of space
+   /*@ assert first_pass_exhausted: entry == \null ==>
+      (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==> context->accessTable[k].status != MIB_ROW_STATUS_UNUSED); */
    if(entry == NULL)
    {
       //Loop through the list of access rights
+      /*@
+         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_ACCESS_TABLE_SIZE;
+         loop invariant no_selection: entry == \null;
+         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->accessTable[k].status != MIB_ROW_STATUS_NOT_READY;
+         loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==> context->accessTable[k].status != MIB_ROW_STATUS_UNUSED;
+         loop assigns i, entry;
+         loop variant SNMP_AGENT_ACCESS_TABLE_SIZE - i;
+      */
       for(i = 0; i < SNMP_AGENT_ACCESS_TABLE_SIZE; i++)
       {
          //Check current status
@@ -612,10 +668,21 @@ SnmpAccessEntry *snmpSelectAccessEntry(SnmpAgentContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(context);
+   requires (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==> \initialized(&context->viewTable[k].status));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+      assigns \result \from context, indirect: context, indirect: context->viewTable[0 .. SNMP_AGENT_VIEW_TABLE_SIZE-1].status;
+      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
+      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==>
+         context->viewTable[k].status != MIB_ROW_STATUS_UNUSED && context->viewTable[k].status != MIB_ROW_STATUS_NOT_READY);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE &&
+         \result == &context->viewTable[k] &&
+         ((context->viewTable[k].status == MIB_ROW_STATUS_UNUSED &&
+           (\forall integer j; 0 <= j < k ==> context->viewTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
+          (context->viewTable[k].status == MIB_ROW_STATUS_NOT_READY &&
+           (\forall integer j; 0 <= j < SNMP_AGENT_VIEW_TABLE_SIZE ==> context->viewTable[j].status != MIB_ROW_STATUS_UNUSED) &&
+           (\forall integer j; 0 <= j < k ==> context->viewTable[j].status != MIB_ROW_STATUS_NOT_READY))));
 */
 SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context)
 {
@@ -626,6 +693,13 @@ SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context)
    entry = NULL;
 
    //Loop through the list of MIB views
+   /*@
+      loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_VIEW_TABLE_SIZE;
+      loop invariant no_selection: entry == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->viewTable[k].status != MIB_ROW_STATUS_UNUSED;
+      loop assigns i, entry;
+      loop variant SNMP_AGENT_VIEW_TABLE_SIZE - i;
+   */
    for(i = 0; i < SNMP_AGENT_VIEW_TABLE_SIZE; i++)
    {
       //Check current status
@@ -639,9 +713,19 @@ SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context)
    }
 
    //Check whether the group table runs out of space
+   /*@ assert first_pass_exhausted: entry == \null ==>
+      (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==> context->viewTable[k].status != MIB_ROW_STATUS_UNUSED); */
    if(entry == NULL)
    {
       //Loop through the list of MIB views
+      /*@
+         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_VIEW_TABLE_SIZE;
+         loop invariant no_selection: entry == \null;
+         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->viewTable[k].status != MIB_ROW_STATUS_NOT_READY;
+         loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==> context->viewTable[k].status != MIB_ROW_STATUS_UNUSED;
+         loop assigns i, entry;
+         loop variant SNMP_AGENT_VIEW_TABLE_SIZE - i;
+      */
       for(i = 0; i < SNMP_AGENT_VIEW_TABLE_SIZE; i++)
       {
          //Check current status

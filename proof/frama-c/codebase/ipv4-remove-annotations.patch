@@ -1,0 +1,156 @@
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -946,12 +946,36 @@
+  **/
+ 
+ /*@
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+    requires \valid(list);
+    requires \initialized(&list->numSources);
+    requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+-   requires \initialized(list->sources + (0 .. list->numSources - 1));
+-   terminates \true;
+-   assigns list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1];
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr;
++      assigns \nothing;
++   behavior remove:
++      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k] == srcAddr;
++      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      assigns list->sources[0 .. list->numSources-1] \from list->sources[0 .. list->numSources-1],
++         indirect: list, indirect: list->numSources, indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      ensures list->numSources == \old(list->numSources)-1;
++      ensures \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++      ensures \exists integer p; 0 <= p < \old(list->numSources) &&
++         \old(list->sources[p]) == srcAddr &&
++         (\forall integer k; 0 <= k < p ==> \old(list->sources[k]) != srcAddr && list->sources[k] == \old(list->sources[k])) &&
++         (\forall integer k; p <= k < list->numSources ==> list->sources[k] == \old(list->sources[k+1]));
++      ensures list->sources[\old(list->numSources)-1] == \old(list->sources[list->numSources-1]);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
+ */
+ void ipv4RemoveSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr)
+ {
+@@ -961,12 +985,15 @@
+ 
+    //Loop through the list of source addresses
+    /*@
+-      loop invariant 0 <= i <= list->numSources;
+-      loop invariant list->numSources == \at(list->numSources,Pre);
+-      loop invariant \initialized(&list->numSources);
+-      loop invariant \initialized(list->sources + (0 .. list->numSources - 1));
+-      loop assigns i, j, list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1];
+-      loop variant list->numSources - i;
++      loop invariant bounds: 0 <= i <= list->numSources;
++      loop invariant count: list->numSources == \at(list->numSources,Pre);
++      loop invariant initialized_count: \initialized(&list->numSources);
++      loop invariant unchanged: \forall integer k; 0 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
++      loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++      loop invariant earlier: \forall integer k; 0 <= k < i ==> list->sources[k] != srcAddr;
++      for absent: loop assigns i, j;
++      for remove: loop assigns i, j, list->numSources, list->sources[0 .. \at(list->numSources,Pre)-1];
++      loop variant list->numSources-i;
+    */
+    for(i = 0; i < list->numSources; i++)
+    {
+@@ -974,10 +1001,16 @@
+       if(list->sources[i] == srcAddr)
+       {
+          //Remove the source address from the list
+-         /*@ loop invariant i + 1 <= j <= list->numSources;
+-             loop invariant \initialized(list->sources + (0 .. list->numSources - 1));
+-             loop assigns j, list->sources[0 .. list->numSources - 1];
+-             loop variant list->numSources - j;
++         /*@
++            loop invariant bounds: i+1 <= j <= list->numSources;
++            loop invariant count: list->numSources == \at(list->numSources,Pre);
++            loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++            loop invariant first_match: \forall integer k; k == i ==> \at(list->sources[k],Pre) == srcAddr;
++            loop invariant earlier: \forall integer k; 0 <= k < i ==> \at(list->sources[k],Pre) != srcAddr && list->sources[k] == \at(list->sources[k],Pre);
++            loop invariant shifted: \forall integer k; i <= k < j-1 ==> list->sources[k] == \at(list->sources[k+1],Pre);
++            loop invariant trailing: \forall integer k; j-1 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
++            loop assigns j, list->sources[0 .. \at(list->numSources,Pre)-1];
++            loop variant list->numSources-j;
+          */
+          for(j = i + 1; j < list->numSources; j++)
+          {
+--- a/ipv4/ipv4_multicast.h
++++ b/ipv4/ipv4_multicast.h
+@@ -130,6 +130,38 @@
+ #endif
+ */
+ error_t ipv4AddSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr);
++/*@
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr;
++      assigns \nothing;
++   behavior remove:
++      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k] == srcAddr;
++      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      assigns list->sources[0 .. list->numSources-1] \from list->sources[0 .. list->numSources-1],
++         indirect: list, indirect: list->numSources, indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      ensures list->numSources == \old(list->numSources)-1;
++      ensures \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++      ensures \exists integer p; 0 <= p < \old(list->numSources) &&
++         \old(list->sources[p]) == srcAddr &&
++         (\forall integer k; 0 <= k < p ==> \old(list->sources[k]) != srcAddr && list->sources[k] == \old(list->sources[k])) &&
++         (\forall integer k; p <= k < list->numSources ==> list->sources[k] == \old(list->sources[k+1]));
++      ensures list->sources[\old(list->numSources)-1] == \old(list->sources[list->numSources-1]);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
++*/
+ void ipv4RemoveSrcAddr(Ipv4SrcAddrList *list, Ipv4Addr srcAddr);
+ /*@
+ #if (IPV4_MAX_MULTICAST_SOURCES > 0)
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2200,3 +2200,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4DeleteMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_filter_delete.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual body, initialized fields only. Lookup: four-source profile, every count/address with separate count call sites; empty unwritten entries, absent/last/first duplicate and count preservation. Delete: unwritten old address and arbitrary address/anySourceRefCount, exact zero and anySourceRefCount preservation.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4AddSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_source_add.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four: every count 0..4, prefixes 1..n, arbitrary requested address partitioned into each duplicate and absent. Actual verified lookup callee, unwritten inactive tail, duplicate/full/append and prefix preservation controls. Arbitrary existing arrays and other heaps belong to independent contract, not this bounded context.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4RemoveSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_source_remove.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every count and removal position on fixed ascending prefixes, all absent addresses via zero/high ranges, unwritten inactive tail, duplicate-first control. Arbitrary arrays remain covered by independent contract, not this bounded context.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1792,12 +1792,14 @@
+     "reviewed": true
+   },
+   {
++    "file": "ipv4/ipv4_multicast.c",
+     "name": "ipv4RemoveSrcAddr",
+-    "file": "ipv4/ipv4_multicast.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "strategy": "SMT"
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   },
+   {
+     "name": "ipv4MulticastFilter",

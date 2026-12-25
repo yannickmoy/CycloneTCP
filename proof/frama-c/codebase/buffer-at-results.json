@@ -1,0 +1,3462 @@
+{
+  "schema_version": 1,
+  "accepted_independent": false,
+  "accepted_context": false,
+  "scope": "Returned single-chunk ranges, conditional readability/writability/initialization, containment, no writes, termination and empty/first-chunk exactness. Existing nonwrap and metadata/payload predicates retained; header validity narrowed to the chunkCount field read. Typed casts, flexible-array representation, Why3 translation and From remain open.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-buffer-at-fourth/run-inputs.json",
+    "sha256": "1ddbc43f885a2c8a9780e4903f6710716eca9d9c1f43b4d5a7852ab1332c11d8"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-buffer-at-fourth/summary.json",
+    "sha256": "0aa692da8d3f4e249e5aa5b3d2f1c9cc8b66e33037f8b8e030374e4feaee5f4b"
+  },
+  "function": "netBufferAt",
+  "ordinary": {
+    "status": "unproved",
+    "exit_code": 0,
+    "log": "core__net_mem.c/netBufferAt/proof.log",
+    "command": "core__net_mem.c/netBufferAt/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "netBufferAt": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/buffer_at_netBufferAt.c",
+          "units": [],
+          "lib_entry": false,
+          "coverage": "Actual flexible-array allocation using existing malloc/free models; counts 0,1,3; unwritten payload, empty chunks, exact first/later slices, crossing and one-past-end NULL results, SIZE_MAX offsets/lengths under existing nonwrap requirement, payload aliasing descriptor metadata and no-write markers. Existing metadata requirements retained."
+        },
+        "entry_context_sha256": "cd1f46df6f6bb89b28f62efe420e3c2d2dbc8c50182e49e0536216d823a08a55",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 30,
+        "target_status_counts": {
+          "Valid": 26,
+          "Unknown": 4
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "579",
+            "function": "netBufferAt",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\result \u2261 \\null \u2228 netBufferContainsRange(&\\old(buffer)->chunk[0], \\old(buffer)->chunkCount, \\result, \\old(length))"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "596",
+            "function": "netBufferAt",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "offset \u2264 \\at(offset,Pre)"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "609",
+            "function": "netBufferAt",
+            "property kind": "pointer_value",
+            "status": "Unknown",
+            "property": "\\null \u2261 buffer->chunk[i].address \u2228 \\object_pointer(buffer->chunk[i].address)"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "611",
+            "function": "netBufferAt",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, data, length)"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "562",
+            "function": "netBufferAt",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "563",
+            "function": "netBufferAt",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "564",
+            "function": "netBufferAt",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "565",
+            "function": "netBufferAt",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "566",
+            "function": "netBufferAt",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "core",
+            "file": "net_mem.c",
+            "line": "567",
+            "function": "netBufferAt",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 5,
+          "Unknown": 1
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Unknown",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Unknown",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Unknown",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Unknown",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Unknown",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Unknown",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\initialized(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "\\valid_read(&buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netBufferAt",
+            "status": "Valid",
+            "property": "offset \u2264 18446744073709551615UL - length"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 72,
+          "Unknown": 6
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "core__net_mem.c/netBufferAt/report.json",
+    "report_sha256": "43475c23e7eda034d067e0a3f210ee60e1614f78ebb50741feada3d17826cc97",
+    "warnings": [],
+    "goals": {
+      "netBufferAt": 39
+    },
+    "rte_subgoals": {
+      "netBufferAt": 19
+    },
+    "unproved_goals": [
+      "typed_netBufferAt_ensures",
+      "typed_netBufferAt_ensures_2",
+      "typed_netBufferAt_ensures_3",
+      "typed_netBufferAt_ensures_first_chunk",
+      "typed_netBufferAt_loop_invariant_preserved",
+      "typed_netBufferAt_loop_invariant_2_preserved",
+      "typed_netBufferAt_assert_rte_initialization_4",
+      "typed_netBufferAt_assert_rte_mem_access_2",
+      "typed_netBufferAt_assert_rte_initialization_8",
+      "typed_netBufferAt_assert_rte_mem_access_4",
+      "typed_netBufferAt_assert_rte_pointer_value",
+      "typed_netBufferAt_assert_rte_pointer_value_2",
+      "typed_netBufferAt_assert_returned_chunk_range",
+      "typed_netBufferAt_loop_variant_decrease"
+    ],
+    "context_proof": {
+      "status": "unproved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 34,
+      "target_status_counts": {
+        "Partially proven": 4,
+        "Valid": 27,
+        "Unknown": 3
+      },
+      "unproved_target_properties": [
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "568",
+          "function": "netBufferAt",
+          "property kind": "termination clause",
+          "status": "Partially proven",
+          "property": "\\true"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "579",
+          "function": "netBufferAt",
+          "property kind": "postcondition",
+          "status": "Partially proven",
+          "property": "\\result \u2261 \\null \u2228 netBufferContainsRange(&\\old(buffer)->chunk[0], \\old(buffer)->chunkCount, \\result, \\old(length))"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "585",
+          "function": "netBufferAt",
+          "property kind": "assigns clause",
+          "status": "Partially proven",
+          "property": "assigns \\nothing;"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "596",
+          "function": "netBufferAt",
+          "property kind": "loop invariant",
+          "status": "Unknown",
+          "property": "offset \u2264 \\at(offset,Pre)"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "598",
+          "function": "netBufferAt",
+          "property kind": "assigns clause",
+          "status": "Partially proven",
+          "property": "assigns i, offset, data;"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "609",
+          "function": "netBufferAt",
+          "property kind": "pointer_value",
+          "status": "Unknown",
+          "property": "\\null \u2261 buffer->chunk[i].address \u2228 \\object_pointer(buffer->chunk[i].address)"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "611",
+          "function": "netBufferAt",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, data, length)"
+        }
+      ],
+      "entry_preconditions": [
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "562",
+          "function": "netBufferAt",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "563",
+          "function": "netBufferAt",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "564",
+          "function": "netBufferAt",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "565",
+          "function": "netBufferAt",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "566",
+          "function": "netBufferAt",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "core",
+          "file": "net_mem.c",
+          "line": "567",
+          "function": "netBufferAt",
+          "property kind": "precondition",
+          "status": "Unknown",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 5,
+        "Unknown": 1
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Unknown",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Unknown",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Unknown",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Unknown",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Unknown",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Unknown",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "43",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\initialized(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "43",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "\\valid_read(&buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "43",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "43",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "43",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+          "file": "entry.c",
+          "line": "43",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of netBufferAt",
+          "status": "Valid",
+          "property": "offset \u2264 18446744073709551615UL - length"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 72,
+        "Unknown": 6
+      },
+      "goals": {
+        "netBufferAt": 12
+      },
+      "unproved_goals": [
+        "typed_netBufferAt_loop_invariant_preserved",
+        "typed_netBufferAt_assert_rte_pointer_value",
+        "typed_netBufferAt_assert_returned_chunk_range",
+        "typed_netBufferAt_loop_variant_decrease"
+      ]
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_netBufferAt_ensures",
+      "property": "netBufferAt_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 574,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0276,
+          "success": 0
+        }
+      ],
+      "tactics": 3
+    },
+    {
+      "goal": "typed_netBufferAt_ensures_2",
+      "property": "netBufferAt_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 575,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.041,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_ensures_3",
+      "property": "netBufferAt_ensures_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 577,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0422,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_ensures_4",
+      "property": "netBufferAt_ensures_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 579,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_ensures_empty",
+      "property": "netBufferAt_ensures_empty",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 581,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_ensures_first_chunk",
+      "property": "netBufferAt_ensures_first_chunk",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 582,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0553,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_loop_invariant_established",
+      "property": "netBufferAt_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 595,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_loop_invariant_preserved",
+      "property": "netBufferAt_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 595,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0108,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_loop_invariant_2_established",
+      "property": "netBufferAt_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 596,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_loop_invariant_2_preserved",
+      "property": "netBufferAt_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 596,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0116,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_loop_invariant_3_established",
+      "property": "netBufferAt_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 597,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_loop_invariant_3_preserved",
+      "property": "netBufferAt_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 597,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization",
+      "property": "netBufferAt_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 601,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_2",
+      "property": "netBufferAt_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 601,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_mem_access",
+      "property": "netBufferAt_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 601,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_3",
+      "property": "netBufferAt_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 604,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_4",
+      "property": "netBufferAt_assert_rte_initialization_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 604,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00895,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_mem_access_2",
+      "property": "netBufferAt_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 604,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.014,
+          "success": 0
+        }
+      ],
+      "tactics": 3
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_5",
+      "property": "netBufferAt_assert_rte_initialization_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 607,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_6",
+      "property": "netBufferAt_assert_rte_initialization_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 607,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_mem_access_3",
+      "property": "netBufferAt_assert_rte_mem_access_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 607,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_7",
+      "property": "netBufferAt_assert_rte_initialization_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 609,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_8",
+      "property": "netBufferAt_assert_rte_initialization_8",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 609,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0144,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_mem_access_4",
+      "property": "netBufferAt_assert_rte_mem_access_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 609,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0248,
+          "success": 0
+        }
+      ],
+      "tactics": 3
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_pointer_value",
+      "property": "netBufferAt_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 609,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.018,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_pointer_value_2",
+      "property": "netBufferAt_assert_rte_pointer_value_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 609,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.023,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_assert_returned_chunk_range",
+      "property": "netBufferAt_assert_returned_chunk_range",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 611,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0258,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_9",
+      "property": "netBufferAt_assert_rte_initialization_9",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 620,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_10",
+      "property": "netBufferAt_assert_rte_initialization_10",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 620,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_mem_access_5",
+      "property": "netBufferAt_assert_rte_mem_access_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 620,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_11",
+      "property": "netBufferAt_assert_rte_initialization_11",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 601,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assert_rte_initialization_12",
+      "property": "netBufferAt_assert_rte_initialization_12",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 624,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_loop_assigns",
+      "property": "netBufferAt_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 598,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assigns_part1",
+      "property": "netBufferAt_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 585,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assigns_part2",
+      "property": "netBufferAt_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 585,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assigns_part3",
+      "property": "netBufferAt_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 585,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_assigns_part4",
+      "property": "netBufferAt_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 585,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_loop_variant_positive",
+      "property": "netBufferAt_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 599,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_netBufferAt_loop_variant_decrease",
+      "property": "netBufferAt_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net_mem.c",
+      "line": 599,
+      "function": "netBufferAt",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0288,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    }
+  ],
+  "context_status": {
+    "error": "command failed: exit 1",
+    "inputs_unchanged": true
+  },
+  "context_complete_report": false,
+  "dependencies": [
+    {
+      "directory": "core",
+      "file": "net_mem.c",
+      "line": "570",
+      "function": "netBufferAt",
+      "property kind": "from clause",
+      "status": "Unknown",
+      "property": "assigns \\result \\from buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount - 1].length, buffer->chunk[0 .. buffer->chunkCount - 1].address, offset, length, (indirect: buffer);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "10",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "11",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&empty.maxChunkCount)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "16",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &(bytes[0])"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "17",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\\valid_read((uint8_t *)result + (0 .. 15))"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "18",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&(bytes[0]))"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "20",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &bytes[15]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "22",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "24",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &(bytes[0])"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "26",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "31",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &(bytes[0])"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "33",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &bytes[7]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "35",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "37",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "39",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "41",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "44",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &buffer->chunkCount"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "45",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "buffer->chunkCount \u2261 1 \u2227 buffer->chunk[0].length \u2261 sizeof(buffer->chunkCount) \u2227 buffer->chunk[0].size \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "46",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\\initialized(&buffer->chunkCount)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "47",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "bytes[31] \u2261 marker"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+      "file": "entry.c",
+      "line": "48",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&buffer->maxChunkCount)"
+    }
+  ],
+  "dependency_unroll_control": {
+    "dependencies": [
+      {
+        "directory": "core",
+        "file": "net_mem.c",
+        "line": "570",
+        "function": "netBufferAt",
+        "property kind": "from clause",
+        "status": "Unknown",
+        "property": "assigns \\result \\from buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount - 1].length, buffer->chunk[0 .. buffer->chunkCount - 1].address, offset, length, (indirect: buffer);"
+      }
+    ],
+    "controls": [
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&empty.maxChunkCount)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &(bytes[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\valid_read((uint8_t *)result + (0 .. 15))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&(bytes[0]))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &bytes[15]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &(bytes[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &(bytes[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &bytes[7]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "35",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "37",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "39",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "41",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "44",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &buffer->chunkCount"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "45",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "buffer->chunkCount \u2261 1 \u2227 buffer->chunk[0].length \u2261 sizeof(buffer->chunkCount) \u2227 buffer->chunk[0].size \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "46",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\initialized(&buffer->chunkCount)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "47",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Unknown",
+        "property": "bytes[31] \u2261 marker"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-buffer-at-fourth/core__net_mem.c/netBufferAt/eva/netBufferAt",
+        "file": "entry.c",
+        "line": "48",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&buffer->maxChunkCount)"
+      }
+    ],
+    "scope": "Same caller and contract, three-entry loop unrolling with ulevel 4; no domain restriction."
+  },
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 1901572,
+    "scope": "64 three-chunk layouts at four counts, 98 offsets and 34 lengths; all uint16 single-chunk lengths at ten boundary requests; three full-width size_t partitions at all uint16 low parts for offset/length axes; readonly, overlapping and metadata-alias payloads, and unwritten payload. Independent 128-bit cumulative-offset oracle, complete metadata/payload byte frames for initialized cases. ASan/UBSan.",
+    "outside_precondition_controls": {
+      "calls": 2,
+      "result": "Wrapping offset+length returns a non-NULL pointer although the requested extent exceeds the chunk; excluded by the existing nonwrap precondition. No oversized range is dereferenced; no memory-corruption or caller-reachability claim."
+    }
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "core/net_mem.c",
+      "sha256": "ee9931d057078535fb74e1bde1dbe03894105683c337ad28f6aa44d523034473"
+    },
+    {
+      "path": "core/net_mem.h",
+      "sha256": "c7348fab6c18ec62ff578974406aae8e78ea495f285e4f1efa1275760dbfdc92"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_buffer_at_context.py",
+      "sha256": "8cd5a9adef579166179a2bf4643e3282343cc79dbb6e9472ae8a19553d7ba110"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_buffer_at_native_contexts.py",
+      "sha256": "3010b0f53630be76b69c4d2c9fed6183efaf62c5e7c9f58205b5b2430310bff9"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_buffer_at_native.py",
+      "sha256": "ce643fa6b9ce36b5cd2186e2af2ac8a4d2fec74c635a3b560a8491153a967b46"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_buffer_at_dependencies.py",
+      "sha256": "4dc4ff0985c2e7709f4e68009be0fc4f0490c934bc5e9439501b2cba77f94f60"
+    },
+    {
+      "path": "proof/frama-c/codebase/buffer-at-contexts.json",
+      "sha256": "51a3fb8c9e6cc7b7ef5f9662bc2a791bb9783dbf3f4c095dbe325e43fe23ee46"
+    },
+    {
+      "path": "proof/frama-c/codebase/buffer-at-selection.json",
+      "sha256": "e9d34ab43ae1c484f178813b28b5da2a01bda18f7524188d1ce06ecd6391df18"
+    },
+    {
+      "path": "proof/frama-c/codebase/buffer-at-targets.json",
+      "sha256": "35813295b5ea05abc8b7822197b753db556c1425dbbea4ac3c1e314aef2a0789"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/buffer-at-annotations.patch",
+    "sha256": "453d9d7b444cc95528efbcd979c46536c0d23f3149ba3c91dcdb4814f87a689c"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/parse-corrected.c",
+      "sha256": "55c3c95741cd082a3a394cd9628e554fce4baa4df18d9c543ee21ea5355554c4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/parse-corrected.log",
+      "sha256": "fbf8fad70f25776506997f0c3dd2e3d0e2c145dadfb58cc8aabcfb6226a6ccf6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/parse-corrected-command.json",
+      "sha256": "f0eda2b3bbe8e3b62ed99c54941fb2340d27969d9da252545671429d1fe6e7bd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/summary.json",
+      "sha256": "9138e79d03a191e61fcb36ec00ba7ed679494800cf43aef35c7f5acd71c725b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/eva.sav.error",
+      "sha256": "51bcadf263070d2132ddf170cf8d0a98ec82ab5581990e959855cad42a06e5fe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/command.txt",
+      "sha256": "7d990bbf2e1b74c1674ec4b58987e9ad8f4aae9d9299adff7e85b90d58f27739"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/eva-properties.csv",
+      "sha256": "a33f21992bd071e3849aa82ec9a93e7e9f439781b58d86c13fc226cc730c07fe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/inputs-after.json",
+      "sha256": "33b746d2d61d075c6fc7caf230614a91c30ab3002ac673bb42f22083639c1b2a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/command.json",
+      "sha256": "8f5026d9bea852fc8d36c1f8a466ac24681043d1109cf21f3920d901c9192215"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/inputs-before.json",
+      "sha256": "33b746d2d61d075c6fc7caf230614a91c30ab3002ac673bb42f22083639c1b2a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-third/netBufferAt/command.log",
+      "sha256": "5abda38b7ca5c06b95f35984772e77e27ae71d29afd7a70356cae51c23eda425"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/run.txt",
+      "sha256": "3e308997715d33e88e0cbda6ac310389e7839510ab816f9490290203ce608b12"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/compile.txt",
+      "sha256": "89f96dbee2c172efb8c53fb2392b49ccd4cef1a92941a2572ab4e78ad1da1e3e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/result.json",
+      "sha256": "7e85cf3873f57811afe0af4cfa614a4ac9d531fe59f7fcfb8f9b9d2edf8e891f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/inputs-after.json",
+      "sha256": "c2e8c1d36a939c4945b5e274d5dabd29283b8d7a58346d193e677a18c1deb8ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/control.c",
+      "sha256": "5dea7193b15337525b93d0f2e2c1aeefdf40554fa572a65676ada1b843bb054e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/compile.json",
+      "sha256": "22e874c46176f30afe6dd6eb90d12e888ac2e5269014568a4a8e5fe620c58b3a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/run.log",
+      "sha256": "4e706b34af269e7c8c1c0d2c8bf017d3cf991a71d3cf59571422273d7e8004d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/inputs-before.json",
+      "sha256": "c2e8c1d36a939c4945b5e274d5dabd29283b8d7a58346d193e677a18c1deb8ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-second/run.json",
+      "sha256": "72b0daf8a7e1a3dc999fc5d35abc2f9b5b4da95b9480150fc6da79024767ace1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-second/netBufferAt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-second/status.json",
+      "sha256": "28eb18a6d49c626cf7c4ca12742c5f7714c3fd52fc85aeacf3ccf9bc22343f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-second/netBufferAt.txt",
+      "sha256": "2f06f128ff3109d39c274221acfa21272d68d0c4c3e29c55dcbffbc8a906f98a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-second/netBufferAt.c",
+      "sha256": "f18f07e037aa754263e0bc9ab60946c35671847f603cec5210efc00a8c16d9a4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-second/netBufferAt.json",
+      "sha256": "39e7a3c58b7290c2f51fa9c9a227a4c9c220bde535d07c273eaf2e9a1bfe3580"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-second/inputs-after.json",
+      "sha256": "eccf90c8de01a1b63afe68ae071b55888e46e5a7a4f09fe8a294ddca7c0f57a0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-second/inputs-before.json",
+      "sha256": "eccf90c8de01a1b63afe68ae071b55888e46e5a7a4f09fe8a294ddca7c0f57a0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/whole-object-inputs/core/net_mem.c",
+      "sha256": "775e573e3872c45abb6856bd64236e592b9a131e47879e7e6fbabfa11fd37302"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/whole-object-inputs/core/net_mem.h",
+      "sha256": "3ba60d812ee1181616f51d059b03a78357abc6995923b68a3ef7c0c6954d16cd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/parse-failed/waiting-launchers.json",
+      "sha256": "9132962409d6e384bc106878fc3534fc33d144e23597c0b835838f058d3fa0d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/parse-failed/core/net_mem.c",
+      "sha256": "43bf608b519f9a9a872630a9b19a49b4b2598cdebae40144124dd5443db49d07"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/parse-failed/core/net_mem.h",
+      "sha256": "3d774c79debc3b1fbfd12ea66bf146822dd4901b9068ba2717c57f17267f4acf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-fourth/netBufferAt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-fourth/status.json",
+      "sha256": "28eb18a6d49c626cf7c4ca12742c5f7714c3fd52fc85aeacf3ccf9bc22343f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-fourth/netBufferAt.txt",
+      "sha256": "038e4e09c27e10b926e060c210ce6ab13f22838920a269df3c97f2063ebf121d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-fourth/netBufferAt.c",
+      "sha256": "3e88b7ee583e9c52f499c12502ece22cf8f395edd00e1927ba1f31cc73b1d4fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-fourth/netBufferAt.json",
+      "sha256": "313bcc3a2bbd3f53cc28ad1e3ed65c17a82bed4b0c70c69d1fdac3becf340799"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-fourth/inputs-after.json",
+      "sha256": "38d3a5b75ad61b496f126354ceda75a1a18a7db99353d9b98295ba1f0d3dd12d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-fourth/inputs-before.json",
+      "sha256": "38d3a5b75ad61b496f126354ceda75a1a18a7db99353d9b98295ba1f0d3dd12d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/run.txt",
+      "sha256": "e27cfe87d96c1bcc7aa7ae1ca22ef6722a6af5cae64bb216485229e3cb6dc61e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/compile.txt",
+      "sha256": "ba02daef1d24582ffcd7ac09a702566e315169a5003f0beeeaf196ec853b2494"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/result.json",
+      "sha256": "7e85cf3873f57811afe0af4cfa614a4ac9d531fe59f7fcfb8f9b9d2edf8e891f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/inputs-after.json",
+      "sha256": "23b52ce808885048b372baa80e66b92efe8a53cc7ad7611e03ac16a481ebf7c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/control.c",
+      "sha256": "5dea7193b15337525b93d0f2e2c1aeefdf40554fa572a65676ada1b843bb054e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/compile.json",
+      "sha256": "da01e007a25b883aa240400d895f31762445f6e5133570d4e8f757919699ac71"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/run.log",
+      "sha256": "4e706b34af269e7c8c1c0d2c8bf017d3cf991a71d3cf59571422273d7e8004d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/inputs-before.json",
+      "sha256": "23b52ce808885048b372baa80e66b92efe8a53cc7ad7611e03ac16a481ebf7c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native-fourth/run.json",
+      "sha256": "c640ca378a377b1457e0573173c67d02a7faaf9139c9fd0a615ea05c8d9dd987"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-third/netBufferAt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-third/status.json",
+      "sha256": "28eb18a6d49c626cf7c4ca12742c5f7714c3fd52fc85aeacf3ccf9bc22343f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-third/netBufferAt.txt",
+      "sha256": "a3407f7535eacd6aa74618c8f7ebded8f658be8066402f4aa43b38287088d392"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-third/netBufferAt.c",
+      "sha256": "3e88b7ee583e9c52f499c12502ece22cf8f395edd00e1927ba1f31cc73b1d4fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-third/netBufferAt.json",
+      "sha256": "1e7a6439ac75846c3cc72511ac9307e1607c9044c0e676499015999ab4ef63b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-third/inputs-after.json",
+      "sha256": "5a90c14c0ffd186685d9d404f1a0cd250d732474b42860030ed9166efcc378d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/native_contexts-third/inputs-before.json",
+      "sha256": "5a90c14c0ffd186685d9d404f1a0cd250d732474b42860030ed9166efcc378d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-second/netBufferAt/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-second/netBufferAt/command.txt",
+      "sha256": "ae19c0f09ff665070df6338eae78ddf7e70d618ab1a66f283d3f2549f2944317"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-second/netBufferAt/inputs-after.json",
+      "sha256": "e309fac93e3d72905cb808e646e7e6e8396da32cac8d3a056b770af087340aca"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-second/netBufferAt/command.json",
+      "sha256": "0e4bdfe9be86f5f0df97838ed7d9eb4f9533ddb43d1a1d519b2b1a53ad9f3f47"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-second/netBufferAt/inputs-before.json",
+      "sha256": "e309fac93e3d72905cb808e646e7e6e8396da32cac8d3a056b770af087340aca"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-second/netBufferAt/command.log",
+      "sha256": "fe5fe51d895ae97b30e7c18cf3bb35ca501a1695a11b3807af4eb30dd3a847c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/region/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/region/command.txt",
+      "sha256": "273c8f8a79c6e5e98fbe5dbef237e7b5ee8a65defe37eedc7c9b581e0af9f47f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/region/driver.py",
+      "sha256": "7d0cdcee4a389de1d542a18ac350a1684aa6072eb96508585f488773a19e6945"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/region/inputs-after.json",
+      "sha256": "4dd884f54e73ed8190f2c68638badc265db8cf94778c9d1e11a7e34532128122"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/region/command.json",
+      "sha256": "45cf3b2443eef3a4af9efc2b5c3ceaee208c6fec1d9e7d2ca6257145048e6354"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/region/inputs-before.json",
+      "sha256": "4dd884f54e73ed8190f2c68638badc265db8cf94778c9d1e11a7e34532128122"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/region/command.log",
+      "sha256": "5fcb471bdb1293f9f75e49242b2ae228fc539fb5fc8b87aba139cdfe5276c7f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/caller-parse-failed/buffer_at_netBufferAt.c",
+      "sha256": "2ae3f4b27b1b93c86b235807bd6c9712d07623ac5a5175810f85a7434cc95f86"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-second/summary.json",
+      "sha256": "9138e79d03a191e61fcb36ec00ba7ed679494800cf43aef35c7f5acd71c725b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-second/netBufferAt/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-second/netBufferAt/command.txt",
+      "sha256": "ef87eb1460418a7f1c741b7d68db04bd964803473e4049a163481cd6f3fb9764"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-second/netBufferAt/inputs-after.json",
+      "sha256": "b58a7da04a16aded7e85f92478e3619fa502442e2b90ad9876426b16333ae7d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-second/netBufferAt/command.json",
+      "sha256": "c6a613c275c790847b9d7347405643bccae8ed9c3028840499f61df15081c259"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-second/netBufferAt/inputs-before.json",
+      "sha256": "b58a7da04a16aded7e85f92478e3619fa502442e2b90ad9876426b16333ae7d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-second/netBufferAt/command.log",
+      "sha256": "fe5fe51d895ae97b30e7c18cf3bb35ca501a1695a11b3807af4eb30dd3a847c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/command.txt",
+      "sha256": "4284b0e1a951d37e68719d2881d89599ed9b62f17d9765ce6866bec3c81525a0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/properties.csv",
+      "sha256": "0e2fb4720ec19cc7229d2cc9506598226141605d5b43723a61bf4431fa79ac97"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/result.json",
+      "sha256": "43b615c2b05650e453abd6b74fc503f809f7981b43fbea89afa8dde2567fb251"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/driver.py",
+      "sha256": "bcbfb52325cb800335cf4c9e26271d80c1d8f82b8c8c52b9615888fd2aa2e18b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/inputs-after.json",
+      "sha256": "995352389f68eb27ce47d49bd4c3c519dd5dfe48a6e6718cb574c5996c25d087"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/command.json",
+      "sha256": "9e1241e9d376c64b8b1968cdcaf3cbbb836e8e9de2312aaf37d59c469c3f16b1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/inputs-before.json",
+      "sha256": "995352389f68eb27ce47d49bd4c3c519dd5dfe48a6e6718cb574c5996c25d087"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/eva.sav",
+      "sha256": "feff938ea88bb9b212f25f71c75e18dd1628fb3df245a896080d564a9eb7008d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependency-unroll-corrected/command.log",
+      "sha256": "4454aa9f2f030b9110f7a05066f365f94142e9a126258507be62270b7ee84437"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/native.json",
+      "sha256": "ee8cc3248c5f937a27f1eeb3c51ae09a686a754d475a60d37b70a65aeae7fb67"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/command.txt",
+      "sha256": "f0d8cfad6746bef0c03bec9bca8eff382cf8ab2795f20298fd33543224c4dec4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/properties.csv",
+      "sha256": "fb9487bf8a2b8ddd60fa58a26b324bc6bebaab07e06871caf0b465d3409c64bc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/inputs-after.json",
+      "sha256": "91ce263ffaefafcbd7c29d946f26b4a7b8f7ce880999886e6dab07167c5c33b0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/command.json",
+      "sha256": "f5f9104571a32ead307d9c50d7cecafdb99b944968fe9822c09cc15d10eab5aa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/inputs-before.json",
+      "sha256": "91ce263ffaefafcbd7c29d946f26b4a7b8f7ce880999886e6dab07167c5c33b0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/eva.sav",
+      "sha256": "38f7992566eee7590490048cba5d88f18002117d61e900ffc25634e037f23c08"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-fourth/netBufferAt/command.log",
+      "sha256": "19974e4d2dc48a40a76c48217f569e34c7f3e108c70c6e1f34dd204377971bb3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/summary.json",
+      "sha256": "9138e79d03a191e61fcb36ec00ba7ed679494800cf43aef35c7f5acd71c725b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/eva.sav.error",
+      "sha256": "3cf35438a29c27806d819d335ae7c882d2c5fcf96c40f2857f2a6a3b2ebfb636"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/command.txt",
+      "sha256": "2c1bef2e6d596b22546bcc9ad75b45895e993ddc49c75a3d6616fafa2c47946b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/eva-properties.csv",
+      "sha256": "fb9487bf8a2b8ddd60fa58a26b324bc6bebaab07e06871caf0b465d3409c64bc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/inputs-after.json",
+      "sha256": "1eb5b2968f4cfe10887a40d707061d1cf42349fdd0887c276aa2a8daded96646"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/command.json",
+      "sha256": "6ba059c2263b26a6490330731515b0c1a2a2fd46c712aacc9d651e3af7711792"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/inputs-before.json",
+      "sha256": "1eb5b2968f4cfe10887a40d707061d1cf42349fdd0887c276aa2a8daded96646"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/context-fourth/netBufferAt/command.log",
+      "sha256": "f0a3eb3ed0924e482576a48b59ec85d7167107c25b05ddbde100a3e5eeaa0698"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/native.json",
+      "sha256": "1502a9493a76b375cd481bf27faff16484956e94e968cc510646415ec9d16a50"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/command.txt",
+      "sha256": "96d20e86b813e9dce26cab83ebf3285fa4d5af92917d6f396324676fe787f45c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/properties.csv",
+      "sha256": "a33f21992bd071e3849aa82ec9a93e7e9f439781b58d86c13fc226cc730c07fe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/inputs-after.json",
+      "sha256": "0f2b51b8dfcee486aa6f01a4135df9f5af072b1bcb4dc963308ce48d962c0069"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/command.json",
+      "sha256": "7200a2bdbfe0a33801755c8e37555a214b09eebe12e10aa54bffa2f916c12422"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/inputs-before.json",
+      "sha256": "0f2b51b8dfcee486aa6f01a4135df9f5af072b1bcb4dc963308ce48d962c0069"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/eva.sav",
+      "sha256": "13a5f48362285f6182302b2e565656b56a39973f63b8a83fa5a71a3c470b898d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/dependencies-third/netBufferAt/command.log",
+      "sha256": "5da126d21747df57834a1003e18c5b843bc5a6ec38af7332c1d998926514872e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/validation/policy.log",
+      "sha256": "92842b74bf0b694a9333377edb88a2597a6b62196e0dd3d194b39d9322485dfa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/validation/inputs-after.json",
+      "sha256": "78386a43afdadeaf8ba1793ed51c0fc68606adedb585f9802e9a65493f098b1e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/validation/inputs-before.json",
+      "sha256": "78386a43afdadeaf8ba1793ed51c0fc68606adedb585f9802e9a65493f098b1e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/validation/features.log",
+      "sha256": "b7732693096164ab8f6ea4dd9ae8c5833d32ac76459b570066af840490804c34"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/report.json",
+      "sha256": "1cdbede206b505887a28326a7f8cc9fc04e6a75c07cd9747cd245fe6fb8a7735"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/command.txt",
+      "sha256": "8fff801b6c0be7092911aca43eaa8b99a1ad71a7b589db4fe307b257147b0ae9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/driver.py",
+      "sha256": "5f379a21438df83b0e0d7f45c1a95da0a3526d498130473128b0572078f6db32"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/inputs-after.json",
+      "sha256": "79a80545d35176990a105130685b421e4f3b31db09780a3aa873ee9fe3acccc9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/command.json",
+      "sha256": "4a55eecd9ea5011546eddfaa856258db14f365928bd6c9e7e9d15715ff19645e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/inputs-before.json",
+      "sha256": "79a80545d35176990a105130685b421e4f3b31db09780a3aa873ee9fe3acccc9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-next/goal-inspection/command.log",
+      "sha256": "3a22341d630979e8894437c0cfc16ec29c70ea473b5f210a6f211a4bfe167c6c"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-first/run-inputs.json",
+      "sha256": "7e91fd23988746a7eb4935010b7a48d6646a869355f58ad6ee8816f12bc50e49"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-second/run-inputs.json",
+      "sha256": "e6de11bfe0a19c26548d7b7b91d3f4ae185f01f156dafbcbcd0275b8a0535402"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-buffer-at-third/run-inputs.json",
+      "sha256": "3e2485d953d762a21eca2def34c69c3bcc467546ca3da9ce5fdadb5f2bdd865f"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 6,
+    "ensures": 6,
+    "from_statements": 1,
+    "terminates": 1,
+    "exits": 1,
+    "loop_invariants_retained": 3,
+    "loop_frames_retained": 1,
+    "loop_variants_retained": 1,
+    "body_assertions_retained": 1,
+    "caller_assertions": 20,
+    "new_axioms": 0,
+    "new_library_contracts": 0
+  }
+}

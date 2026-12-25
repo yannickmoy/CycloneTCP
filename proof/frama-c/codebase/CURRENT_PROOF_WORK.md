@@ -1,0 +1,213 @@
+# Current proof continuation
+
+User objective: continue investigating unproved functions. This is a recovery index, not a certificate for the whole tree. Each linked result is bound to its own recorded input hashes; later annotation changes do not recertify earlier checkpoints.
+
+## Latest completed checkpoints
+
+| Functions | Independent goals | Evidence and replay |
+| --- | ---: | --- |
+| ipv4IsTentativeAddr, ipv4GetAddrScope | 23 + 19 | [IPv4 classification](IPV4_CLASSIFICATION.md) |
+| ipv4IsLocalHostAddr | 54 | [Local-host lookup](IPV4_LOCAL_HOST.md); one mixed-caller From row remains Unknown, with that clause separately validated over the full 127/8 range |
+| webSocketRegisterRandCallback | 12 | [Global callback setter](WEBSOCKET_GLOBAL_CALLBACK.md); Typed+raw, reviewed no-direct-RTE exception, no assumed separation |
+| ipv4GetPrefixLength | 24 | [Prefix length](IPV4_PREFIX_LENGTH.md); actual swapInt32 separately checked |
+| ipv4CompPrefix | 65 | [Prefix comparison](IPV4_PREFIX_COMPARE.md); full size_t lengths, checked mask-to-modulo tactic, actual swapInt32 separately checked |
+| ipv4IsOnLink, ipv4IsBroadcastAddr | 27 + 41 | [Subnet predicates](IPV4_SUBNET_PREDICATES.md) |
+| modbusClientGetExceptionCode | 15 | [Exception getter](MODBUS_EXCEPTION_GETTER.md); self-aliasing output retained |
+
+| mqttClientRegisterCallbacks | 14 | [MQTT callback copy](MQTT_CALLBACK_COPY.md); all ten TLS-enabled fields and self-copy |
+
+| webSocketCheckStatusCode | 5 | [Status-code predicate](WEBSOCKET_STATUS_CODE.md); all 65536 uint16 inputs checked natively |
+
+| ipv6ChangeAddrState | 6 | [IPv6 state change](IPV6_STATE_CHANGE.md); default no-hook profile, conditional writability |
+
+[MQTT-SN GWINFO](MQTT_SN_GWINFO.md) remains unresolved: 37/41 independent goals, a packed flexible-array pointer-model warning, and one unknown dependency clause. Native checks do not replace these missing proofs.
+
+[Callback-table removal](NET_CALLBACK_DETACH.md) remains open at 116/121 independent goals. All nine From clauses and 624816 native calls pass; ordinary and six-iteration unfolded supplemental caller replays timed out.
+
+[IPv6 common prefix](IPV6_COMMON_PREFIX.md) remains open: Typed union warnings and allocation failure without an independent report; Region aborts in a string logic term. Caller diagnostics 21/22; From and 1048832 native calls pass.
+
+[HTTP state setters](HTTP_STATE_CLOCK.md) pass 18 actual-body goals plus two clock-helper goals. Ordinary modular proofs remain 24/26 on timestamp initialization; all 58 selected caller properties, four target From clauses and 1572864 native calls pass.
+
+[Timer and TCP persist initialization](PERSIST_TIMER_START.md): TCP caller 24 independent goals with checked callee closure; netStartTimer 13 actual-body goals in each profile, clock two. Caller properties 73/73, target From clauses eight, native calls 983040. Timer modular startTime initialization remains open.
+
+[Timer-query bounds](TIMER_QUERY_BOUNDS.md): 36 actual-body goals and two clock helper goals pass; ordinary modular checks remain 42/44.
+
+[Clock replay audit](CLOCK_BODY_FREEZE_AUDIT.md): explicit generated configuration/interface input hashes added and body/helper/dependency checks refreshed.
+
+[FTP/SMTP state setters](MORE_STATE_CLOCK.md): 18 actual-body goals, two clock goals in each profile, 58 caller properties and 1572864 native calls pass. Ordinary modular proofs remain 24/26.
+
+[NAT operational controls](NAT_OPERATION.md): 138 independent goals, 12 lock/helper goals, nine From locations and 1179654 native calls pass. natStop caller suffix-initialization checks remain open.
+
+[NTS state setters](NTS_STATE_CLOCK.md): 9 actual-body goals, two clock goals, 29 caller properties and 786432 native calls pass. Ordinary modular proof remains 12/13.
+
+[NAT rule removal](NAT_RULE_CLEAR.md): 45 independent goals, six caller goals, 199 selected properties, four From clauses, 12 helper goals and 1179666 native calls pass.
+
+[NAT range forwarding](NAT_RULE_RANGE.md): 142 independent goals, 51 caller goals, 364 selected properties, eleven From clauses, 12 helper goals and 8060963 native calls pass.
+
+[Single-port NAT wrapper](NAT_RULE_SINGLE.md): 166 actual-body goals, modular 39/43, 51 caller goals, 337 selected properties, eleven wrapper From clauses, 154 range/lock helper goals and 8060963 native calls pass.
+
+[NAT public-interface setter](NAT_PUBLIC_INTERFACE.md): 74 independent goals, 33 caller goals, 135 selected properties, four From clauses, 12 helper goals and 5382 native calls pass.
+
+[NAT session expiry](NAT_TICK.md): 72 actual-body goals, two clock goals, 31 caller goals, 130 selected properties and 786437 native calls pass. Ordinary modular proof remains 73/76.
+
+[NAT session selection](NAT_SESSION_SELECT.md): 67 actual-body goals, two clock goals, 27 caller goals, 173 selected properties and 5898256 native calls pass. Ordinary modular proof remains 71/72.
+
+[NAT deinitialization](NAT_DEINIT.md) remains open at 30/34 independent goals; Region aborts. Caller 6/6 supplemental goals and 56 selected properties, two From clauses, 12 lock/helper goals and 138496 native calls pass, retained with structure-to-byte model warnings.
+
+[Five client timeout predicates](CLIENT_TIMEOUT.md): 60 actual-body goals, ten clock-helper checks across five profiles, 30 caller goals, 175 selected properties and 15728660 native calls pass. Ordinary modular proofs remain 70/75.
+
+[SNTP timeout/retransmission](SNTP_TIMEOUT.md): 34 actual-body goals, two clock goals, 11 caller goals, 67 selected properties and 5242880 native calls pass. Ordinary modular proof remains 36/37.
+
+[WebSocket state/time/substate resets](WEBSOCKET_STATE_CLOCK.md): 17 actual-body goals, two clock goals, seven caller goals, 43 selected properties and 786432 native calls pass. Ordinary modular proof remains 20/21.
+
+[PPP FSM state store](PPP_STATE.md): four independent goals, six caller goals, 22 selected properties, one From clause and 196608 native calls pass below INFO tracing; logging-enabled branch remains open.
+
+[PPP restart-zero callbacks](PPP_ZERO_CLOCK.md): 27 actual-body goals, six clock-helper checks across three profiles, 15 caller goals, 96 selected properties and 2359296 native calls pass. Ordinary modular proofs remain 36/39; INFO tracing remains open.
+
+[NAT forwarding-rule lookup](NAT_RULE_MATCH.md): 96 independent goals, 33 caller goals, 369 selected properties, one From clause and 7864328 native calls pass, with exact earliest-match and short-circuit/prefix requirements.
+
+[NAT session lookup](NAT_SESSION_MATCH.md): 179 independent goals, one From clause and 11010056 native calls pass. Combined caller accepted: False.
+
+[DHCP elapsed-time helpers](DHCP_ELAPSED.md): 43 independent goals, 47 actual-clock-body goals, eight clock/swap helper checks, 14 caller goals, 68 selected properties, two target From clauses and 5898248 native calls pass.
+
+[MQTT-SN short-topic predicate](MQTT_SN_SHORT_TOPIC.md): all 19 independent and nine caller goals pass; 47/48 selected properties, From remains Unknown due conservative strlen suffix dependencies, isolated by matched allocation-size controls. Native 2163206 calls pass.
+
+[MQTT-SN topic removal](MQTT_SN_DELETE_TOPIC.md): all 34 independent goals pass; two From clauses and caller replay remain open. Native 1115140 calls plus two separate zero-table controls pass; GCC-compatible zero-array parse validates the empty fallback.
+
+[MQTT raw-data serialization](MQTT_SERIALIZE_DATA.md): 30/35 independent goals, caller/model gaps open; four From clauses and 6416898 native calls pass, plus two separately classified outside-precondition wrap failures.
+
+[MQTT-SN name lookup](MQTT_SN_NAME_LOOKUP.md): 119 independent goals and 2628620 native calls pass; caller closure and search dependencies remain open (baseline four Valid/one Unknown; separate predefined control Unknown). Two additional empty-profile native calls pass.
+
+[NDP option validator](NDP_CHECK_OPTIONS.md): 41/42 independent and 18/19 caller goals; Typed address bridge open, Region aborts. Two From clauses, twelve Eva caller assertions and 1572872 native calls pass.
+
+[NDP option lookup](NDP_GET_OPTION.md): 50/55 independent and 9/11 caller goals; Typed representation/return posts open, Region aborts. Two From clauses, fourteen Eva caller assertions and 4456454 native calls pass.
+
+[LLDP MSAP comparison](LLDP_MSAP_COMPARE.md): 55/82 independent and 6/45 caller goals; byte-model/Why3 translation gaps remain. Three From clauses and 2883588 native calls pass; concrete mismatch dependency control passes.
+
+[WebSocket hex encoder](WEBSOCKET_HEX_ENCODE.md): 65 independent and 35 caller goals pass; one private-table From clause open. Native 82179 calls pass.
+
+[BSD first ancillary header](BSD_FIRST_HEADER.md): 15/17 independent and 4/5 caller goals, pointer-model gap open. All three From clauses, twelve Eva assertions and 589843 native calls pass. Region aborts.
+
+[DHCPv6 relay defaults](DHCPV6_RELAY_DEFAULTS.md): 40/41 independent and 10/10 caller goals, union-model/whole-address initialization gap open. Four ordinary From locations and all five in unrolled control pass; native 157977 calls.
+
+[Buffer range lookup](BUFFER_AT.md): 25/39 independent goals; Typed/Why3/flexible-array and From gaps remain. Nineteen Eva caller assertions and 1901572 valid native calls pass; two separate wrap controls explain the retained nonwrap requirement.
+
+[NTS port record](NTS_PORT_RECORD.md): 28 independent goals accepted, three From clauses, 12 caller goals/90 selected properties and 1310719 native calls pass. Combined caller remains qualified by word/byte alias modeling. Two 258-child Qed splits audited.
+
+[NTS negotiation records](NTS_NEGOTIATION_RECORDS.md): 64 independent goals accepted, ten From clauses, 23 caller goals/248 selected properties and 4456450 native calls pass. Combined caller retains signed-flag/byte alias model qualification.
+
+[DHCP option lookup](DHCP_GET_OPTION.md): 60/61 independent goals, packed-pointer identity open. Twelve caller goals/126 properties, two From locations, fifteen Eva assertions and 4456933 native calls pass. Region aborts.
+
+[Peer-address copies](PEER_ADDRESSES.md): 46/48 independent goals, union initialization open; caller 16/18 with self-copy checks open. Nine From locations and 1769486 native calls pass; Region aborts.
+
+[CoAP header setters](COAP_HEADER_SETTERS.md): 35/40 independent goals, packed/bit-field mapping open. Six From locations and 1712146 native calls pass; caller limitations retained.
+
+[TCP option lookup](TCP_GET_OPTION.md): 71/76 independent goals, identical SMT-only residue. Ten caller goals/211 properties, two From locations, fifteen Eva assertions and 7340035 native calls pass. Packed/flexible-array/bit-field limitations remain.
+
+[LLDP management locks](LLDP_LOCKS.md): ten independent goals, two actual no-RTOS helper frame goals, twelve caller goals/36 properties and 3076 native calls pass. Only no-effects stub-backend behavior is certified; other RTOS/synchronization behavior remains open.
+
+[WebSocket receive-readiness](WEBSOCKET_RX_READY.md): 25 independent and eleven actual SDK helper goals, four From clauses and 393476 native calls pass. Caller nine goals/62 properties pass with a Typed union warning in read-only TLS setup; combined acceptance remains false. TLS enabled, DTLS disabled.
+
+[PAP/CHAP abort resets](PPP_AUTH_ABORT.md): twenty independent goals, six caller goals/72 properties, six From locations and 2359298 native calls pass below INFO tracing. Logging-enabled branches retained and explicitly open.
+
+[Multicast-entry deletion](SOCKET_GROUP_DELETE.md): 4/5 independent goals; whole-address initialization and Typed union model remain open. Seven caller goals/25 properties, one From location and 2359298 corrected native calls pass. Default four-slot formal profile; zero-slot native control.
+
+[HTTP extension comparison](HTTP_EXTENSION.md): 28 independent WP goals pass under existing libc assumptions; From and one caller goal remain open (9/10). Sign-partitioned allocation controls isolate the strlen suffix dependency gap. Native2097156 calls and three separate scalar projections pass.
+
+[HTTP percent decoder](HTTP_PERCENT_DECODE.md): 122/126 independent, 20/23 caller goals; loop preservation/errno frame and three From locations open. Native2097159 valid calls plus separate forward-overlap ASan counterexample. No executable fix.
+
+[PPP lifecycle callbacks](PPP_TRACE_CALLBACKS.md): five empty-body profiles accepted below INFO, five independent frame goals with reviewed no-RTE exceptions, twenty caller goals/seventy properties, five assigns-nothing rows and 7700 native calls. INFO logging remains open.
+
+[FTP fixed replies](FTP_FIXED_REPLIES.md): NOOP/SYST each8/11 independent, each6/8 caller goals; strcpy postconditions and one From location each remain open. Native18434 calls; complete/partial/library copy controls retained.
+
+[MQTT-SN PUBREC](MQTT_SN_PUBREC.md):34/38 modular and28/31 actual-swap-body goals; packed word mapping remains open. Caller10/12,103 Valid/two Unknown; all three From locations and helper From pass after full-domain call partitioning. Native2949124 calls.
+
+[MQTT-SN identifier replies](MQTT_SN_ID_REPLIES.md): each34/38 independent and10/12 caller goals; packed word/init gaps remain. Nine target From locations pass; native8847372 calls.
+
+[BSD IPv4 flag getters](BSD_IPV4_FLAG_GETTERS.md): each39 independent goals, actual errno helper4, caller42goals/216properties, fifteen target From locations, native12386310 calls. Default empty errno hook only; IPv4-disabled formal parsing blocked by unrelated NBNS annotation.
+
+[BSD IPv6 flag getters](BSD_IPV6_FLAG_GETTERS.md): 6 functions, each39 independent goals; actual errno helper4, caller84goals/432properties, 30 target From locations, native24772620 calls. Default empty errno hook and feature-enabled profile.
+
+[Additional BSD flag getters](BSD_MORE_FLAG_GETTERS.md): 6 functions, each39 independent goals; actual errno helper4, caller84goals/432properties, 30 target From locations, native24772620 calls. Default empty errno hook and feature-enabled profile.
+
+[BSD byte-valued option getters](BSD_BYTE_GETTERS.md): 6 functions, each36 independent goals; actual errno helper4, caller84goals/426properties, 30 target From locations, native8257548 calls. Default empty errno hook and feature-enabled profile.
+
+[BSD numeric getters](BSD_NUMERIC_GETTERS.md): six functions204 independent goals; actual errno helper4, caller88goals/418properties,26 target From clauses, native2322444 calls. Four keep-alive getters preserve length; two buffer getters set it to4. Full field domains and C conversions retained.
+
+[BSD type/error getters](BSD_TYPE_ERROR_GETTERS.md):84 independent goals, actual errno helper4, caller25goals/148properties, eleven target From clauses, native602116 calls. Unknown type fallback and return-before-error-clear verified.
+
+[BSD timeval getters](BSD_TIMEVAL_GETTERS.md):104 independent goals, actual errno helper4, caller34goals/168properties, twelve target From clauses, native516100 calls.
+
+[BSD TCP MAXSEG getter](BSD_TCP_MAXSEG.md):58 independent goals, actual helpers16, caller15goals/93properties, four From clauses, native11010050 calls.
+
+[bsd-flag-setters](BSD_FLAG_SETTERS.md):357 independent goals, actual helpers16, caller84goals/588properties,28 From clauses, native9031694 calls.
+
+[bsd-more-flag-setters](BSD_MORE_FLAG_SETTERS.md):341 independent goals, actual helpers16, caller84goals/574properties,28 From clauses, native9031694 calls.
+
+[bsd-byte-setters](BSD_BYTE_SETTERS.md):168 independent goals, actual errno helper4, caller72goals/360properties,24 From clauses, native2064396 calls.
+
+[bsd-keepalive-numeric-setters](BSD_KEEPALIVE_NUMERIC_SETTERS.md):142 independent goals, actual errno helper4, caller38goals/232properties,16 From clauses, native1376264 calls.
+
+[bsd-multicast-interface-stubs](BSD_MULTICAST_INTERFACE_STUBS.md):50 independent goals, actual errno helper4, caller16goals/94properties,8 From clauses, native26134 calls.
+
+[bsd-timeval-setters](BSD_TIMEVAL_SETTERS.md):184 independent goals, actual helpers52, caller26goals/360properties,12 From clauses, native9289740 calls.
+
+[bsd-scalar-helper-setters](BSD_SCALAR_HELPER_SETTERS.md):70 independent goals, actual helpers123, caller24goals/164properties,8 From clauses, native1634308 calls.
+
+[bsd-send-buffer-setter](BSD_SEND_BUFFER_SETTER.md):76 independent goals, actual helpers79, caller16 goals/136 valid properties plus4 unreachable excluded, five target From clauses, native4644867 calls.
+
+[bsd-receive-buffer-setter](BSD_RECEIVE_BUFFER_SETTER.md):96 independent goals, actual helpers123, caller19 goals/148 valid properties plus7 unreachable excluded, six target From clauses, native4644867 calls.
+
+[bsd-keepalive-toggle](BSD_KEEPALIVE_TOGGLE.md):144 independent goals, actual helpers101, caller18 goals/158 valid properties plus2 unreachable excluded, ten target From clauses, native1003525 calls.
+
+[bsd-bind-device](BSD_BIND_DEVICE.md):164 independent goals under external strncmp; caller67/72,4 From unknown; native5505034 valid-input calls plus excluded NULL/zero UBSan case. Remains unregistered.
+
+[socket-keepalive-rx](SOCKET_KEEPALIVE_RX.md):146 independent goals,70 callee goals,23 caller goals/199 valid properties,12 target From clauses, native2064393 calls.
+
+[ip-prefix-dispatch](IP_PREFIX_DISPATCH.md):41/42 modular goals; IPv6 helper45/49, union/memcmp gaps; caller6/8; all three From clauses covered using separate full-length control; native853348+2. Not registered.
+
+[lcp-ignored-packets](LCP_IGNORED_PACKETS.md):four independent goals,ten caller goals/46 valid properties,two From clauses,native18440 calls. Constant-success below INFO; logging remains open.
+
+[net-random-wrappers](NET_RANDOM_WRAPPERS.md):174 independent goals and232 helper goals pass;word reviewed;range dependency clauses remain open.Native69123 calls.
+
+[net-random-data](NET_RANDOM_DATA.md):70+18 complete independent replay goals;118 bit-helper and12 lock goals;caller/dependency review remains open.Native168981 calls.
+
+[multicast-random-delay](MULTICAST_RANDOM_DELAY.md):216 independent goals and220 helper goals per profile;32 caller goals/206 reachable Valid properties;18 target/helper From clauses; native53082 calls. Both wrappers reviewed.
+
+[Auto-IP address](AUTO_IP_ADDRESS.md):47/48 independent;151 helper goals;11/12 caller goals and91/92 properties;7 From clauses valid;72,704 native calls. Byte-order range proof remains open.
+
+[Table initializers](TABLE_INITIALIZERS.md): each6/10 independent;12 total caller goals and87 selected properties;6 From clauses valid;9,219 native calls. Typed byte mapping open; Region aborts.
+
+[CoAP resource lookup](COAP_RESOURCE_LOOKUP.md):49/49 independent;13/15 caller goals;90 Valid,3 Unknown,3 partial properties;44,292 native calls. Caller exact-pointer assertions and From remain open.
+
+[NTS-KE timeout](NTS_KE_TIMEOUT.md):13 independent goals,1 actual-clock goal,5 caller goals/38 Valid properties,1 valid From clause,196,612 native calls. Reviewed in the no-RTOS profile.
+
+[NTS NTP-phase timeout](NTS_NTP_TIMEOUT.md):43 independent goals,10 actual-helper goals,8 caller goals/73 Valid properties,6 valid target/helper From clauses,294,917 native calls. Reviewed in the no-RTOS profile.
+
+[Ethernet CRC](ETHERNET_CRC.md): slow31/34, fast20/24 independent; all23 caller goals pass; variable-length From open, bounded fixed-length From valid;151,048 native calls. Remains unreviewed.
+
+[LLDP port address](LLDP_PORT_ADDRESS.md):78/79 independent,18/18 caller goals,117 Valid properties;multiport From and union initialization remain open;393,219 native calls.
+
+[Multicast-group creation](SOCKET_GROUP_CREATE.md):51/52 independent for one/four groups,13/14 caller goals,5 valid From clauses,259,081 native calls. Union initialization and caller aggregate equality remain open.
+
+[MIB-II group defaults](MIB2_GROUP_DEFAULTS.md):three reviewed targets;32 independent goals,21 caller goals/140Valid properties,8 valid From clauses,9,219 native calls.
+
+[SNMP parameter copying](SNMP_PARAMETER_CLONE.md):33/38 independent,12/12 caller goals/95Valid properties,7 valid From clauses,15,362 native calls. Refined arbitrary-global caller retained; target remains unreviewed.
+
+[WebSocket UTF-8 checker](WEBSOCKET_UTF8.md):143/143 Typed goals,30 caller goals/249 Valid properties,5 valid From clauses,11,960,068 native calls plus one alias-model counterexample. Full mixed-alias proof remains open; disjoint caller accepted.
+
+[NetBIOS name parser](NBNS_NAME_PARSER.md):167/180 independent,20 caller goals/269 Valid properties,4 valid From clauses,511,491 valid native calls plus an excluded wrap counterexample. Byte-parameter control180/180; original packed API remains open.
+
+[UDP callbacks](UDP_CALLBACKS.md):70/71 registration,62/64 removal;9 From clauses validate;524,970 native calls. Pointer checks and caller closure remain open.
+
+[NetBIOS name comparator](NBNS_NAME_COMPARE.md):149/172 independent,20 caller goals/300 Valid properties,2 From clauses,1,419,274 native calls plus an excluded wrap counterexample. Byte-pointer control172/172; original packed API remains open.
+
+## Active batch
+
+Active: netSetInterfaceName/netSetHostname guarded validity, exact copied prefix and NUL, frames, actual no-RTOS lock closure. NULL and too-long paths need no readable interface. Standard strcpy overlap restriction applies only on success.
+
+## Continuation rules
+
+Preserve the dirty tree and existing artifacts. Keep C/H/PY/PATCH/configuration/registry files frozen while runs are active; policy tests also create temporary source files and must wait until frozen runs finish. Use fresh output directories. Inspect exact JSON schedules, exit codes, model warnings and selected-function CSV rows; do not count unrelated or Dead properties. Separate independent, caller, dependency, helper and native evidence.
+
+The latest completed batches passed 31 proof-policy and 12 feature tests, native preprocessing/token comparisons and input-hash checks. Production executable C and installed models remain unchanged. The broader queue is `eva-first-investigation-queue.json`; `targets.json` stores per-target proof configuration. Many investigations remain open. No reason for the earlier chat's precaution stop has been established from these artifacts.

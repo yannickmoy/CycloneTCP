@@ -1,0 +1,117 @@
+--- a/core/nic.c
++++ b/core/nic.c
+@@ -447,10 +447,41 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires \valid_read(interface);
++   requires \initialized(&interface->netContext);
++   requires \valid_read(interface->netContext);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires interface->netContext->numInterfaces>0 ==> (parent==\null || \object_pointer(parent));
++   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
++   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
++   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
++   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent);
++   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   ensures \result==FALSE || \result==TRUE;
++   ensures \result==TRUE ==> nicParentReachable(interface,parent);
++   ensures parent==\null ==> \result==FALSE;
++   ensures interface->netContext->numInterfaces>0 && interface==parent ==> \result==TRUE;
++   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==(interface==parent ? TRUE : FALSE);
++   behavior zero:
++      assumes interface->netContext->numInterfaces==0;
++      assigns \result \from indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
++      ensures \result==FALSE;
++   behavior pool:
++      assumes interface->netContext->numInterfaces>0;
++      assigns \result \from indirect:interface,indirect:parent,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   requires interface==\null || \object_pointer(interface);
++   requires parent==\null || \object_pointer(parent);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:interface,indirect:parent;
++   ensures \result==(interface==parent ? TRUE : FALSE);
++#endif
+ */
+ bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent)
+ {
+@@ -464,6 +495,20 @@
+    context = interface->netContext;
+ 
+    //Iterate through the parent interfaces
++   /*@
++      loop invariant 0<=i<=context->numInterfaces;
++      loop invariant flag==FALSE;
++      loop invariant \valid_read(interface);
++      loop invariant nicParentReachable(\at(interface,Pre),interface);
++      loop invariant context->numInterfaces==0 ==> interface==\at(interface,Pre);
++      loop invariant context->numInterfaces>0 ==> (\exists integer k;0<=k<context->numInterfaces && interface==context->interfaces+k);
++      loop invariant context->numInterfaces>0 ==> \initialized(&interface->parent);
++      loop invariant context->numInterfaces>0 ==> (interface->parent==\null || \object_pointer(interface->parent));
++      loop invariant parent==\at(interface,Pre) ==> i==0 && interface==\at(interface,Pre);
++      loop invariant context->numInterfaces>0 && \at(interface->parent,Pre)==\null ==> i==0 && interface==\at(interface,Pre);
++      loop assigns i,interface,flag;
++      loop variant context->numInterfaces-i;
++   */
+    for(flag = FALSE, i = 0; i < context->numInterfaces; i++)
+    {
+       //Any parent/child relationship?
+@@ -480,6 +525,7 @@
+       }
+ 
+       //Point to the interface on top of which the virtual interface runs
++      //@ assert nicParentReachable(\at(interface,Pre),interface->parent);
+       interface = interface->parent;
+    }
+ 
+--- a/core/nic.h
++++ b/core/nic.h
+@@ -422,12 +422,6 @@
+ uint16_t nicGetVlanId(NetInterface *interface);
+ uint16_t nicGetVmanId(NetInterface *interface);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
+ bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2420,3 +2420,5 @@
+ EVA_CONTEXTS[('core/nic.c', 'nicGetVlanId')] = {'path': 'proof/frama-c/codebase/contexts/nic_identifier_nicGetVlanId.c', 'units': [], 'lib_entry': False, 'coverage': 'Enabled three-node closed pool with arbitrary in-pool/null parents, full identifier values, arbitrary initial node, cycles and self-links; explicit inherited/terminal cases; zero count with root outside any pool and parent/pool pointer unwritten. Only network pointer, count, parent and selected scalar fields initialized.'}
+ 
+ EVA_CONTEXTS[('core/nic.c', 'nicGetVmanId')] = {'path': 'proof/frama-c/codebase/contexts/nic_identifier_nicGetVmanId.c', 'units': [], 'lib_entry': False, 'coverage': 'Enabled three-node closed pool with arbitrary in-pool/null parents, full identifier values, arbitrary initial node, cycles and self-links; explicit inherited/terminal cases; zero count with root outside any pool and parent/pool pointer unwritten. Only network pointer, count, parent and selected scalar fields initialized.'}
++
++EVA_CONTEXTS[('core/nic.c', 'nicIsParentInterface')] = {'path': 'proof/frama-c/codebase/contexts/nic_parent.c', 'units': [], 'lib_entry': False, 'coverage': 'Three-node closed pools with arbitrary parents and every initial node; NULL/in-pool/one-past comparison target, unrelated unwritten target, explicit chains/cycles/self-links, and zero count with root outside any pool and unwritten parent/pool pointer. Zero-count self comparison returns FALSE in enabled code.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9648,5 +9648,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "core/nic.c",
++    "name": "nicIsParentInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

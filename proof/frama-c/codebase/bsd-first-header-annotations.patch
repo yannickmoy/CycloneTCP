@@ -1,0 +1,96 @@
+--- a/core/bsd_socket.h
++++ b/core/bsd_socket.h
+@@ -578,6 +578,30 @@
+ 
+ 
+ //Forward declaration of functions
++/*@
++   requires readable_message: msg == \null || \valid_read(msg);
++   requires initialized_length: msg != \null ==> \initialized(&msg->msg_controllen);
++   requires initialized_control: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==> \initialized(&msg->msg_control);
++   //Retain the prior typed-header storage requirement on the reached cast.
++   //The header's contents need not be initialized and are never read.
++   requires control_storage: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==> msg->msg_control == \null || \valid_read((CMSGHDR *)msg->msg_control);
++   terminates \true;
++   exits \false;
++   behavior null_message:
++      assumes msg == \null;
++      assigns \result \from indirect:msg;
++      ensures \result == \null;
++   behavior short_message:
++      assumes msg != \null && msg->msg_controllen < sizeof(CMSGHDR);
++      assigns \result \from indirect:msg,indirect:msg->msg_controllen;
++      ensures \result == \null;
++   behavior header_present:
++      assumes msg != \null && msg->msg_controllen >= sizeof(CMSGHDR);
++      assigns \result \from msg->msg_control,indirect:msg,indirect:msg->msg_controllen;
++      ensures \result == (CMSGHDR *)msg->msg_control;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ struct cmsghdr *socketCmsgFirstHdr(struct msghdr *msg);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/core/bsd_socket_misc.c
++++ b/core/bsd_socket_misc.c
+@@ -48,12 +48,28 @@
+  **/
+ 
+ /*@
+-
+-   requires control: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==>
+-      msg->msg_control == \null || \valid_read((CMSGHDR *)msg->msg_control);
+-   requires valid: msg == \null || \valid_read(msg);
+-   requires initialized: msg != \null ==> \initialized(&msg->msg_controllen) && \initialized(&msg->msg_control);
+-   assigns \nothing;
++   requires readable_message: msg == \null || \valid_read(msg);
++   requires initialized_length: msg != \null ==> \initialized(&msg->msg_controllen);
++   requires initialized_control: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==> \initialized(&msg->msg_control);
++   //Retain the prior typed-header storage requirement on the reached cast.
++   //The header's contents need not be initialized and are never read.
++   requires control_storage: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==> msg->msg_control == \null || \valid_read((CMSGHDR *)msg->msg_control);
++   terminates \true;
++   exits \false;
++   behavior null_message:
++      assumes msg == \null;
++      assigns \result \from indirect:msg;
++      ensures \result == \null;
++   behavior short_message:
++      assumes msg != \null && msg->msg_controllen < sizeof(CMSGHDR);
++      assigns \result \from indirect:msg,indirect:msg->msg_controllen;
++      ensures \result == \null;
++   behavior header_present:
++      assumes msg != \null && msg->msg_controllen >= sizeof(CMSGHDR);
++      assigns \result \from msg->msg_control,indirect:msg,indirect:msg->msg_controllen;
++      ensures \result == (CMSGHDR *)msg->msg_control;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ struct cmsghdr *socketCmsgFirstHdr(struct msghdr *msg)
+ {
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11459,5 +11459,15 @@
+     "units": [
+       "proof/frama-c/codebase/strategies/websocket_hex_encode.c"
+     ]
++  },
++  {
++    "file": "core/bsd_socket_misc.c",
++    "name": "socketCmsgFirstHdr",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2791,3 +2791,5 @@
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpCompareMsapId')] = {'path': 'proof/frama-c/codebase/contexts/lldp_msap_compare_lldpCompareMsapId.c', 'units': [], 'lib_entry': False, 'coverage': 'Full nonzero size_t length mismatches in both directions with unused pointer/port fields unwritten; one-past zero-length comparisons with all payload bytes unwritten; arbitrary octets, equal/self, port/chassis mismatch and complete metadata/data frame checks. Distinct-byte early exit with port fields unwritten. Non-NULL object pointers required on reached libc memcmp calls, including zero length.'}
+ 
+ EVA_CONTEXTS[('web_socket/web_socket_auth.c', 'webSocketConvertArrayToHexString')] = {'path': 'proof/frama-c/codebase/contexts/websocket_hex_encode_webSocketConvertArrayToHexString.c', 'units': [], 'lib_entry': True, 'coverage': 'Empty NULL and one-past input, full-domain 32 arbitrary octets, boundary nibbles, exact hexadecimal output and terminator, source and surrounding markers preserved. Separate buffers. Function body token-identical to HTTP encoder after renaming; independent replay required.'}
++
++EVA_CONTEXTS[('core/bsd_socket_misc.c', 'socketCmsgFirstHdr')] = {'path': 'proof/frama-c/codebase/contexts/bsd_first_header_socketCmsgFirstHdr.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL message, all short lengths with unwritten control field, full size_t long lengths with NULL and live unwritten header, actual readonly message/header. Exact returned pointer and no writes. Retains previous typed-header storage precondition for reached casts; no header-content initialization.'}

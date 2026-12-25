@@ -1,0 +1,115 @@
+--- a/nat/nat.c
++++ b/nat/nat.c
+@@ -352,10 +352,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->numPortForwardingRules);
++   requires context != \null && index < context->numPortForwardingRules ==> \initialized(&context->netContext);
++   requires context != \null && index < context->numPortForwardingRules ==> \valid(context->netContext);
++   requires context != \null && index < context->numPortForwardingRules ==> \initialized(&context->portForwardingRules);
++   requires context != \null && index < context->numPortForwardingRules ==> \object_pointer(context->portForwardingRules);
++   requires context != \null && index < context->numPortForwardingRules ==> \valid(context->portForwardingRules + index);
++   requires context != \null && index < context->numPortForwardingRules ==>
++      \separated(&context->netContext, &context->portForwardingRules[index].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior outside:
++      assumes context != \null && index >= context->numPortForwardingRules;
++      assigns \result \from indirect:context,indirect:index,indirect:context->numPortForwardingRules;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior selected:
++      assumes context != \null && index < context->numPortForwardingRules;
++      assigns context->portForwardingRules[index].protocol \from indirect:context,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules;
++      assigns \result \from indirect:context,indirect:index,indirect:context->numPortForwardingRules;
++      ensures \result == NO_ERROR;
++      ensures \old(context->portForwardingRules)[index].protocol == IPV4_PROTOCOL_NONE;
++      ensures \initialized(&\old(context->portForwardingRules)[index].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natClearPortForwardingRule(NatContext *context, uint_t index)
+ {
+--- a/nat/nat.h
++++ b/nat/nat.h
+@@ -264,10 +264,36 @@
+    uint16_t privatePortMin);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->numPortForwardingRules);
++   requires context != \null && index < context->numPortForwardingRules ==> \initialized(&context->netContext);
++   requires context != \null && index < context->numPortForwardingRules ==> \valid(context->netContext);
++   requires context != \null && index < context->numPortForwardingRules ==> \initialized(&context->portForwardingRules);
++   requires context != \null && index < context->numPortForwardingRules ==> \object_pointer(context->portForwardingRules);
++   requires context != \null && index < context->numPortForwardingRules ==> \valid(context->portForwardingRules + index);
++   requires context != \null && index < context->numPortForwardingRules ==>
++      \separated(&context->netContext, &context->portForwardingRules[index].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior outside:
++      assumes context != \null && index >= context->numPortForwardingRules;
++      assigns \result \from indirect:context,indirect:index,indirect:context->numPortForwardingRules;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior selected:
++      assumes context != \null && index < context->numPortForwardingRules;
++      assigns context->portForwardingRules[index].protocol \from indirect:context,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules;
++      assigns \result \from indirect:context,indirect:index,indirect:context->numPortForwardingRules;
++      ensures \result == NO_ERROR;
++      ensures \old(context->portForwardingRules)[index].protocol == IPV4_PROTOCOL_NONE;
++      ensures \initialized(&\old(context->portForwardingRules)[index].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natClearPortForwardingRule(NatContext *context, uint_t index);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11024,5 +11024,18 @@
+       "systemTicks"
+     ],
+     "coverage_note": "Pinned no-RTOS clock. Addressable systemTicks follows existing checked clock integration; exact full-width state and timestamp initialization, no exact-time/concurrency claim."
++  },
++  {
++    "file": "nat/nat.c",
++    "name": "natClearPortForwardingRule",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2725,3 +2725,5 @@
+ EVA_CONTEXTS[('nat/nat.c', 'natStop')] = {'path': 'proof/frama-c/codebase/contexts/nat_operation_natStop.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL; separate zero, full negative and full positive running-flag call sites retain all signed flags while avoiding a merged From SELF dependency. Untouched unwritten metadata. Stop additionally zero count with unwritten pointer, separate constant-count 0..4 call sites and unwritten session protocols/remaining fields. Repeated calls. Actual no-RTOS locks; INFO trace disabled.'}
+ 
+ EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/nts_state_clock_ntsClientChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and clock, unwritten destination fields, exact state, initialized timestamp, untouched kissCode/timeout, repeated call. Actual pinned no-RTOS clock and independently checked existing declaration. No exact-time/asynchronous-update claim.'}
++
++EVA_CONTEXTS[('nat/nat.c', 'natClearPortForwardingRule')] = {'path': 'proof/frama-c/codebase/contexts/nat_rule_clear_natClearPortForwardingRule.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL/full uint32 index; explicit empty-table/full-index, full-count/UINT32_MAX-index and four-entry/out-of-range-index error sites with checked bounds and rule/lock pointers unwritten. This refined caller covers full scalar domains separately, not every ordered count/index pair from the first imprecise caller; four separate selected slots with full counts index+1..UINT32_MAX, selected protocol unwritten, other protocols marked, unused fields unwritten, repeated calls. Only selected entry storage is required, not the entire declared count. Actual no-RTOS lock bodies.'}

@@ -1,0 +1,127 @@
+--- a/lldp/lldp_misc.c
++++ b/lldp/lldp_misc.c
+@@ -460,10 +460,37 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(&context->numNeighbors);
++   requires context->numNeighbors > 0 ==> \initialized(&context->neighbors);
++   requires context->numNeighbors > 0 ==>
++      \valid_read(context->neighbors + (0 .. context->numNeighbors-1));
++   requires \forall integer k; 0 <= k < context->numNeighbors ==>
++      \initialized(&context->neighbors[k].rxInfo.length);
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior empty:
++      assumes context->numNeighbors == 0;
++      assigns \result \from indirect: context, indirect: context->numNeighbors;
++      ensures \result == \null;
++   behavior scan:
++      assumes context->numNeighbors > 0;
++      assigns \result \from context->neighbors, context->numNeighbors,
++         context->neighbors[0 .. context->numNeighbors-1].rxInfo.length,
++         indirect: context, indirect: context->neighbors,
++         indirect: context->numNeighbors,
++         indirect: context->neighbors[0 .. context->numNeighbors-1].rxInfo.length;
++      ensures \result == \null <==>
++         (\forall integer k; 0 <= k < context->numNeighbors ==>
++            context->neighbors[k].rxInfo.length != 0);
++      ensures \result != \null ==> \valid_read(\result);
++      ensures \result != \null ==> \initialized(&\result->rxInfo.length);
++      ensures \result != \null ==> (\exists integer k;
++         0 <= k < context->numNeighbors && \result == &context->neighbors[k] &&
++         context->neighbors[k].rxInfo.length == 0 &&
++         (\forall integer j; 0 <= j < k ==> context->neighbors[j].rxInfo.length != 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ LldpNeighborEntry *lldpCreateNeighborEntry(LldpAgentContext *context)
+ {
+@@ -474,6 +501,14 @@
+    entry = NULL;
+ 
+    //Loop through the remote systems MIB
++   /*@
++      loop invariant bounds: 0 <= i <= context->numNeighbors;
++      loop invariant no_selection: entry == \null;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==>
++         context->neighbors[k].rxInfo.length != 0;
++      loop assigns i, entry;
++      loop variant context->numNeighbors - i;
++   */
+    for(i = 0; i < context->numNeighbors; i++)
+    {
+       //Check whether the current entry is available for use
+--- a/lldp/lldp_misc.h
++++ b/lldp/lldp_misc.h
+@@ -69,10 +69,37 @@
+ error_t lldpCheckDataUnit(LldpPortEntry *port, LldpDataUnit *lldpdu);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(&context->numNeighbors);
++   requires context->numNeighbors > 0 ==> \initialized(&context->neighbors);
++   requires context->numNeighbors > 0 ==>
++      \valid_read(context->neighbors + (0 .. context->numNeighbors-1));
++   requires \forall integer k; 0 <= k < context->numNeighbors ==>
++      \initialized(&context->neighbors[k].rxInfo.length);
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior empty:
++      assumes context->numNeighbors == 0;
++      assigns \result \from indirect: context, indirect: context->numNeighbors;
++      ensures \result == \null;
++   behavior scan:
++      assumes context->numNeighbors > 0;
++      assigns \result \from context->neighbors, context->numNeighbors,
++         context->neighbors[0 .. context->numNeighbors-1].rxInfo.length,
++         indirect: context, indirect: context->neighbors,
++         indirect: context->numNeighbors,
++         indirect: context->neighbors[0 .. context->numNeighbors-1].rxInfo.length;
++      ensures \result == \null <==>
++         (\forall integer k; 0 <= k < context->numNeighbors ==>
++            context->neighbors[k].rxInfo.length != 0);
++      ensures \result != \null ==> \valid_read(\result);
++      ensures \result != \null ==> \initialized(&\result->rxInfo.length);
++      ensures \result != \null ==> (\exists integer k;
++         0 <= k < context->numNeighbors && \result == &context->neighbors[k] &&
++         context->neighbors[k].rxInfo.length == 0 &&
++         (\forall integer j; 0 <= j < k ==> context->neighbors[j].rxInfo.length != 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ LldpNeighborEntry *lldpCreateNeighborEntry(LldpAgentContext *context);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8580,5 +8580,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_misc.c",
++    "name": "lldpCreateNeighborEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual variable-length LLDP neighbor scan, first zero-length row or null, no writes. Arbitrary unsigned count and size_t lengths with readable table and only occupancy lengths initialized; zero count permits unwritten/null/one-past table pointer. Independent 41-goal WP, 35 caller checks, From and controls close. No callees."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2148,3 +2148,5 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesDrops')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesDrops.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesAgeouts')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesAgeouts.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpCreateNeighborEntry')] = {'path': 'proof/frama-c/codebase/contexts/lldp_neighbor_selector.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty count with unwritten/null/one-past table pointer; three readable rows with arbitrary size_t lengths, full table, last and first vacancy. Only lengths initialized; payload, TTL and unrelated context fields stay unwritten. Independent contract covers arbitrary valid table lengths, not only three rows.'}

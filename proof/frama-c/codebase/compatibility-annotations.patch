@@ -1,0 +1,364 @@
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -862,8 +862,11 @@
+ 
+ /*@
+    requires valid: \valid(timer);
+-   assigns timer->running;
++   terminates \true;
++   exits \false;
++   assigns timer->running \from indirect: timer;
+    ensures stopped: timer->running == FALSE;
++   ensures \initialized(&timer->running);
+ */
+ void netStopTimer(NetTimer *timer)
+ {
+--- a/core/net_misc.h
++++ b/core/net_misc.h
+@@ -252,6 +252,14 @@
+ void netTick(NetContext *context);
+ 
+ void netStartTimer(NetTimer *timer, systime_t interval);
++/*@
++   requires valid: \valid(timer);
++   terminates \true;
++   exits \false;
++   assigns timer->running \from indirect: timer;
++   ensures stopped: timer->running == FALSE;
++   ensures \initialized(&timer->running);
++*/
+ void netStopTimer(NetTimer *timer);
+ bool_t netTimerRunning(NetTimer *timer);
+ bool_t netTimerExpired(NetTimer *timer);
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -51,10 +51,48 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(IGMP_TRACE_LEVEL)
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER ==> \initialized(&context->groups[k].filterMode);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
++   terminates \true;
++   exits \false;
++   assigns context->compatibilityMode \from compatibilityMode, indirect: context;
++   assigns context->generalQueryTimer.running, context->stateChangeReportTimer.running \from indirect: context;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].retransmitCount \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].timer.running \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].timer.running, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].allow.numSources \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].allow.numSources, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].block.numSources \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].block.numSources, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].queriedSources.numSources \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].queriedSources.numSources, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#endif
++   ensures context->compatibilityMode == compatibilityMode;
++   ensures \initialized(&context->compatibilityMode);
++   ensures context->generalQueryTimer.running == FALSE;
++   ensures \initialized(&context->generalQueryTimer.running);
++   ensures context->stateChangeReportTimer.running == FALSE;
++   ensures \initialized(&context->stateChangeReportTimer.running);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> context->groups[k].state == (\at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) && !(\old(context->groups[k].filterMode) == IP_FILTER_MODE_INCLUDE && \old(context->groups[k].filter.numSources) == 0) ? IGMP_HOST_GROUP_STATE_IDLE_MEMBER : IGMP_HOST_GROUP_STATE_NON_MEMBER);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].retransmitCount == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].timer.running == FALSE;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].timer.running);
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].allow.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].block.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].block.numSources);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
++#endif
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   // Explicit logging configurations remain unreviewed.
++#endif
+ */
+ void igmpHostChangeCompatibilityMode(IgmpHostContext *context,
+    IgmpVersion compatibilityMode)
+@@ -75,6 +113,38 @@
+    netStopTimer(&context->stateChangeReportTimer);
+ 
+    //Loop through multicast groups
++   /*@
++#if !defined(IGMP_TRACE_LEVEL)
++      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
++      loop invariant states_initialized: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++      loop invariant filter_modes: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].filterMode == \at(context->groups[k].filterMode,Pre);
++      loop invariant filter_modes_initialized: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].filterMode);
++      loop invariant filter_counts: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> context->groups[k].filter.numSources == \at(context->groups[k].filter.numSources,Pre);
++      loop invariant filter_counts_initialized: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
++      loop invariant suffix: \forall integer k; i <= k < IPV4_MULTICAST_FILTER_SIZE ==> context->groups[k].state == \at(context->groups[k].state,Pre);
++      loop invariant prefix_state: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ? IGMP_HOST_GROUP_STATE_IDLE_MEMBER : IGMP_HOST_GROUP_STATE_NON_MEMBER);
++      loop invariant retransmitCount: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].retransmitCount == 0;
++      loop invariant retransmitCount_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
++      loop invariant timer_running: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].timer.running == 0;
++      loop invariant timer_running_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].timer.running);
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++      loop invariant allow_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].allow.numSources == 0;
++      loop invariant allow_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
++      loop invariant block_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].block.numSources == 0;
++      loop invariant block_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].block.numSources);
++      loop invariant queriedSources_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
++      loop invariant queriedSources_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
++#endif
++      loop assigns i, group, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].retransmitCount, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].timer.running
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++         , context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].allow.numSources, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].block.numSources, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].queriedSources.numSources
++#endif
++         ;
++      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
++#else
++      loop invariant \true;
++#endif
++   */
+    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE; i++)
+    {
+       //Point to the current group
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -42,10 +42,48 @@
+ 
+ //IGMP host related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(IGMP_TRACE_LEVEL)
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER ==> \initialized(&context->groups[k].filterMode);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
++   terminates \true;
++   exits \false;
++   assigns context->compatibilityMode \from compatibilityMode, indirect: context;
++   assigns context->generalQueryTimer.running, context->stateChangeReportTimer.running \from indirect: context;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].retransmitCount \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].timer.running \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].timer.running, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].allow.numSources \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].allow.numSources, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].block.numSources \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].block.numSources, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].queriedSources.numSources \from context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].queriedSources.numSources, indirect: context, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#endif
++   ensures context->compatibilityMode == compatibilityMode;
++   ensures \initialized(&context->compatibilityMode);
++   ensures context->generalQueryTimer.running == FALSE;
++   ensures \initialized(&context->generalQueryTimer.running);
++   ensures context->stateChangeReportTimer.running == FALSE;
++   ensures \initialized(&context->stateChangeReportTimer.running);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> context->groups[k].state == (\at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) && !(\old(context->groups[k].filterMode) == IP_FILTER_MODE_INCLUDE && \old(context->groups[k].filter.numSources) == 0) ? IGMP_HOST_GROUP_STATE_IDLE_MEMBER : IGMP_HOST_GROUP_STATE_NON_MEMBER);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].retransmitCount == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].timer.running == FALSE;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].timer.running);
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].allow.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].block.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].block.numSources);
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
++#endif
++#else
++   terminates \false;
++   exits \true;
++   // Explicit logging configurations remain unreviewed.
++#endif
+ */
+ void igmpHostChangeCompatibilityMode(IgmpHostContext *context,
+    IgmpVersion compatibilityMode);
+--- a/mld/mld_node_misc.c
++++ b/mld/mld_node_misc.c
+@@ -51,10 +51,48 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if !defined(MLD_TRACE_LEVEL)
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized(&context->groups[k].filterMode);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
++   terminates \true;
++   exits \false;
++   assigns context->compatibilityMode \from compatibilityMode, indirect: context;
++   assigns context->generalQueryTimer.running, context->stateChangeReportTimer.running \from indirect: context;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#endif
++   ensures context->compatibilityMode == compatibilityMode;
++   ensures \initialized(&context->compatibilityMode);
++   ensures context->generalQueryTimer.running == FALSE;
++   ensures \initialized(&context->generalQueryTimer.running);
++   ensures context->stateChangeReportTimer.running == FALSE;
++   ensures \initialized(&context->stateChangeReportTimer.running);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) && !(\old(context->groups[k].filterMode) == IP_FILTER_MODE_INCLUDE && \old(context->groups[k].filter.numSources) == 0) ? MLD_NODE_GROUP_STATE_IDLE_LISTENER : MLD_NODE_GROUP_STATE_NON_LISTENER);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].retransmitCount == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].timer.running == FALSE;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].timer.running);
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].allow.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].block.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].block.numSources);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
++#endif
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   // Explicit logging configurations remain unreviewed.
++#endif
+ */
+ void mldNodeChangeCompatibilityMode(MldNodeContext *context,
+    MldVersion compatibilityMode)
+@@ -75,6 +113,38 @@
+    netStopTimer(&context->stateChangeReportTimer);
+ 
+    //Loop through multicast groups
++   /*@
++#if !defined(MLD_TRACE_LEVEL)
++      loop invariant bounds: 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
++      loop invariant states_initialized: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++      loop invariant filter_modes: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].filterMode == \at(context->groups[k].filterMode,Pre);
++      loop invariant filter_modes_initialized: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].filterMode);
++      loop invariant filter_counts: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> context->groups[k].filter.numSources == \at(context->groups[k].filter.numSources,Pre);
++      loop invariant filter_counts_initialized: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
++      loop invariant suffix: \forall integer k; i <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == \at(context->groups[k].state,Pre);
++      loop invariant prefix_state: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ? MLD_NODE_GROUP_STATE_IDLE_LISTENER : MLD_NODE_GROUP_STATE_NON_LISTENER);
++      loop invariant retransmitCount: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].retransmitCount == 0;
++      loop invariant retransmitCount_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
++      loop invariant timer_running: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].timer.running == 0;
++      loop invariant timer_running_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].timer.running);
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++      loop invariant allow_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].allow.numSources == 0;
++      loop invariant allow_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
++      loop invariant block_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].block.numSources == 0;
++      loop invariant block_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].block.numSources);
++      loop invariant queriedSources_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
++      loop invariant queriedSources_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
++#endif
++      loop assigns i, group, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++         , context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources
++#endif
++         ;
++      loop variant IPV6_MULTICAST_FILTER_SIZE-i;
++#else
++      loop invariant \true;
++#endif
++   */
+    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
+    {
+       //Point to the current group
+--- a/mld/mld_node_misc.h
++++ b/mld/mld_node_misc.h
+@@ -42,10 +42,48 @@
+ 
+ //MLD node related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(MLD_TRACE_LEVEL)
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized(&context->groups[k].filterMode);
++   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
++   terminates \true;
++   exits \false;
++   assigns context->compatibilityMode \from compatibilityMode, indirect: context;
++   assigns context->generalQueryTimer.running, context->stateChangeReportTimer.running \from indirect: context;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
++#endif
++   ensures context->compatibilityMode == compatibilityMode;
++   ensures \initialized(&context->compatibilityMode);
++   ensures context->generalQueryTimer.running == FALSE;
++   ensures \initialized(&context->generalQueryTimer.running);
++   ensures context->stateChangeReportTimer.running == FALSE;
++   ensures \initialized(&context->stateChangeReportTimer.running);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) && !(\old(context->groups[k].filterMode) == IP_FILTER_MODE_INCLUDE && \old(context->groups[k].filter.numSources) == 0) ? MLD_NODE_GROUP_STATE_IDLE_LISTENER : MLD_NODE_GROUP_STATE_NON_LISTENER);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].retransmitCount == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].timer.running == FALSE;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].timer.running);
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].allow.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].block.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].block.numSources);
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
++   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
++#endif
++#else
++   terminates \false;
++   exits \true;
++   // Explicit logging configurations remain unreviewed.
++#endif
+ */
+ void mldNodeChangeCompatibilityMode(MldNodeContext *context,
+    MldVersion compatibilityMode);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9011,5 +9011,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "igmp/igmp_host_misc.c",
++    "name": "igmpHostChangeCompatibilityMode",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mld/mld_node_misc.c",
++    "name": "mldNodeChangeCompatibilityMode",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2260,3 +2260,7 @@
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostFlushUnusedGroups')] = {'path': 'proof/frama-c/codebase/contexts/group_flush_igmpHostFlushUnusedGroups.c', 'units': [], 'lib_entry': False, 'coverage': 'Nine alternative cases retain arbitrary states/counters/modes/counts, all inactive rows, each short-circuit branch and first/last deletion, with no source-count capacity restriction. Skipped fields, addresses and source arrays remain unwritten. Actual group-status and deletion bodies; subsystem trace macro undefined as in native profile; explicitly defined tracing excluded. Supplemental replay validates MLD union controls in Eva and omits only those two already-Valid assertions from an executable-identical Typed WP view.'}
+ 
+ EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeFlushUnusedGroups')] = {'path': 'proof/frama-c/codebase/contexts/group_flush_mldNodeFlushUnusedGroups.c', 'units': [], 'lib_entry': False, 'coverage': 'Nine alternative cases retain arbitrary states/counters/modes/counts, all inactive rows, each short-circuit branch and first/last deletion, with no source-count capacity restriction. Skipped fields, addresses and source arrays remain unwritten. Actual group-status and deletion bodies; subsystem trace macro undefined as in native profile; explicitly defined tracing excluded. Supplemental replay validates MLD union controls in Eva and omits only those two already-Valid assertions from an executable-identical Typed WP view.'}
++
++EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostChangeCompatibilityMode')] = {'path': 'proof/frama-c/codebase/contexts/compatibility_igmpHostChangeCompatibilityMode.c', 'units': ['core/net_misc.c'], 'lib_entry': False, 'coverage': 'Five alternative cases with arbitrary mode/state/filter-mode/count representations; old counters, timer flags and source arrays may be unwritten. All inactive, EXCLUDE with unwritten count, nonempty INCLUDE and simultaneous first/last empty INCLUDE removal. Actual netStopTimer and flush/group helper bodies. Existing undefined trace macro profile only; no source count capacity restriction. Supplemental WP retains the actual timer body in an isolated unit to exclude unrelated ancillary constant initializers; the original Eva run retains the full core unit. Two MLD union controls remain validated by Eva.'}
++
++EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeChangeCompatibilityMode')] = {'path': 'proof/frama-c/codebase/contexts/compatibility_mldNodeChangeCompatibilityMode.c', 'units': ['core/net_misc.c'], 'lib_entry': False, 'coverage': 'Five alternative cases with arbitrary mode/state/filter-mode/count representations; old counters, timer flags and source arrays may be unwritten. All inactive, EXCLUDE with unwritten count, nonempty INCLUDE and simultaneous first/last empty INCLUDE removal. Actual netStopTimer and flush/group helper bodies. Existing undefined trace macro profile only; no source count capacity restriction. Supplemental WP retains the actual timer body in an isolated unit to exclude unrelated ancillary constant initializers; the original Eva run retains the full core unit. Two MLD union controls remain validated by Eva.'}

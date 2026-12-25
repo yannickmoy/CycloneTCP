@@ -1,0 +1,66 @@
+--- a/mqtt_sn/mqtt_sn_client_misc.c
++++ b/mqtt_sn/mqtt_sn_client_misc.c
+@@ -811,10 +811,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires valid_read_string(topicName);
++   requires \initialized(topicName+(0 .. strlen(topicName)));
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from indirect:topicName,indirect:topicName[0 .. strlen(topicName)];
++   ensures \result == FALSE || \result == TRUE;
++   ensures (\result == TRUE) <==> (strlen(topicName) == 2 && !strchr(topicName, '#') && !strchr(topicName, '+'));
++   ensures strlen(topicName) == 2 ==> ((\result == TRUE) <==> (topicName[0] != '#' && topicName[0] != '+' && topicName[1] != '#' && topicName[1] != '+'));
+ */
+ bool_t mqttSnClientIsShortTopicName(const char_t *topicName)
+ {
+--- a/mqtt_sn/mqtt_sn_client_misc.h
++++ b/mqtt_sn/mqtt_sn_client_misc.h
+@@ -227,10 +227,14 @@
+    uint16_t msgId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++   requires valid_read_string(topicName);
++   requires \initialized(topicName+(0 .. strlen(topicName)));
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:topicName,indirect:topicName[0 .. strlen(topicName)];
++   ensures \result == FALSE || \result == TRUE;
++   ensures (\result == TRUE) <==> (strlen(topicName) == 2 && !strchr(topicName, '#') && !strchr(topicName, '+'));
++   ensures strlen(topicName) == 2 ==> ((\result == TRUE) <==> (topicName[0] != '#' && topicName[0] != '+' && topicName[1] != '#' && topicName[1] != '+'));
+ */
+ bool_t mqttSnClientIsShortTopicName(const char_t *topicName);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11387,5 +11387,15 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientIsShortTopicName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2771,3 +2771,5 @@
+ EVA_CONTEXTS[('dhcp/dhcp_client_misc.c', 'dhcpClientComputeElapsedTime')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_elapsed_dhcpClientComputeElapsedTime.c', 'units': ['../Common/os_port_none.c', '../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 timestamp/tick and v6 retransmission count; unrelated state unwritten; pure input frames; repeated fresh tick. V6 first transmission with timestamp unwritten returns zero. Actual clock and swapInt16 bodies; exact volatile-time relation checked only natively.'}
+ 
+ EVA_CONTEXTS[('dhcpv6/dhcpv6_client_misc.c', 'dhcpv6ClientComputeElapsedTime')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_elapsed_dhcpv6ClientComputeElapsedTime.c', 'units': ['../Common/os_port_none.c', '../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 timestamp/tick and v6 retransmission count; unrelated state unwritten; pure input frames; repeated fresh tick. V6 first transmission with timestamp unwritten returns zero. Actual clock and swapInt16 bodies; exact volatile-time relation checked only natively.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientIsShortTopicName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_short_topic_mqttSnClientIsShortTopicName.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty and one-octet strings, symbolic full 256x256 first-two-octet domain including early NUL, three-octet string, explicit #/+ first-byte rejection, readonly high-byte pair acceptance, exact result/frame and unread trailing-storage assertions. Existing strlen/strchr models; no UTF-8 restriction.'}

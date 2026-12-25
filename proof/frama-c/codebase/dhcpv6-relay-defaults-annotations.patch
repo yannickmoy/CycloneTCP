@@ -1,0 +1,119 @@
+--- a/dhcpv6/dhcpv6_relay.c
++++ b/dhcpv6/dhcpv6_relay.c
+@@ -52,12 +52,28 @@
+  * @param[out] settings Structure that contains DHCPv6 relay agent settings
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires writable_settings: \valid(settings);
++   requires representable_count: DHCPV6_RELAY_MAX_CLIENT_INTERFACES <= UINT_MAX;
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++   assigns settings->task \from OS_TASK_DEFAULT_PARAMS,indirect:settings;
++   assigns settings->serverInterface,settings->numClientInterfaces,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1] \from indirect:settings;
++   assigns settings->serverIpAddr \from DHCPV6_ALL_SERVERS_ADDR,indirect:settings;
++   ensures settings->task.stackSize==DHCPV6_RELAY_STACK_SIZE;
++   ensures settings->task.priority==DHCPV6_RELAY_PRIORITY;
++   ensures \initialized(&settings->task.stackSize) && \initialized(&settings->task.priority);
++   ensures settings->serverInterface==\null;
++   ensures \initialized(&settings->serverInterface);
++   ensures settings->numClientInterfaces==0;
++   ensures \initialized(&settings->numClientInterfaces);
++   ensures \forall integer k; 0 <= k < DHCPV6_RELAY_MAX_CLIENT_INTERFACES ==> settings->clientInterfaces[k]==\null;
++   ensures \initialized(&settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1]);
++   ensures settings->serverIpAddr==DHCPV6_ALL_SERVERS_ADDR;
++   ensures \initialized(&settings->serverIpAddr);
++*/
++#endif
+ void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
+ {
+    uint_t i;
+@@ -74,6 +90,13 @@
+    settings->numClientInterfaces = 0;
+ 
+    //Client-facing interfaces
++   /*@
++      loop invariant bounds: 0 <= i <= DHCPV6_RELAY_MAX_CLIENT_INTERFACES;
++      loop invariant null_prefix: \forall integer k; 0 <= k < i ==> settings->clientInterfaces[k]==\null;
++      loop invariant initialized_prefix: \initialized(&settings->clientInterfaces[0 .. i - 1]);
++      loop assigns i,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1];
++      loop variant DHCPV6_RELAY_MAX_CLIENT_INTERFACES-i;
++   */
+    for(i = 0; i < DHCPV6_RELAY_MAX_CLIENT_INTERFACES; i++)
+    {
+       settings->clientInterfaces[i] = NULL;
+--- a/dhcpv6/dhcpv6_relay.h
++++ b/dhcpv6/dhcpv6_relay.h
+@@ -109,12 +109,28 @@
+ 
+ 
+ //DHCPv6 relay agent related functions
++#if defined(_OS_PORT_NONE_H)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires writable_settings: \valid(settings);
++   requires representable_count: DHCPV6_RELAY_MAX_CLIENT_INTERFACES <= UINT_MAX;
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns settings->task \from OS_TASK_DEFAULT_PARAMS,indirect:settings;
++   assigns settings->serverInterface,settings->numClientInterfaces,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1] \from indirect:settings;
++   assigns settings->serverIpAddr \from DHCPV6_ALL_SERVERS_ADDR,indirect:settings;
++   ensures settings->task.stackSize==DHCPV6_RELAY_STACK_SIZE;
++   ensures settings->task.priority==DHCPV6_RELAY_PRIORITY;
++   ensures \initialized(&settings->task.stackSize) && \initialized(&settings->task.priority);
++   ensures settings->serverInterface==\null;
++   ensures \initialized(&settings->serverInterface);
++   ensures settings->numClientInterfaces==0;
++   ensures \initialized(&settings->numClientInterfaces);
++   ensures \forall integer k; 0 <= k < DHCPV6_RELAY_MAX_CLIENT_INTERFACES ==> settings->clientInterfaces[k]==\null;
++   ensures \initialized(&settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1]);
++   ensures settings->serverIpAddr==DHCPV6_ALL_SERVERS_ADDR;
++   ensures \initialized(&settings->serverIpAddr);
+ */
++#endif
+ void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings);
+ 
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11469,5 +11469,24 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "dhcpv6/dhcpv6_relay.c",
++    "name": "dhcpv6RelayGetDefaultSettings",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c",
++      "dhcpv6/dhcpv6_common.c"
++    ],
++    "init_const": true,
++    "alias_vars": [
++      "OS_TASK_DEFAULT_PARAMS",
++      "DHCPV6_ALL_SERVERS_ADDR"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2793,3 +2793,5 @@
+ EVA_CONTEXTS[('web_socket/web_socket_auth.c', 'webSocketConvertArrayToHexString')] = {'path': 'proof/frama-c/codebase/contexts/websocket_hex_encode_webSocketConvertArrayToHexString.c', 'units': [], 'lib_entry': True, 'coverage': 'Empty NULL and one-past input, full-domain 32 arbitrary octets, boundary nibbles, exact hexadecimal output and terminator, source and surrounding markers preserved. Separate buffers. Function body token-identical to HTTP encoder after renaming; independent replay required.'}
+ 
+ EVA_CONTEXTS[('core/bsd_socket_misc.c', 'socketCmsgFirstHdr')] = {'path': 'proof/frama-c/codebase/contexts/bsd_first_header_socketCmsgFirstHdr.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL message, all short lengths with unwritten control field, full size_t long lengths with NULL and live unwritten header, actual readonly message/header. Exact returned pointer and no writes. Retains previous typed-header storage precondition for reached casts; no header-content initialization.'}
++
++EVA_CONTEXTS[('dhcpv6/dhcpv6_relay.c', 'dhcpv6RelayGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/dhcpv6_relay_defaults_dhcpv6RelayGetDefaultSettings.c', 'units': ['../Common/os_port_none.c', 'dhcpv6/dhcpv6_common.c'], 'lib_entry': False, 'coverage': 'Initially unwritten settings; exact task/scalar/array/address defaults and initialization; repeated defaults after live/one-past interfaces and changed full-width scalars; arbitrary neighboring markers and unwritten pointee. Actual no-RTOS task and DHCPv6 multicast constants included.'}

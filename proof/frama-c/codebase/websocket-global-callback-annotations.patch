@@ -1,0 +1,96 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1327,17 +1327,6 @@
+     "file": "snmp/snmp_agent_message.c",
+     "name": "snmpDecodeUnsignedInt64",
+     "reviewed": true
+-  },
+-  {
+-    "file": "web_socket/web_socket.c",
+-    "name": "webSocketRegisterRandCallback",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Typed",
+-    "alias_vars": [
+-      "webSockRandCallback"
+-    ]
+   },
+   {
+     "file": "web_socket/web_socket_auth.c",
+@@ -10772,5 +10761,17 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "web_socket/web_socket.c",
++    "name": "webSocketRegisterRandCallback",
++    "model": "Typed+raw",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "reviewed_no_direct_rte_reason": "Only compares/copies a function-pointer parameter and stores to a declared global object; no dereference, arithmetic or indirect call. Conditional value, initialization and frame goals retained. Typed+raw avoids the default logic-variable separation hypothesis without an added precondition."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2677,3 +2677,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetAddrScope')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_classification_ipv4GetAddrScope.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual IPv4 tentative lookup and address-scope classification. Default one-slot table, full uint32 state/key/address, unused address unwritten on non-tentative state, metadata frames. Scope caller spans full uint32 plus each classification boundary. No helper bodies.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsLocalHostAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_local_host_ipv4IsLocalHostAddr.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual local-host classification: loopback NULL/one-past context, empty count with uninitialized table pointer, early match with unwritten suffix, inactive uninitialized address fields, full uint32 keys and state; three interfaces/default one address each.'}
++
++EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/websocket_global_callback_webSocketRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual global callback setter. NULL rejection from NULL and previously stored values; two compatible callback symbols, exact stores/replacements and initialization. Callback symbols are never invoked; no callback-effect assumptions.'}
+--- a/web_socket/web_socket.c
++++ b/web_socket/web_socket.c
+@@ -80,15 +80,19 @@
+  **/
+ 
+ /*@
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes callback == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:callback;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+       assumes callback != \null;
+-      assigns webSockRandCallback;
++      assigns webSockRandCallback \from callback,indirect:callback;
++      assigns \result \from indirect:callback;
+       ensures \result == NO_ERROR;
+       ensures webSockRandCallback == callback;
++      ensures \initialized(&webSockRandCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/web_socket/web_socket.h
++++ b/web_socket/web_socket.h
+@@ -470,6 +470,23 @@
+ */
+ error_t webSocketInit(void);
+ 
++/*@
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes callback == \null;
++      assigns \result \from indirect:callback;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes callback != \null;
++      assigns webSockRandCallback \from callback,indirect:callback;
++      assigns \result \from indirect:callback;
++      ensures \result == NO_ERROR;
++      ensures webSockRandCallback == callback;
++      ensures \initialized(&webSockRandCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t webSocketRegisterRandCallback(WebSocketRandCallback callback);
+ 
+ /*@

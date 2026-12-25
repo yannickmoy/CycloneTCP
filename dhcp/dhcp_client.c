@@ -55,10 +55,30 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(settings);
    terminates \true;
    exits \false;
-   assigns settings->addOptionsCallback, settings->interface, settings->ipAddrIndex, settings->linkChangeEvent, settings->manualDnsConfig, settings->parseOptionsCallback, settings->rapidCommit, settings->stateChangeEvent, settings->timeout, settings->timeoutEvent;
+   assigns settings->interface, settings->ipAddrIndex, settings->rapidCommit, settings->manualDnsConfig, settings->timeout, settings->timeoutEvent, settings->linkChangeEvent, settings->stateChangeEvent, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
+   ensures settings->interface == \null;
+   ensures \initialized(&settings->interface);
+   ensures settings->ipAddrIndex == 0;
+   ensures \initialized(&settings->ipAddrIndex);
+   ensures settings->rapidCommit == FALSE;
+   ensures \initialized(&settings->rapidCommit);
+   ensures settings->manualDnsConfig == FALSE;
+   ensures \initialized(&settings->manualDnsConfig);
+   ensures settings->timeout == 0;
+   ensures \initialized(&settings->timeout);
+   ensures settings->timeoutEvent == \null;
+   ensures \initialized(&settings->timeoutEvent);
+   ensures settings->linkChangeEvent == \null;
+   ensures \initialized(&settings->linkChangeEvent);
+   ensures settings->stateChangeEvent == \null;
+   ensures \initialized(&settings->stateChangeEvent);
+   ensures settings->addOptionsCallback == \null;
+   ensures \initialized(&settings->addOptionsCallback);
+   ensures settings->parseOptionsCallback == \null;
+   ensures \initialized(&settings->parseOptionsCallback);
 */
 void dhcpClientGetDefaultSettings(DhcpClientSettings *settings)
 {
@@ -336,12 +356,18 @@ error_t dhcpClientRelease(DhcpClientContext *context)
  * @return Current DHCP client state
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(context);
+   requires \initialized(&context->netContext);
+   requires \valid(context->netContext);
+   requires \initialized(&context->state);
+   terminates \true;
+   exits \false;
+   assigns \result \from context->state, indirect:context;
+   ensures \result == context->state;
 */
+#endif
 DhcpState dhcpClientGetState(DhcpClientContext *context)
 {
    DhcpState state;

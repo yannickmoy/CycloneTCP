@@ -1,0 +1,496 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -109,16 +109,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->transportProtocol;
++      assumes context != \null;
++      assigns context->transportProtocol \from transportProtocol,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->transportProtocol == transportProtocol;
++      ensures \initialized(&context->transportProtocol);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -194,16 +198,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->publishCallback;
++      assumes context != \null;
++      assigns context->publishCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->publishCallback == callback;
++      ensures \initialized(&context->publishCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -233,17 +241,23 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null && (predefinedTopics != \null || size == 0) ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null || (predefinedTopics == \null && size != 0);
+-      assigns \nothing;
++      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null || (predefinedTopics == \null && size != 0));
+-      assigns context->predefinedTopicTable, context->predefinedTopicTableSize;
++      assumes context != \null && (predefinedTopics != \null || size == 0);
++      assigns context->predefinedTopicTable \from predefinedTopics,indirect:context,indirect:predefinedTopics,indirect:size;
++      assigns context->predefinedTopicTableSize \from size,indirect:context,indirect:predefinedTopics,indirect:size;
++      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
+       ensures \result == NO_ERROR;
+       ensures context->predefinedTopicTable == predefinedTopics;
++      ensures \initialized(&context->predefinedTopicTable);
+       ensures context->predefinedTopicTableSize == size;
++      ensures \initialized(&context->predefinedTopicTableSize);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -279,16 +293,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->timeout;
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -316,16 +334,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->keepAlive;
++      assumes context != \null;
++      assigns context->keepAlive \from keepAlive,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->keepAlive == keepAlive;
++      ensures \initialized(&context->keepAlive);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -463,16 +485,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->interface;
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->interface == interface;
++      ensures \initialized(&context->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -1569,12 +1595,24 @@
+  **/
+ 
+ /*@
+-   requires readable_context: context != \null && returnCode != \null ==> \valid_read(context);
+-   requires initialized_value: context != \null && returnCode != \null ==> \initialized(&context->returnCode);
+-   requires writable_value: context != \null && returnCode != \null ==> \valid(returnCode);
+-   assigns *returnCode;
+-   ensures result: \result == (context == \null || returnCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+-   ensures copied: \result == NO_ERROR ==> *returnCode == \old(context->returnCode);
++   requires context != \null && returnCode != \null ==> \valid_read(&context->returnCode);
++   requires context != \null && returnCode != \null ==> \initialized(&context->returnCode);
++   requires context != \null && returnCode != \null ==> \valid(returnCode);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || returnCode == \null;
++      assigns \result \from indirect:context,indirect:returnCode;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && returnCode != \null;
++      assigns *returnCode \from context->returnCode,indirect:context,indirect:returnCode;
++      assigns \result \from indirect:context,indirect:returnCode;
++      ensures \result == NO_ERROR;
++      ensures *returnCode == \old(context->returnCode);
++      ensures \initialized(returnCode);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientGetReturnCode(MqttSnClientContext *context,
+    MqttSnReturnCode *returnCode)
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -275,6 +275,24 @@
+ //MQTT-SN client related functions
+ error_t mqttSnClientInit(MqttSnClientContext *context);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->transportProtocol \from transportProtocol,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->transportProtocol == transportProtocol;
++      ensures \initialized(&context->transportProtocol);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
+    MqttSnTransportProtocol transportProtocol);
+ 
+@@ -303,15 +321,90 @@
+ 
+ #endif
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->publishCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->publishCallback == callback;
++      ensures \initialized(&context->publishCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
+    MqttSnClientPublishCallback callback);
+ 
++/*@
++   requires context != \null && (predefinedTopics != \null || size == 0) ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || (predefinedTopics == \null && size != 0);
++      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && (predefinedTopics != \null || size == 0);
++      assigns context->predefinedTopicTable \from predefinedTopics,indirect:context,indirect:predefinedTopics,indirect:size;
++      assigns context->predefinedTopicTableSize \from size,indirect:context,indirect:predefinedTopics,indirect:size;
++      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
++      ensures \result == NO_ERROR;
++      ensures context->predefinedTopicTable == predefinedTopics;
++      ensures \initialized(&context->predefinedTopicTable);
++      ensures context->predefinedTopicTableSize == size;
++      ensures \initialized(&context->predefinedTopicTableSize);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
+    MqttSnPredefinedTopic *predefinedTopics, uint_t size);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetTimeout(MqttSnClientContext *context,
+    systime_t timeout);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->keepAlive \from keepAlive,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->keepAlive == keepAlive;
++      ensures \initialized(&context->keepAlive);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetKeepAlive(MqttSnClientContext *context,
+    systime_t keepAlive);
+ 
+@@ -334,6 +427,24 @@
+    const char_t *topic, const void *message, size_t length,
+    MqttSnQosLevel qos, bool_t retain);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientBindToInterface(MqttSnClientContext *context,
+    NetInterface *interface);
+ 
+@@ -361,6 +472,26 @@
+    const char_t *topic, const void *message, size_t length,
+    MqttSnQosLevel qos, bool_t retain);
+ 
++/*@
++   requires context != \null && returnCode != \null ==> \valid_read(&context->returnCode);
++   requires context != \null && returnCode != \null ==> \initialized(&context->returnCode);
++   requires context != \null && returnCode != \null ==> \valid(returnCode);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || returnCode == \null;
++      assigns \result \from indirect:context,indirect:returnCode;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && returnCode != \null;
++      assigns *returnCode \from context->returnCode,indirect:context,indirect:returnCode;
++      assigns \result \from indirect:context,indirect:returnCode;
++      ensures \result == NO_ERROR;
++      ensures *returnCode == \old(context->returnCode);
++      ensures \initialized(returnCode);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientGetReturnCode(MqttSnClientContext *context,
+    MqttSnReturnCode *returnCode);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2527,3 +2527,17 @@
+ EVA_CONTEXTS[('core/tcp_misc.c', 'tcpComputeWindowScaleFactor')] = {'path': 'proof/frama-c/codebase/contexts/tcp_scale.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled window scaling, full size_t capacity converted to uint32, exact fitting/minimal shift, 32-bit maximum and truncation at 2^32, scaling thresholds, unwritten output and unrelated socket type, arbitrary sentinels. No helpers.'}
+ 
+ EVA_CONTEXTS[('modbus/modbus_server_misc.c', 'modbusServerGetResponsePdu')] = {'path': 'proof/frama-c/codebase/contexts/response_pdu.c', 'units': [], 'lib_entry': True, 'coverage': 'Initially unwritten connection object; exact 7-byte header offset and readable/writable 253-byte payload; repeat after arbitrary first/last byte writes; header, middle payload, request, length and context stay unwritten; arbitrary enclosing sentinels.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientSetTransportProtocol')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientSetTransportProtocol.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientRegisterPublishCallback')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientRegisterPublishCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientSetPredefinedTopics')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientSetPredefinedTopics.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientSetTimeout.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientSetKeepAlive')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientSetKeepAlive.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientGetReturnCode')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientGetReturnCode.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1381,41 +1381,6 @@
+   {
+     "file": "mqtt/mqtt_client.c",
+     "name": "mqttClientRegisterCallbacks",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientBindToInterface",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientGetReturnCode",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientRegisterPublishCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientSetKeepAlive",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientSetPredefinedTopics",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientSetTimeout",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientSetTransportProtocol",
+     "reviewed": true
+   },
+   {
+@@ -10178,5 +10143,75 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientSetTransportProtocol",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientRegisterPublishCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientSetPredefinedTopics",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientSetTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientSetKeepAlive",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientGetReturnCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

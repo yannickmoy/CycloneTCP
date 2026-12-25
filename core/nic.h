@@ -418,34 +418,10 @@ NetInterface *nicGetLogicalInterface(NetInterface *interface);
    ensures \initialized(\result);
 */
 NetInterface *nicGetPhysicalInterface(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 uint8_t nicGetSwitchPort(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 uint16_t nicGetVlanId(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 uint16_t nicGetVmanId(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent);
 
 /*@

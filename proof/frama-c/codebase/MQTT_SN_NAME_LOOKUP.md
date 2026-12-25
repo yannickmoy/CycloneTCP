@@ -1,0 +1,29 @@
+# MQTT-SN name-to-identifier lookup
+
+[Evidence](mqtt-sn-name-lookup-results.json), [annotation patch](mqtt-sn-name-lookup-annotations.patch).
+
+**mqttSnClientFindTopicName passes 48/48 independent goals; mqttSnClientFindPredefTopicName passes 71/71, 119 total.** These are independent proofs under the recorded contracts, strcmp model and configuration. Full caller closure remains open. The embedded-table search From clause is Unknown in the main caller, and a separate predefined-table control also leaves its search clause Unknown; both registry entries remain unreviewed. Four other From clauses are Valid in the recorded entry states, including all three predefined-table clauses. These bounded dependency results do not close unresolved caller requirements or callee alarms.
+
+The contracts return the stored uint16 ID of the earliest string-equal name, including ID zero. NULL query, empty table or no match returns zero; zero therefore does not imply absence. Neither function writes memory. NULL query permits a NULL or one-past context without access. Predefined count zero reads only the count and does not read the table pointer or query bytes. Nonempty search requires initialized readable query/name strings and readable entries only along the reached prefix; only the selected ID must be initialized. Unused IDs, table suffixes, trailing string bytes and context fields may remain unwritten. Read-only storage and self/suffix-alias queries are allowed. The embedded table has ten entries with maximum name length 32 and an explicit uint32 counter bound; the predefined count retains its full uint32 domain, including UINT32_MAX with a first-entry match.
+
+The first independent attempts passed 48/48 and 69/70. The latter pointer-value goal could not instantiate the quantified prefix requirement at entry zero. A checked first-entry validity assertion, proved from the original requirement, closes it. A diagnostic source view first passed 71/71 with identical executable tokens; the assertion was then applied and the complete independent runs replayed. Contracts were not strengthened.
+
+Caller replays retain concrete duplicate/self/suffix queries, arbitrary uint16 selected IDs, NULL and empty cases and intentionally unwritten suffix storage. Eva cannot evaluate the strcmp logic predicate, so it explores impossible no-match or match branches and encounters unread suffix/ID storage. Those alarms and reductions are retained; they are not counted as evidence that the actual valid calls are unsafe, or as proof of all caller paths. The original embedded-table caller timed out after scheduling 30 goals; the predefined-table caller completed 28/31 supplemental goals with three Unknown and fourteen Partially proven selected properties. Final caller status is recorded below. The embedded-table dependency calculation conservatively includes bytes beyond the NUL-terminated query and across the enclosing context. A paired predefined-table diagnostic separates query allocation size from initialized content: with a one-character stored name both two- and three-byte query allocations validate From; with a two-character stored name the two-byte query allocation validates and the three-byte allocation becomes Unknown. The query contains the same one-character string and NUL in every case; the extra byte remains unwritten. The existing strcmp declaration bounds both input dependency ranges by strlen of its first argument, which explains this over-approximation beyond the shorter second string. Thus the original three Valid predefined-table clauses do not establish robust dependency closure across valid caller heaps. No model or dependency contract was weakened to force acceptance.
+
+mqttSnClientFindTopicName: 120-second timeout without a completed goal/property report.
+
+mqttSnClientFindPredefTopicName: 28/31 supplemental goals, selected statuses {'Valid': 122, 'Partially proven': 14, 'Unknown': 3}.
+
+Native ASan/UBSan tests execute **2628620 calls**. A reverse traversal with independent bytewise string equality selects the first match. Controls cover lengths 0..32, 256 nonzero/high-byte string patterns, every embedded placement and four predefined counts, duplicate and external/self/suffix queries, all 65536 ID values at ten match positions in both functions, UINT32_MAX early-exit counts, whole context/table/string frames, actual static-const storage, prefix-only initialization, and NULL/one-past no-access cases. Two separate zero-entry embedded-table calls also pass. The latter GCC-extension profile is parsed with gcc_x86_64; its constant no-access path is excluded from meaningful nonempty totals and is not reported as an independent proof.
+
+Two strict native caller checks, token/preprocessing equality, stable hashes, 31 policy and twelve feature tests pass. No production executable or installed-model changes. Existing libc/string models and generated strcmp termination/no-exit clauses remain external assumptions.
+
+Replay from CycloneTCP into fresh directories:
+
+~~~sh
+python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/mqtt-sn-name-lookup-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp
+python3 proof/frama-c/codebase/verify_mqtt_sn_name_lookup_context.py --run FRESH --out FRESH_CONTEXT
+python3 proof/frama-c/codebase/verify_mqtt_sn_name_lookup_dependencies.py --run FRESH --out FRESH_DEPENDENCIES
+python3 proof/frama-c/codebase/verify_mqtt_sn_name_lookup_native.py --run FRESH --out FRESH_NATIVE
+python3 proof/frama-c/codebase/verify_mqtt_sn_name_lookup_native_contexts.py --run FRESH --out FRESH_NATIVE_CONTEXTS
+~~~

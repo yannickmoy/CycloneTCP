@@ -1,0 +1,135 @@
+--- a/lldp/lldp_misc.c
++++ b/lldp/lldp_misc.c
+@@ -918,10 +918,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->numPorts);
++   requires context->numPorts > 0 ==> \initialized(&context->ports);
++   requires context->numPorts > 0 ==>
++      \valid(context->ports + (0 .. context->numPorts-1));
++   requires context->numPorts > 0 ==>
++      \separated(&context->numPorts, &context->ports,
++         context->ports + (0 .. context->numPorts-1));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior empty:
++      assumes context->numPorts == 0;
++      assigns \nothing;
++   behavior update:
++      assumes context->numPorts > 0;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
+ */
+ void lldpSomethingChangedLocal(LldpAgentContext *context)
+ {
+@@ -929,6 +954,15 @@
+    uint_t i;
+ 
+    //Loop through the ports
++   /*@
++      loop invariant bounds: 0 <= i <= context->numPorts;
++      loop invariant marked_prefix: \forall integer k; 0 <= k < i ==>
++         context->ports[k].somethingChangedLocal == TRUE;
++      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==>
++         \initialized(&context->ports[k].somethingChangedLocal);
++      loop assigns i, context->ports[0 .. context->numPorts-1].somethingChangedLocal;
++      loop variant context->numPorts - i;
++   */
+    for(i = 0; i < context->numPorts; i++)
+    {
+       context->ports[i].somethingChangedLocal = TRUE;
+--- a/lldp/lldp_misc.h
++++ b/lldp/lldp_misc.h
+@@ -174,10 +174,35 @@
+ bool_t lldpCompareMsapId(const LldpMsapId *msapId1, const LldpMsapId *msapId2);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->numPorts);
++   requires context->numPorts > 0 ==> \initialized(&context->ports);
++   requires context->numPorts > 0 ==>
++      \valid(context->ports + (0 .. context->numPorts-1));
++   requires context->numPorts > 0 ==>
++      \separated(&context->numPorts, &context->ports,
++         context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior empty:
++      assumes context->numPorts == 0;
++      assigns \nothing;
++   behavior update:
++      assumes context->numPorts > 0;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
+ */
+ void lldpSomethingChangedLocal(LldpAgentContext *context);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8620,5 +8620,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual LLDP range-checked setter; all uint inputs and bool_t representations retained. Context storage needed only for a valid committed write; null, wrong-value and validation-only paths preserve storage and allow one-past companions. Exact output and initialized field, narrow frame. Independent WP, partitioned actual-body context and From checks close; disabled constant-error branches separate."
++  },
++  {
++    "file": "lldp/lldp_misc.c",
++    "name": "lldpSomethingChangedLocal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual TX-enabled arbitrary-length port-flag loop, only flags written and initialized to TRUE; count/table controls explicitly separated from table storage. Empty count permits unwritten pointer. Independent 29-goal WP and actual-body context close; bounded From check uses kernel unfolding of three loop iterations to avoid a spurious SELF dependency. TX-disabled unit fails native parsing elsewhere and is excluded."
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -104,6 +104,7 @@
+         'snmp/snmp_agent_message.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent.c': ['SNMP_V3_SUPPORT'],
+         'lldp/lldp_mgmt.c': ['LLDP_TX_MODE_SUPPORT', 'LLDP_RX_MODE_SUPPORT'],
++        'lldp/lldp_misc.c': ['LLDP_TX_MODE_SUPPORT', 'LLDP_RX_MODE_SUPPORT'],
+         'snmp/snmp_agent_misc.c': ['SNMP_V1_SUPPORT', 'SNMP_V2C_SUPPORT',
+                                  'SNMP_V3_SUPPORT', 'MIB2_SUPPORT',
+                                  'MIB2_SNMP_GROUP_SUPPORT'],
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2156,3 +2156,5 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetTxDelay')] = {'path': 'proof/frama-c/codebase/contexts/lldp_set_lldpMgmtSetTxDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned input values and all bool_t int representations with initially unwritten context; null and one-past error/validation companions, lower/upper valid endpoints, invalid boundaries, zero and negative commit flags, untouched payload/socket. Other heaps covered only by independent contract.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetNotificationInterval')] = {'path': 'proof/frama-c/codebase/contexts/lldp_set_lldpMgmtSetNotificationInterval.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned input values and all bool_t int representations with initially unwritten context; null and one-past error/validation companions, lower/upper valid endpoints, invalid boundaries, zero and negative commit flags, untouched payload/socket. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpSomethingChangedLocal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_change_flags.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty count with unwritten/null/one-past table pointer; three initially unwritten flags then every bool_t representation. Count/table pointer stable; payload, port context and unrelated context fields untouched. Explicit table/control-field separation. Independent contract covers arbitrary valid unsigned table lengths.'}

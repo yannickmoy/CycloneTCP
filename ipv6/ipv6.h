@@ -600,6 +600,8 @@ error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
 error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
    Ipv6Addr *addr);
 
+/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index);
 
 /*@

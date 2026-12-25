@@ -1,0 +1,148 @@
+--- a/nat/nat_misc.c
++++ b/nat/nat_misc.c
+@@ -738,10 +738,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \valid_read(packet);
++   requires \initialized(&context->publicInterface);
++   requires \initialized(&context->numPortForwardingRules);
++   requires \initialized(&packet->interface);
++   requires context->publicInterface == \null || \object_pointer(context->publicInterface);
++   requires packet->interface == \null || \object_pointer(packet->interface);
++   requires context->numPortForwardingRules > 0 ==> \initialized(&context->portForwardingRules);
++   requires packet->interface == context->publicInterface && context->numPortForwardingRules > 0 ==> \initialized(&packet->protocol);
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) ==> \valid_read(context->portForwardingRules+j));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> \valid_read(context->portForwardingRules+j));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) ==> \initialized(&context->portForwardingRules[j].protocol));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].protocol == packet->protocol ==> \initialized(&packet->destPort) && \initialized(&context->portForwardingRules[j].publicPortMin));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].protocol == packet->protocol && packet->destPort >= context->portForwardingRules[j].publicPortMin ==> \initialized(&context->portForwardingRules[j].publicPortMax));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> \initialized(&context->portForwardingRules[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> context->portForwardingRules[j].privateInterface == \null || \object_pointer(context->portForwardingRules[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface ==> \initialized(&context->portForwardingRules[j].protocol) && \initialized(&packet->protocol));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol ==> \initialized(&context->portForwardingRules[j].privateIpAddr) && \initialized(&packet->srcIpAddr));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol && context->portForwardingRules[j].privateIpAddr == packet->srcIpAddr ==> \initialized(&context->portForwardingRules[j].privatePortMin) && \initialized(&packet->srcPort));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol && context->portForwardingRules[j].privateIpAddr == packet->srcIpAddr && packet->srcPort >= context->portForwardingRules[j].privatePortMin ==> \initialized(&context->portForwardingRules[j].privatePortMax));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context->portForwardingRules,indirect:context->portForwardingRules,indirect:context,indirect:packet,indirect:context->publicInterface,indirect:context->numPortForwardingRules,indirect:packet->interface,indirect:packet->protocol,indirect:packet->destPort,indirect:packet->srcPort,indirect:packet->srcIpAddr,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].protocol,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].publicPortMin,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].publicPortMax,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privateInterface,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privateIpAddr,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privatePortMin,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privatePortMax;
++   ensures packet->interface == context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numPortForwardingRules ==> !proofNatInboundRuleMatch(context->portForwardingRules+j, packet));
++   ensures packet->interface == context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numPortForwardingRules && \result == context->portForwardingRules+j && proofNatInboundRuleMatch(context->portForwardingRules+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet)));
++   ensures packet->interface != context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numPortForwardingRules ==> !proofNatOutboundRuleMatch(context->portForwardingRules+j, packet));
++   ensures packet->interface != context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numPortForwardingRules && \result == context->portForwardingRules+j && proofNatOutboundRuleMatch(context->portForwardingRules+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet)));
++   ensures \result != \null ==> \valid_read(\result);
+ */
+ NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
+    const NatIpPacket *packet)
+@@ -753,6 +777,12 @@
+    if(packet->interface == context->publicInterface)
+    {
+       //Loop through the list of port redirection rules
++      /*@
++         loop invariant 0 <= i <= context->numPortForwardingRules;
++         loop invariant \forall integer j; 0 <= j < i ==> !proofNatInboundRuleMatch(context->portForwardingRules+j, packet);
++         loop assigns i, rule;
++         loop variant context->numPortForwardingRules - i;
++      */
+       for(i = 0; i < context->numPortForwardingRules; i++)
+       {
+          //Point to the current rule
+@@ -773,6 +803,12 @@
+    else
+    {
+       //Loop through the list of port redirection rules
++      /*@
++         loop invariant 0 <= i <= context->numPortForwardingRules;
++         loop invariant \forall integer j; 0 <= j < i ==> !proofNatOutboundRuleMatch(context->portForwardingRules+j, packet);
++         loop assigns i, rule;
++         loop variant context->numPortForwardingRules - i;
++      */
+       for(i = 0; i < context->numPortForwardingRules; i++)
+       {
+          //Point to the current rule
+--- a/nat/nat_misc.h
++++ b/nat/nat_misc.h
+@@ -34,6 +34,14 @@
+ //Dependencies
+ #include "core/net.h"
+ #include "nat/nat.h"
++
++/*@
++   predicate proofNatInboundRuleMatch{L}(NatPortForwardingRule *rule, NatIpPacket *packet) =
++      rule->protocol == packet->protocol && packet->destPort >= rule->publicPortMin && packet->destPort <= rule->publicPortMax;
++   predicate proofNatOutboundRuleMatch{L}(NatPortForwardingRule *rule, NatIpPacket *packet) =
++      rule->privateInterface == packet->interface && rule->protocol == packet->protocol && rule->privateIpAddr == packet->srcIpAddr &&
++      packet->srcPort >= rule->privatePortMin && packet->srcPort <= rule->privatePortMax;
++*/
+ 
+ //C++ guard
+ #ifdef __cplusplus
+@@ -152,10 +160,34 @@
+ error_t natForwardPacket(NatContext *context, const NatIpPacket *packet);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(context);
++   requires \valid_read(packet);
++   requires \initialized(&context->publicInterface);
++   requires \initialized(&context->numPortForwardingRules);
++   requires \initialized(&packet->interface);
++   requires context->publicInterface == \null || \object_pointer(context->publicInterface);
++   requires packet->interface == \null || \object_pointer(packet->interface);
++   requires context->numPortForwardingRules > 0 ==> \initialized(&context->portForwardingRules);
++   requires packet->interface == context->publicInterface && context->numPortForwardingRules > 0 ==> \initialized(&packet->protocol);
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) ==> \valid_read(context->portForwardingRules+j));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> \valid_read(context->portForwardingRules+j));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) ==> \initialized(&context->portForwardingRules[j].protocol));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].protocol == packet->protocol ==> \initialized(&packet->destPort) && \initialized(&context->portForwardingRules[j].publicPortMin));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].protocol == packet->protocol && packet->destPort >= context->portForwardingRules[j].publicPortMin ==> \initialized(&context->portForwardingRules[j].publicPortMax));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> \initialized(&context->portForwardingRules[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> context->portForwardingRules[j].privateInterface == \null || \object_pointer(context->portForwardingRules[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface ==> \initialized(&context->portForwardingRules[j].protocol) && \initialized(&packet->protocol));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol ==> \initialized(&context->portForwardingRules[j].privateIpAddr) && \initialized(&packet->srcIpAddr));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol && context->portForwardingRules[j].privateIpAddr == packet->srcIpAddr ==> \initialized(&context->portForwardingRules[j].privatePortMin) && \initialized(&packet->srcPort));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol && context->portForwardingRules[j].privateIpAddr == packet->srcIpAddr && packet->srcPort >= context->portForwardingRules[j].privatePortMin ==> \initialized(&context->portForwardingRules[j].privatePortMax));
++   terminates \true;
++   exits \false;
++   assigns \result \from context->portForwardingRules,indirect:context->portForwardingRules,indirect:context,indirect:packet,indirect:context->publicInterface,indirect:context->numPortForwardingRules,indirect:packet->interface,indirect:packet->protocol,indirect:packet->destPort,indirect:packet->srcPort,indirect:packet->srcIpAddr,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].protocol,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].publicPortMin,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].publicPortMax,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privateInterface,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privateIpAddr,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privatePortMin,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privatePortMax;
++   ensures packet->interface == context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numPortForwardingRules ==> !proofNatInboundRuleMatch(context->portForwardingRules+j, packet));
++   ensures packet->interface == context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numPortForwardingRules && \result == context->portForwardingRules+j && proofNatInboundRuleMatch(context->portForwardingRules+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet)));
++   ensures packet->interface != context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numPortForwardingRules ==> !proofNatOutboundRuleMatch(context->portForwardingRules+j, packet));
++   ensures packet->interface != context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numPortForwardingRules && \result == context->portForwardingRules+j && proofNatOutboundRuleMatch(context->portForwardingRules+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet)));
++   ensures \result != \null ==> \valid_read(\result);
+ */
+ NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
+    const NatIpPacket *packet);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11327,5 +11327,15 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "nat/nat_misc.c",
++    "name": "natMatchPortForwardingRule",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2761,3 +2761,5 @@
+ EVA_CONTEXTS[('ppp/ipcp.c', 'ipcpZeroRestartCount')] = {'path': 'proof/frama-c/codebase/contexts/ppp_zero_clock_ipcpZeroRestartCount.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 ticks, initially unwritten counter/timestamp and unrelated local/other-FSM fields, zero/init/frame checks; repeat with full uint32 metadata marker and prior counter. Actual no-RTOS clock below INFO tracing; no exact volatile-time postcondition.'}
+ 
+ EVA_CONTEXTS[('ppp/ipv6cp.c', 'ipv6cpZeroRestartCount')] = {'path': 'proof/frama-c/codebase/contexts/ppp_zero_clock_ipv6cpZeroRestartCount.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 ticks, initially unwritten counter/timestamp and unrelated local/other-FSM fields, zero/init/frame checks; repeat with full uint32 metadata marker and prior counter. Actual no-RTOS clock below INFO tracing; no exact volatile-time postcondition.'}
++
++EVA_CONTEXTS[('nat/nat_misc.c', 'natMatchPortForwardingRule')] = {'path': 'proof/frama-c/codebase/contexts/nat_rule_match_natMatchPortForwardingRule.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty table with pointer/protocol unwritten; inbound protocol/lower-bound short circuits; NONE protocol first match with UINT32_MAX declared count and unread suffix; outbound interface/protocol/IP/lower-bound short circuits and prefix-only storage; two-entry full uint32 protocol/IP and all uint16 ports/ranges with exact first-match assertions; NULL/live/one-past opaque interfaces, no pointee reads.'}

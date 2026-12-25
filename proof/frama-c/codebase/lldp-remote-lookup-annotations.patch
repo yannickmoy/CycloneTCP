@@ -1,0 +1,107 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -1967,10 +1967,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(context);
++   requires \initialized(&context->numNeighbors);
++   requires context->numNeighbors > 0 ==> \initialized(&context->neighbors);
++   requires context->numNeighbors > 0 ==> \valid_read(context->neighbors + (0 .. context->numNeighbors-1));
++   requires \forall integer k; 0 <= k < context->numNeighbors ==> \initialized(&context->neighbors[k].rxInfo.length);
++   requires \forall integer k; 0 <= k < context->numNeighbors && context->neighbors[k].rxInfo.length > 0 ==> \initialized(&context->neighbors[k].timeMark);
++   requires \forall integer k; 0 <= k < context->numNeighbors && context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark ==> \initialized(&context->neighbors[k].portIndex);
++   requires \forall integer k; 0 <= k < context->numNeighbors && context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex ==> \initialized(&context->neighbors[k].index);
++   terminates \true;
++   exits \false;
++   behavior empty:
++      assumes context->numNeighbors == 0;
++      assigns \result \from indirect:context,indirect:context->numNeighbors;
++      ensures \result == \null;
++   behavior search:
++      assumes context->numNeighbors > 0;
++      assigns \result \from context->neighbors,timeMark,portIndex,index,context->neighbors[0 .. context->numNeighbors-1].rxInfo.length,context->neighbors[0 .. context->numNeighbors-1].timeMark,context->neighbors[0 .. context->numNeighbors-1].portIndex,context->neighbors[0 .. context->numNeighbors-1].index,indirect:context,indirect:context->neighbors,indirect:context->numNeighbors,indirect:timeMark,indirect:portIndex,indirect:index,indirect:context->neighbors[0 .. context->numNeighbors-1].rxInfo.length,indirect:context->neighbors[0 .. context->numNeighbors-1].timeMark,indirect:context->neighbors[0 .. context->numNeighbors-1].portIndex,indirect:context->neighbors[0 .. context->numNeighbors-1].index;
++      ensures (\forall integer k; 0 <= k < context->numNeighbors ==> !(context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex && context->neighbors[k].index == index)) ==> \result == \null;
++      ensures !(\forall integer k; 0 <= k < context->numNeighbors ==> !(context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex && context->neighbors[k].index == index)) ==> (\exists integer k; 0 <= k < context->numNeighbors && (context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex && context->neighbors[k].index == index) && (\forall integer j; 0 <= j < k ==> !(context->neighbors[j].rxInfo.length > 0 && context->neighbors[j].timeMark == timeMark && context->neighbors[j].portIndex == portIndex && context->neighbors[j].index == index)) && \result == &context->neighbors[k]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ LldpNeighborEntry *lldpMgmtFindRemoteTableEntry(LldpAgentContext *context,
+    uint32_t timeMark, uint_t portIndex, uint32_t index)
+@@ -1979,6 +1996,12 @@
+    LldpNeighborEntry *entry;
+ 
+    //Loop through the remote systems MIB
++   /*@
++      loop invariant 0 <= i <= context->numNeighbors;
++      loop invariant \forall integer j; 0 <= j < i ==> !(context->neighbors[j].rxInfo.length > 0 && context->neighbors[j].timeMark == timeMark && context->neighbors[j].portIndex == portIndex && context->neighbors[j].index == index);
++      loop assigns i,entry;
++      loop variant context->numNeighbors-i;
++   */
+    for(i = 0; i < context->numNeighbors; i++)
+    {
+       //Point to the current entry
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -815,10 +815,27 @@
+    const uint8_t **oid, size_t *oidLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(context);
++   requires \initialized(&context->numNeighbors);
++   requires context->numNeighbors > 0 ==> \initialized(&context->neighbors);
++   requires context->numNeighbors > 0 ==> \valid_read(context->neighbors + (0 .. context->numNeighbors-1));
++   requires \forall integer k; 0 <= k < context->numNeighbors ==> \initialized(&context->neighbors[k].rxInfo.length);
++   requires \forall integer k; 0 <= k < context->numNeighbors && context->neighbors[k].rxInfo.length > 0 ==> \initialized(&context->neighbors[k].timeMark);
++   requires \forall integer k; 0 <= k < context->numNeighbors && context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark ==> \initialized(&context->neighbors[k].portIndex);
++   requires \forall integer k; 0 <= k < context->numNeighbors && context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex ==> \initialized(&context->neighbors[k].index);
++   terminates \true;
++   exits \false;
++   behavior empty:
++      assumes context->numNeighbors == 0;
++      assigns \result \from indirect:context,indirect:context->numNeighbors;
++      ensures \result == \null;
++   behavior search:
++      assumes context->numNeighbors > 0;
++      assigns \result \from context->neighbors,timeMark,portIndex,index,context->neighbors[0 .. context->numNeighbors-1].rxInfo.length,context->neighbors[0 .. context->numNeighbors-1].timeMark,context->neighbors[0 .. context->numNeighbors-1].portIndex,context->neighbors[0 .. context->numNeighbors-1].index,indirect:context,indirect:context->neighbors,indirect:context->numNeighbors,indirect:timeMark,indirect:portIndex,indirect:index,indirect:context->neighbors[0 .. context->numNeighbors-1].rxInfo.length,indirect:context->neighbors[0 .. context->numNeighbors-1].timeMark,indirect:context->neighbors[0 .. context->numNeighbors-1].portIndex,indirect:context->neighbors[0 .. context->numNeighbors-1].index;
++      ensures (\forall integer k; 0 <= k < context->numNeighbors ==> !(context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex && context->neighbors[k].index == index)) ==> \result == \null;
++      ensures !(\forall integer k; 0 <= k < context->numNeighbors ==> !(context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex && context->neighbors[k].index == index)) ==> (\exists integer k; 0 <= k < context->numNeighbors && (context->neighbors[k].rxInfo.length > 0 && context->neighbors[k].timeMark == timeMark && context->neighbors[k].portIndex == portIndex && context->neighbors[k].index == index) && (\forall integer j; 0 <= j < k ==> !(context->neighbors[j].rxInfo.length > 0 && context->neighbors[j].timeMark == timeMark && context->neighbors[j].portIndex == portIndex && context->neighbors[j].index == index)) && \result == &context->neighbors[k]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ LldpNeighborEntry *lldpMgmtFindRemoteTableEntry(LldpAgentContext *context,
+    uint32_t timeMark, uint_t portIndex, uint32_t index);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10326,5 +10326,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtFindRemoteTableEntry",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2569,3 +2569,5 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientGenerateMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_msgids_mqttSnClientGenerateMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 counter/key range and full signed ownership range; counter increment and wrap, empty and duplicate/final-entry controls, zero identifier semantics, uninitialized inactive IDs and unrelated fields. Actual bodies without callees.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientIsDuplicateMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_msgids_mqttSnClientIsDuplicateMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 counter/key range and full signed ownership range; counter increment and wrap, empty and duplicate/final-entry controls, zero identifier semantics, uninitialized inactive IDs and unrelated fields. Actual bodies without callees.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtFindRemoteTableEntry')] = {'path': 'proof/frama-c/codebase/contexts/lldp_remote_lookup_lldpMgmtFindRemoteTableEntry.c', 'units': [], 'lib_entry': True, 'coverage': 'Full unsigned 32-bit tuple keys, first duplicate and final match, inactive and short-circuit skipped keys unwritten, empty unwritten/NULL/one-past tables, SIZE_MAX receive length without payload accesses, no helper calls.'}

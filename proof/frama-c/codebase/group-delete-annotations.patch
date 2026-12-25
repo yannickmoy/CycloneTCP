@@ -1,0 +1,146 @@
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -1647,10 +1647,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++// The current proof profile leaves IGMP_TRACE_LEVEL undefined (debug arguments are omitted).
++// Explicit trace-level configurations remain unreviewed here; this guard also
++// avoids dependence on whether debug.h was included before this declaration.
++#if !defined(IGMP_TRACE_LEVEL)
++   requires \valid(group);
++   terminates \true;
++   exits \false;
++   assigns group->state \from indirect: group;
++   ensures group->state == IGMP_HOST_GROUP_STATE_NON_MEMBER;
++   ensures \initialized(&group->state);
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   // Logging effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void igmpHostDeleteGroup(IgmpHostGroup *group)
+ {
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -259,10 +259,21 @@
+ */
+ bool_t igmpHostMatchGroup(IgmpHostGroup *group, Ipv4Addr multicastAddr);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++// The current proof profile leaves IGMP_TRACE_LEVEL undefined (debug arguments are omitted).
++// Explicit trace-level configurations remain unreviewed here; this guard also
++// avoids dependence on whether debug.h was included before this declaration.
++#if !defined(IGMP_TRACE_LEVEL)
++   requires \valid(group);
++   terminates \true;
++   exits \false;
++   assigns group->state \from indirect: group;
++   ensures group->state == IGMP_HOST_GROUP_STATE_NON_MEMBER;
++   ensures \initialized(&group->state);
++#else
++   terminates \false;
++   exits \true;
++   // Logging effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void igmpHostDeleteGroup(IgmpHostGroup *group);
+ /*@
+--- a/mld/mld_node_misc.c
++++ b/mld/mld_node_misc.c
+@@ -1598,10 +1598,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++// The current proof profile leaves MLD_TRACE_LEVEL undefined (debug arguments are omitted).
++// Explicit trace-level configurations remain unreviewed here; this guard also
++// avoids dependence on whether debug.h was included before this declaration.
++#if !defined(MLD_TRACE_LEVEL)
++   requires \valid(group);
++   terminates \true;
++   exits \false;
++   assigns group->state \from indirect: group;
++   ensures group->state == MLD_NODE_GROUP_STATE_NON_LISTENER;
++   ensures \initialized(&group->state);
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   // Logging effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void mldNodeDeleteGroup(MldNodeGroup *group)
+ {
+--- a/mld/mld_node_misc.h
++++ b/mld/mld_node_misc.h
+@@ -227,10 +227,21 @@
+ */
+ bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++// The current proof profile leaves MLD_TRACE_LEVEL undefined (debug arguments are omitted).
++// Explicit trace-level configurations remain unreviewed here; this guard also
++// avoids dependence on whether debug.h was included before this declaration.
++#if !defined(MLD_TRACE_LEVEL)
++   requires \valid(group);
++   terminates \true;
++   exits \false;
++   assigns group->state \from indirect: group;
++   ensures group->state == MLD_NODE_GROUP_STATE_NON_LISTENER;
++   ensures \initialized(&group->state);
++#else
++   terminates \false;
++   exits \true;
++   // Logging effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void mldNodeDeleteGroup(MldNodeGroup *group);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8971,5 +8971,25 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "igmp/igmp_host_misc.c",
++    "name": "igmpHostDeleteGroup",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mld/mld_node_misc.c",
++    "name": "mldNodeDeleteGroup",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2252,3 +2252,7 @@
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostDecGroupRetransmitCounters')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_decrement.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary positive group counter with list metadata unwritten. Zero group counter, both lists at each count 0..4, fixed distinct addresses and counters 0,1,2,UINT_MAX; expected removals/decrements and untouched tail. Duplicate-address control follows actual first-match removal behavior. Independent contract covers arbitrary valid list values; no exact filtering claim for duplicate lists.'}
+ 
+ EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeFindSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/mld_source_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, zero count with NULL/one-past search pointer and unwritten array; arbitrary initialized address bytes at full count; every count/position on distinct byte patterns, aliases to last row, all-255 duplicate and first-byte mismatch. Counters/inactive tail unwritten. Uses existing memcmp specification/builtin, not a separately verified libc implementation.'}
++
++EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostDeleteGroup')] = {'path': 'proof/frama-c/codebase/contexts/delete_igmpHostDeleteGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Default proof profile leaves IGMP_TRACE_LEVEL undefined, so debug arguments are omitted. Unwritten entire group and arbitrary prior state; exact inactive state and initialization, unrelated address/counter/flag/timer/filter count still unwritten. Explicit trace configurations excluded, no changes to executable C or logging defines.'}
++
++EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeDeleteGroup')] = {'path': 'proof/frama-c/codebase/contexts/delete_mldNodeDeleteGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Default proof profile leaves MLD_TRACE_LEVEL undefined, so debug arguments are omitted. Unwritten entire group and arbitrary prior state; exact inactive state and initialization, unrelated address/counter/flag/timer/filter count still unwritten. Explicit trace configurations excluded, no changes to executable C or logging defines.'}

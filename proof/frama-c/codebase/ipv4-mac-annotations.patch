@@ -1,0 +1,126 @@
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -684,12 +684,35 @@
+  **/
+ 
+ /*@
+-   requires macAddr == \null || \valid(macAddr);
++   requires macAddr != \null && ipv4IsMulticastAddr(ipAddr) ==> \valid(macAddr);
+    terminates \true;
+    exits \false;
+-   assigns macAddr->b[0 .. 5];
+-   ensures macAddr != \null && ipv4IsMulticastAddr(ipAddr) ==>
+-      \initialized(macAddr->b + (0 .. 5));
++   behavior null_output:
++      assumes macAddr == \null;
++      assigns \result \from indirect: macAddr;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior invalid_address:
++      assumes macAddr != \null && !ipv4IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: macAddr, indirect: ipAddr;
++      ensures \result == ERROR_INVALID_ADDRESS;
++   behavior mapped:
++      assumes macAddr != \null && ipv4IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: macAddr, indirect: ipAddr;
++      assigns macAddr->b[0 .. 5] \from ipAddr, indirect: macAddr, indirect: ipAddr;
++      ensures \result == NO_ERROR;
++      ensures \initialized(macAddr->b + (0 .. 5));
++      ensures macAddr->b[0] == 1 && macAddr->b[1] == 0 && macAddr->b[2] == 0x5E;
++#ifdef _CPU_BIG_ENDIAN
++      ensures macAddr->b[3] == ((ipAddr >> 16) & 0x7F);
++      ensures macAddr->b[4] == ((ipAddr >> 8) & 0xFF);
++      ensures macAddr->b[5] == (ipAddr & 0xFF);
++#else
++      ensures macAddr->b[3] == ((ipAddr >> 8) & 0x7F);
++      ensures macAddr->b[4] == ((ipAddr >> 16) & 0xFF);
++      ensures macAddr->b[5] == ((ipAddr >> 24) & 0xFF);
++#endif
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr)
+ {
+--- a/ipv4/ipv4_multicast.h
++++ b/ipv4/ipv4_multicast.h
+@@ -68,6 +68,37 @@
+ /* Full field-level contract: see definition and proof contract interfaces. */
+ void ipv4DropMulticastAddr(NetInterface *interface, Ipv4Addr groupAddr);
+ 
++/*@
++   requires macAddr != \null && ipv4IsMulticastAddr(ipAddr) ==> \valid(macAddr);
++   terminates \true;
++   exits \false;
++   behavior null_output:
++      assumes macAddr == \null;
++      assigns \result \from indirect: macAddr;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior invalid_address:
++      assumes macAddr != \null && !ipv4IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: macAddr, indirect: ipAddr;
++      ensures \result == ERROR_INVALID_ADDRESS;
++   behavior mapped:
++      assumes macAddr != \null && ipv4IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: macAddr, indirect: ipAddr;
++      assigns macAddr->b[0 .. 5] \from ipAddr, indirect: macAddr, indirect: ipAddr;
++      ensures \result == NO_ERROR;
++      ensures \initialized(macAddr->b + (0 .. 5));
++      ensures macAddr->b[0] == 1 && macAddr->b[1] == 0 && macAddr->b[2] == 0x5E;
++#ifdef _CPU_BIG_ENDIAN
++      ensures macAddr->b[3] == ((ipAddr >> 16) & 0x7F);
++      ensures macAddr->b[4] == ((ipAddr >> 8) & 0xFF);
++      ensures macAddr->b[5] == (ipAddr & 0xFF);
++#else
++      ensures macAddr->b[3] == ((ipAddr >> 8) & 0x7F);
++      ensures macAddr->b[4] == ((ipAddr >> 16) & 0xFF);
++      ensures macAddr->b[5] == ((ipAddr >> 24) & 0xFF);
++#endif
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2210,3 +2210,7 @@
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4FindMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_filter_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Four-entry table, arbitrary addresses/search values, absent/final/first duplicate and zero-address cases; only address fields initialized, count/source/context metadata untouched. Independent contract promises readable returned storage, no writes.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4CreateMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_filter_create.c', 'units': [], 'lib_entry': False, 'coverage': 'Four-entry table, each vacancy position and full case, every requested address value including zero; initially unwritten metadata and source arrays. Exact selected initialization, other-row address/metadata and context controls. Independent contract covers arbitrary existing address patterns; broad column frames permit the five updated fields only.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4MapMulticastAddrToMac')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_mac.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint32 address patterns partitioned into multicast and both invalid ranges, initially unwritten output, null output and non-dereferenceable one-past output for invalid addresses; low/high boundary mappings. x86_64 little-endian configuration.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4MapMulticastAddrToMac')]['coverage'] = 'Every uint32 address via 256 first-byte call sites and arbitrary upper 24 bits, plus null output for all addresses. All 240 invalid first bytes use one-past output; all 16 valid first bytes use writable storage. Little-endian x86_64 context.'
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -562,15 +562,6 @@
+     "units": [
+       "proof/frama-c/codebase/strategies/ipv4_source_membership.c"
+     ]
+-  },
+-  {
+-    "name": "ipv4MapMulticastAddrToMac",
+-    "file": "ipv4/ipv4_multicast.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "model": "Bytes",
+-    "strategy": "Memory"
+   },
+   {
+     "name": "ipv6FindSrcAddr",
+@@ -8836,5 +8827,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "ipv4/ipv4_multicast.c",
++    "name": "ipv4MapMulticastAddrToMac",
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]

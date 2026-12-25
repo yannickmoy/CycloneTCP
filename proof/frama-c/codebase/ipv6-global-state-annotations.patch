@@ -1,0 +1,77 @@
+--- a/ipv6/ipv6.c
++++ b/ipv6/ipv6.c
+@@ -578,9 +578,20 @@
+  **/
+ 
+ /*@
+-   requires interface == \null || \valid_read(interface);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state));
+-   assigns \nothing;
++   requires interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE ==> \valid_read(interface);
++   requires interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[(uint_t)(index+1)].state);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || (uint_t)(index+1) >= IPV6_ADDR_LIST_SIZE;
++      assigns \result \from indirect:interface,indirect:index;
++      ensures \result == IPV6_ADDR_STATE_INVALID;
++   behavior read:
++      assumes interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE;
++      assigns \result \from interface->ipv6Context.addrList[(uint_t)(index+1)].state,indirect:interface,indirect:index;
++      ensures \result == interface->ipv6Context.addrList[(uint_t)(index+1)].state;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index)
+ {
+--- a/ipv6/ipv6.h
++++ b/ipv6/ipv6.h
+@@ -600,6 +600,8 @@
+ error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
+    Ipv6Addr *addr);
+ 
++/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index);
+ 
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -266,13 +266,6 @@
+   },
+   {
+     "name": "ipv6GetLinkLocalAddrState",
+-    "file": "ipv6/ipv6.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
+-  },
+-  {
+-    "name": "ipv6GetGlobalAddrState",
+     "file": "ipv6/ipv6.c",
+     "inline": [],
+     "units": [],
+@@ -10707,5 +10700,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "ipv6/ipv6.c",
++    "name": "ipv6GetGlobalAddrState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2653,3 +2653,5 @@
+ EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}
+ 
+ EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}
++
++EVA_CONTEXTS[('ipv6/ipv6.c', 'ipv6GetGlobalAddrState')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_global_state_ipv6GetGlobalAddrState.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual IPv6 global-address state getter, default three slots, full uint32 indices and enum states. Explicit unsigned increment wrap: UINT_MAX selects slot zero. NULL and one-past invalid-index interfaces; only selected state initialized on the wrap control. No interface writes.'}

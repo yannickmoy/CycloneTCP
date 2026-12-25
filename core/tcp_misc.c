@@ -719,13 +719,30 @@ error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
  **/
 
 /*@
-   requires header: \valid_read(segment) &&
-      \initialized((const uint8_t *)segment + (0 .. sizeof(TcpHeader) - 1));
-   requires options: segment->dataOffset >= sizeof(TcpHeader) / 4 ==>
-      \valid_read(segment->options + (0 .. segment->dataOffset * 4 - sizeof(TcpHeader) - 1)) &&
-      \initialized(segment->options + (0 .. segment->dataOffset * 4 - sizeof(TcpHeader) - 1));
-   assigns \nothing;
-   ensures result: \result == \null || \valid_read(\result);
+   requires \valid_read(segment);
+   requires \valid_read((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
+   requires \initialized((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
+   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \valid_read(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
+   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \initialized(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
+   terminates \true;
+   exits \false;
+   behavior short:
+      assumes segment->dataOffset<=sizeof(TcpHeader)/4;
+      assigns \result \from indirect:segment,indirect:segment->dataOffset;
+      ensures \result==\null;
+   behavior parse:
+      assumes segment->dataOffset>sizeof(TcpHeader)/4;
+      assigns \result \from segment,segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:segment,indirect:segment->dataOffset,indirect:segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:kind;
+      ensures \result==\null || \valid_read(\result);
+      ensures \result==\null || \valid_read((const uint8_t *)\result+(0 .. 1));
+      ensures \result==\null || \initialized((const uint8_t *)\result+(0 .. 1));
+      ensures \result!=\null ==> (\exists integer j; 0<=j && j+2<=segment->dataOffset*4-sizeof(TcpHeader) && (const uint8_t *)\result==segment->options+j && segment->options[j]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && segment->options[j+1]>=2 && j+segment->options[j+1]<=segment->dataOffset*4-sizeof(TcpHeader));
+      ensures kind==TCP_OPTION_END || kind==TCP_OPTION_NOP ==> \result==\null;
+      ensures segment->options[0]==TCP_OPTION_END ==> \result==\null;
+      ensures segment->options[0]!=TCP_OPTION_END && segment->options[0]!=TCP_OPTION_NOP && (segment->options[1]<2 || segment->options[1]>segment->dataOffset*4-sizeof(TcpHeader)) ==> \result==\null;
+      ensures segment->options[0]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && 2<=segment->options[1]<=segment->dataOffset*4-sizeof(TcpHeader) ==> (const uint8_t *)\result==&segment->options[0];
+   complete behaviors;
+   disjoint behaviors;
 */
 const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
 {
@@ -744,17 +761,21 @@ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
 
       //Loop through the list of options
       /*@
-         loop invariant bounds: 0 <= i <= length;
-         loop invariant size: length <= TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader);
+         loop invariant bounds: 0<=i<=length;
+         loop invariant size: length<=TCP_MAX_HEADER_LENGTH-sizeof(TcpHeader);
+         loop invariant exact_length: length==segment->dataOffset*4-sizeof(TcpHeader);
          loop invariant initialized: \initialized(&i);
-         loop assigns i, option;
-         loop variant length - i;
+         loop invariant passed_end: i==0 || segment->options[0]!=TCP_OPTION_END;
+         loop invariant passed_first: i==0 || segment->options[0]==TCP_OPTION_NOP || (2<=segment->options[1]<=length && segment->options[0]!=kind);
+         loop assigns i,option;
+         loop variant length-i;
       */
       while(i < length)
       {
-         /*@ split i; */
          //Point to the current option
          option = (TcpOption *) (segment->options + i);
+         /*@ assert option_pointer: (uint8_t *)option==segment->options+i; */
+         /*@ assert option_kind_address: &option->kind==segment->options+i; */
 
          //Check option code
          if(option->kind == TCP_OPTION_END)
@@ -775,6 +796,7 @@ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
                break;
             }
 
+            /*@ assert option_length_address: &option->length==segment->options+i+1; */
             //Check the length of the option
             if(option->length < sizeof(TcpOption) ||
                (i + option->length) > length)
@@ -1770,14 +1792,19 @@ void tcpFlushSynQueue(Socket *socket)
  **/
 
 /*@
-   requires socket: \valid(socket);
-   requires initialized: \initialized(&socket->rxBufferSize);
+#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+   requires \valid_read(&socket->rxBufferSize);
+   requires \initialized(&socket->rxBufferSize);
+   requires \valid(&socket->rcvWndShift);
+#endif
    terminates \true;
    exits \false;
 #if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
-   assigns socket->rcvWndShift \from socket->rxBufferSize,
-      indirect:socket->rxBufferSize, indirect:socket;
-   ensures initialized_output: \initialized(&socket->rcvWndShift);
+   assigns socket->rcvWndShift \from socket->rxBufferSize,indirect:socket->rxBufferSize,indirect:socket;
+   ensures 0 <= socket->rcvWndShift <= 16;
+   ensures ((uint32_t)\old(socket->rxBufferSize) >> socket->rcvWndShift) <= UINT16_MAX;
+   ensures socket->rcvWndShift > 0 ==> ((uint32_t)\old(socket->rxBufferSize) >> (socket->rcvWndShift-1)) > UINT16_MAX;
+   ensures \initialized(&socket->rcvWndShift);
 #else
    assigns \nothing;
 #endif
@@ -1795,6 +1822,9 @@ void tcpComputeWindowScaleFactor(Socket *socket)
 
    //The scale factor is determined by the maximum receive buffer space
    /*@
+      loop invariant 0 <= n <= 16;
+      loop invariant window == ((uint32_t)\at(socket->rxBufferSize,Pre) >> n);
+      loop invariant n > 0 ==> ((uint32_t)\at(socket->rxBufferSize,Pre) >> (n-1)) > UINT16_MAX;
       loop invariant initialized: \initialized(&n) && \initialized(&window);
       loop assigns n, window;
       loop variant window;
@@ -2019,8 +2049,23 @@ void tcpUpdateReceiveWindow(Socket *socket)
 #if defined(_OS_PORT_NONE_H)
 /*@
    requires \valid(socket);
-   requires \separated(socket, &systemTicks);
-   assigns socket->wndProbeCount, socket->wndProbeInterval, socket->persistTimer.startTime, socket->persistTimer.interval, socket->persistTimer.running;
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns socket->wndProbeCount \from indirect:socket;
+   assigns socket->wndProbeInterval \from indirect:socket;
+   assigns socket->persistTimer.startTime \from systemTicks,indirect:socket;
+   assigns socket->persistTimer.interval \from indirect:socket;
+   assigns socket->persistTimer.running \from indirect:socket;
+   ensures socket->wndProbeCount == 0;
+   ensures \initialized(&socket->wndProbeCount);
+   ensures socket->wndProbeInterval == TCP_DEFAULT_PROBE_INTERVAL;
+   ensures \initialized(&socket->wndProbeInterval);
+   ensures \initialized(&socket->persistTimer.startTime);
+   ensures socket->persistTimer.interval == TCP_DEFAULT_PROBE_INTERVAL;
+   ensures \initialized(&socket->persistTimer.interval);
+   ensures socket->persistTimer.running == TRUE;
+   ensures \initialized(&socket->persistTimer.running);
 */
 #endif
 void tcpStartPersistTimer(Socket *socket)

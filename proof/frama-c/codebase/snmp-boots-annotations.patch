@@ -1,0 +1,112 @@
+--- a/snmp/snmp_agent.c
++++ b/snmp/snmp_agent.c
+@@ -674,10 +674,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (SNMP_V3_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H))
++   requires context != \null && engineBoots != \null ==>
++      \valid(context) && \valid(engineBoots) && \initialized(&context->engineBoots);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || engineBoots == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && engineBoots != \null;
++      assigns *engineBoots \from context->engineBoots, indirect: context, indirect: engineBoots;
++      assigns \result \from indirect: context, indirect: engineBoots;
++      ensures \result == NO_ERROR;
++      ensures \initialized(engineBoots);
++      ensures *engineBoots == \old(context->engineBoots);
++   complete behaviors;
++   disjoint behaviors;
++#elif (SNMP_V3_SUPPORT != ENABLED)
++   terminates \true; exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ error_t snmpAgentGetEngineBoots(SnmpAgentContext *context, int32_t *engineBoots)
+ {
+--- a/snmp/snmp_agent.h
++++ b/snmp/snmp_agent.h
+@@ -228,6 +228,31 @@
+    SnmpVersion versionMin, SnmpVersion versionMax);
+ 
+ error_t snmpAgentSetEngineBoots(SnmpAgentContext *context, int32_t engineBoots);
++/*@
++#if (SNMP_V3_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H))
++   requires context != \null && engineBoots != \null ==>
++      \valid(context) && \valid(engineBoots) && \initialized(&context->engineBoots);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || engineBoots == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && engineBoots != \null;
++      assigns *engineBoots \from context->engineBoots, indirect: context, indirect: engineBoots;
++      assigns \result \from indirect: context, indirect: engineBoots;
++      ensures \result == NO_ERROR;
++      ensures \initialized(engineBoots);
++      ensures *engineBoots == \old(context->engineBoots);
++   complete behaviors;
++   disjoint behaviors;
++#elif (SNMP_V3_SUPPORT != ENABLED)
++   terminates \true; exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
+ error_t snmpAgentGetEngineBoots(SnmpAgentContext *context, int32_t *engineBoots);
+ 
+ error_t snmpAgentSetEnterpriseOid(SnmpAgentContext *context,
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2108,3 +2108,5 @@
+ EVA_CONTEXTS[('snmp/snmp_agent_misc.c', 'snmpTranslateStatusCode')] = {'path': 'proof/frama-c/codebase/contexts/snmp_misc_snmpTranslateStatusCode.c', 'units': [], 'lib_entry': False, 'coverage': 'Automatic message with only version initialized; all int32 versions, all 32-bit status representations and uint_t indices. MIB-II SNMP counters enabled, all uint32 counter values including wrap. Other message fields unwritten; distinct message and global MIB allocation blocks. Recognized statuses and intervening unknown-status intervals use separate call sites without dropping values. Concurrency and other layouts excluded.'}
+ 
+ EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeInt32')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpEncodeInt32.c', 'units': ['../Common/cpu_endian.c', 'proof/frama-c/helpers/word_byte_initialization.c'], 'lib_entry': False, 'coverage': 'All signed int32 values; initially unwritten separate 4-byte destination and length. Null cases include one-past companions; a 3-word union includes destination/length overlap at offsets 0..sizeof(size_t). Other layouts excluded.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent.c', 'snmpAgentGetEngineBoots')] = {'path': 'proof/frama-c/codebase/contexts/snmp_agent_snmpAgentGetEngineBoots.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'SNMPv3 enabled, actual no-RTOS mutex bodies. Only engineBoots initialized, all int32 values. Separate, exact-self and another context-field output; every null combination and one-past companions on early-error paths. Other fields including mutex/payload remain unwritten. Other RTOS implementations, concurrency and other heap layouts excluded.'}
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -102,6 +102,7 @@
+                                          'WEB_SOCKET_DIGEST_AUTH_SUPPORT'],
+         'snmp/snmp_agent_pdu.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent_message.c': ['SNMP_V3_SUPPORT'],
++        'snmp/snmp_agent.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent_misc.c': ['SNMP_V3_SUPPORT', 'MIB2_SUPPORT',
+                                  'MIB2_SNMP_GROUP_SUPPORT'],
+     }.get(file, []))
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8384,5 +8384,21 @@
+     "assumed_external_contracts": [
+       "Explicit SPI callbacks preserve ordinary C storage/lifetimes and may modify the ghost device token; transfer returns any byte. No physical SPI backend, protocol, DMA or ISR proof."
+     ]
++  },
++  {
++    "file": "snmp/snmp_agent.c",
++    "name": "snmpAgentGetEngineBoots",
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "reviewed": true,
++    "review_reason": "SNMPv3 enabled; actual no-RTOS mutex implementations and their assigns contracts verified separately. Full int32 getter values, conditional input initialization, null/one-past error cases and output aliasing retained. Independent goal schedule and From dependencies close; other RTOS implementations and concurrency are excluded."
+   }
+ ]

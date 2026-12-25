@@ -578,6 +578,30 @@ typedef struct timeval
 
 
 //Forward declaration of functions
+/*@
+   requires readable_message: msg == \null || \valid_read(msg);
+   requires initialized_length: msg != \null ==> \initialized(&msg->msg_controllen);
+   requires initialized_control: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==> \initialized(&msg->msg_control);
+   //Retain the prior typed-header storage requirement on the reached cast.
+   //The header's contents need not be initialized and are never read.
+   requires control_storage: msg != \null && msg->msg_controllen >= sizeof(CMSGHDR) ==> msg->msg_control == \null || \valid_read((CMSGHDR *)msg->msg_control);
+   terminates \true;
+   exits \false;
+   behavior null_message:
+      assumes msg == \null;
+      assigns \result \from indirect:msg;
+      ensures \result == \null;
+   behavior short_message:
+      assumes msg != \null && msg->msg_controllen < sizeof(CMSGHDR);
+      assigns \result \from indirect:msg,indirect:msg->msg_controllen;
+      ensures \result == \null;
+   behavior header_present:
+      assumes msg != \null && msg->msg_controllen >= sizeof(CMSGHDR);
+      assigns \result \from msg->msg_control,indirect:msg,indirect:msg->msg_controllen;
+      ensures \result == (CMSGHDR *)msg->msg_control;
+   complete behaviors;
+   disjoint behaviors;
+*/
 struct cmsghdr *socketCmsgFirstHdr(struct msghdr *msg);
 /*@
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.

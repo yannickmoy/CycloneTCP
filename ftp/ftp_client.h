@@ -292,13 +292,67 @@ error_t ftpClientInit(FtpClientContext *context);
 
 #if (FTP_CLIENT_TLS_SUPPORT == ENABLED)
 
+/*@
+   requires context != \null && callback != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && callback != \null;
+      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+      ensures \initialized(&context->tlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
    FtpClientTlsInitCallback callback);
 
 #endif
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ftpClientBindToInterface(FtpClientContext *context,
    NetInterface *interface);
 
@@ -444,6 +498,22 @@ error_t ftpClientRenameFile(FtpClientContext *context, const char_t *oldPath,
 */
 error_t ftpClientDeleteFile(FtpClientContext *context, const char_t *path);
 
+/*@
+   requires context == \null || \valid_read(context);
+   requires context != \null ==> \initialized(&context->replyCode);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == 0;
+   behavior present:
+      assumes context != \null;
+      assigns \result \from context->replyCode, indirect:context;
+      ensures \result == context->replyCode;
+   complete behaviors;
+   disjoint behaviors;
+*/
 uint_t ftpClientGetReplyCode(FtpClientContext *context);
 
 /*@

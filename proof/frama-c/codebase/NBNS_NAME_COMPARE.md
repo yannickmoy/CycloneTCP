@@ -1,0 +1,27 @@
+# NetBIOS name comparator
+
+[Evidence](nbns-name-compare-results.json), [annotation patch](nbns-name-compare-annotations.patch).
+
+**nbnsCompareName remains open at149/172 independent goals**, including82 runtime/initialization checks. Twenty-three initialization, memory-access and pointer obligations remain with Typed packed-header/byte-cast warnings. The final caller closes20/20 supplemental goals and all300 selected properties; both From clauses validate. A renamed byte-pointer control closes172/172. Neither the changed signature nor the caller result substitutes for the original API proof; reviewed and acceptance flags remain false.
+
+The contract proves termination, read-only effects, a boolean return and FALSE on the skipped-scan path, conditional on the standard-library model. An admitted scan requires a nonwrapping offset, a byte object pointer and34 initialized readable message bytes. Reference storage is needed only after a valid first label and nibble pair: each reference byte through its first NUL must be readable and initialized, capped at15 bytes. One-byte empty references, short strings,15 bytes without a terminator, NULL on earlier rejection paths, wrapped-rejected offsets and source/reference overlaps are retained. The initial15-byte reference requirement was broadened before final evidence; no executable code changed.
+
+The installed toupper contract is an explicit external assumption. osToupper casts its input to uint8_t, satisfying the unsigned-char input domain even for negative char values. The library contract bounds its result, describes ASCII case folding and has no caller-memory effects; Frama-C generates missing exits/termination clauses. No toupper implementation or locale-general semantic equivalence is proved. Final context and dependency runs explicitly freeze the installed ctype.h hash and retain a snapshot.
+
+The first general strategy run hits120 seconds with170 scheduled goals and no report. A one-second plain portfolio completes146/170; a byte-pointer control passes170/170. The broader reference-prefix contract adds two invariant goals. With a one-second strategy and checked shift tactic the original API reaches149/172; the plain portfolio reaches148/172, retaining the signed-shift obligation. The final byte-pointer control passes172/172, including the checked shift proof. Independent scope and parser warnings remain explicit.
+
+The first broadened caller passes16/18 supplemental goals: two quantified short-reference requirements remain open. Verified prefix-bound hints close the empty-reference requirement. A printed short-reference goal exposes its initialized-byte obligation; a checked range-initialization assertion plus the existing Memory strategy and three-second caller limit closes20/20. All18 original functional/frame assertions remain, plus three proved hints. Final companion replays explicitly substitute and freeze the maintained caller; the independent source/header/strategy bytes remain identical to the second main run. The old generated caller and all failed attempts are preserved.
+
+ASan/UBSan pass1,419,274 actual calls with an independent C-locale oracle. Coverage includes every encoded first-nibble byte pair at three offsets, every decoded/reference byte pair at each of15 positions,38,400 source/reference overlap layouts, strict length boundaries, NULL early errors and minimal one/two-byte references. Full source/reference snapshots are unchanged in the main matrix. Concrete controls confirm that15 matching bytes need no later NUL and that after an empty-reference padding stop, later encoded pairs are validated as nibbles without requiring space values. These are observations of existing behavior, not a broader name-equality theorem. The initial native harness failed to compile because limits.h was missing and executed no checks; the corrected run is separate.
+
+A separate actual-body ASan control reproduces the offset-wrap problem: pos=SIZE_MAX-15 and length64 admit the scan after wrapping pos+34 to18, then read16 bytes before a64-byte allocation. It violates the explicit admitted-scan precondition and is excluded from positive call counts. Inspected client/responder callers use fixed offset sizeof(DnsHeader),12; no network reachability or exploitability claim is made. The production guard is unchanged.
+
+A false assertion that an unchanged source byte becomes zero is rejected while all18 genuine functional/frame assertions validate. Later three caller hints are checked in their own complete final replay. Native type checks, executable preprocessing equality, frozen hashes,31 policy tests,14 feature tests and exact byte-control schedule integrity pass. No installed model or feature selector changed.
+
+Replay from CycloneTCP into fresh directories:
+
+~~~sh
+python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/nbns-name-compare-selection.json --out FRESH --jobs 2 --prover-jobs 2 --timeout 1 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp
+~~~
+
+Companions: verify_nbns_name_compare_{context,dependencies,native,native_contexts}.py with --run FRESH --out FRESH_MODE. Final caller replay uses loop-unroll16, function slevel1000 and Memory/three-second WP; main independent replay uses NbnsCompareSMT/one-second WP. Exact failed, diagnostic, negative and byte-control commands remain under out-nbns-name-compare-next.

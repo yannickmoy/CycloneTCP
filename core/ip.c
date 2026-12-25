@@ -437,10 +437,48 @@ bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
+#if (IPV4_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
+      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) && 0 < length <= 128 ==>
+      \initialized(ipAddr1->ipv6Addr.b + (0 .. (length+7)/8-1)) &&
+      \initialized(ipAddr2->ipv6Addr.b + (0 .. (length+7)/8-1));
+#endif
+   terminates \true;
+   exits \false;
+   ensures \result == FALSE || \result == TRUE;
+#if (IPV4_SUPPORT == ENABLED)
+   behavior ipv4:
+      assumes ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr);
+      assigns \result \from ipAddr1->ipv4Addr,ipAddr2->ipv4Addr,length,indirect:length,
+         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
+      ensures length == 0 ==> \result == TRUE;
+      ensures length > 32 ==> \result == FALSE;
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   behavior ipv6:
+      assumes ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr);
+      assigns \result \from indirect:ipAddr1->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],
+         indirect:ipAddr2->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],indirect:length,
+         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
+      ensures length == 0 ==> \result == TRUE;
+      ensures length > 128 ==> \result == FALSE;
+#endif
+   behavior other:
+#if (IPV4_SUPPORT == ENABLED)
+      assumes ipAddr1->length != sizeof(Ipv4Addr) || ipAddr2->length != sizeof(Ipv4Addr);
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+      assumes ipAddr1->length != sizeof(Ipv6Addr) || ipAddr2->length != sizeof(Ipv6Addr);
+#endif
+      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
+      ensures \result == FALSE;
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t ipCompPrefix(const IpAddr *ipAddr1, const IpAddr *ipAddr2,
    size_t length)

@@ -1,0 +1,206 @@
+--- a/lldp/lldp.c
++++ b/lldp/lldp.c
+@@ -604,10 +604,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY ==> \valid(context);
++#endif
++   terminates \true;
++   exits \false;
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior wrong_value:
++      assumes context != \null && (reinitDelay < LLDP_MIN_REINIT_DELAY || reinitDelay > LLDP_MAX_REINIT_DELAY);
++      assigns \result \from indirect:context,indirect:reinitDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior update:
++      assumes context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY;
++      assigns context->reinitDelay \from reinitDelay,indirect:context,indirect:reinitDelay;
++      assigns \result \from indirect:context,indirect:reinitDelay;
++      ensures \result == NO_ERROR;
++      ensures context->reinitDelay == reinitDelay;
++      ensures \initialized(&context->reinitDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from indirect:context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay)
+ {
+@@ -642,10 +666,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY ==> \valid(context);
++#endif
++   terminates \true;
++   exits \false;
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior wrong_value:
++      assumes context != \null && (txDelay < LLDP_MIN_TX_DELAY || txDelay > LLDP_MAX_TX_DELAY);
++      assigns \result \from indirect:context,indirect:txDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior update:
++      assumes context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY;
++      assigns context->txDelay \from txDelay,indirect:context,indirect:txDelay;
++      assigns \result \from indirect:context,indirect:txDelay;
++      ensures \result == NO_ERROR;
++      ensures context->txDelay == txDelay;
++      ensures \initialized(&context->txDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from indirect:context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetTxDelay(LldpAgentContext *context, uint_t txDelay)
+ {
+--- a/lldp/lldp.h
++++ b/lldp/lldp.h
+@@ -488,17 +488,65 @@
+ */
+ error_t lldpSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY ==> \valid(context);
++#endif
++   terminates \true;
++   exits \false;
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior wrong_value:
++      assumes context != \null && (reinitDelay < LLDP_MIN_REINIT_DELAY || reinitDelay > LLDP_MAX_REINIT_DELAY);
++      assigns \result \from indirect:context,indirect:reinitDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior update:
++      assumes context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY;
++      assigns context->reinitDelay \from reinitDelay,indirect:context,indirect:reinitDelay;
++      assigns \result \from indirect:context,indirect:reinitDelay;
++      ensures \result == NO_ERROR;
++      ensures context->reinitDelay == reinitDelay;
++      ensures \initialized(&context->reinitDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from indirect:context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY ==> \valid(context);
++#endif
++   terminates \true;
++   exits \false;
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior wrong_value:
++      assumes context != \null && (txDelay < LLDP_MIN_TX_DELAY || txDelay > LLDP_MAX_TX_DELAY);
++      assigns \result \from indirect:context,indirect:txDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior update:
++      assumes context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY;
++      assigns context->txDelay \from txDelay,indirect:context,indirect:txDelay;
++      assigns \result \from indirect:context,indirect:txDelay;
++      ensures \result == NO_ERROR;
++      ensures context->txDelay == txDelay;
++      ensures \initialized(&context->txDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from indirect:context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetTxDelay(LldpAgentContext *context, uint_t txDelay);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10356,5 +10356,37 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "lldp/lldp.c",
++    "name": "lldpSetReinitDelay",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "lldp/lldp_mgmt.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "lldp/lldp.c",
++    "name": "lldpSetTxDelay",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "lldp/lldp_mgmt.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2575,3 +2575,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientStoreMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_id_table_mqttSnClientStoreMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key range; empty/uninitialized free slots, duplicate precedence, full table, noncanonical signed ownership, first/last updates and zero ID, inactive-field initialization preservation. No helpers.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientDiscardMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_id_table_mqttSnClientDiscardMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key range; empty/uninitialized free slots, duplicate precedence, full table, noncanonical signed ownership, first/last updates and zero ID, inactive-field initialization preservation. No helpers.'}
++
++EVA_CONTEXTS[('lldp/lldp.c', 'lldpSetReinitDelay')] = {'path': 'proof/frama-c/codebase/contexts/lldp_delay_wrapper_lldpSetReinitDelay.c', 'units': ['lldp/lldp_mgmt.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual wrapper, range-checked management callee and pinned no-RTOS mutex bodies. Full uint32 values, NULL context, invalid boundaries with unwritten destination, valid bounds and preserved field after rejection. Unrelated pointers/mutex storage unwritten; no RTOS or concurrency claim.'}
++
++EVA_CONTEXTS[('lldp/lldp.c', 'lldpSetTxDelay')] = {'path': 'proof/frama-c/codebase/contexts/lldp_delay_wrapper_lldpSetTxDelay.c', 'units': ['lldp/lldp_mgmt.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual wrapper, range-checked management callee and pinned no-RTOS mutex bodies. Full uint32 values, NULL context, invalid boundaries with unwritten destination, valid bounds and preserved field after rejection. Unrelated pointers/mutex storage unwritten; no RTOS or concurrency claim.'}

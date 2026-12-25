@@ -879,10 +879,17 @@ error_t lcpProcessEchoReq(PppContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   //Both arguments are unused; the compiled handler returns NO_ERROR.
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t lcpProcessEchoRep(PppContext *context,
    const PppEchoPacket *echoRepPacket)
@@ -903,10 +910,17 @@ error_t lcpProcessEchoRep(PppContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   //Both arguments are unused; the compiled handler returns NO_ERROR.
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t lcpProcessDiscardReq(PppContext *context,
    const PppDiscardReqPacket *discardReqPacket)
@@ -1108,10 +1122,16 @@ void lcpThisLayerDown(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   //The compiled callback is empty; context is never dereferenced.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lcpThisLayerStarted(PppContext *context)
 {
@@ -1153,10 +1173,17 @@ void lcpThisLayerFinished(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   requires \valid(context);
+   terminates \true;
+   exits \false;
+   assigns context->lcpFsm.restartCounter \from value, indirect:context;
+   ensures context->lcpFsm.restartCounter == value;
+   ensures \initialized(&context->lcpFsm.restartCounter);
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lcpInitRestartCount(PppContext *context, uint_t value)
 {
@@ -1174,10 +1201,20 @@ void lcpInitRestartCount(PppContext *context, uint_t value)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H) && (PPP_TRACE_LEVEL < 4)
+   requires \valid(context);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns context->lcpFsm.restartCounter \from indirect:context;
+   assigns context->lcpFsm.timestamp \from systemTicks,indirect:context;
+   ensures context->lcpFsm.restartCounter == 0;
+   ensures \initialized(&context->lcpFsm.restartCounter);
+   ensures \initialized(&context->lcpFsm.timestamp);
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lcpZeroRestartCount(PppContext *context)
 {

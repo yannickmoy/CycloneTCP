@@ -1,0 +1,108 @@
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -926,10 +926,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(&dest->chunkCount);
++   requires \valid_read(&dest->maxChunkCount);
++   requires \initialized(&dest->chunkCount);
++   requires \initialized(&dest->maxChunkCount);
++   requires dest->chunkCount < dest->maxChunkCount ==> \valid(&dest->chunkCount);
++   requires dest->chunkCount < dest->maxChunkCount ==> \valid(&dest->chunk[dest->chunkCount].address) && \valid(&dest->chunk[dest->chunkCount].length) && \valid(&dest->chunk[dest->chunkCount].size);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior full:
++      assumes dest->chunkCount >= dest->maxChunkCount;
++      assigns \result \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      ensures \result == ERROR_FAILURE;
++   behavior append:
++      assumes dest->chunkCount < dest->maxChunkCount;
++      assigns dest->chunk[dest->chunkCount].address \from src,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns dest->chunk[dest->chunkCount].length \from length,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns dest->chunk[dest->chunkCount].size \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns dest->chunkCount \from dest->chunkCount,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns \result \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      ensures \result == NO_ERROR;
++      ensures dest->chunkCount == \old(dest->chunkCount) + 1;
++      ensures dest->chunk[\old(dest->chunkCount)].address == src;
++      ensures dest->chunk[\old(dest->chunkCount)].length == (uint16_t)length;
++      ensures dest->chunk[\old(dest->chunkCount)].size == 0;
++      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].address);
++      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].length);
++      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].size);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t netBufferAppend(NetBuffer *dest, const void *src, size_t length)
+ {
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -307,10 +307,35 @@
+    const NetBuffer *src, size_t srcOffset, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(&dest->chunkCount);
++   requires \valid_read(&dest->maxChunkCount);
++   requires \initialized(&dest->chunkCount);
++   requires \initialized(&dest->maxChunkCount);
++   requires dest->chunkCount < dest->maxChunkCount ==> \valid(&dest->chunkCount);
++   requires dest->chunkCount < dest->maxChunkCount ==> \valid(&dest->chunk[dest->chunkCount].address) && \valid(&dest->chunk[dest->chunkCount].length) && \valid(&dest->chunk[dest->chunkCount].size);
++   terminates \true;
++   exits \false;
++   behavior full:
++      assumes dest->chunkCount >= dest->maxChunkCount;
++      assigns \result \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      ensures \result == ERROR_FAILURE;
++   behavior append:
++      assumes dest->chunkCount < dest->maxChunkCount;
++      assigns dest->chunk[dest->chunkCount].address \from src,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns dest->chunk[dest->chunkCount].length \from length,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns dest->chunk[dest->chunkCount].size \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns dest->chunkCount \from dest->chunkCount,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      assigns \result \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
++      ensures \result == NO_ERROR;
++      ensures dest->chunkCount == \old(dest->chunkCount) + 1;
++      ensures dest->chunk[\old(dest->chunkCount)].address == src;
++      ensures dest->chunk[\old(dest->chunkCount)].length == (uint16_t)length;
++      ensures dest->chunk[\old(dest->chunkCount)].size == 0;
++      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].address);
++      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].length);
++      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].size);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t netBufferAppend(NetBuffer *dest, const void *src, size_t length);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2517,3 +2517,5 @@
+ EVA_CONTEXTS[('core/ethernet.c', 'ethAttachLlcRxCallback')] = {'path': 'proof/frama-c/codebase/contexts/llc_callback_ethAttachLlcRxCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Library entry, with no global startup-state assumption; selected functions do not read globals. Enabled LLC branch; NULL-interface rejection, initially unwritten callback/opaque parameter fields, compatible callbacks and one-past opaque data pointer, NULL callback/parameter allowed on attach, repeated clearing on detach, arbitrary sentinels and interface ID preserved, driver and opaque pointee unwritten. No callback invoked.'}
+ 
+ EVA_CONTEXTS[('core/ethernet.c', 'ethDetachLlcRxCallback')] = {'path': 'proof/frama-c/codebase/contexts/llc_callback_ethDetachLlcRxCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Library entry, with no global startup-state assumption; selected functions do not read globals. Enabled LLC branch; NULL-interface rejection, initially unwritten callback/opaque parameter fields, compatible callbacks and one-past opaque data pointer, NULL callback/parameter allowed on attach, repeated clearing on detach, arbitrary sentinels and interface ID preserved, driver and opaque pointee unwritten. No callback invoked.'}
++
++EVA_CONTEXTS[('core/net_mem.c', 'netBufferAppend')] = {'path': 'proof/frama-c/codebase/contexts/buffer_append.c', 'units': [], 'lib_entry': True, 'coverage': 'Full/inverted/zero capacity needs no descriptors; two genuine malloc-backed descriptors, initially unwritten, full size_t length, 65536 truncation, NULL and one-past source, unchanged earlier descriptor and capacity, no opaque data read. Allocator model warnings remain subject to review.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10142,5 +10142,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "netBufferAppend",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

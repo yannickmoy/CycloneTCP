@@ -534,10 +534,20 @@ void ethUpdateErrorStats(NetInterface *interface, error_t error)
  **/
 
 /*@
-   requires length_bound: length <= UINT_MAX;
-   requires input: \valid_read((const uint8_t *)data + (0 .. length - 1)) &&
-      \initialized((const uint8_t *)data + (0 .. length - 1));
-   assigns \nothing;
+   requires \valid_read((const uint8_t *)data + (0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1));
+   requires \initialized((const uint8_t *)data + (0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1));
+   terminates length <= UINT_MAX;
+   exits \false;
+#if (ETH_FAST_CRC_SUPPORT == ENABLED)
+   assigns \result \from ((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1],
+      crc32Table[0 .. 255], indirect:crc32Table[0 .. 255], indirect:data, indirect:length,
+      indirect:((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1];
+#else
+   assigns \result \from ((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1],
+      indirect:data, indirect:length,
+      indirect:((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1];
+#endif
+   ensures length == 0 ==> \result == 0;
 */
 uint32_t ethCalcCrc(const void *data, size_t length)
 {
@@ -553,6 +563,7 @@ uint32_t ethCalcCrc(const void *data, size_t length)
    //Loop through data
    /*@
       loop invariant bounds: 0 <= i <= length;
+      loop invariant empty_input: length == 0 ==> crc == 0xFFFFFFFF;
       loop invariant initialized: \initialized(&i) && \initialized(&crc);
       loop assigns i, crc;
       loop variant length - i;
@@ -579,6 +590,7 @@ uint32_t ethCalcCrc(const void *data, size_t length)
    //Loop through data
    /*@
       loop invariant bounds: 0 <= i <= length;
+      loop invariant empty_input: length == 0 ==> crc == 0xFFFFFFFF;
       loop invariant initialized: \initialized(&i) && \initialized(&crc);
       loop assigns i, j, crc;
       loop variant length - i;

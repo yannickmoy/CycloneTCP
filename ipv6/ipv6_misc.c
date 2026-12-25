@@ -53,9 +53,14 @@
 
 #if !defined(IPV6_CHANGE_ADDR_STATE_HOOK)
 /*@
-   requires \valid(entry);
+   requires \valid_read(entry);
    requires \initialized(&entry->state);
-   assigns entry->state;
+   requires newState != entry->state ==> \valid(&entry->state);
+   terminates \true;
+   exits \false;
+   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \from newState,indirect:entry,indirect:entry->state;
+   ensures entry->state == newState;
+   ensures \initialized(&entry->state);
 */
 #endif
 void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
@@ -1576,13 +1581,16 @@ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
  **/
 
 /*@
-
-   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
-   requires \initialized(ipAddr1->b + (0 .. 15)) && \initialized(ipAddr2->b + (0 .. 15));
+   requires 0 < length <= 128 ==> \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires 0 < length <= 128 ==>
+      \initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&
+      \initialized(ipAddr2->b + (0 .. (length+7)/8-1));
    terminates \true;
    exits \false;
    assigns \nothing;
-
+   ensures \result == FALSE || \result == TRUE;
+   ensures length == 0 ==> \result == TRUE;
+   ensures length > 128 ==> \result == FALSE;
 */
 bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
    size_t length)
@@ -1717,12 +1725,13 @@ uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr)
  **/
 
 /*@
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr);
-
+   requires \valid_read(&ipAddr->b[1]);
+   requires \initialized(&ipAddr->b[1]);
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from ipAddr->b[1], indirect: ipAddr, indirect: ipAddr->b[1];
+   ensures \result == ((ipAddr->b[1] & 15) == 15 ? IPV6_ADDR_SCOPE_GLOBAL : (ipAddr->b[1] & 15));
+   ensures 0 <= \result <= IPV6_ADDR_SCOPE_GLOBAL;
 */
 uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr)
 {
@@ -1752,10 +1761,15 @@ uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr)
  **/
 
 /*@
-   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
-   requires \initialized(ipAddr1->b + (0 .. 15)) && \initialized(ipAddr2->b + (0 .. 15));
-   assigns \nothing;
-   ensures \result <= 128;
+   requires \valid_read(ipAddr1);
+   requires \valid_read(ipAddr2);
+   requires \forall integer k; 0 <= k < 16 && (\forall integer j; 0 <= j < k ==> ipAddr1->b[j] == ipAddr2->b[j]) ==> \initialized(&ipAddr1->b[k]) && \initialized(&ipAddr2->b[k]);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->b[0 .. 15],indirect:ipAddr2->b[0 .. 15];
+   ensures 0 <= \result <= 128;
+   ensures equal_prefix: \forall integer k; 0 <= k < \result ==> (ipAddr1->b[k/8] & (1 << (7-k%8))) == (ipAddr2->b[k/8] & (1 << (7-k%8)));
+   ensures first_difference: \result < 128 ==> (ipAddr1->b[\result/8] & (1 << (7-\result%8))) != (ipAddr2->b[\result/8] & (1 << (7-\result%8)));
 */
 uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    const Ipv6Addr *ipAddr2)
@@ -1768,9 +1782,11 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    j = 0;
 
    //Perform a byte-for-byte comparison
-   /*@ loop invariant 0 <= i <= 16;
-       loop assigns i;
-       loop variant 16 - i;
+   /*@
+      loop invariant bounds: 0 <= i <= 16;
+      loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
+      loop assigns i;
+      loop variant 16-i;
    */
    for(i = 0; i < sizeof(Ipv6Addr); i++)
    {
@@ -1785,7 +1801,15 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    if(i < sizeof(Ipv6Addr))
    {
       //Perform a bit-for-bit comparison
-      /*@ loop invariant 0 <= j <= 8; loop assigns j, mask; loop variant 8 - j; */
+      /*@
+         loop invariant bit_bounds: 0 <= j <= 8;
+         loop invariant byte_index: 0 <= i < 16;
+         loop invariant different_byte: ipAddr1->b[i] != ipAddr2->b[i];
+         loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
+         loop invariant bit_prefix: \forall integer k; 0 <= k < j ==> (ipAddr1->b[i] & (1 << (7-k))) == (ipAddr2->b[i] & (1 << (7-k)));
+         loop assigns j,mask;
+         loop variant 8-j;
+      */
       for(j = 0; j < 8; j++)
       {
          //Calculate the mask to be applied

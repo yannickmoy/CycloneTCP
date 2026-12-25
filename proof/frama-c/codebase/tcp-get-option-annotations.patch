@@ -1,0 +1,136 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -719,13 +719,30 @@
+  **/
+ 
+ /*@
+-   requires header: \valid_read(segment) &&
+-      \initialized((const uint8_t *)segment + (0 .. sizeof(TcpHeader) - 1));
+-   requires options: segment->dataOffset >= sizeof(TcpHeader) / 4 ==>
+-      \valid_read(segment->options + (0 .. segment->dataOffset * 4 - sizeof(TcpHeader) - 1)) &&
+-      \initialized(segment->options + (0 .. segment->dataOffset * 4 - sizeof(TcpHeader) - 1));
+-   assigns \nothing;
+-   ensures result: \result == \null || \valid_read(\result);
++   requires \valid_read(segment);
++   requires \valid_read((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
++   requires \initialized((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
++   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \valid_read(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
++   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \initialized(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
++   terminates \true;
++   exits \false;
++   behavior short:
++      assumes segment->dataOffset<=sizeof(TcpHeader)/4;
++      assigns \result \from indirect:segment,indirect:segment->dataOffset;
++      ensures \result==\null;
++   behavior parse:
++      assumes segment->dataOffset>sizeof(TcpHeader)/4;
++      assigns \result \from segment,segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:segment,indirect:segment->dataOffset,indirect:segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:kind;
++      ensures \result==\null || \valid_read(\result);
++      ensures \result==\null || \valid_read((const uint8_t *)\result+(0 .. 1));
++      ensures \result==\null || \initialized((const uint8_t *)\result+(0 .. 1));
++      ensures \result!=\null ==> (\exists integer j; 0<=j && j+2<=segment->dataOffset*4-sizeof(TcpHeader) && (const uint8_t *)\result==segment->options+j && segment->options[j]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && segment->options[j+1]>=2 && j+segment->options[j+1]<=segment->dataOffset*4-sizeof(TcpHeader));
++      ensures kind==TCP_OPTION_END || kind==TCP_OPTION_NOP ==> \result==\null;
++      ensures segment->options[0]==TCP_OPTION_END ==> \result==\null;
++      ensures segment->options[0]!=TCP_OPTION_END && segment->options[0]!=TCP_OPTION_NOP && (segment->options[1]<2 || segment->options[1]>segment->dataOffset*4-sizeof(TcpHeader)) ==> \result==\null;
++      ensures segment->options[0]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && 2<=segment->options[1]<=segment->dataOffset*4-sizeof(TcpHeader) ==> (const uint8_t *)\result==&segment->options[0];
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
+ {
+@@ -744,17 +761,21 @@
+ 
+       //Loop through the list of options
+       /*@
+-         loop invariant bounds: 0 <= i <= length;
+-         loop invariant size: length <= TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader);
++         loop invariant bounds: 0<=i<=length;
++         loop invariant size: length<=TCP_MAX_HEADER_LENGTH-sizeof(TcpHeader);
++         loop invariant exact_length: length==segment->dataOffset*4-sizeof(TcpHeader);
+          loop invariant initialized: \initialized(&i);
+-         loop assigns i, option;
+-         loop variant length - i;
++         loop invariant passed_end: i==0 || segment->options[0]!=TCP_OPTION_END;
++         loop invariant passed_first: i==0 || segment->options[0]==TCP_OPTION_NOP || (2<=segment->options[1]<=length && segment->options[0]!=kind);
++         loop assigns i,option;
++         loop variant length-i;
+       */
+       while(i < length)
+       {
+-         /*@ split i; */
+          //Point to the current option
+          option = (TcpOption *) (segment->options + i);
++         /*@ assert option_pointer: (uint8_t *)option==segment->options+i; */
++         /*@ assert option_kind_address: &option->kind==segment->options+i; */
+ 
+          //Check option code
+          if(option->kind == TCP_OPTION_END)
+@@ -775,6 +796,7 @@
+                break;
+             }
+ 
++            /*@ assert option_length_address: &option->length==segment->options+i+1; */
+             //Check the length of the option
+             if(option->length < sizeof(TcpOption) ||
+                (i + option->length) > length)
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -69,6 +69,32 @@
+ error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
+    uint8_t length);
+ 
++/*@
++   requires \valid_read(segment);
++   requires \valid_read((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
++   requires \initialized((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
++   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \valid_read(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
++   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \initialized(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
++   terminates \true;
++   exits \false;
++   behavior short:
++      assumes segment->dataOffset<=sizeof(TcpHeader)/4;
++      assigns \result \from indirect:segment,indirect:segment->dataOffset;
++      ensures \result==\null;
++   behavior parse:
++      assumes segment->dataOffset>sizeof(TcpHeader)/4;
++      assigns \result \from segment,segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:segment,indirect:segment->dataOffset,indirect:segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:kind;
++      ensures \result==\null || \valid_read(\result);
++      ensures \result==\null || \valid_read((const uint8_t *)\result+(0 .. 1));
++      ensures \result==\null || \initialized((const uint8_t *)\result+(0 .. 1));
++      ensures \result!=\null ==> (\exists integer j; 0<=j && j+2<=segment->dataOffset*4-sizeof(TcpHeader) && (const uint8_t *)\result==segment->options+j && segment->options[j]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && segment->options[j+1]>=2 && j+segment->options[j+1]<=segment->dataOffset*4-sizeof(TcpHeader));
++      ensures kind==TCP_OPTION_END || kind==TCP_OPTION_NOP ==> \result==\null;
++      ensures segment->options[0]==TCP_OPTION_END ==> \result==\null;
++      ensures segment->options[0]!=TCP_OPTION_END && segment->options[0]!=TCP_OPTION_NOP && (segment->options[1]<2 || segment->options[1]>segment->dataOffset*4-sizeof(TcpHeader)) ==> \result==\null;
++      ensures segment->options[0]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && 2<=segment->options[1]<=segment->dataOffset*4-sizeof(TcpHeader) ==> (const uint8_t *)\result==&segment->options[0];
++   complete behaviors;
++   disjoint behaviors;
++*/
+ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind);
+ 
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11575,5 +11575,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "core/tcp_misc.c",
++    "name": "tcpGetOption",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2815,3 +2815,5 @@
+ EVA_CONTEXTS[('coap/coap_message.c', 'coapSetCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_header_setters_coapSetCode.c', 'units': [], 'lib_entry': False, 'coverage': 'Short 0..3 lengths with unwritten header, full 4..SIZE_MAX length domain and full unsigned enum domain, arbitrary first byte, exact truncation and preserved neighboring header bytes, zero/MAX enum values and SIZE_MAX metadata. Type setter requires initialized first byte because it preserves version/token bits; code setter does not require old destination initialization. Packed/bit-field model warnings retained.'}
+ 
+ EVA_CONTEXTS[('coap/coap_message.c', 'coapSetType')] = {'path': 'proof/frama-c/codebase/contexts/coap_header_setters_coapSetType.c', 'units': [], 'lib_entry': False, 'coverage': 'Short 0..3 lengths with unwritten header, full 4..SIZE_MAX length domain and full unsigned enum domain, arbitrary first byte, exact truncation and preserved neighboring header bytes, zero/MAX enum values and SIZE_MAX metadata. Type setter requires initialized first byte because it preserves version/token bits; code setter does not require old destination initialization. Packed/bit-field model warnings retained.'}
++
++EVA_CONTEXTS[('core/tcp_misc.c', 'tcpGetOption')] = {'path': 'proof/frama-c/codebase/contexts/tcp_get_option_tcpGetOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Retained readable/initialized fixed TCP header; all dataOffset 0..5 short/empty inputs, maximal option extent, END/NOP markers, zero/one/oversized option lengths, first duplicate and later match, absent/truncated options, full kind domain, byte frames and initialized result. Packed/flexible-array address identities are checked assertions, not assumptions.'}

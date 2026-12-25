@@ -1,0 +1,106 @@
+--- a/nts/nts_client_misc.c
++++ b/nts/nts_client_misc.c
+@@ -1015,10 +1015,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context, indirect:context->timestamp,
++      indirect:context->timeout, indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t ntsClientCheckNtsKeTimeout(NtsClientContext *context)
+ {
+@@ -1041,6 +1055,10 @@
+       error = ERROR_WOULD_BLOCK;
+    }
+ 
++   /*@ assert sampled_timeout:
++      (error == ERROR_TIMEOUT) <==>
++      ((uint32_t)(time - (uint32_t)(context->timestamp + context->timeout)) < 2147483648);
++   */
+    //Return status code
+    return error;
+ #else
+--- a/nts/nts_client_misc.h
++++ b/nts/nts_client_misc.h
+@@ -222,10 +222,24 @@
+ */
+ void ntsClientCloseNtsKeConnection(NtsClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context, indirect:context->timestamp,
++      indirect:context->timeout, indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t ntsClientCheckNtsKeTimeout(NtsClientContext *context);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3031,3 +3031,5 @@
+ EVA_CONTEXTS[('dns/dns_cache.c', 'dnsInit')] = {'path': 'proof/frama-c/codebase/contexts/table_initializers_dnsInit.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten table, arbitrary initialized table bytes, and repeated initialization. Neighboring field stays unwritten. Byte-zero result includes padding; no old-state initialization required.'}
+ 
+ EVA_CONTEXTS[('coap/coap_server_observe.c', 'coapServerFindResource')] = {'path': 'proof/frama-c/codebase/contexts/coap_resource_lookup_coapServerFindResource.c', 'units': [], 'lib_entry': False, 'coverage': 'Zero count with unwritten resources pointer and NULL query; five inactive entries with unwritten suffixes and NULL query; arbitrary one-byte keys/count0..5; first-match oracle; query alias into table; unrelated state unwritten.'}
++
++EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientCheckNtsKeTimeout')] = {'path': 'proof/frama-c/codebase/contexts/nts_ke_timeout_ntsClientCheckNtsKeTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 timestamp, timeout and sampled clock; only required context fields initialized; repeated call with fresh clock; unused state/socket/TLS pointer fields unwritten. Actual no-RTOS clock body inlined; no clock model contract.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nts_ke_timeout_ntsClientCheckNtsKeTimeout.c
+@@ -0,0 +1,22 @@
++#include "nts/nts_client_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#if !defined(_OS_PORT_NONE_H) || NET_RTOS_SUPPORT != DISABLED
++#error Requires actual no-RTOS timeout branch and clock
++#endif
++void proofEvaGeneratedEntry(void) {
++ NtsClientContext context;
++ systime_t stamp=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ systime_t timeout=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.timestamp=stamp;context.timeout=timeout;systemTicks=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ error_t error=ntsClientCheckNtsKeTimeout(&context);
++ /*@ assert status_domain: error==ERROR_TIMEOUT || error==ERROR_WOULD_BLOCK; */
++ /*@ assert input_frame: context.timestamp==stamp && context.timeout==timeout; */
++ /*@ assert state_unwritten: !\initialized(&context.state); */
++ /*@ assert socket_unwritten: !\initialized(&context.ntsKeSocket); */
++ /*@ assert tls_unwritten: !\initialized(&context.tlsContext); */
++ systemTicks=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ error=ntsClientCheckNtsKeTimeout(&context);
++ /*@ assert repeat_domain: error==ERROR_TIMEOUT || error==ERROR_WOULD_BLOCK; */
++ /*@ assert repeat_frame: context.timestamp==stamp && context.timeout==timeout; */
++}

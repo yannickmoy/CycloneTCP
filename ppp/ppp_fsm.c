@@ -1000,10 +1000,17 @@ void pppRcvEchoReqEvent(PppContext *context, PppFsm *fsm,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   requires \valid(fsm);
+   terminates \true;
+   exits \false;
+   assigns fsm->state \from newState,indirect:fsm;
+   ensures fsm->state == newState;
+   ensures \initialized(&fsm->state);
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void pppChangeState(PppFsm *fsm, PppState newState)
 {

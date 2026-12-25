@@ -1110,10 +1110,34 @@ error_t mqttSnParseHeader(MqttSnMessage *message, MqttSnMsgType *type)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
+   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
+   requires message->length != message->pos ==> \valid(gwId) && \valid(gwAdd) && \valid(gwAddLen);
+   requires message->length != message->pos ==> \separated(gwId,gwAdd,gwAddLen);
    terminates \true;
    exits \false;
-   assigns ((char *)gwId)[..], ((char *)gwAdd)[..], ((char *)gwAddLen)[..];
+   behavior empty:
+      assumes message->length == message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior available:
+      assumes message->length != message->pos;
+      assigns *gwId \from message->buffer[message->pos],indirect:message,indirect:message->length,indirect:message->pos,indirect:gwId;
+      assigns *gwAdd \from message,message->pos,indirect:message,indirect:message->length,indirect:message->pos,indirect:gwAdd;
+      assigns *gwAddLen \from message->length,message->pos,indirect:message,indirect:gwAddLen;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+      ensures *gwId == \old(message->buffer[message->pos]);
+      ensures *gwAdd == \old(&message->buffer[0]) + \old(message->pos) + 1;
+      ensures *gwAddLen == (size_t)(\old(message->length)-\old(message->pos)-1);
+      ensures \initialized(gwId);
+      ensures \initialized(gwAdd);
+      ensures \initialized(gwAddLen);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParseGwInfo(const MqttSnMessage *message, uint8_t *gwId,
    const uint8_t **gwAdd, size_t *gwAddLen)
@@ -1155,14 +1179,25 @@ error_t mqttSnParseGwInfo(const MqttSnMessage *message, uint8_t *gwId,
 /*@
    requires \valid_read(message);
    requires \initialized(&message->pos) && \initialized(&message->length);
-   requires message->pos <= message->length <= sizeof(message->buffer);
-   requires \initialized(message->buffer + (0 .. message->length-1));
-   requires \valid(returnCode);
-   requires \separated(message, returnCode);
+   requires message->pos <= sizeof(message->buffer);
+   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
+   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
+   requires message->length != message->pos ==> \valid(returnCode);
    terminates \true;
    exits \false;
-   assigns *returnCode;
-   ensures \result == NO_ERROR ==> \initialized(returnCode);
+   behavior empty:
+      assumes message->length == message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior byte_available:
+      assumes message->length != message->pos;
+      assigns *returnCode \from message->buffer[message->pos],indirect:message,indirect:message->length,indirect:message->pos,indirect:returnCode;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+      ensures *returnCode == \old(message->buffer[message->pos]);
+      ensures \initialized(returnCode);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParseConnAck(const MqttSnMessage *message,
    MqttSnReturnCode *returnCode)
@@ -1427,10 +1462,27 @@ error_t mqttSnParsePubAck(const MqttSnMessage *message, uint16_t *msgId,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
+   requires (size_t)(message->length-message->pos) >= 2 ==> \valid(msgId);
+   terminates \true;
+   exits \false;
+   behavior short_message:
+      assumes (size_t)(message->length-message->pos) < 2;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==ERROR_INVALID_LENGTH;
+   behavior pair_available:
+      assumes (size_t)(message->length-message->pos) >= 2;
+      assigns *msgId \from message->buffer[message->pos .. message->pos+1],indirect:message,indirect:message->length,indirect:message->pos,indirect:msgId;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==NO_ERROR;
+      ensures *msgId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
+      ensures \initialized(msgId);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParsePubRec(const MqttSnMessage *message, uint16_t *msgId)
 {
@@ -1464,10 +1516,27 @@ error_t mqttSnParsePubRec(const MqttSnMessage *message, uint16_t *msgId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
+   requires (size_t)(message->length-message->pos) >= 2 ==> \valid(msgId);
+   terminates \true;
+   exits \false;
+   behavior short_message:
+      assumes (size_t)(message->length-message->pos) < 2;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==ERROR_INVALID_LENGTH;
+   behavior pair_available:
+      assumes (size_t)(message->length-message->pos) >= 2;
+      assigns *msgId \from message->buffer[message->pos .. message->pos+1],indirect:message,indirect:message->length,indirect:message->pos,indirect:msgId;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==NO_ERROR;
+      ensures *msgId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
+      ensures \initialized(msgId);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParsePubRel(const MqttSnMessage *message, uint16_t *msgId)
 {
@@ -1501,10 +1570,27 @@ error_t mqttSnParsePubRel(const MqttSnMessage *message, uint16_t *msgId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
+   requires (size_t)(message->length-message->pos) >= 2 ==> \valid(msgId);
+   terminates \true;
+   exits \false;
+   behavior short_message:
+      assumes (size_t)(message->length-message->pos) < 2;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==ERROR_INVALID_LENGTH;
+   behavior pair_available:
+      assumes (size_t)(message->length-message->pos) >= 2;
+      assigns *msgId \from message->buffer[message->pos .. message->pos+1],indirect:message,indirect:message->length,indirect:message->pos,indirect:msgId;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==NO_ERROR;
+      ensures *msgId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
+      ensures \initialized(msgId);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParsePubComp(const MqttSnMessage *message, uint16_t *msgId)
 {
@@ -1593,10 +1679,27 @@ error_t mqttSnParseSubAck(const MqttSnMessage *message, MqttSnFlags *flags,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
+   requires (size_t)(message->length-message->pos) >= 2 ==> \valid(msgId);
+   terminates \true;
+   exits \false;
+   behavior short_message:
+      assumes (size_t)(message->length-message->pos) < 2;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==ERROR_INVALID_LENGTH;
+   behavior pair_available:
+      assumes (size_t)(message->length-message->pos) >= 2;
+      assigns *msgId \from message->buffer[message->pos .. message->pos+1],indirect:message,indirect:message->length,indirect:message->pos,indirect:msgId;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==NO_ERROR;
+      ensures *msgId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
+      ensures \initialized(msgId);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParseUnsubAck(const MqttSnMessage *message, uint16_t *msgId)
 {
@@ -1630,10 +1733,17 @@ error_t mqttSnParseUnsubAck(const MqttSnMessage *message, uint16_t *msgId)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->pos);
+   requires message->pos <= sizeof(message->buffer);
+   requires \valid(clientId);
    terminates \true;
    exits \false;
-   assigns ((char *)clientId)[..];
+   assigns *clientId \from message,message->pos,indirect:message,indirect:message->pos,indirect:clientId;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures *clientId == (const char_t *)(\old(&message->buffer[0]) + \old(message->pos));
+   ensures \initialized(clientId);
 */
 error_t mqttSnParsePingReq(const MqttSnMessage *message,
    const char_t **clientId)
@@ -1725,10 +1835,27 @@ error_t mqttSnParseDisconnect(const MqttSnMessage *message,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
+   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
+   requires message->length != message->pos ==> \valid(returnCode);
    terminates \true;
    exits \false;
-   assigns ((char *)returnCode)[..];
+   behavior empty:
+      assumes message->length == message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior byte_available:
+      assumes message->length != message->pos;
+      assigns *returnCode \from message->buffer[message->pos],indirect:message,indirect:message->length,indirect:message->pos,indirect:returnCode;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+      ensures *returnCode == \old(message->buffer[message->pos]);
+      ensures \initialized(returnCode);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParseWillTopicResp(const MqttSnMessage *message,
    MqttSnReturnCode *returnCode)
@@ -1763,10 +1890,27 @@ error_t mqttSnParseWillTopicResp(const MqttSnMessage *message,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
+   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
+   requires message->length != message->pos ==> \valid(returnCode);
    terminates \true;
    exits \false;
-   assigns ((char *)returnCode)[..];
+   behavior empty:
+      assumes message->length == message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior byte_available:
+      assumes message->length != message->pos;
+      assigns *returnCode \from message->buffer[message->pos],indirect:message,indirect:message->length,indirect:message->pos,indirect:returnCode;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+      ensures *returnCode == \old(message->buffer[message->pos]);
+      ensures \initialized(returnCode);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParseWillMsgResp(const MqttSnMessage *message,
    MqttSnReturnCode *returnCode)

@@ -1,0 +1,104 @@
+--- a/coap/coap_client.c
++++ b/coap/coap_client.c
+@@ -186,16 +186,20 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null || callback == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null || callback == \null);
+-      assigns context->dtlsInitCallback;
++      assumes context != \null && callback != \null;
++      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == NO_ERROR;
+       ensures context->dtlsInitCallback == callback;
++      ensures \initialized(&context->dtlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/coap/coap_client.h
++++ b/coap/coap_client.h
+@@ -218,6 +218,26 @@
+ 
+ #if (COAP_CLIENT_DTLS_SUPPORT == ENABLED)
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && callback != \null;
++      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == NO_ERROR;
++      ensures context->dtlsInitCallback == callback;
++      ensures \initialized(&context->dtlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t coapClientRegisterDtlsInitCallback(CoapClientContext *context,
+    CoapClientDtlsInitCallback callback);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2364,3 +2364,5 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientRegisterPublishCallback')] = {'path': 'proof/frama-c/codebase/contexts/callback_store_mqttClientRegisterPublishCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context; exact target NULL-callback behavior; live callback choice and replacement. MQTT TLS additionally permits one-past context plus NULL callback as an early error. Destination may be unwritten; arbitrary ID metadata and unwritten buffer preserved. Callback symbols have matching declarations and are never called; no assumptions about callback effects or implementation.'}
+ 
+ EVA_CONTEXTS[('modbus/modbus_client.c', 'modbusClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/callback_store_modbusClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context; exact target NULL-callback behavior; live callback choice and replacement. MQTT TLS additionally permits one-past context plus NULL callback as an early error. Destination may be unwritten; arbitrary ID metadata and unwritten buffer preserved. Callback symbols have matching declarations and are never called; no assumptions about callback effects or implementation.'}
++
++EVA_CONTEXTS[('coap/coap_client.c', 'coapClientRegisterDtlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/coap_callback.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual pinned no-RTOS mutex bodies. NULL context or callback errors, including one-past context with NULL callback; selected compatible callback and replacement. Callback destination, mutex, response buffer and network-context pointer may be unwritten. Arbitrary MID preserved. Registered callbacks are not invoked.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -939,18 +939,6 @@
+   {
+     "file": "coap/coap_client.c",
+     "name": "coapClientBindToInterface",
+-    "reviewed": true,
+-    "units": [
+-      "../Common/os_port_none.c"
+-    ],
+-    "inline": [
+-      "osAcquireMutex",
+-      "osReleaseMutex"
+-    ]
+-  },
+-  {
+-    "file": "coap/coap_client.c",
+-    "name": "coapClientRegisterDtlsInitCallback",
+     "reviewed": true,
+     "units": [
+       "../Common/os_port_none.c"
+@@ -9368,5 +9356,18 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "coap/coap_client.c",
++    "name": "coapClientRegisterDtlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

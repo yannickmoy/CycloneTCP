@@ -1,0 +1,23 @@
+# SNMP parameter field copying
+
+[Evidence](snmp-parameter-clone-results.json), [annotation patch](snmp-parameter-clone-annotations.patch).
+
+**snmpCloneSecurityParameters remains open at33/38 independent goals**, including17 scheduled runtime/initialization checks. Four copied-key initialization postconditions and the later privacy-protocol read initialization remain unresolved. The refined caller closes12/12 goals and all95 selected properties, including ten assertions; all seven From clauses validate. Context acceptance is limited to the documented disjoint/self-copy caller, and the target remains unreviewed.
+
+The contract initializes only the seven copied source fields and permits writes only to their destination counterparts. It retains full uint32 enum representations and treats key storage as opaque bytes. Each corresponding structure-copy region must be identical or disjoint, as required by C. Partial overlap of the larger user entries remains admitted. With partial overlap, earlier writes may alter later source fields, so equality to entry source values is guaranteed only when the whole entries are disjoint or identical. Every output depends conservatively on all seven source fields, covering that sequential alias behavior. Names, status and public data need no initialization.
+
+The initial caller set256 individual arbitrary byte values. Its combined proof hit120-second limits with the original strategy, an ordinary portfolio and conjunct splitting. Four arbitrary initialized SnmpKey globals under -lib-entry now supply the same unconstrained bytes without those individual stores. Eva explicitly shows all four globals arbitrary; scalar enums retain their original nondeterministic calls. The local source/destination unused fields stay unwritten and all ten original assertions remain. The ordinary portfolio reaches11/12; the original SMT strategy closes12/12. Maintained context/dependency drivers pin and replay this caller. Only affected companions were replayed: target C/H, models, independent command and native source/driver remain unchanged.
+
+An isolated probe proves first/last-byte initialization after one copy, while its whole-range assertion and the later scalar-read check remain open. A64-byte-assertion candidate schedules82 goals but times out before a report. A range-only selection passes1/1 by assuming those preceding byte facts; it is conditional evidence, not proof of the uncompleted batch, and no such hints are adopted. Under a matched ordinary portfolio, an isolated identical-entry requirement closes38/38; a separated-entry requirement leaves33/38. Neither narrowing is adopted, and these are not one-variable comparisons with the original SMT-strategy run. Region aborts in existing string axioms without a report. No alternate model is adopted.
+
+ASan/UBSan pass15,362 calls:9,216 array cases,6,144 partial-overlap cases and two minimally initialized controls. Tests cover all256 byte-pattern seeds, constant/patterned modes, every source/destination pair in a three-entry array, repeats, and aligned64/128/256-byte whole-object offsets in both directions. Corresponding64-byte key-copy regions remain identical or disjoint. A sequential per-field memmove reference retains overlap effects; complete array/union comparisons check every untouched byte. Synthetic storage is used throughout. Native union observations do not certify a formal alias model.
+
+The final negative caller falsely claims that untouched status becomes initialized. It is rejected while all ten genuine assertions remain Valid and12 supplemental goals pass. Earlier timed-out negative runs are retained. Strict native callers, token/preprocessing equality, frozen hashes,31 policy tests and14 feature tests pass. No executable source, installed model or feature selector changed. These initialization failures do not establish a C defect.
+
+Replay from CycloneTCP into a fresh output directory:
+
+~~~sh
+python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/snmp-parameter-clone-selection.json --out FRESH --jobs 2 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp
+~~~
+
+Companion drivers: verify_snmp_parameter_clone_{context,dependencies,native,native_contexts}.py with --run FRESH --out FRESH_MODE. Exact diagnostic and negative-control commands remain under out-snmp-parameter-clone-next. Current caller replay uses -lib-entry; historical independent/native evidence retains its original source hashes.

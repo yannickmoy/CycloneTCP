@@ -1,0 +1,167 @@
+--- a/coap/coap_message.c
++++ b/coap/coap_message.c
+@@ -185,10 +185,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(&message->length);
++   requires \initialized(&message->length);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \valid(&message->buffer[0]);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \initialized(&message->buffer[0]);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior short:
++      assumes message->length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message->length>=sizeof(CoapMessageHeader);
++      assigns message->buffer[0] \from type,message->buffer[0],indirect:message,indirect:message->length;
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==NO_ERROR;
++      ensures message->buffer[0]==(\old(message->buffer[0])/64)*64+((integer)type%4)*16+\old(message->buffer[0])%16;
++      ensures \initialized(&message->buffer[0]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapSetType(CoapMessage *message, CoapMessageType type)
+ {
+@@ -260,10 +275,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(&message->length);
++   requires \initialized(&message->length);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \valid(&message->buffer[1]);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \object_pointer(&message->buffer[0]);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior short:
++      assumes message->length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message->length>=sizeof(CoapMessageHeader);
++      assigns message->buffer[1] \from code,indirect:message,indirect:message->length;
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==NO_ERROR;
++      ensures message->buffer[1]==(uint8_t)code;
++      ensures \initialized(&message->buffer[1]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapSetCode(CoapMessage *message, CoapCode code)
+ {
+@@ -277,6 +307,8 @@
+ 
+    //Point to the CoAP message header
+    header = (CoapMessageHeader *) message->buffer;
++   /*@ assert header_pointer: (uint8_t *)header==&message->buffer[0]; */
++   /*@ assert code_address: &header->code==&message->buffer[1]; */
+    //Set method or response code
+    header->code = code;
+ 
+--- a/coap/coap_message.h
++++ b/coap/coap_message.h
+@@ -87,10 +87,25 @@
+    size_t *consumed);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(&message->length);
++   requires \initialized(&message->length);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \valid(&message->buffer[0]);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \initialized(&message->buffer[0]);
++   terminates \true;
++   exits \false;
++   behavior short:
++      assumes message->length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message->length>=sizeof(CoapMessageHeader);
++      assigns message->buffer[0] \from type,message->buffer[0],indirect:message,indirect:message->length;
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==NO_ERROR;
++      ensures message->buffer[0]==(\old(message->buffer[0])/64)*64+((integer)type%4)*16+\old(message->buffer[0])%16;
++      ensures \initialized(&message->buffer[0]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapSetType(CoapMessage *message, CoapMessageType type);
+ /*@
+@@ -110,10 +125,25 @@
+ error_t coapGetType(const CoapMessage *message, CoapMessageType *type);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(&message->length);
++   requires \initialized(&message->length);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \valid(&message->buffer[1]);
++   requires message->length>=sizeof(CoapMessageHeader) ==> \object_pointer(&message->buffer[0]);
++   terminates \true;
++   exits \false;
++   behavior short:
++      assumes message->length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message->length>=sizeof(CoapMessageHeader);
++      assigns message->buffer[1] \from code,indirect:message,indirect:message->length;
++      assigns \result \from indirect:message,indirect:message->length;
++      ensures \result==NO_ERROR;
++      ensures message->buffer[1]==(uint8_t)code;
++      ensures \initialized(&message->buffer[1]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapSetCode(CoapMessage *message, CoapCode code);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11555,5 +11555,25 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "coap/coap_message.c",
++    "name": "coapSetCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
++  },
++  {
++    "file": "coap/coap_message.c",
++    "name": "coapSetType",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2811,3 +2811,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientSetGateway')] = {'path': 'proof/frama-c/codebase/contexts/peer_addresses_mqttSnClientSetGateway.c', 'units': [], 'lib_entry': False, 'coverage': 'Dual-stack aggregate address copy: null/one-past/unwritten unused arguments, full size_t address length and uint16 port, arbitrary 16 union bytes, initially unwritten destination, exact copy and initialized output, exact self-copy, 0/65535 port and SIZE_MAX length. TFTP additionally retains full uint32 nonzero state with unread one-past source. No address-length validation invented; partial aggregate overlap excluded according to C copy semantics.'}
+ 
+ EVA_CONTEXTS[('tftp/tftp_client.c', 'tftpClientConnect')] = {'path': 'proof/frama-c/codebase/contexts/peer_addresses_tftpClientConnect.c', 'units': [], 'lib_entry': False, 'coverage': 'Dual-stack aggregate address copy: null/one-past/unwritten unused arguments, full size_t address length and uint16 port, arbitrary 16 union bytes, initially unwritten destination, exact copy and initialized output, exact self-copy, 0/65535 port and SIZE_MAX length. TFTP additionally retains full uint32 nonzero state with unread one-past source. No address-length validation invented; partial aggregate overlap excluded according to C copy semantics.'}
++
++EVA_CONTEXTS[('coap/coap_message.c', 'coapSetCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_header_setters_coapSetCode.c', 'units': [], 'lib_entry': False, 'coverage': 'Short 0..3 lengths with unwritten header, full 4..SIZE_MAX length domain and full unsigned enum domain, arbitrary first byte, exact truncation and preserved neighboring header bytes, zero/MAX enum values and SIZE_MAX metadata. Type setter requires initialized first byte because it preserves version/token bits; code setter does not require old destination initialization. Packed/bit-field model warnings retained.'}
++
++EVA_CONTEXTS[('coap/coap_message.c', 'coapSetType')] = {'path': 'proof/frama-c/codebase/contexts/coap_header_setters_coapSetType.c', 'units': [], 'lib_entry': False, 'coverage': 'Short 0..3 lengths with unwritten header, full 4..SIZE_MAX length domain and full unsigned enum domain, arbitrary first byte, exact truncation and preserved neighboring header bytes, zero/MAX enum values and SIZE_MAX metadata. Type setter requires initialized first byte because it preserves version/token bits; code setter does not require old destination initialization. Packed/bit-field model warnings retained.'}

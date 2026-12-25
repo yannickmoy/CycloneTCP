@@ -1,0 +1,194 @@
+--- a/core/socket_misc.c
++++ b/core/socket_misc.c
+@@ -394,6 +394,54 @@
+  * @return Pointer to the newly created multicast group
+  **/
+ 
++/*@
++#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
++   requires \valid(socket);
++   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
++      \initialized(&socket->multicastGroups[k].addr.length);
++   requires (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
++      \valid_read(groupAddr) && \initialized(groupAddr);
++   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0 &&
++      (\forall integer j; 0 <= j < k ==> socket->multicastGroups[j].addr.length != 0) ==>
++      (groupAddr == &socket->multicastGroups[k].addr || \separated(groupAddr, &socket->multicastGroups[k].addr));
++#endif
++   terminates \true;
++   exits \false;
++#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
++   ensures (\result == \null) <==> (\forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> \old(socket->multicastGroups[k].addr.length) != 0);
++   ensures \result != \null ==> (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && \result == &socket->multicastGroups[k] &&
++      \old(socket->multicastGroups[k].addr.length) == 0 && (\forall integer j; 0 <= j < k ==> \old(socket->multicastGroups[j].addr.length) != 0));
++   ensures \result != \null ==> \result->addr == \old(*groupAddr);
++   ensures \result != \null ==> \initialized(&\result->addr);
++#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
++   ensures \result != \null ==> \result->filterMode == IP_FILTER_MODE_EXCLUDE && \result->numSources == 0;
++   ensures \result != \null ==> \initialized(&\result->filterMode) && \initialized(&\result->numSources);
++#endif
++   behavior full:
++      assumes \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> socket->multicastGroups[k].addr.length != 0;
++      assigns \result \from indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++   behavior available:
++      assumes \exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0;
++      assigns \result \from socket, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length,
++         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
++         \from *groupAddr, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,
++         indirect:groupAddr, indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
++      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode
++         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
++         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
++         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources,
++         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++#endif
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from \nothing;
++   ensures \result == \null;
++#endif
++*/
+ SocketMulticastGroup *socketCreateMulticastGroupEntry(Socket *socket,
+    const IpAddr *groupAddr)
+ {
+@@ -405,6 +453,23 @@
+    group = NULL;
+ 
+    //Loop through multicast groups
++   /*@
++      loop invariant bounds: 0 <= i <= SOCKET_MAX_MULTICAST_GROUPS;
++      loop invariant no_result: group == \null;
++      loop invariant lengths: \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
++         \initialized(&socket->multicastGroups[k].addr.length) && socket->multicastGroups[k].addr.length == \at(socket->multicastGroups[k].addr.length,Pre);
++      loop invariant scanned: \forall integer k; 0 <= k < i ==> socket->multicastGroups[k].addr.length != 0;
++      loop invariant input: (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
++         \initialized(groupAddr) && *groupAddr == \at(*groupAddr,Pre);
++      for full: loop assigns i, group;
++      for available: loop assigns i, group, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
++#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
++         , socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
++         socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
++#endif
++         ;
++      loop variant SOCKET_MAX_MULTICAST_GROUPS - i;
++   */
+    for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
+    {
+       //Check whether the current entry is available for use
+--- a/core/socket_misc.h
++++ b/core/socket_misc.h
+@@ -121,16 +121,49 @@
+ /*@
+ #if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+    requires \valid(socket);
+-   requires \valid_read(groupAddr) && \initialized(groupAddr);
+    requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
+       \initialized(&socket->multicastGroups[k].addr.length);
+-#endif
+-   terminates \true;
+-   exits \false;
+-#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+-   assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS - 1];
+-#else
+-   assigns \nothing;
++   requires (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
++      \valid_read(groupAddr) && \initialized(groupAddr);
++   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0 &&
++      (\forall integer j; 0 <= j < k ==> socket->multicastGroups[j].addr.length != 0) ==>
++      (groupAddr == &socket->multicastGroups[k].addr || \separated(groupAddr, &socket->multicastGroups[k].addr));
++#endif
++   terminates \true;
++   exits \false;
++#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
++   ensures (\result == \null) <==> (\forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> \old(socket->multicastGroups[k].addr.length) != 0);
++   ensures \result != \null ==> (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && \result == &socket->multicastGroups[k] &&
++      \old(socket->multicastGroups[k].addr.length) == 0 && (\forall integer j; 0 <= j < k ==> \old(socket->multicastGroups[j].addr.length) != 0));
++   ensures \result != \null ==> \result->addr == \old(*groupAddr);
++   ensures \result != \null ==> \initialized(&\result->addr);
++#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
++   ensures \result != \null ==> \result->filterMode == IP_FILTER_MODE_EXCLUDE && \result->numSources == 0;
++   ensures \result != \null ==> \initialized(&\result->filterMode) && \initialized(&\result->numSources);
++#endif
++   behavior full:
++      assumes \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> socket->multicastGroups[k].addr.length != 0;
++      assigns \result \from indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++   behavior available:
++      assumes \exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0;
++      assigns \result \from socket, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length,
++         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
++         \from *groupAddr, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,
++         indirect:groupAddr, indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
++      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode
++         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
++         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
++         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources,
++         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
++#endif
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \result \from \nothing;
++   ensures \result == \null;
+ #endif
+ */
+ SocketMulticastGroup *socketCreateMulticastGroupEntry(Socket *socket,
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3039,3 +3039,5 @@
+ EVA_CONTEXTS[('core/ethernet_misc.c', 'ethCalcCrc')] = {'path': 'proof/frama-c/codebase/contexts/ethernet_crc_ethCalcCrc.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL and one-past zero lengths; arbitrary four-byte slice with length0..4 and unwritten guard bytes; static read-only single-zero-byte result control. Full-size_t source contract, conditional termination at UINT_MAX; no oversized allocation in finite caller.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpGeneratePortAddr')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_address_lldpGeneratePortAddr.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary six source bytes; first copy with numPorts0..1 and unwritten output/index; then full uint8 port index and numPorts2..UINT_MAX. Other fields unwritten. No source/output separation required by contract; caller uses disjoint objects.'}
++
++EVA_CONTEXTS[('core/socket_misc.c', 'socketCreateMulticastGroupEntry')] = {'path': 'proof/frama-c/codebase/contexts/socket_group_create_socketCreateMulticastGroupEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Default one group/four source slots; full table with NULL source and arbitrary positive size_t length; empty entry with arbitrary fully initialized dual-stack address and full size_t length; exact self-copy; unused metadata/source slots unwritten.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/socket_group_create_socketCreateMulticastGroupEntry.c
+@@ -0,0 +1,42 @@
++#include "core/socket_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(SOCKET_MAX_MULTICAST_GROUPS==1 && SOCKET_MAX_MULTICAST_SOURCES==4,"Reviewed default capacities");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;IpAddr source;SocketMulticastGroup *result;
++ socket.multicastGroups[0].addr.length=(size_t)Frama_C_unsigned_long_long_interval(1,SIZE_MAX);
++ result=socketCreateMulticastGroupEntry(&socket,NULL);
++ /*@ assert full_null: result==\null; */
++ /*@ assert full_filter_unwritten: !\initialized(&socket.multicastGroups[0].filterMode); */
++ source.length=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ source.ipv6Addr.b[0]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[1]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[2]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[3]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[4]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[5]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[6]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[7]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[8]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[9]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[10]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[11]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[12]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[13]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[14]=(uint8_t)Frama_C_interval(0,255);
++ source.ipv6Addr.b[15]=(uint8_t)Frama_C_interval(0,255);
++ socket.multicastGroups[0].addr.length=0;
++ result=socketCreateMulticastGroupEntry(&socket,&source);
++ /*@ assert selected_first: result==&socket.multicastGroups[0]; */
++ /*@ assert address_copy: result->addr==source; */
++ /*@ assert address_initialized: \initialized(&result->addr); */
++ /*@ assert filter_reset: result->filterMode==IP_FILTER_MODE_EXCLUDE && result->numSources==0; */
++ /*@ assert source_slots_unwritten: !\initialized(&result->sources[0]); */
++ /*@ assert socket_unwritten: !\initialized(&socket.type); */
++ socket.multicastGroups[0].addr.length=0;
++ result=socketCreateMulticastGroupEntry(&socket,&socket.multicastGroups[0].addr);
++ /*@ assert same_object: result==&socket.multicastGroups[0] && result->addr.length==0; */
++ /*@ assert repeat_initialized: \initialized(&result->addr); */
++ /*@ assert pointer_fields_unwritten: !\initialized(&socket.netContext); */
++}

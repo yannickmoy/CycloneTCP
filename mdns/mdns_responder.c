@@ -49,10 +49,18 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(settings);
    terminates \true;
    exits \false;
-   assigns settings->interface, settings->numAnnouncements, settings->stateChangeEvent, settings->ttl;
+   assigns settings->interface, settings->numAnnouncements, settings->ttl, settings->stateChangeEvent \from indirect:settings;
+   ensures settings->interface == \null;
+   ensures settings->numAnnouncements == MDNS_ANNOUNCE_NUM;
+   ensures settings->ttl == MDNS_DEFAULT_RR_TTL;
+   ensures settings->stateChangeEvent == \null;
+   ensures \initialized(&settings->interface);
+   ensures \initialized(&settings->numAnnouncements);
+   ensures \initialized(&settings->ttl);
+   ensures \initialized(&settings->stateChangeEvent);
 */
 void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings)
 {
@@ -139,12 +147,35 @@ error_t mdnsResponderInit(MdnsResponderContext *context,
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (MDNS_TRACE_LEVEL < 4)
+   requires context == \null || \valid(context);
+   requires context != \null ==> \initialized(&context->netContext);
+   requires context != \null ==> \valid(context->netContext);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior present:
+      assumes context != \null;
+      assigns context->state, context->running \from indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->state == MDNS_STATE_INIT;
+      ensures context->running == TRUE;
+      ensures \initialized(&context->state);
+      ensures \initialized(&context->running);
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
+#endif
 error_t mdnsResponderStart(MdnsResponderContext *context)
 {
    //Make sure the mDNS responder context is valid
@@ -178,12 +209,35 @@ error_t mdnsResponderStart(MdnsResponderContext *context)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (MDNS_TRACE_LEVEL < 4)
+   requires context == \null || \valid(context);
+   requires context != \null ==> \initialized(&context->netContext);
+   requires context != \null ==> \valid(context->netContext);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior present:
+      assumes context != \null;
+      assigns context->state, context->running \from indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->state == MDNS_STATE_INIT;
+      ensures context->running == FALSE;
+      ensures \initialized(&context->state);
+      ensures \initialized(&context->running);
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
+#endif
 error_t mdnsResponderStop(MdnsResponderContext *context)
 {
    //Make sure the mDNS responder context is valid
@@ -217,12 +271,18 @@ error_t mdnsResponderStop(MdnsResponderContext *context)
  * @return Current mDNS responder state
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(context);
+   requires \initialized(&context->netContext);
+   requires \valid(context->netContext);
+   requires \initialized(&context->state);
+   terminates \true;
+   exits \false;
+   assigns \result \from context->state, indirect:context;
+   ensures \result == context->state;
 */
+#endif
 MdnsState mdnsResponderGetState(MdnsResponderContext *context)
 {
    MdnsState state;

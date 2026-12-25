@@ -1,0 +1,256 @@
+--- a/drivers/switch/mv88e6060_driver.c
++++ b/drivers/switch/mv88e6060_driver.c
+@@ -1550,10 +1550,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires proofMvSmiWriteAccess(interface);
++   requires proofMvSmiWriteInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
+    uint8_t regAddr, uint16_t data)
+@@ -1562,11 +1571,25 @@
+    //are used are selectable using the EE_CLK/ADDR4 configuration pin
+    if(interface->smiDriver != NULL)
+    {
++      /*@
++#if defined(FRAMAC_MV_SMI_MODEL)
++         calls proofSwitchWritePhy;
++#else
++         assert \true;
++#endif
++      */
+       interface->smiDriver->writePhyReg(SMI_OPCODE_WRITE,
+          interface->phyAddr + deviceAddr, regAddr, data);
+    }
+    else
+    {
++      /*@
++#if defined(FRAMAC_MV_SMI_MODEL)
++         calls proofSwitchWritePhy;
++#else
++         assert \true;
++#endif
++      */
+       interface->nicDriver->writePhyReg(SMI_OPCODE_WRITE,
+          interface->phyAddr + deviceAddr, regAddr, data);
+    }
+@@ -1582,10 +1605,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires proofMvSmiReadAccess(interface);
++   requires proofMvSmiReadInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState, \result;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
+    uint8_t regAddr)
+@@ -1596,11 +1628,25 @@
+    //are used are selectable using the EE_CLK/ADDR4 configuration pin
+    if(interface->smiDriver != NULL)
+    {
++      /*@
++#if defined(FRAMAC_MV_SMI_MODEL)
++         calls proofSwitchReadPhy;
++#else
++         assert \true;
++#endif
++      */
+       data = interface->smiDriver->readPhyReg(SMI_OPCODE_READ,
+          interface->phyAddr + deviceAddr, regAddr);
+    }
+    else
+    {
++      /*@
++#if defined(FRAMAC_MV_SMI_MODEL)
++         calls proofSwitchReadPhy;
++#else
++         assert \true;
++#endif
++      */
+       data = interface->nicDriver->readPhyReg(SMI_OPCODE_READ,
+          interface->phyAddr + deviceAddr, regAddr);
+    }
+@@ -1619,10 +1665,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteAccess(interface);
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void mv88e6060WritePhyReg(NetInterface *interface, uint8_t port,
+    uint8_t address, uint16_t data)
+@@ -1650,10 +1705,20 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadAccess(interface);
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState, \result;
++   ensures (port < MV88E6060_PORT0 || port > MV88E6060_PORT4) ==> \result == 0;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ uint16_t mv88e6060ReadPhyReg(NetInterface *interface, uint8_t port,
+    uint8_t address)
+--- a/drivers/switch/mv88e6060_driver.h
++++ b/drivers/switch/mv88e6060_driver.h
+@@ -749,37 +749,74 @@
+    bool_t enable, uint32_t forwardPorts);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires proofMvSmiWriteAccess(interface);
++   requires proofMvSmiWriteInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
+    uint8_t regAddr, uint16_t data);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires proofMvSmiReadAccess(interface);
++   requires proofMvSmiReadInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState, \result;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
+    uint8_t regAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteAccess(interface);
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void mv88e6060WritePhyReg(NetInterface *interface, uint8_t port,
+    uint8_t address, uint16_t data);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(FRAMAC_MV_SMI_MODEL)
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadAccess(interface);
++   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadInitialized(interface);
++   terminates \true;
++   exits \false;
++   assigns proofSwitchPhyDeviceState, \result;
++   ensures (port < MV88E6060_PORT0 || port > MV88E6060_PORT4) ==> \result == 0;
++#else
++
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ uint16_t mv88e6060ReadPhyReg(NetInterface *interface, uint8_t port,
+    uint8_t address);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2084,3 +2084,9 @@
+ 
+ # Descriptor concatenation includes exact self-aliasing and separate metadata.
+ EVA_CONTEXTS[('core/net_mem.c', 'netBufferConcat')] = {'path': 'proof/frama-c/codebase/contexts/net_buffer_concat.c', 'units': [], 'lib_entry': False, 'coverage': 'Two local four-descriptor buffers; counts 0..4, lengths 0..8, offset 0..33 and request 0..40. Source is the destination itself or separate metadata. Only active address/length fields and read header fields are initialized; payloads, size fields and separate source maximum stay unwritten. Two additional fixed three-chunk calls place a null or one-past pointer in an empty middle chunk. Eva cannot discharge all quantified preconditions for these additional calls. Other capacities, partial metadata overlap and layouts are excluded.'}
++
++# MV88E6060 SMI/NIC branch contexts, with unused interface fields unwritten.
++EVA_CONTEXTS[('drivers/switch/mv88e6060_driver.c', 'mv88e6060ReadSmiReg')] = {'path': 'proof/frama-c/codebase/contexts/mv_smi_mv88e6060ReadSmiReg.c', 'units': ['proof/frama-c/models/switch_bus_eva.c'], 'lib_entry': False, 'coverage': 'Only SMI/NIC descriptor fields and PHY base address initialized; all byte-sized addresses/ports and all 16-bit write data. Both SMI and NIC fallback branches; PHY wrappers additionally get null-interface invalid-port calls. Read callback returns any 16-bit value. Device-only callback contracts are external assumptions; concrete hardware, ISR/DMA/concurrency and other callback targets excluded.'}
++EVA_CONTEXTS[('drivers/switch/mv88e6060_driver.c', 'mv88e6060ReadPhyReg')] = {'path': 'proof/frama-c/codebase/contexts/mv_smi_mv88e6060ReadPhyReg.c', 'units': ['proof/frama-c/models/switch_bus_eva.c'], 'lib_entry': False, 'coverage': 'Only SMI/NIC descriptor fields and PHY base address initialized; all byte-sized addresses/ports and all 16-bit write data. Both SMI and NIC fallback branches; PHY wrappers additionally get null-interface invalid-port calls. Read callback returns any 16-bit value. Device-only callback contracts are external assumptions; concrete hardware, ISR/DMA/concurrency and other callback targets excluded.'}
++EVA_CONTEXTS[('drivers/switch/mv88e6060_driver.c', 'mv88e6060WriteSmiReg')] = {'path': 'proof/frama-c/codebase/contexts/mv_smi_mv88e6060WriteSmiReg.c', 'units': ['proof/frama-c/models/switch_bus_eva.c'], 'lib_entry': False, 'coverage': 'Only SMI/NIC descriptor fields and PHY base address initialized; all byte-sized addresses/ports and all 16-bit write data. Both SMI and NIC fallback branches; PHY wrappers additionally get null-interface invalid-port calls. Read callback returns any 16-bit value. Device-only callback contracts are external assumptions; concrete hardware, ISR/DMA/concurrency and other callback targets excluded.'}
++EVA_CONTEXTS[('drivers/switch/mv88e6060_driver.c', 'mv88e6060WritePhyReg')] = {'path': 'proof/frama-c/codebase/contexts/mv_smi_mv88e6060WritePhyReg.c', 'units': ['proof/frama-c/models/switch_bus_eva.c'], 'lib_entry': False, 'coverage': 'Only SMI/NIC descriptor fields and PHY base address initialized; all byte-sized addresses/ports and all 16-bit write data. Both SMI and NIC fallback branches; PHY wrappers additionally get null-interface invalid-port calls. Read callback returns any 16-bit value. Device-only callback contracts are external assumptions; concrete hardware, ISR/DMA/concurrency and other callback targets excluded.'}

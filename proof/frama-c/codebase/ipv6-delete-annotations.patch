@@ -1,0 +1,73 @@
+--- a/ipv6/ipv6_multicast.c
++++ b/ipv6/ipv6_multicast.c
+@@ -906,13 +906,12 @@
+  **/
+ 
+ /*@
+-   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+-   requires \separated(entry + (..), &IPV6_UNSPECIFIED_ADDR);
+    requires \valid(entry);
+    terminates \true;
+    exits \false;
+-   assigns entry->addr;
++   assigns entry->addr \from IPV6_UNSPECIFIED_ADDR, indirect:entry;
+    ensures \initialized(entry->addr.b + (0 .. 15));
++   ensures \forall integer k; 0 <= k < 16 ==> entry->addr.b[k] == 0;
+ */
+ void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry)
+ {
+--- a/ipv6/ipv6_multicast.h
++++ b/ipv6/ipv6_multicast.h
+@@ -125,6 +125,14 @@
+ 
+ /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+  * the public structure definitions are complete (--contract-interfaces). */
++/*@
++   requires \valid(entry);
++   terminates \true;
++   exits \false;
++   assigns entry->addr \from IPV6_UNSPECIFIED_ADDR, indirect:entry;
++   ensures \initialized(entry->addr.b + (0 .. 15));
++   ensures \forall integer k; 0 <= k < 16 ==> entry->addr.b[k] == 0;
++*/
+ void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry);
+ 
+ /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2286,3 +2286,5 @@
+ EVA_CONTEXTS[('mibs/snmp_framework_mib_impl.c', 'snmpFrameworkMibUnload')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpFrameworkMibUnload.c', 'units': ['mibs/snmp_framework_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
+ 
+ EVA_CONTEXTS[('coap/coap_client_misc.c', 'coapClientGenerateMessageId')] = {'path': 'proof/frama-c/codebase/contexts/coap_message_id.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Actual byte-swap helper; arbitrary 16-bit identifier, zero and wraparound, exact overlap of identifier fields; unrelated context/header fields unwritten. No separation requirement; exact independent outputs conditional on separation.'}
++
++EVA_CONTEXTS[('ipv6/ipv6_multicast.c', 'ipv6DeleteMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_filter_delete.c', 'units': ['ipv6/ipv6.c'], 'lib_entry': False, 'coverage': 'Actual unspecified-address global definition. Completely unwritten entry, or arbitrary address bytes and reference count; unrelated metadata and source bytes unwritten. Exact zero-address and preservation controls; no separation requirement.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -3476,11 +3476,23 @@
+   {
+     "file": "ipv6/ipv6_multicast.c",
+     "name": "ipv6DeleteMulticastFilterEntry",
+-    "reviewed": true,
+-    "model": "Bytes",
+-    "strategy": "SMT",
++    "model": "Bytes",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "ipv6/ipv6.c"
++    ],
++    "init_const": true,
+     "alias_vars": [
+-      "IPV6_UNSPECIFIED_ADDR"
++      "IPV6_UNSPECIFIED_ADDR",
++      "IPV6_LOOPBACK_ADDR",
++      "IPV6_LINK_LOCAL_ALL_NODES_ADDR",
++      "IPV6_LINK_LOCAL_ALL_ROUTERS_ADDR",
++      "IPV6_LINK_LOCAL_ADDR_PREFIX",
++      "IPV6_SOLICITED_NODE_ADDR_PREFIX"
+     ]
+   },
+   {

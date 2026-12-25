@@ -1,0 +1,190 @@
+--- a/mqtt_sn/mqtt_sn_client_misc.c
++++ b/mqtt_sn/mqtt_sn_client_misc.c
+@@ -358,10 +358,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires topicId != 0 ==> \valid_read(context);
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> \initialized(&context->topicTable[k].topicId));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes topicId == 0;
++      assigns \result \from indirect:topicId;
++      ensures \result == \null;
++   behavior search:
++      assumes topicId != 0;
++      assigns \result \from context,topicId,context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicId,indirect:context,indirect:topicId,indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicId;
++      ensures (\forall integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> context->topicTable[k].topicId != topicId) ==> \result == \null;
++      ensures !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> context->topicTable[k].topicId != topicId) ==> (\exists integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && context->topicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->topicTable[j].topicId != topicId) && \result == &context->topicTable[k].topicName[0]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *mqttSnClientFindTopicId(MqttSnClientContext *context,
+    uint16_t topicId)
+@@ -376,6 +387,13 @@
+    if(topicId != MQTT_SN_INVALID_TOPIC_ID)
+    {
+       //Loop through the list of topics that have been registered
++      /*@
++         loop invariant 0 <= i <= MQTT_SN_CLIENT_TOPIC_TABLE_SIZE;
++         loop invariant topicName == \null;
++         loop invariant \forall integer j; 0 <= j < i ==> context->topicTable[j].topicId != topicId;
++         loop assigns i,topicName;
++         loop variant MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-i;
++      */
+       for(i = 0; i < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE; i++)
+       {
+          //Matching topic identifier?
+@@ -444,10 +462,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires topicId != 0 ==> \valid_read(context);
++   requires topicId != 0 ==> \initialized(&context->predefinedTopicTableSize);
++   requires topicId != 0 && context->predefinedTopicTableSize > 0 ==> \initialized(&context->predefinedTopicTable);
++   requires topicId != 0 && context->predefinedTopicTableSize > 0 ==> \valid_read(context->predefinedTopicTable + (0 .. context->predefinedTopicTableSize-1));
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < context->predefinedTopicTableSize ==> \initialized(&context->predefinedTopicTable[k].topicId));
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < context->predefinedTopicTableSize && context->predefinedTopicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->predefinedTopicTable[j].topicId != topicId) ==> \initialized(&context->predefinedTopicTable[k].topicName));
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < context->predefinedTopicTableSize && context->predefinedTopicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->predefinedTopicTable[j].topicId != topicId) ==> (context->predefinedTopicTable[k].topicName == \null || \object_pointer(context->predefinedTopicTable[k].topicName)));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes topicId == 0;
++      assigns \result \from indirect:topicId;
++      ensures \result == \null;
++   behavior empty:
++      assumes topicId != 0 && context->predefinedTopicTableSize == 0;
++      assigns \result \from indirect:topicId,indirect:context,indirect:context->predefinedTopicTableSize;
++      ensures \result == \null;
++   behavior search:
++      assumes topicId != 0 && context->predefinedTopicTableSize > 0;
++      assigns \result \from context,topicId,context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,indirect:context,indirect:topicId,indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName,context->predefinedTopicTable,indirect:context->predefinedTopicTable,indirect:context->predefinedTopicTableSize;
++      ensures (\forall integer k; 0 <= k < context->predefinedTopicTableSize ==> context->predefinedTopicTable[k].topicId != topicId) ==> \result == \null;
++      ensures !(\forall integer k; 0 <= k < context->predefinedTopicTableSize ==> context->predefinedTopicTable[k].topicId != topicId) ==> (\exists integer k; 0 <= k < context->predefinedTopicTableSize && context->predefinedTopicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->predefinedTopicTable[j].topicId != topicId) && \result == context->predefinedTopicTable[k].topicName);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *mqttSnClientFindPredefTopicId(MqttSnClientContext *context,
+    uint16_t topicId)
+@@ -462,6 +500,13 @@
+    if(topicId != MQTT_SN_INVALID_TOPIC_ID)
+    {
+       //Loop through the list of predefined topics
++      /*@
++         loop invariant 0 <= i <= context->predefinedTopicTableSize;
++         loop invariant topicName == \null;
++         loop invariant \forall integer j; 0 <= j < i ==> context->predefinedTopicTable[j].topicId != topicId;
++         loop assigns i,topicName;
++         loop variant context->predefinedTopicTableSize-i;
++      */
+       for(i = 0; i < context->predefinedTopicTableSize; i++)
+       {
+          //Matching topic identifier?
+--- a/mqtt_sn/mqtt_sn_client_misc.h
++++ b/mqtt_sn/mqtt_sn_client_misc.h
+@@ -78,10 +78,21 @@
+    const char_t *topicName);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires topicId != 0 ==> \valid_read(context);
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> \initialized(&context->topicTable[k].topicId));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior invalid:
++      assumes topicId == 0;
++      assigns \result \from indirect:topicId;
++      ensures \result == \null;
++   behavior search:
++      assumes topicId != 0;
++      assigns \result \from context,topicId,context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicId,indirect:context,indirect:topicId,indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicId;
++      ensures (\forall integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> context->topicTable[k].topicId != topicId) ==> \result == \null;
++      ensures !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> context->topicTable[k].topicId != topicId) ==> (\exists integer k; 0 <= k < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && context->topicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->topicTable[j].topicId != topicId) && \result == &context->topicTable[k].topicName[0]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *mqttSnClientFindTopicId(MqttSnClientContext *context,
+    uint16_t topicId);
+@@ -96,10 +107,30 @@
+    const char_t *topicName);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires topicId != 0 ==> \valid_read(context);
++   requires topicId != 0 ==> \initialized(&context->predefinedTopicTableSize);
++   requires topicId != 0 && context->predefinedTopicTableSize > 0 ==> \initialized(&context->predefinedTopicTable);
++   requires topicId != 0 && context->predefinedTopicTableSize > 0 ==> \valid_read(context->predefinedTopicTable + (0 .. context->predefinedTopicTableSize-1));
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < context->predefinedTopicTableSize ==> \initialized(&context->predefinedTopicTable[k].topicId));
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < context->predefinedTopicTableSize && context->predefinedTopicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->predefinedTopicTable[j].topicId != topicId) ==> \initialized(&context->predefinedTopicTable[k].topicName));
++   requires topicId != 0 ==> (\forall integer k; 0 <= k < context->predefinedTopicTableSize && context->predefinedTopicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->predefinedTopicTable[j].topicId != topicId) ==> (context->predefinedTopicTable[k].topicName == \null || \object_pointer(context->predefinedTopicTable[k].topicName)));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior invalid:
++      assumes topicId == 0;
++      assigns \result \from indirect:topicId;
++      ensures \result == \null;
++   behavior empty:
++      assumes topicId != 0 && context->predefinedTopicTableSize == 0;
++      assigns \result \from indirect:topicId,indirect:context,indirect:context->predefinedTopicTableSize;
++      ensures \result == \null;
++   behavior search:
++      assumes topicId != 0 && context->predefinedTopicTableSize > 0;
++      assigns \result \from context,topicId,context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,indirect:context,indirect:topicId,indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName,context->predefinedTopicTable,indirect:context->predefinedTopicTable,indirect:context->predefinedTopicTableSize;
++      ensures (\forall integer k; 0 <= k < context->predefinedTopicTableSize ==> context->predefinedTopicTable[k].topicId != topicId) ==> \result == \null;
++      ensures !(\forall integer k; 0 <= k < context->predefinedTopicTableSize ==> context->predefinedTopicTable[k].topicId != topicId) ==> (\exists integer k; 0 <= k < context->predefinedTopicTableSize && context->predefinedTopicTable[k].topicId == topicId && (\forall integer j; 0 <= j < k ==> context->predefinedTopicTable[j].topicId != topicId) && \result == context->predefinedTopicTable[k].topicName);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *mqttSnClientFindPredefTopicId(MqttSnClientContext *context,
+    uint16_t topicId);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10286,5 +10286,25 @@
+     "init_const": true,
+     "variant_with_terminates": true,
+     "termination_scope": "Terminates for paramListLen <= UINT_MAX. Larger counts remain allowed without a termination guarantee."
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientFindTopicId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientFindPredefTopicId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2561,3 +2561,7 @@
+ EVA_CONTEXTS[('lldp/lldp_debug.c', 'lldpGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/debug_name_lldpGetParamName.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint32 key partitions, duplicate-first selection, NULL/one-past returned names without dereferencing their payload, uninitialized skipped names, exact Unknown fallback, zero-length NULL/one-past/unwritten tables. Debug-enabled profile; termination only under the explicit count condition.'}
+ 
+ EVA_CONTEXTS[('ntp/ntp_debug.c', 'ntpGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/debug_name_ntpGetParamName.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint32 key partitions, duplicate-first selection, NULL/one-past returned names without dereferencing their payload, uninitialized skipped names, exact Unknown fallback, zero-length NULL/one-past/unwritten tables. Debug-enabled profile; termination only under the explicit count condition.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindTopicId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_lookup_mqttSnClientFindTopicId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key partitions, zero-ID NULL/one-past contexts, duplicate first and final matches, unwritten name payloads; predefined empty unwritten/NULL/one-past tables and matched NULL/one-past pointers. No helper calls.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindPredefTopicId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_lookup_mqttSnClientFindPredefTopicId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key partitions, zero-ID NULL/one-past contexts, duplicate first and final matches, unwritten name payloads; predefined empty unwritten/NULL/one-past tables and matched NULL/one-past pointers. No helper calls.'}

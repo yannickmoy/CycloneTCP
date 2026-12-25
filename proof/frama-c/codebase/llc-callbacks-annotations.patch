@@ -1,0 +1,212 @@
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -863,12 +863,35 @@
+  * @return Error code
+  **/
+ 
++#if (ETH_LLC_SUPPORT == ENABLED)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires interface != \null ==> \valid(interface);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)interface)[..];
+-*/
++   behavior invalid:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->llcRxCallback \from callback, indirect:interface;
++      assigns interface->llcRxParam \from param, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->llcRxCallback == callback;
++      ensures interface->llcRxParam == param;
++      ensures \initialized(&interface->llcRxCallback);
++      ensures \initialized(&interface->llcRxParam);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#else
++/*@ terminates \true;
++    exits \false;
++    assigns \result \from \nothing;
++    ensures \result == ERROR_NOT_IMPLEMENTED;
++*/
++#endif
+ error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
+    void *param)
+ {
+@@ -899,12 +922,35 @@
+  * @return Error code
+  **/
+ 
++#if (ETH_LLC_SUPPORT == ENABLED)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires interface != \null ==> \valid(interface);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)interface)[..];
+-*/
++   behavior invalid:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->llcRxCallback \from indirect:interface;
++      assigns interface->llcRxParam \from indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->llcRxCallback == \null;
++      ensures interface->llcRxParam == \null;
++      ensures \initialized(&interface->llcRxCallback);
++      ensures \initialized(&interface->llcRxParam);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#else
++/*@ terminates \true;
++    exits \false;
++    assigns \result \from \nothing;
++    ensures \result == ERROR_NOT_IMPLEMENTED;
++*/
++#endif
+ error_t ethDetachLlcRxCallback(NetInterface *interface)
+ {
+ #if (ETH_LLC_SUPPORT == ENABLED)
+--- a/core/ethernet.h
++++ b/core/ethernet.h
+@@ -309,21 +309,9 @@
+  * exported by the proof contract-interface generator after types are complete. */
+ error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)interface)[..];
+-*/
+ error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
+    void *param);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)interface)[..];
+-*/
+ error_t ethDetachLlcRxCallback(NetInterface *interface);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2513,3 +2513,7 @@
+ EVA_CONTEXTS[('core/udp.c','udpIsPortInUse')] = {'path': 'proof/frama-c/codebase/contexts/udp_port.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint16 empty-table and matching-port queries. Empty-table calls preserve unwritten port fields; subsequent active-entry cases initialize all ports to avoid quantified-initialization reachability loss. Matches at all 16 socket and 20 callback indices; misses use stored port 53/query 54. Earlier symbolic misses and partially initialized active-table probes are retained as unresolved diagnostics. Compatible callback stored but never called; preserved sentinels and unrelated unwritten metadata. Default table capacities checked explicitly.'}
+ 
+ EVA_CONTEXTS[('dhcp/dhcp_client_misc.c','dhcpClientResetConfig')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_reset.c', 'units': [], 'lib_entry': False, 'coverage': 'Automatic DNS with unwritten old fields, all configured address indices, arbitrary uint32 sentinels/DNS and nonzero signed-int manual flags; manual DNS values and unwritten DNS slots preserved; unrelated context/interface/address fields unwritten. Two DNS slots explicitly checked.'}
++
++EVA_CONTEXTS[('core/ethernet.c', 'ethAttachLlcRxCallback')] = {'path': 'proof/frama-c/codebase/contexts/llc_callback_ethAttachLlcRxCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Library entry, with no global startup-state assumption; selected functions do not read globals. Enabled LLC branch; NULL-interface rejection, initially unwritten callback/opaque parameter fields, compatible callbacks and one-past opaque data pointer, NULL callback/parameter allowed on attach, repeated clearing on detach, arbitrary sentinels and interface ID preserved, driver and opaque pointee unwritten. No callback invoked.'}
++
++EVA_CONTEXTS[('core/ethernet.c', 'ethDetachLlcRxCallback')] = {'path': 'proof/frama-c/codebase/contexts/llc_callback_ethDetachLlcRxCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Library entry, with no global startup-state assumption; selected functions do not read globals. Enabled LLC branch; NULL-interface rejection, initially unwritten callback/opaque parameter fields, compatible callbacks and one-past opaque data pointer, NULL callback/parameter allowed on attach, repeated clearing on detach, arbitrary sentinels and interface ID preserved, driver and opaque pointee unwritten. No callback invoked.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10122,5 +10122,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "core/ethernet.c",
++    "name": "ethAttachLlcRxCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "core/ethernet.c",
++    "name": "ethDetachLlcRxCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -71,6 +71,9 @@
+     return bool(ids) and set(ids)==set(results) and all(r['status']=='proved' for r in results.values())
+ 
+ def entry_overrides(file,text,first_definition=None):
++    # Exercise the LLC registration bodies instead of their disabled stubs.
++    if file == 'core/ethernet.c':
++        return {'ETH_LLC_SUPPORT': 'ENABLED'}
+     if file.startswith(('ipv4/','ipv6/','core/')):return {}
+     if first_definition is None:
+         # Function selection must not turn earlier function-internal branches
+--- a/proof/frama-c/codebase/test_features.py
++++ b/proof/frama-c/codebase/test_features.py
+@@ -63,3 +63,10 @@
+             'snmp/snmp_agent_usm.c', '#if SNMP_AGENT_SUPPORT == ENABLED', 100)
+         for name in ['MD5', 'SHA1', 'SHA224', 'SHA256', 'SHA384', 'SHA512']:
+             self.assertEqual(flags['SNMP_' + name + '_SUPPORT'], 'ENABLED')
++
++    def test_ethernet_llc_profile_exercises_registration_bodies(self):
++        m = self.module()
++        self.assertEqual(m.entry_overrides('core/ethernet.c', ''),
++                         {'ETH_LLC_SUPPORT': 'ENABLED'})
++        for file in ['core/net.c', 'core/udp.c', 'ipv4/ipv4.c', 'ipv6/ipv6.c']:
++            self.assertEqual(m.entry_overrides(file, ''), {})
+--- a/proof/frama-c/verify.py
++++ b/proof/frama-c/verify.py
+@@ -43,13 +43,13 @@
+              r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
+              r'[ \t]*#endif[ \t]*(?=\r?$)')
+     text = re.sub(guard, '', text, flags=re.M)
+-    # The router-removal contract has an NDP-specific destination-cache frame.
++    # NDP and LLC contracts have feature-specific frames or fallback results.
+     # Both branches must consist solely of one ACSL comment; never strip code.
+     comment = r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
+-    ndp_contract = (r'^[ \t]*#if[ \t]+\(NDP_SUPPORT[ \t]*==[ \t]*ENABLED\)[ \t]*\r?\n'
++    feature_contract = (r'^[ \t]*#if[ \t]+\((?:NDP_SUPPORT|ETH_LLC_SUPPORT)[ \t]*==[ \t]*ENABLED\)[ \t]*\r?\n'
+                     + comment + r'[ \t]*#else[ \t]*\r?\n' + comment
+                     + r'[ \t]*#endif[ \t]*(?=\r?$)')
+-    text = re.sub(ndp_contract, '', text, flags=re.M)
++    text = re.sub(feature_contract, '', text, flags=re.M)
+     # Recognize literals before comments, so comment-like text inside a C
+     # string remains significant. Includes multi-character C punctuators.
+     pattern = r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*[\s\S]*?\*/|//[^\n]*|\s+|[A-Za-z_][A-Za-z_0-9]*|(?:\d[\w.]*|\.\d[\w.]*)(?:[+-]\d+)?|>>=|<<=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|/=|%=|\+=|-=|&=|\^=|\|=|\#\#|.'''
+--- a/proof/frama-c/test_verify.py
++++ b/proof/frama-c/test_verify.py
+@@ -61,6 +61,23 @@
+                             verify.tokens('puts("/* b */");'))
+         self.assertNotEqual(verify.tokens('x++;'), verify.tokens('x--;'))
+ 
++    def test_feature_contract_guards_strip_comments_only(self):
++        for feature in ['NDP_SUPPORT', 'ETH_LLC_SUPPORT']:
++            guard = ('#if (' + feature + ' == ENABLED)\n'
++                     '/*@ assigns x; */\n#else\n'
++                     '/*@ assigns \\nothing; */\n#endif\n')
++            self.assertEqual(verify.tokens(guard + 'int x;'),
++                             verify.tokens('int x;'))
++
++    def test_feature_contract_guards_keep_executable_and_unknown_branches(self):
++        guard = ('#if (ETH_LLC_SUPPORT == ENABLED)\n'
++                 '/*@ assigns x; */\n#else\n'
++                 '/*@ assigns \\nothing; */\n#endif\n')
++        for changed in [guard.replace('#else\n', '#else\nx++;\n'),
++                        guard.replace('/*@ assigns x; */', 'int x;'),
++                        guard.replace('ETH_LLC_SUPPORT', 'UNKNOWN_SUPPORT')]:
++            self.assertNotEqual(verify.tokens(changed), [])
++
+ 
+ class RetryGate(unittest.TestCase):
+     def setUp(self):

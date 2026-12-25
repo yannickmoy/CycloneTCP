@@ -157,10 +157,22 @@ struct _DnsSdResponderContext
 
 //DNS-SD responder related functions
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(settings);
    terminates \true;
    exits \false;
-   assigns ((char *)settings)[..];
+   assigns settings->interface, settings->numServices, settings->services, settings->numAnnouncements, settings->ttl, settings->stateChangeEvent \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->numServices==0;
+   ensures \initialized(&settings->numServices);
+   ensures settings->services==\null;
+   ensures \initialized(&settings->services);
+   ensures settings->numAnnouncements==MDNS_ANNOUNCE_NUM;
+   ensures \initialized(&settings->numAnnouncements);
+   ensures settings->ttl==DNS_SD_DEFAULT_RR_TTL;
+   ensures \initialized(&settings->ttl);
+   ensures settings->stateChangeEvent==\null;
+   ensures \initialized(&settings->stateChangeEvent);
 */
 void dnsSdResponderGetDefaultSettings(DnsSdResponderSettings *settings);
 
@@ -208,10 +220,31 @@ error_t dnsSdResponderUnregisterService(DnsSdResponderContext *context,
    uint_t index);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context != \null ==> \valid_read(context);
+   requires context != \null ==> \initialized(&context->numServices);
+   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
+   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
+   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior empty:
+      assumes context != \null && context->numServices == 0;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+   behavior update:
+      assumes context != \null && context->numServices > 0;
+      assigns context->services[0 .. context->numServices-1].state
+         \from indirect:context,indirect:context->services,indirect:context->numServices;
+      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
+      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t dnsSdResponderStartProbing(DnsSdResponderContext *context);
 
@@ -223,10 +256,27 @@ error_t dnsSdResponderStartProbing(DnsSdResponderContext *context);
 */
 void dnsSdResponderTick(DnsSdResponderContext *interface);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires interface != \null ==> \valid_read(interface);
+   requires interface != \null ==> \initialized(&interface->numServices);
+   requires interface != \null && interface->numServices > 0 ==> \initialized(&interface->services);
+   requires interface != \null && interface->numServices > 0 ==> \valid(interface->services + (0 .. interface->numServices-1));
+   requires interface != \null && interface->numServices > 0 ==> \separated(&interface->numServices, &interface->services, interface->services + (0 .. interface->numServices-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   behavior absent:
+      assumes interface == \null;
+      assigns \nothing;
+   behavior empty:
+      assumes interface != \null && interface->numServices == 0;
+      assigns \nothing;
+   behavior update:
+      assumes interface != \null && interface->numServices > 0;
+      assigns interface->services[0 .. interface->numServices-1].state
+         \from indirect:interface,indirect:interface->services,indirect:interface->numServices;
+      ensures \forall integer k; 0 <= k < interface->numServices ==> interface->services[k].state == MDNS_STATE_INIT;
+      ensures \forall integer k; 0 <= k < interface->numServices ==> \initialized(&interface->services[k].state);
+   complete behaviors;
+   disjoint behaviors;
 */
 void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *interface);
 

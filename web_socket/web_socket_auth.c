@@ -337,9 +337,15 @@ size_t webSocketAddAuthorizationField(WebSocket *webSocket, char_t *output)
    requires initialized_input: \initialized(input + (0 .. inputLen - 1));
    requires writable_output: \valid(output + (0 .. 2 * inputLen));
    requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
-   assigns output[0 .. 2 * inputLen];
+   terminates \true;
+   exits \false;
+   assigns output[0 .. 2 * inputLen] \from output[0 .. 2 * inputLen],input[0 .. inputLen-1],inputLen,indirect:input,indirect:output,indirect:inputLen,indirect:input[0 .. inputLen-1];
    ensures terminated: output[2 * inputLen] == 0;
    ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
+   ensures alphabet: \forall integer k; 0<=k<2*inputLen ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
+   ensures hexadecimal: \forall integer k; 0<=k<inputLen ==>
+      output[2*k] == (\old(input[k])/16 < 10 ? '0'+\old(input[k])/16 : 'a'+\old(input[k])/16-10) &&
+      output[2*k+1] == (\old(input[k])%16 < 10 ? '0'+\old(input[k])%16 : 'a'+\old(input[k])%16-10);
 */
 void webSocketConvertArrayToHexString(const uint8_t *input,
    size_t inputLen, char_t *output)
@@ -353,12 +359,20 @@ void webSocketConvertArrayToHexString(const uint8_t *input,
       '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
    };
 
+   /*@ assert digit_table: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10); */
    //Process byte array
    /*@
       loop invariant initialized_digits: \initialized(hexDigit + (0 .. 15));
+      loop invariant digit_values: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10);
       loop invariant bounds: 0 <= i <= inputLen;
       loop invariant initialized_prefix: \initialized(output + (0 .. 2 * i - 1));
       loop invariant input_preserved: \initialized(input + (0 .. inputLen - 1));
+      loop invariant source_values: \forall integer k; 0<=k<inputLen ==> input[k]==\at(input[k],Pre);
+      loop invariant alphabet_prefix: \forall integer k;0<=k<2*i ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
+      loop invariant hex_upper: \forall integer k; 0<=k<i ==>
+         output[2*k] == (\at(input[k],Pre)/16 < 10 ? '0'+\at(input[k],Pre)/16 : 'a'+\at(input[k],Pre)/16-10);
+      loop invariant hex_lower: \forall integer k; 0<=k<i ==>
+         output[2*k+1] == (\at(input[k],Pre)%16 < 10 ? '0'+\at(input[k],Pre)%16 : 'a'+\at(input[k],Pre)%16-10);
       loop assigns i, output[0 .. 2 * inputLen - 1];
       loop variant inputLen - i;
    */
@@ -372,6 +386,8 @@ void webSocketConvertArrayToHexString(const uint8_t *input,
       //@ assert lower_cast: (int)(((int)input[i]) & 0x0F) == (((int)input[i]) & 0x0F);
       //@ assert upper_index: 0 <= (int)(((int)(((int)input[i]) >> 4)) & 0x0F) <= 15;
       //@ assert lower_index: 0 <= (int)(((int)input[i]) & 0x0F) <= 15;
+      /*@ assert upper_arithmetic: ((input[i] >> 4) & 0x0F) == input[i]/16; */
+      /*@ assert lower_arithmetic: (input[i] & 0x0F) == input[i]%16; */
       //Convert upper nibble
       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
       //Then convert lower nibble

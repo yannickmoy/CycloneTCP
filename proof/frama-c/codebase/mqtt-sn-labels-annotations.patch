@@ -1,0 +1,104 @@
+--- a/mqtt_sn/mqtt_sn_debug.c
++++ b/mqtt_sn/mqtt_sn_debug.c
+@@ -1308,10 +1308,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from mqttSnMsgTypeLabel[0 .. 30-1], indirect:msgType;
++   ensures 0 <= strlen(\result) <= 13;
++   ensures \valid_read(\result+(0 .. strlen(\result)));
++   ensures \initialized(\result+(0 .. strlen(\result)));
++   ensures msgType < 30 ==> \result==mqttSnMsgTypeLabel[msgType];
++   ensures msgType >= 30 ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *mqttSnGetMessageName(uint16_t msgType)
+ {
+@@ -1337,10 +1341,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from mqttSnReturnCodeLabel[0 .. 4-1], indirect:returnCode;
++   ensures 0 <= strlen(\result) <= 26;
++   ensures \valid_read(\result+(0 .. strlen(\result)));
++   ensures \initialized(\result+(0 .. strlen(\result)));
++   ensures returnCode < 4 ==> \result==mqttSnReturnCodeLabel[returnCode];
++   ensures returnCode >= 4 ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *mqttSnGetReturnCodeDesc(uint16_t returnCode)
+ {
+--- a/mqtt_sn/mqtt_sn_debug.h
++++ b/mqtt_sn/mqtt_sn_debug.h
+@@ -247,19 +247,7 @@
+ */
+ void mqttSnDumpFlags(MqttSnFlags flags);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ const char_t *mqttSnGetMessageName(uint16_t msgType);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ const char_t *mqttSnGetReturnCodeDesc(uint16_t returnCode);
+ 
+ //C++ guard
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2466,3 +2466,7 @@
+ EVA_CONTEXTS[('igmp/igmp_debug.c', 'igmpGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/multicast_name_igmpGetParamName.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned lookup value domain, first duplicate with skipped name unwritten, NULL/live/one-past names, empty NULL/one-past/unwritten tables, and UINT32_MAX key match. Conditional termination only; no upper bound added to input count.'}
+ 
+ EVA_CONTEXTS[('mld/mld_debug.c', 'mldGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/multicast_name_mldGetParamName.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned lookup value domain, first duplicate with skipped name unwritten, NULL/live/one-past names, empty NULL/one-past/unwritten tables, and UINT32_MAX key match. Conditional termination only; no upper bound added to input count.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_debug.c', 'mqttSnGetMessageName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_label_mqttSnGetMessageName.c', 'units': [], 'lib_entry': False, 'coverage': 'Every defined table index, exact text and selected pointer, initialized/readable NUL-terminated storage, all remaining uint16 values via nondeterministic input, and UINT16_MAX fallback.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_debug.c', 'mqttSnGetReturnCodeDesc')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_label_mqttSnGetReturnCodeDesc.c', 'units': [], 'lib_entry': False, 'coverage': 'Every defined table index, exact text and selected pointer, initialized/readable NUL-terminated storage, all remaining uint16 values via nondeterministic input, and UINT16_MAX fallback.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9901,5 +9901,33 @@
+     "reviewed": false,
+     "inline": [],
+     "init_const": true
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_debug.c",
++    "name": "mqttSnGetMessageName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true,
++    "alias_vars": [
++      "mqttSnMsgTypeLabel"
++    ]
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_debug.c",
++    "name": "mqttSnGetReturnCodeDesc",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true,
++    "alias_vars": [
++      "mqttSnReturnCodeLabel"
++    ]
+   }
+ ]

@@ -1,0 +1,200 @@
+--- a/coap/coap_client_block.c
++++ b/coap/coap_client_block.c
+@@ -49,12 +49,28 @@
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires request == \null || \valid(request);
++   requires request != \null ==> \initialized(&request->context);
++   requires request != \null ==> \valid(request->context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes request == \null;
++      assigns \result \from indirect:request;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes request != \null;
++      assigns request->txBlockSzx \from indirect:blockSize, indirect:request;
++      assigns \result \from indirect:request;
++      ensures \result == NO_ERROR;
++      ensures request->txBlockSzx == ((blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) < (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16) ? (blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) : (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16));
++      ensures \initialized(&request->txBlockSzx);
++   complete behaviors;
++   disjoint behaviors;
+ */
++#endif
+ error_t coapClientSetTxBlockSize(CoapClientRequest *request, uint_t blockSize)
+ {
+    //Make sure the CoAP request handle is valid
+@@ -117,12 +133,28 @@
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires request == \null || \valid(request);
++   requires request != \null ==> \initialized(&request->context);
++   requires request != \null ==> \valid(request->context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes request == \null;
++      assigns \result \from indirect:request;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes request != \null;
++      assigns request->rxBlockSzx \from indirect:blockSize, indirect:request;
++      assigns \result \from indirect:request;
++      ensures \result == NO_ERROR;
++      ensures request->rxBlockSzx == ((blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) < (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16) ? (blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) : (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16));
++      ensures \initialized(&request->rxBlockSzx);
++   complete behaviors;
++   disjoint behaviors;
+ */
++#endif
+ error_t coapClientSetRxBlockSize(CoapClientRequest *request, uint_t blockSize)
+ {
+    //Make sure the CoAP request handle is valid
+@@ -656,11 +688,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+    assigns \result \from \nothing;
+-   ensures COAP_BLOCK_SIZE_16 <= \result <= COAP_BLOCK_SIZE_1024;
++   ensures \result == (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16);
+ */
+ CoapBlockSize coapClientGetMaxBlockSize(void)
+ {
+--- a/coap/coap_client_block.h
++++ b/coap/coap_client_block.h
+@@ -41,19 +41,51 @@
+ #endif
+ 
+ //CoAP client related functions
++#if defined(_OS_PORT_NONE_H)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires request == \null || \valid(request);
++   requires request != \null ==> \initialized(&request->context);
++   requires request != \null ==> \valid(request->context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes request == \null;
++      assigns \result \from indirect:request;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes request != \null;
++      assigns request->txBlockSzx \from indirect:blockSize, indirect:request;
++      assigns \result \from indirect:request;
++      ensures \result == NO_ERROR;
++      ensures request->txBlockSzx == ((blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) < (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16) ? (blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) : (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16));
++      ensures \initialized(&request->txBlockSzx);
++   complete behaviors;
++   disjoint behaviors;
+ */
++#endif
+ error_t coapClientSetTxBlockSize(CoapClientRequest *request, uint_t blockSize);
++#if defined(_OS_PORT_NONE_H)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires request == \null || \valid(request);
++   requires request != \null ==> \initialized(&request->context);
++   requires request != \null ==> \valid(request->context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes request == \null;
++      assigns \result \from indirect:request;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes request != \null;
++      assigns request->rxBlockSzx \from indirect:blockSize, indirect:request;
++      assigns \result \from indirect:request;
++      ensures \result == NO_ERROR;
++      ensures request->rxBlockSzx == ((blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) < (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16) ? (blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) : (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16));
++      ensures \initialized(&request->rxBlockSzx);
++   complete behaviors;
++   disjoint behaviors;
+ */
++#endif
+ error_t coapClientSetRxBlockSize(CoapClientRequest *request, uint_t blockSize);
+ 
+ /*@
+@@ -75,11 +107,10 @@
+    size_t size, size_t *received);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \true;
+    exits \false;
+    assigns \result \from \nothing;
+-   ensures COAP_BLOCK_SIZE_16 <= \result <= COAP_BLOCK_SIZE_1024;
++   ensures \result == (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16);
+ */
+ CoapBlockSize coapClientGetMaxBlockSize(void);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2374,3 +2374,7 @@
+ EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientGetResponseMessage')] = {'path': 'proof/frama-c/codebase/contexts/coap_request_coapClientGetResponseMessage.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual no-RTOS mutex helpers. Standalone and parent-embedded request alias cases, arbitrary unsigned 32-bit timeout/state values, exact response selection, NULL setter/deleter paths, old selected field may be unwritten. Parent/MID metadata and unwritten response buffer/length/mutex preserved. No request/context separation requirement; getter requires initialized state and parent pointer, not initialized response contents.'}
+ 
+ EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientGetRequestMessage')] = {'path': 'proof/frama-c/codebase/contexts/coap_request_message.c', 'units': ['../Common/os_port_none.c', 'coap/coap_client_misc.c'], 'lib_entry': False, 'coverage': 'All unsigned request states, NULL/live compatible callback, unwritten param/message/timeout, embedded request with busy callback unwritten and accessible callback present. Actual state-change body called at INIT; its other paths remain outside getter proof.'}
++
++EVA_CONTEXTS[('coap/coap_client_block.c', 'coapClientSetTxBlockSize')] = {'path': 'proof/frama-c/codebase/contexts/coap_blocks_coapClientSetTxBlockSize.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full unsigned block-size domain and exact enum selection/clamp. NULL, known powers, zero/unsupported/max values, embedded requests, unwritten old target, opposite direction/state/parent metadata preservation. Actual compiled max-block helper and pinned no-RTOS locks.'}
++
++EVA_CONTEXTS[('coap/coap_client_block.c', 'coapClientSetRxBlockSize')] = {'path': 'proof/frama-c/codebase/contexts/coap_blocks_coapClientSetRxBlockSize.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full unsigned block-size domain and exact enum selection/clamp. NULL, known powers, zero/unsupported/max values, embedded requests, unwritten old target, opposite direction/state/parent metadata preservation. Actual compiled max-block helper and pinned no-RTOS locks.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9421,5 +9421,31 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "coap/coap_client_block.c",
++    "name": "coapClientSetTxBlockSize",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "coap/coap_client_block.c",
++    "name": "coapClientSetRxBlockSize",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

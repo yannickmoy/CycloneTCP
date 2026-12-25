@@ -1,0 +1,123 @@
+--- a/nat/nat_misc.c
++++ b/nat/nat_misc.c
+@@ -917,10 +917,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   requires \initialized(&context->numSessions);
++   requires context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires \forall integer j; 0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \valid_read(context->sessions+j);
++   requires \forall integer j; 0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \initialized(&context->sessions[j].protocol);
++   requires (\forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE) ==> \initialized(&systemTicks);
++   requires context->numSessions > 1 && (\forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE) ==> (\forall integer j; 0 <= j < context->numSessions ==> \initialized(&context->sessions[j].timestamp));
++   terminates \true;
++   exits \false;
++   assigns \result \from context->sessions,indirect:context->sessions,indirect:context,indirect:context->numSessions,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].timestamp,indirect:systemTicks;
++   ensures (\result == \null) <==> context->numSessions == 0;
++   ensures context->numSessions > 0 ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j);
++   ensures \forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol == IPV4_PROTOCOL_NONE && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \result == context->sessions+j;
++   ensures \result != \null ==> \valid_read(\result);
++   ensures \result != \null ==> \initialized(&\result->protocol);
++#endif
+ */
+ NatSession *natCreateSession(NatContext *context)
+ {
+@@ -930,6 +943,12 @@
+    NatSession *oldestSession;
+ 
+    //Loop through the NAT sessions
++   /*@
++      loop invariant 0 <= i <= context->numSessions;
++      loop invariant \forall integer j; 0 <= j < i ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE;
++      loop assigns i, session;
++      loop variant context->numSessions - i;
++   */
+    for(i = 0; i < context->numSessions; i++)
+    {
+       //Point to the current session
+@@ -948,6 +967,14 @@
+    oldestSession = NULL;
+ 
+    //Loop through the NAT sessions
++   /*@
++      loop invariant 0 <= i <= context->numSessions;
++      loop invariant (i == 0) <==> oldestSession == \null;
++      loop invariant i > 0 ==> (\exists integer j; 0 <= j < i && oldestSession == context->sessions+j);
++      loop invariant \forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE;
++      loop assigns i, session, oldestSession;
++      loop variant context->numSessions - i;
++   */
+    for(i = 0; i < context->numSessions; i++)
+    {
+       //Point to the current session
+--- a/nat/nat_misc.h
++++ b/nat/nat_misc.h
+@@ -169,10 +169,23 @@
+ NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   requires \initialized(&context->numSessions);
++   requires context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires \forall integer j; 0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \valid_read(context->sessions+j);
++   requires \forall integer j; 0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \initialized(&context->sessions[j].protocol);
++   requires (\forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE) ==> \initialized(&systemTicks);
++   requires context->numSessions > 1 && (\forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE) ==> (\forall integer j; 0 <= j < context->numSessions ==> \initialized(&context->sessions[j].timestamp));
++   terminates \true;
++   exits \false;
++   assigns \result \from context->sessions,indirect:context->sessions,indirect:context,indirect:context->numSessions,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].timestamp,indirect:systemTicks;
++   ensures (\result == \null) <==> context->numSessions == 0;
++   ensures context->numSessions > 0 ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j);
++   ensures \forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol == IPV4_PROTOCOL_NONE && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \result == context->sessions+j;
++   ensures \result != \null ==> \valid_read(\result);
++   ensures \result != \null ==> \initialized(&\result->protocol);
++#endif
+ */
+ NatSession *natCreateSession(NatContext *context);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11095,5 +11095,24 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "nat/nat_misc.c",
++    "name": "natCreateSession",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2735,3 +2735,5 @@
+ EVA_CONTEXTS[('nat/nat.c', 'natSetPublicInterface')] = {'path': 'proof/frama-c/codebase/contexts/nat_public_interface_natSetPublicInterface.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL context, NULL interface with unused live/one-past context; live/one-past stored interface; zero count with session pointer unwritten; four-entry backing with count 0..4 and initially unwritten protocols, plus a separate fully initialized symbolic-marker table for untouched-suffix value frames and repeated calls. Full uint32 marker; actual no-RTOS locks.'}
+ 
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natTick')] = {'path': 'proof/frama-c/codebase/contexts/nat_tick_natTick.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'NULL, empty with sessions pointer unwritten, counts 0..4 and all zero protocols with timestamps unwritten; TCP/UDP/ICMP/full uint32 other protocol with full uint32 timestamps/ticks, metadata and unused-field frames, repeat. Actual pinned no-RTOS clock. No exact volatile-time theorem.'}
++
++EVA_CONTEXTS[('nat/nat_misc.c', 'natCreateSession')] = {'path': 'proof/frama-c/codebase/contexts/nat_session_select_natCreateSession.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Empty with table pointer unwritten; first/second free with counts through UINT32_MAX and unread suffix/timestamps; sole occupied with timestamp unwritten; 2..4 occupied entries/full uint32 nonzero protocols/timestamps/tick, selected pointer membership/readability/init and frames/repeat. Actual no-RTOS clock; no exact oldest-time theorem.'}

@@ -1,0 +1,149 @@
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -746,7 +746,39 @@
+    requires \valid(interface);
+    requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+    terminates \true;
+-   assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE - 1];
++   exits \false;
++   behavior full:
++      assumes \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].addr != IPV4_UNSPECIFIED_ADDR;
++      assigns \result \from interface, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
++         indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      ensures \result == \null;
++   behavior available:
++      assumes \exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && interface->ipv4Context.multicastFilter[k].addr == IPV4_UNSPECIFIED_ADDR;
++      assigns \result \from interface, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
++         indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr, multicastAddr, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      ensures \result != \null && \valid(\result);
++      ensures \exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result == &interface->ipv4Context.multicastFilter[k] &&
++         \old(interface->ipv4Context.multicastFilter[k].addr) == IPV4_UNSPECIFIED_ADDR &&
++         (\forall integer j; 0 <= j < k ==> \old(interface->ipv4Context.multicastFilter[j].addr) != IPV4_UNSPECIFIED_ADDR);
++      ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result != &interface->ipv4Context.multicastFilter[k] ==>
++         interface->ipv4Context.multicastFilter[k].addr == \old(interface->ipv4Context.multicastFilter[k].addr);
++      ensures \result->addr == multicastAddr;
++      ensures \initialized(&\result->addr);
++      ensures \result->anySourceRefCount == 0;
++      ensures \initialized(&\result->anySourceRefCount);
++      ensures \result->macFilterConfigured == FALSE;
++      ensures \initialized(&\result->macFilterConfigured);
++      ensures \result->srcFilterMode == IP_FILTER_MODE_INCLUDE;
++      ensures \initialized(&\result->srcFilterMode);
++      ensures \result->srcFilter.numSources == 0;
++      ensures \initialized(&\result->srcFilter.numSources);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
+    Ipv4Addr multicastAddr)
+@@ -759,10 +791,14 @@
+ 
+    //Go through the multicast filter table
+    /*@
+-      loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+-      loop invariant \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+-      loop assigns i, entry, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE - 1];
+-      loop variant IPV4_MULTICAST_FILTER_SIZE - i;
++      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
++      loop invariant no_selection: entry == \null;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> interface->ipv4Context.multicastFilter[k].addr != IPV4_UNSPECIFIED_ADDR;
++      loop invariant original_addresses: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].addr == \at(interface->ipv4Context.multicastFilter[k].addr,Pre);
++      loop invariant initialized_addresses: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++      for full: loop assigns i, entry;
++      for available: loop assigns i, entry, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources;
++      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+    */
+    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE; i++)
+    {
+--- a/ipv4/ipv4_multicast.h
++++ b/ipv4/ipv4_multicast.h
+@@ -70,6 +70,44 @@
+ 
+ error_t ipv4MapMulticastAddrToMac(Ipv4Addr ipAddr, MacAddr *macAddr);
+ 
++/*@
++   requires \valid(interface);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++   terminates \true;
++   exits \false;
++   behavior full:
++      assumes \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].addr != IPV4_UNSPECIFIED_ADDR;
++      assigns \result \from interface, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
++         indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      ensures \result == \null;
++   behavior available:
++      assumes \exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && interface->ipv4Context.multicastFilter[k].addr == IPV4_UNSPECIFIED_ADDR;
++      assigns \result \from interface, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
++         indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr, multicastAddr, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++      ensures \result != \null && \valid(\result);
++      ensures \exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result == &interface->ipv4Context.multicastFilter[k] &&
++         \old(interface->ipv4Context.multicastFilter[k].addr) == IPV4_UNSPECIFIED_ADDR &&
++         (\forall integer j; 0 <= j < k ==> \old(interface->ipv4Context.multicastFilter[j].addr) != IPV4_UNSPECIFIED_ADDR);
++      ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result != &interface->ipv4Context.multicastFilter[k] ==>
++         interface->ipv4Context.multicastFilter[k].addr == \old(interface->ipv4Context.multicastFilter[k].addr);
++      ensures \result->addr == multicastAddr;
++      ensures \initialized(&\result->addr);
++      ensures \result->anySourceRefCount == 0;
++      ensures \initialized(&\result->anySourceRefCount);
++      ensures \result->macFilterConfigured == FALSE;
++      ensures \initialized(&\result->macFilterConfigured);
++      ensures \result->srcFilterMode == IP_FILTER_MODE_INCLUDE;
++      ensures \initialized(&\result->srcFilterMode);
++      ensures \result->srcFilter.numSources == 0;
++      ensures \initialized(&\result->srcFilter.numSources);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
+    Ipv4Addr multicastAddr);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2208,3 +2208,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4CompareSrcAddrLists')]['units'] = ['proof/frama-c/codebase/strategies/ipv4_source_membership.c']
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4FindMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_filter_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Four-entry table, arbitrary addresses/search values, absent/final/first duplicate and zero-address cases; only address fields initialized, count/source/context metadata untouched. Independent contract promises readable returned storage, no writes.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4CreateMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_filter_create.c', 'units': [], 'lib_entry': False, 'coverage': 'Four-entry table, each vacancy position and full case, every requested address value including zero; initially unwritten metadata and source arrays. Exact selected initialization, other-row address/metadata and context controls. Independent contract covers arbitrary existing address patterns; broad column frames permit the five updated fields only.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1790,13 +1790,6 @@
+     "units": [],
+     "reviewed": true,
+     "model": "Bytes"
+-  },
+-  {
+-    "name": "ipv4CreateMulticastFilterEntry",
+-    "file": "ipv4/ipv4_multicast.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
+   },
+   {
+     "file": "ipv4/ipv4_multicast.c",
+@@ -8833,5 +8826,15 @@
+       "lldp/lldp_misc.c"
+     ],
+     "reviewed": true
++  },
++  {
++    "file": "ipv4/ipv4_multicast.c",
++    "name": "ipv4CreateMulticastFilterEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

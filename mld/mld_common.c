@@ -316,10 +316,24 @@ void mldProcessMessage(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires maxDelay > MLD_TICK_INTERVAL ==> \valid(context);
+   requires maxDelay > MLD_TICK_INTERVAL ==> \initialized(context->randState.s + (0 .. 35));
+   requires maxDelay > MLD_TICK_INTERVAL ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   ensures \result <= maxDelay;
+   behavior zero:
+      assumes maxDelay <= MLD_TICK_INTERVAL;
+      assigns \result \from indirect:maxDelay;
+      ensures \result == 0;
+   behavior generated:
+      assumes maxDelay > MLD_TICK_INTERVAL;
+      assigns context->randState.s[0 .. 35] \from context->randState.s[0 .. 35],indirect:context,indirect:maxDelay;
+      assigns \result \from context->randState.s[0 .. 35],context->entropy,maxDelay,indirect:context,indirect:maxDelay;
+      ensures \result <= maxDelay - MLD_TICK_INTERVAL;
+      ensures \initialized(context->randState.s + (0 .. 35));
+   complete behaviors;
+   disjoint behaviors;
 */
 systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay)
 {
@@ -347,10 +361,11 @@ systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from code;
+   ensures \result == ((code & 15) | 16) << (((code >> 4) & 7) + 3);
+   ensures 128 <= \result <= 31744;
 */
 uint32_t mldDecodeFloatingPointValue8(uint8_t code)
 {
@@ -374,10 +389,11 @@ uint32_t mldDecodeFloatingPointValue8(uint8_t code)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from code;
+   ensures \result == ((code & 4095) | 4096) << (((code >> 12) & 7) + 3);
+   ensures 32768 <= \result <= 8387584;
 */
 uint32_t mldDecodeFloatingPointValue16(uint16_t code)
 {

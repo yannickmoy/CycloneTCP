@@ -1,0 +1,102 @@
+--- a/proof/frama-c/codebase/coap-param-name-targets.json
++++ b/proof/frama-c/codebase/coap-param-name-targets.json
+@@ -6,8 +6,10 @@
+     "strategy": "Memory",
+     "split": false,
+     "pruning": true,
+-    "reviewed": false,
++    "reviewed": true,
+     "inline": [],
+-    "init_const": true
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX; larger counts remain allowed, with no total-termination claim."
+   }
+ ]
+--- a/proof/frama-c/codebase/multicast-names-targets.json
++++ b/proof/frama-c/codebase/multicast-names-targets.json
+@@ -6,9 +6,11 @@
+     "strategy": "Memory",
+     "split": false,
+     "pruning": true,
+-    "reviewed": false,
++    "reviewed": true,
+     "inline": [],
+-    "init_const": true
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX; larger counts remain allowed, with no total-termination claim."
+   },
+   {
+     "file": "mld/mld_debug.c",
+@@ -17,8 +19,10 @@
+     "strategy": "Memory",
+     "split": false,
+     "pruning": true,
+-    "reviewed": false,
++    "reviewed": true,
+     "inline": [],
+-    "init_const": true
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX; larger counts remain allowed, with no total-termination claim."
+   }
+ ]
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9560,9 +9560,11 @@
+     "strategy": "Memory",
+     "split": false,
+     "pruning": true,
+-    "reviewed": false,
+-    "inline": [],
+-    "init_const": true
++    "reviewed": true,
++    "inline": [],
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX; larger counts remain allowed, with no total-termination claim."
+   },
+   {
+     "file": "dhcp/dhcp_client.c",
+@@ -9887,9 +9889,11 @@
+     "strategy": "Memory",
+     "split": false,
+     "pruning": true,
+-    "reviewed": false,
+-    "inline": [],
+-    "init_const": true
++    "reviewed": true,
++    "inline": [],
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX; larger counts remain allowed, with no total-termination claim."
+   },
+   {
+     "file": "mld/mld_debug.c",
+@@ -9898,9 +9902,11 @@
+     "strategy": "Memory",
+     "split": false,
+     "pruning": true,
+-    "reviewed": false,
+-    "inline": [],
+-    "init_const": true
++    "reviewed": true,
++    "inline": [],
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX; larger counts remain allowed, with no total-termination claim."
+   },
+   {
+     "file": "mqtt_sn/mqtt_sn_debug.c",
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -385,6 +385,8 @@
+                               '-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
+                         if item and item.get('model'):cmd+=['-wp-model',item['model']]
+                         if item and item.get('alias_vars'):cmd+=['-wp-alias-vars',','.join(item['alias_vars'])]
++                        if item and item.get('variant_with_terminates') is True:
++                            cmd+=['-wp-variant-with-terminates']
+                         if item and item.get('init_const') is True:
+                             cmd[cmd.index('-wp-no-init-const')]='-wp-init-const'
+                         if item and item.get('split') is False:cmd.remove('-wp-split')

@@ -1,0 +1,765 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -583,10 +583,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)msgTxHold)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && msgTxHold != \null ==> \valid_read(context);
++   requires context != \null && msgTxHold != \null ==> \valid(msgTxHold);
++   requires context != \null && msgTxHold != \null ==> \initialized(&context->msgTxHold);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || msgTxHold == \null;
++      assigns \result \from indirect: context, indirect: msgTxHold;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && msgTxHold != \null;
++      assigns *msgTxHold \from context->msgTxHold, indirect: context, indirect: msgTxHold;
++      assigns \result \from indirect: context, indirect: msgTxHold;
++      ensures \result == NO_ERROR;
++      ensures \initialized(msgTxHold);
++      ensures *msgTxHold == \old(context->msgTxHold);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetMsgTxHold(LldpAgentContext *context, uint_t *msgTxHold)
+ {
+@@ -617,10 +638,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)reinitDelay)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && reinitDelay != \null ==> \valid_read(context);
++   requires context != \null && reinitDelay != \null ==> \valid(reinitDelay);
++   requires context != \null && reinitDelay != \null ==> \initialized(&context->reinitDelay);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || reinitDelay == \null;
++      assigns \result \from indirect: context, indirect: reinitDelay;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && reinitDelay != \null;
++      assigns *reinitDelay \from context->reinitDelay, indirect: context, indirect: reinitDelay;
++      assigns \result \from indirect: context, indirect: reinitDelay;
++      ensures \result == NO_ERROR;
++      ensures \initialized(reinitDelay);
++      ensures *reinitDelay == \old(context->reinitDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetReinitDelay(LldpAgentContext *context, uint_t *reinitDelay)
+ {
+@@ -651,10 +693,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)txDelay)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && txDelay != \null ==> \valid_read(context);
++   requires context != \null && txDelay != \null ==> \valid(txDelay);
++   requires context != \null && txDelay != \null ==> \initialized(&context->txDelay);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || txDelay == \null;
++      assigns \result \from indirect: context, indirect: txDelay;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && txDelay != \null;
++      assigns *txDelay \from context->txDelay, indirect: context, indirect: txDelay;
++      assigns \result \from indirect: context, indirect: txDelay;
++      ensures \result == NO_ERROR;
++      ensures \initialized(txDelay);
++      ensures *txDelay == \old(context->txDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetTxDelay(LldpAgentContext *context, uint_t *txDelay)
+ {
+@@ -685,10 +748,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)notificationInterval)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && notificationInterval != \null ==> \valid_read(context);
++   requires context != \null && notificationInterval != \null ==> \valid(notificationInterval);
++   requires context != \null && notificationInterval != \null ==> \initialized(&context->notificationInterval);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || notificationInterval == \null;
++      assigns \result \from indirect: context, indirect: notificationInterval;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && notificationInterval != \null;
++      assigns *notificationInterval \from context->notificationInterval, indirect: context, indirect: notificationInterval;
++      assigns \result \from indirect: context, indirect: notificationInterval;
++      ensures \result == NO_ERROR;
++      ensures \initialized(notificationInterval);
++      ensures *notificationInterval == \old(context->notificationInterval);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetNotificationInterval(LldpAgentContext *context,
+    uint_t *notificationInterval)
+@@ -2354,10 +2438,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesLastChangeTime)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesLastChangeTime != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesLastChangeTime != \null ==> \valid(statsRemTablesLastChangeTime);
++   requires context != \null && statsRemTablesLastChangeTime != \null ==> \initialized(&context->statsRemTablesLastChangeTime);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesLastChangeTime == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesLastChangeTime;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesLastChangeTime != \null;
++      assigns *statsRemTablesLastChangeTime \from context->statsRemTablesLastChangeTime, indirect: context, indirect: statsRemTablesLastChangeTime;
++      assigns \result \from indirect: context, indirect: statsRemTablesLastChangeTime;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesLastChangeTime);
++      ensures *statsRemTablesLastChangeTime == \old(context->statsRemTablesLastChangeTime);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesLastChangeTime(LldpAgentContext *context,
+    uint32_t *statsRemTablesLastChangeTime)
+@@ -2390,10 +2495,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesInserts)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesInserts != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesInserts != \null ==> \valid(statsRemTablesInserts);
++   requires context != \null && statsRemTablesInserts != \null ==> \initialized(&context->statsRemTablesInserts);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesInserts == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesInserts;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesInserts != \null;
++      assigns *statsRemTablesInserts \from context->statsRemTablesInserts, indirect: context, indirect: statsRemTablesInserts;
++      assigns \result \from indirect: context, indirect: statsRemTablesInserts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesInserts);
++      ensures *statsRemTablesInserts == \old(context->statsRemTablesInserts);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesInserts(LldpAgentContext *context,
+    uint32_t *statsRemTablesInserts)
+@@ -2426,10 +2552,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesDeletes)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesDeletes != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesDeletes != \null ==> \valid(statsRemTablesDeletes);
++   requires context != \null && statsRemTablesDeletes != \null ==> \initialized(&context->statsRemTablesDeletes);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesDeletes == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesDeletes;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesDeletes != \null;
++      assigns *statsRemTablesDeletes \from context->statsRemTablesDeletes, indirect: context, indirect: statsRemTablesDeletes;
++      assigns \result \from indirect: context, indirect: statsRemTablesDeletes;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesDeletes);
++      ensures *statsRemTablesDeletes == \old(context->statsRemTablesDeletes);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesDeletes(LldpAgentContext *context,
+    uint32_t *statsRemTablesDeletes)
+@@ -2463,10 +2610,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesDrops)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesDrops != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesDrops != \null ==> \valid(statsRemTablesDrops);
++   requires context != \null && statsRemTablesDrops != \null ==> \initialized(&context->statsRemTablesDrops);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesDrops == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesDrops;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesDrops != \null;
++      assigns *statsRemTablesDrops \from context->statsRemTablesDrops, indirect: context, indirect: statsRemTablesDrops;
++      assigns \result \from indirect: context, indirect: statsRemTablesDrops;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesDrops);
++      ensures *statsRemTablesDrops == \old(context->statsRemTablesDrops);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesDrops(LldpAgentContext *context,
+    uint32_t *statsRemTablesDrops)
+@@ -2500,10 +2668,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesAgeouts)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesAgeouts != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesAgeouts != \null ==> \valid(statsRemTablesAgeouts);
++   requires context != \null && statsRemTablesAgeouts != \null ==> \initialized(&context->statsRemTablesAgeouts);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesAgeouts == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesAgeouts;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesAgeouts != \null;
++      assigns *statsRemTablesAgeouts \from context->statsRemTablesAgeouts, indirect: context, indirect: statsRemTablesAgeouts;
++      assigns \result \from indirect: context, indirect: statsRemTablesAgeouts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesAgeouts);
++      ensures *statsRemTablesAgeouts == \old(context->statsRemTablesAgeouts);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesAgeouts(LldpAgentContext *context,
+    uint32_t *statsRemTablesAgeouts)
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -160,32 +160,116 @@
+    uint_t *msgTxInterval);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)msgTxHold)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && msgTxHold != \null ==> \valid_read(context);
++   requires context != \null && msgTxHold != \null ==> \valid(msgTxHold);
++   requires context != \null && msgTxHold != \null ==> \initialized(&context->msgTxHold);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || msgTxHold == \null;
++      assigns \result \from indirect: context, indirect: msgTxHold;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && msgTxHold != \null;
++      assigns *msgTxHold \from context->msgTxHold, indirect: context, indirect: msgTxHold;
++      assigns \result \from indirect: context, indirect: msgTxHold;
++      ensures \result == NO_ERROR;
++      ensures \initialized(msgTxHold);
++      ensures *msgTxHold == \old(context->msgTxHold);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetMsgTxHold(LldpAgentContext *context, uint_t *msgTxHold);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)reinitDelay)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && reinitDelay != \null ==> \valid_read(context);
++   requires context != \null && reinitDelay != \null ==> \valid(reinitDelay);
++   requires context != \null && reinitDelay != \null ==> \initialized(&context->reinitDelay);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || reinitDelay == \null;
++      assigns \result \from indirect: context, indirect: reinitDelay;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && reinitDelay != \null;
++      assigns *reinitDelay \from context->reinitDelay, indirect: context, indirect: reinitDelay;
++      assigns \result \from indirect: context, indirect: reinitDelay;
++      ensures \result == NO_ERROR;
++      ensures \initialized(reinitDelay);
++      ensures *reinitDelay == \old(context->reinitDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetReinitDelay(LldpAgentContext *context, uint_t *reinitDelay);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)txDelay)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && txDelay != \null ==> \valid_read(context);
++   requires context != \null && txDelay != \null ==> \valid(txDelay);
++   requires context != \null && txDelay != \null ==> \initialized(&context->txDelay);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || txDelay == \null;
++      assigns \result \from indirect: context, indirect: txDelay;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && txDelay != \null;
++      assigns *txDelay \from context->txDelay, indirect: context, indirect: txDelay;
++      assigns \result \from indirect: context, indirect: txDelay;
++      ensures \result == NO_ERROR;
++      ensures \initialized(txDelay);
++      ensures *txDelay == \old(context->txDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetTxDelay(LldpAgentContext *context, uint_t *txDelay);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)notificationInterval)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && notificationInterval != \null ==> \valid_read(context);
++   requires context != \null && notificationInterval != \null ==> \valid(notificationInterval);
++   requires context != \null && notificationInterval != \null ==> \initialized(&context->notificationInterval);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || notificationInterval == \null;
++      assigns \result \from indirect: context, indirect: notificationInterval;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && notificationInterval != \null;
++      assigns *notificationInterval \from context->notificationInterval, indirect: context, indirect: notificationInterval;
++      assigns \result \from indirect: context, indirect: notificationInterval;
++      ensures \result == NO_ERROR;
++      ensures \initialized(notificationInterval);
++      ensures *notificationInterval == \old(context->notificationInterval);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetNotificationInterval(LldpAgentContext *context,
+    uint_t *notificationInterval);
+@@ -461,46 +545,151 @@
+    uint_t portIndex, uint32_t *statsAgeoutsTotal);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesLastChangeTime)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesLastChangeTime != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesLastChangeTime != \null ==> \valid(statsRemTablesLastChangeTime);
++   requires context != \null && statsRemTablesLastChangeTime != \null ==> \initialized(&context->statsRemTablesLastChangeTime);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesLastChangeTime == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesLastChangeTime;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesLastChangeTime != \null;
++      assigns *statsRemTablesLastChangeTime \from context->statsRemTablesLastChangeTime, indirect: context, indirect: statsRemTablesLastChangeTime;
++      assigns \result \from indirect: context, indirect: statsRemTablesLastChangeTime;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesLastChangeTime);
++      ensures *statsRemTablesLastChangeTime == \old(context->statsRemTablesLastChangeTime);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesLastChangeTime(LldpAgentContext *context,
+    uint32_t *statsRemTablesLastChangeTime);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesInserts)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesInserts != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesInserts != \null ==> \valid(statsRemTablesInserts);
++   requires context != \null && statsRemTablesInserts != \null ==> \initialized(&context->statsRemTablesInserts);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesInserts == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesInserts;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesInserts != \null;
++      assigns *statsRemTablesInserts \from context->statsRemTablesInserts, indirect: context, indirect: statsRemTablesInserts;
++      assigns \result \from indirect: context, indirect: statsRemTablesInserts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesInserts);
++      ensures *statsRemTablesInserts == \old(context->statsRemTablesInserts);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesInserts(LldpAgentContext *context,
+    uint32_t *statsRemTablesInserts);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesDeletes)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesDeletes != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesDeletes != \null ==> \valid(statsRemTablesDeletes);
++   requires context != \null && statsRemTablesDeletes != \null ==> \initialized(&context->statsRemTablesDeletes);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesDeletes == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesDeletes;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesDeletes != \null;
++      assigns *statsRemTablesDeletes \from context->statsRemTablesDeletes, indirect: context, indirect: statsRemTablesDeletes;
++      assigns \result \from indirect: context, indirect: statsRemTablesDeletes;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesDeletes);
++      ensures *statsRemTablesDeletes == \old(context->statsRemTablesDeletes);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesDeletes(LldpAgentContext *context,
+    uint32_t *statsRemTablesDeletes);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesDrops)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesDrops != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesDrops != \null ==> \valid(statsRemTablesDrops);
++   requires context != \null && statsRemTablesDrops != \null ==> \initialized(&context->statsRemTablesDrops);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesDrops == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesDrops;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesDrops != \null;
++      assigns *statsRemTablesDrops \from context->statsRemTablesDrops, indirect: context, indirect: statsRemTablesDrops;
++      assigns \result \from indirect: context, indirect: statsRemTablesDrops;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesDrops);
++      ensures *statsRemTablesDrops == \old(context->statsRemTablesDrops);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesDrops(LldpAgentContext *context,
+    uint32_t *statsRemTablesDrops);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsRemTablesAgeouts)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsRemTablesAgeouts != \null ==> \valid_read(context);
++   requires context != \null && statsRemTablesAgeouts != \null ==> \valid(statsRemTablesAgeouts);
++   requires context != \null && statsRemTablesAgeouts != \null ==> \initialized(&context->statsRemTablesAgeouts);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || statsRemTablesAgeouts == \null;
++      assigns \result \from indirect: context, indirect: statsRemTablesAgeouts;
++      ensures \result == ERROR_READ_FAILED;
++   behavior read:
++      assumes context != \null && statsRemTablesAgeouts != \null;
++      assigns *statsRemTablesAgeouts \from context->statsRemTablesAgeouts, indirect: context, indirect: statsRemTablesAgeouts;
++      assigns \result \from indirect: context, indirect: statsRemTablesAgeouts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsRemTablesAgeouts);
++      ensures *statsRemTablesAgeouts == \old(context->statsRemTablesAgeouts);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsRemTablesAgeouts(LldpAgentContext *context,
+    uint32_t *statsRemTablesAgeouts);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2130,3 +2130,21 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/field_mqttClientChangeState.c', 'units': [], 'lib_entry': False, 'coverage': 'Unwritten context, all unsigned 32-bit enum representations, explicit disconnected and UINT_MAX states; payload/socket remain unwritten. Other allocations covered only by independent contract.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpDeleteNeighborEntry')] = {'path': 'proof/frama-c/codebase/contexts/field_lldpDeleteNeighborEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten neighbor, then arbitrary uint fields and size_t length with arbitrary index/timestamp preserved. Other allocations covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetMsgTxHold')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetMsgTxHold.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetReinitDelay')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetReinitDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetTxDelay')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetTxDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetNotificationInterval')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetNotificationInterval.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesLastChangeTime')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesLastChangeTime.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesInserts')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesInserts.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesDeletes')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesDeletes.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesDrops')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesDrops.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesAgeouts')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesAgeouts.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8490,5 +8490,95 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual field update: writable object with initially unwritten fields allowed; exact new values and initialized outputs, narrow frame. All MQTT state representations retained; LLDP clears only TTL, length and port index. Independent WP, actual-body context and From dependencies close; caller equality/preservation controls close with supplementary context WP; no callees."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetMsgTxHold",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetReinitDelay",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetTxDelay",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetNotificationInterval",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsRemTablesLastChangeTime",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsRemTablesInserts",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsRemTablesDeletes",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsRemTablesDrops",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsRemTablesAgeouts",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP TX/RX-enabled field getter, preserving null/error cases and output aliases. Requires only initialized source field and conditional readable context/writable output. Exact old value, initialized output, no other writes; independent WP and actual-body context/From checks close. Disabled constant-error branches checked separately."
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -103,6 +103,7 @@
+         'snmp/snmp_agent_pdu.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent_message.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent.c': ['SNMP_V3_SUPPORT'],
++        'lldp/lldp_mgmt.c': ['LLDP_TX_MODE_SUPPORT', 'LLDP_RX_MODE_SUPPORT'],
+         'snmp/snmp_agent_misc.c': ['SNMP_V1_SUPPORT', 'SNMP_V2C_SUPPORT',
+                                  'SNMP_V3_SUPPORT', 'MIB2_SUPPORT',
+                                  'MIB2_SNMP_GROUP_SUPPORT'],

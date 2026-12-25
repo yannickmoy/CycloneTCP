@@ -1,0 +1,4587 @@
+{
+  "schema_version": 1,
+  "accepted_independent": false,
+  "accepted_context": false,
+  "reviewed": false,
+  "scope": "LLDP port address copy/carry branches with full uint8 port index and uint32 port count. Runtime safety, termination, exact frames, initialization, single-port copy bytes and multiple-port final byte. Full48-bit addition is native-tested only.",
+  "production_changes": false,
+  "ordinary": {
+    "status": "unproved",
+    "exit_code": 0,
+    "log": "lldp__lldp_misc.c/lldpGeneratePortAddr/proof.log",
+    "command": "lldp__lldp_misc.c/lldpGeneratePortAddr/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "lldpGeneratePortAddr": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/lldp_port_address_lldpGeneratePortAddr.c",
+          "units": [],
+          "lib_entry": false,
+          "coverage": "Arbitrary six source bytes; first copy with numPorts0..1 and unwritten output/index; then full uint8 port index and numPorts2..UINT_MAX. Other fields unwritten. No source/output separation required by contract; caller uses disjoint objects."
+        },
+        "entry_context_sha256": "2a49f92eaf5637e6edeae992d747c551fe1ad68f0a4f39521c44c112221db4c4",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 60,
+        "target_status_counts": {
+          "Valid": 56,
+          "Unknown": 4
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "800",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old((port->context)->numPorts) \u2264 1 \u21d2 (\u2200 \u2124 k; 0 \u2264 k < 6 \u21d2 \\old(port)->macAddr.__anonCompField1.b[k] \u2261 \\old(((port->context)->interface)->macAddr.__anonCompField1.b[k]))"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "802",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old((port->context)->numPorts) > 1 \u21d2 \\old(port)->macAddr.__anonCompField1.b[5] \u2261 (\\old(((port->context)->interface)->macAddr.__anonCompField1.b[5]) + \\old(port->portIndex)) % 256"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "843",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "i \u2261 5 \u21d2 c \u2261 \\at(port->portIndex,Pre) \u2227 macAddr->__anonCompField1.b[5] \u2261 \\at(((port->context)->interface)->macAddr.__anonCompField1.b[5],Pre)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "846",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "i < 5 \u21d2 port->macAddr.__anonCompField1.b[5] \u2261 (\\at(((port->context)->interface)->macAddr.__anonCompField1.b[5],Pre) + \\at(port->portIndex,Pre)) % 256"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "786",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(port)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "787",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&port->context)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "788",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(port->context)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "789",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&(port->context)->numPorts)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "790",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&(port->context)->interface)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "791",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read((port->context)->interface)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "792",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "793",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "794",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 9
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&(port->context)->interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&(port->context)->numPorts)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&port->context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\valid(port)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\valid_read((port->context)->interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\valid_read(port->context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&(port->context)->interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&(port->context)->numPorts)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\initialized(&port->context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\valid(port)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\valid_read((port->context)->interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of lldpGeneratePortAddr",
+            "status": "Valid",
+            "property": "\\valid_read(port->context)"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 18
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "lldp__lldp_misc.c/lldpGeneratePortAddr/report.json",
+    "report_sha256": "95552a7cc8a6082fb9a7e91aeb793bb3590891e23049530d7bbf142ea7f7fcc4",
+    "warnings": [
+      "might be unsound"
+    ],
+    "goals": {
+      "lldpGeneratePortAddr": 79
+    },
+    "rte_subgoals": {
+      "lldpGeneratePortAddr": 46
+    },
+    "unproved_goals": [
+      "typed_lldpGeneratePortAddr_ensures"
+    ],
+    "context_proof": {
+      "status": "unproved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [
+        "might be unsound"
+      ],
+      "target_properties": 67,
+      "target_status_counts": {
+        "Valid": 67
+      },
+      "unproved_target_properties": [],
+      "entry_preconditions": [
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "786",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid(port)"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "787",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&port->context)"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "788",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read(port->context)"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "789",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&(port->context)->numPorts)"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "790",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&(port->context)->interface)"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "791",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read((port->context)->interface)"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "792",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "793",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+        },
+        {
+          "directory": "lldp",
+          "file": "lldp_misc.c",
+          "line": "794",
+          "function": "lldpGeneratePortAddr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 9
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&(port->context)->interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&(port->context)->numPorts)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&port->context)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\valid(port)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\valid_read((port->context)->interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\valid_read(port->context)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&(port->context)->interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&(port->context)->numPorts)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\initialized(&port->context)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\valid(port)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\valid_read((port->context)->interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of lldpGeneratePortAddr",
+          "status": "Valid",
+          "property": "\\valid_read(port->context)"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 18
+      },
+      "goals": {
+        "lldpGeneratePortAddr": 24
+      },
+      "unproved_goals": []
+    }
+  },
+  "independent": {
+    "goals": [
+      {
+        "goal": "typed_lldpGeneratePortAddr_complete_multiple_single",
+        "property": "lldpGeneratePortAddr_complete_multiple_single",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 818,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_disjoint_multiple_single",
+        "property": "lldpGeneratePortAddr_disjoint_multiple_single",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 818,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_ensures",
+        "property": "lldpGeneratePortAddr_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 799,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": false,
+        "verdict": "timeout",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0488,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0,
+            "success": 0
+          }
+        ],
+        "timeout": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_ensures_2",
+        "property": "lldpGeneratePortAddr_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 800,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0437,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.133,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_ensures_3",
+        "property": "lldpGeneratePortAddr_ensures_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 802,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0503,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0193,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 826,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 826,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00635,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0301,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_pointer_value",
+        "property": "lldpGeneratePortAddr_assert_rte_pointer_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 826,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00588,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0229,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_2",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 829,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_3",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 829,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_2",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 829,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00544,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0313,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_4",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 832,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_5",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_5",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 832,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_3",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 832,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00867,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0322,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_pointer_value_2",
+        "property": "lldpGeneratePortAddr_assert_rte_pointer_value_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 832,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00917,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0267,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_pointer_value_3",
+        "property": "lldpGeneratePortAddr_assert_rte_pointer_value_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 832,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00859,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0314,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_6",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_6",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 835,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_4",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 835,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.01,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0321,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_bounds_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_bounds",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 839,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_bounds_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_bounds",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 839,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_first_byte_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_first_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 843,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_first_byte_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_first_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 843,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_initialized_locals_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_initialized_locals",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 840,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_initialized_locals_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_initialized_locals",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 840,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_last_byte_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_last_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 846,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_last_byte_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_last_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 846,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0657,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.827,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_output_suffix_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_output_suffix",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 842,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_output_suffix_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_output_suffix",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 842,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.065,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.11,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_source_initialized_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_source_initialized",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 841,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.011,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0239,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_source_initialized_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_source_initialized",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 841,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0554,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0875,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_7",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_7",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 851,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound_2",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound_3",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound_4",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_8",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_8",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_9",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_9",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_10",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_10",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0191,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0361,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_11",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_11",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_5",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_5",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0173,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.101,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_6",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_6",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0285,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0894,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_pointer_value_4",
+        "property": "lldpGeneratePortAddr_assert_rte_pointer_value_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_signed_overflow",
+        "property": "lldpGeneratePortAddr_assert_rte_signed_overflow",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0412,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0329,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_signed_overflow_2",
+        "property": "lldpGeneratePortAddr_assert_rte_signed_overflow_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 854,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0203,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0347,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound_5",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound_5",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound_6",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound_6",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound_7",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound_7",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_index_bound_8",
+        "property": "lldpGeneratePortAddr_assert_rte_index_bound_8",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_12",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_12",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_13",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_13",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_14",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_14",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_15",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_15",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0207,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0213,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_7",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_7",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0222,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0322,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_8",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_8",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_pointer_value_5",
+        "property": "lldpGeneratePortAddr_assert_rte_pointer_value_5",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 857,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_16",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_16",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 851,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_signed_overflow_3",
+        "property": "lldpGeneratePortAddr_assert_rte_signed_overflow_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 851,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_17",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_17",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 870,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_initialization_18",
+        "property": "lldpGeneratePortAddr_assert_rte_initialization_18",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 870,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_9",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_9",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 870,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0053,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0286,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_10",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_10",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 870,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00723,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0258,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_mem_access_11",
+        "property": "lldpGeneratePortAddr_assert_rte_mem_access_11",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 870,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00732,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0333,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_assert_rte_pointer_value_6",
+        "property": "lldpGeneratePortAddr_assert_rte_pointer_value_6",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 870,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00711,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0269,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_assigns_part1",
+        "property": "lldpGeneratePortAddr_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 848,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_assigns_part2",
+        "property": "lldpGeneratePortAddr_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 848,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_variant_positive",
+        "property": "lldpGeneratePortAddr_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 849,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_variant_decrease",
+        "property": "lldpGeneratePortAddr_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 849,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_multiple_assigns_part1",
+        "property": "lldpGeneratePortAddr_multiple_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 811,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "multiple",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_multiple_assigns_part2",
+        "property": "lldpGeneratePortAddr_multiple_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 811,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "multiple",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_multiple_assigns_part3",
+        "property": "lldpGeneratePortAddr_multiple_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 811,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "multiple",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_multiple_assigns_part4",
+        "property": "lldpGeneratePortAddr_multiple_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 811,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "multiple",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_multiple_assigns_part5",
+        "property": "lldpGeneratePortAddr_multiple_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 811,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "multiple",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_multiple_assigns_part6",
+        "property": "lldpGeneratePortAddr_multiple_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 811,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "multiple",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_single_assigns_part1",
+        "property": "lldpGeneratePortAddr_single_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 806,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "single",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_single_assigns_part2",
+        "property": "lldpGeneratePortAddr_single_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 806,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "single",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_single_assigns_part3",
+        "property": "lldpGeneratePortAddr_single_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 806,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "single",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_single_assigns_part4",
+        "property": "lldpGeneratePortAddr_single_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 806,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "single",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_single_assigns_part5",
+        "property": "lldpGeneratePortAddr_single_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 806,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "single",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_single_assigns_part6",
+        "property": "lldpGeneratePortAddr_single_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 806,
+        "function": "lldpGeneratePortAddr",
+        "behavior": "single",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "report": {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/report.json",
+      "sha256": "95552a7cc8a6082fb9a7e91aeb793bb3590891e23049530d7bbf142ea7f7fcc4"
+    },
+    "open": [
+      "typed_lldpGeneratePortAddr_ensures"
+    ]
+  },
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_lldpGeneratePortAddr_complete_multiple_single",
+        "property": "lldpGeneratePortAddr_complete_multiple_single",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 818,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_disjoint_multiple_single",
+        "property": "lldpGeneratePortAddr_disjoint_multiple_single",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 818,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_ensures",
+        "property": "lldpGeneratePortAddr_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 800,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0174,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.126,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_ensures_2",
+        "property": "lldpGeneratePortAddr_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 802,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0221,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.02,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_first_byte_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_first_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 843,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_first_byte_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_first_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 843,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_last_byte_established",
+        "property": "lldpGeneratePortAddr_loop_invariant_last_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 846,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_invariant_last_byte_preserved",
+        "property": "lldpGeneratePortAddr_loop_invariant_last_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 846,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0653,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.787,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_assigns_part1",
+        "property": "lldpGeneratePortAddr_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 848,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_assigns_part2",
+        "property": "lldpGeneratePortAddr_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 848,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_variant_positive",
+        "property": "lldpGeneratePortAddr_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 849,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_lldpGeneratePortAddr_loop_variant_decrease",
+        "property": "lldpGeneratePortAddr_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/lldp/lldp_misc.c",
+        "line": 849,
+        "function": "lldpGeneratePortAddr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_copy_exact",
+        "property": "proofEvaGeneratedEntry_assert_copy_exact",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr/entry.c",
+        "line": 16,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0591,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 1.06,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_last_byte",
+        "property": "proofEvaGeneratedEntry_assert_last_byte",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr/entry.c",
+        "line": 22,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.104,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0733,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_index_frame",
+        "property": "proofEvaGeneratedEntry_assert_index_frame",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr/entry.c",
+        "line": 23,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_source_frame",
+        "property": "proofEvaGeneratedEntry_assert_source_frame",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr/entry.c",
+        "line": 24,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.114,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 1.54,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "786",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid(port)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "787",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&port->context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "788",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid_read(port->context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "789",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&(port->context)->numPorts)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "790",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&(port->context)->interface)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "791",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid_read((port->context)->interface)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "792",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "793",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "794",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "797",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "798",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "799",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(&\\old(port)->macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "800",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old((port->context)->numPorts) \u2264 1 \u21d2 (\u2200 \u2124 k; 0 \u2264 k < 6 \u21d2 \\old(port)->macAddr.__anonCompField1.b[k] \u2261 \\old(((port->context)->interface)->macAddr.__anonCompField1.b[k]))"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "802",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old((port->context)->numPorts) > 1 \u21d2 \\old(port)->macAddr.__anonCompField1.b[5] \u2261 (\\old(((port->context)->interface)->macAddr.__anonCompField1.b[5]) + \\old(port->portIndex)) % 256"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "806",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns port->macAddr;"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "806",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts);"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "811",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns port->macAddr;"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "811",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "from clause",
+        "status": "Unknown",
+        "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], port->portIndex, (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts), (indirect: ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5]), (indirect: port->portIndex);"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "818",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "complete behaviors",
+        "status": "Valid",
+        "property": "complete"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "818",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "disjoint behaviors",
+        "status": "Valid",
+        "property": "disjoint"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "826",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&port->context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "826",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&port->context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "826",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(port->context,alignof(struct _LldpAgentContext))"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "826",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 port->context \u2228 \\object_pointer(port->context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "829",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "829",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context->numPorts)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "829",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&context->numPorts)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "832",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "832",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context->interface)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "832",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&context->interface)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "832",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 &(context->interface)->macAddr \u2228 \\object_pointer(&(context->interface)->macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "832",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(context->interface,alignof(struct _NetInterface))"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "832",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->interface \u2228 \\object_pointer(context->interface)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "835",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&port->portIndex)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "835",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&port->portIndex)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "839",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "-1 \u2264 i \u2264 5"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "840",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "\\initialized(&i) \u2227 \\initialized(&c) \u2227 \\initialized(&macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "841",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "\\initialized(&macAddr->__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "842",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "\\initialized(&port->macAddr.__anonCompField1.b[i + 1 .. 5])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "843",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "i \u2261 5 \u21d2 c \u2261 \\at(port->portIndex,Pre) \u2227 macAddr->__anonCompField1.b[5] \u2261 \\at(((port->context)->interface)->macAddr.__anonCompField1.b[5],Pre)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "846",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "i < 5 \u21d2 port->macAddr.__anonCompField1.b[5] \u2261 (\\at(((port->context)->interface)->macAddr.__anonCompField1.b[5],Pre) + \\at(port->portIndex,Pre)) % 256"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "848",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns i, c, port->macAddr.__anonCompField1.b[0 .. 5];"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "851",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "851",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "851",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "signed_overflow",
+        "status": "Valid",
+        "property": "-2147483648 \u2264 i - 1"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "0 \u2264 i"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "i < 6"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&macAddr->__anonCompField1.b[i])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&port->macAddr.__anonCompField1.b[i])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&macAddr->__anonCompField1.b[i])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(macAddr,alignof(MacAddr))"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 macAddr \u2228 \\object_pointer(macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "signed_overflow",
+        "status": "Valid",
+        "property": "(int)macAddr->__anonCompField1.b[i] + (int)c \u2264 2147483647"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "signed_overflow",
+        "status": "Valid",
+        "property": "-2147483648 \u2264 (int)macAddr->__anonCompField1.b[i] + (int)c"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "0 \u2264 i"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "854",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "i < 6"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&macAddr->__anonCompField1.b[i])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&port->macAddr.__anonCompField1.b[i])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&macAddr->__anonCompField1.b[i])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&port->macAddr.__anonCompField1.b[i])"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "0 \u2264 i"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "i < 6"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(macAddr,alignof(MacAddr))"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 macAddr \u2228 \\object_pointer(macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "0 \u2264 i"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "857",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "i < 6"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "870",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "870",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context->interface)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "870",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&port->macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "870",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&(context->interface)->macAddr)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "870",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&context->interface)"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "870",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(context->interface,alignof(struct _NetInterface))"
+      },
+      {
+        "directory": "lldp",
+        "file": "lldp_misc.c",
+        "line": "870",
+        "function": "lldpGeneratePortAddr",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->interface \u2228 \\object_pointer(context->interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&(port->context)->interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&(port->context)->numPorts)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&port->context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\valid(port)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\valid_read((port->context)->interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\valid_read(port->context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\initialized(&port.macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.macAddr.__anonCompField1.b[0] \u2261 b0 \u2227 port.macAddr.__anonCompField1.b[1] \u2261 b1 \u2227 port.macAddr.__anonCompField1.b[2] \u2261 b2 \u2227 port.macAddr.__anonCompField1.b[3] \u2261 b3 \u2227 port.macAddr.__anonCompField1.b[4] \u2261 b4 \u2227 port.macAddr.__anonCompField1.b[5] \u2261 b5"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&port.portIndex)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "(port->context)->numPorts > 1 \u21d2 \\initialized(&port->portIndex)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "(port->context)->numPorts \u2264 1 \u21d2 &port->macAddr \u2261 &((port->context)->interface)->macAddr \u2228 \\separated(&port->macAddr, &((port->context)->interface)->macAddr)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&(port->context)->interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&(port->context)->numPorts)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\initialized(&port->context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\valid(port)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\valid_read((port->context)->interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of lldpGeneratePortAddr",
+        "status": "Valid",
+        "property": "\\valid_read(port->context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\initialized(&port.macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.macAddr.__anonCompField1.b[5] \u2261 (b5 + index) % 256"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.portIndex \u2261 index"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "interface.macAddr.__anonCompField1.b[0] \u2261 b0 \u2227 interface.macAddr.__anonCompField1.b[1] \u2261 b1 \u2227 interface.macAddr.__anonCompField1.b[2] \u2261 b2 \u2227 interface.macAddr.__anonCompField1.b[3] \u2261 b3 \u2227 interface.macAddr.__anonCompField1.b[4] \u2261 b4 \u2227 interface.macAddr.__anonCompField1.b[5] \u2261 b5"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.context \u2261 &context \u2227 context.interface \u2261 &interface"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&port.adminStatus)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&context.running)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/eva/lldpGeneratePortAddr",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&interface.linkState)"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "lldp",
+      "file": "lldp_misc.c",
+      "line": "806",
+      "function": "lldpGeneratePortAddr",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts);"
+    },
+    {
+      "directory": "lldp",
+      "file": "lldp_misc.c",
+      "line": "811",
+      "function": "lldpGeneratePortAddr",
+      "property kind": "from clause",
+      "status": "Unknown",
+      "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], port->portIndex, (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts), (indirect: ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5]), (indirect: port->portIndex);"
+    }
+  ],
+  "dependency_diagnostics": [
+    {
+      "path": "dependency-unroll-second",
+      "result": {
+        "dependencies": [
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "806",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts);"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "811",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], port->portIndex, (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts), (indirect: ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5]), (indirect: port->portIndex);"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dependency-controls-second/byte-frame",
+      "result": {
+        "dependencies": [
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second",
+            "file": "lldp_misc.h",
+            "line": "180",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts);"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second",
+            "file": "lldp_misc.h",
+            "line": "185",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns port->macAddr.__anonCompField1.b[0 .. 5] \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], port->portIndex, (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts), (indirect: ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5]), (indirect: port->portIndex);"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dependency-controls-second/six-iteration-paths",
+      "result": {
+        "dependencies": [
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "806",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts);"
+          },
+          {
+            "directory": "lldp",
+            "file": "lldp_misc.c",
+            "line": "811",
+            "function": "lldpGeneratePortAddr",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns port->macAddr \\from ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5], port->portIndex, (indirect: port), (indirect: port->context), (indirect: (port->context)->interface), (indirect: (port->context)->numPorts), (indirect: ((port->context)->interface)->macAddr.__anonCompField1.b[0 .. 5]), (indirect: port->portIndex);"
+          }
+        ]
+      }
+    }
+  ],
+  "native": {
+    "actual_calls": 393219,
+    "ordinary": 262144,
+    "native_overlap_controls": 131072,
+    "fresh_controls": 3,
+    "scope": "All256 source-pattern seeds and all256 indices; numPorts0,1,2,UINT_MAX; disjoint uint64 arithmetic oracle and whole-object frames; two aligned union overlaps in the byte-loop branch only with source/output shifted by four bytes and a byte-sum/division oracle following actual overlap reads; unwritten output/index controls. Native union controls do not establish formal model correctness."
+  },
+  "negative_frame": {
+    "checks": [
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\initialized(&port.macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.macAddr.__anonCompField1.b[0] \u2261 b0 \u2227 port.macAddr.__anonCompField1.b[1] \u2261 b1 \u2227 port.macAddr.__anonCompField1.b[2] \u2261 b2 \u2227 port.macAddr.__anonCompField1.b[3] \u2261 b3 \u2227 port.macAddr.__anonCompField1.b[4] \u2261 b4 \u2227 port.macAddr.__anonCompField1.b[5] \u2261 b5"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&port.portIndex)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\initialized(&port.macAddr.__anonCompField1.b[0 .. 5])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.macAddr.__anonCompField1.b[5] \u2261 (b5 + index) % 256"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.portIndex \u2261 index"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "interface.macAddr.__anonCompField1.b[0] \u2261 b0 \u2227 interface.macAddr.__anonCompField1.b[1] \u2261 b1 \u2227 interface.macAddr.__anonCompField1.b[2] \u2261 b2 \u2227 interface.macAddr.__anonCompField1.b[3] \u2261 b3 \u2227 interface.macAddr.__anonCompField1.b[4] \u2261 b4 \u2227 interface.macAddr.__anonCompField1.b[5] \u2261 b5"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "port.context \u2261 &context \u2227 context.interface \u2261 &interface"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&port.adminStatus)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&context.running)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&interface.linkState)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Invalid or unreachable",
+        "property": "\\initialized(&port.adminStatus)"
+      }
+    ]
+  },
+  "region_comparison": [
+    {
+      "mode": "independent",
+      "status": {
+        "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/status.json",
+        "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+      },
+      "log": {
+        "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/command.log",
+        "sha256": "74db596ae557fbc4360e808b7cbc9e86fec1fb7f0dca173157e73ebb90f33f71"
+      }
+    },
+    {
+      "mode": "context",
+      "status": {
+        "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/status.json",
+        "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+      },
+      "log": {
+        "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/command.log",
+        "sha256": "e773801bb25d4183d592cee63f9440e334d3bdba86639999333b93a6feca0b7f"
+      }
+    }
+  ],
+  "correction": {
+    "path": "proof/frama-c/codebase/out-lldp-port-address-next/first-inputs/correction.json",
+    "sha256": "667d05ccfcac804b6b0f2a71fe44b3fbf8dfb558732b264d4dcbdcaffbeceb27"
+  },
+  "warnings_review": "Typed warns union field access might be unsound; output byte initialization remains unproved. Region aborts in string axiomatic model. Caller18/18 and117Valid properties do not remove model warning or Unknown multiport From. From reports self/direct/indirect output dependency despite overwrite; six-step loop/path partitioning and isolated byte-frame candidate do not resolve it. No output self dependency added without evidence of actual old-output read.",
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-lldp-port-address-second/run-inputs.json",
+    "sha256": "4a3126986b6f59995d1f6e3b1627ac770cfb483fe642ff6df74b423da6430f44"
+  },
+  "profiles": {
+    "lldp/lldp_misc.c": {
+      "file": "lldp/lldp_misc.c",
+      "feature_overrides": {
+        "LLDP_RX_MODE_SUPPORT": "ENABLED",
+        "LLDP_SUPPORT": "ENABLED",
+        "LLDP_TX_MODE_SUPPORT": "ENABLED"
+      },
+      "config_sha256": "ba514f4401813e1e1cbcd52f9a5108b632eb76f6ae734baac993a0fbf31567fd",
+      "string_model": {
+        "kind": "local-no-non-escaping",
+        "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+        "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+        "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+        "axiomatic": {
+          "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+          "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+          "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+          "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+        },
+        "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+      },
+      "dependency_include_dirs": [
+        "/home/moy/framac_by_llm_project/CycloneTCP/config",
+        "/home/moy/framac_by_llm_project/CycloneCRYPTO",
+        "/home/moy/framac_by_llm_project/CycloneCRYPTO/config",
+        "/home/moy/framac_by_llm_project/CycloneSSL",
+        "/home/moy/framac_by_llm_project/CycloneSSL/config"
+      ],
+      "status": "parsed",
+      "present": [
+        "lldpGeneratePortAddr"
+      ],
+      "native_byte_identical": true,
+      "native_preprocessed_sha256": "b460c13bdd7bc039bfd9df07388654c3473751ca8ea65b3253926f1ad949b06b",
+      "contract_interfaces": [
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-lldp-port-address-second/lldp__lldp_misc.c/lldpGeneratePortAddr/interfaces/callee-contracts.c",
+          "sha256": "9a8b51355e95f361532d8cc2df1536e23939ba7edba5b1c3a76c29f4e9686b2f",
+          "manifest_sha256": "2ca88b788c20764dbb6349688132522883fa34ca7aa5e9ee3e45cdc6ec88efa7",
+          "contracts": [
+            {
+              "source": "core/ethernet.c",
+              "name": "ethAcceptMacAddr",
+              "source_sha256": "3a9013361f74da875d828197f3c705805dc31bc779963d86c2d9598b3b74c392"
+            },
+            {
+              "source": "core/ethernet.c",
+              "name": "ethDropMacAddr",
+              "source_sha256": "3a9013361f74da875d828197f3c705805dc31bc779963d86c2d9598b3b74c392"
+            },
+            {
+              "source": "lldp/lldp_tlv.c",
+              "name": "lldpGetFirstTlv",
+              "source_sha256": "6581a1ae145b22b06d4411b1a998dd4626309879dc5979192232bd3653f64c94"
+            },
+            {
+              "source": "lldp/lldp_tlv.c",
+              "name": "lldpGetNextTlv",
+              "source_sha256": "6581a1ae145b22b06d4411b1a998dd4626309879dc5979192232bd3653f64c94"
+            },
+            {
+              "source": "lldp/lldp_tlv.c",
+              "name": "lldpGetTlv",
+              "source_sha256": "6581a1ae145b22b06d4411b1a998dd4626309879dc5979192232bd3653f64c94"
+            }
+          ],
+          "scope": "Existing callee contracts only; implementations are not proved or imported"
+        }
+      ]
+    }
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "lldp/lldp_misc.c",
+      "sha256": "c3f6ff75ee6af6a08c7d8e22802b1427278442542e2c6af83215a12a85fbeffa"
+    },
+    {
+      "path": "lldp/lldp_misc.h",
+      "sha256": "e619b2ba260737ed685f59738c042fff7ca29227faf5479488ae9bd7b21649e3"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/lldp_port_address_lldpGeneratePortAddr.c",
+      "sha256": "2a49f92eaf5637e6edeae992d747c551fe1ad68f0a4f39521c44c112221db4c4"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_lldp_port_address_native_contexts.py",
+      "sha256": "c38e5d4deaba566c2f7087726e659961fac9a390a2b24c70614eecce9c1ce858"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_lldp_port_address_context.py",
+      "sha256": "dd8dd820b2e9042e3a23bb126367c1d87d947625ed0ea38eb3ca10a68f2ba42a"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_lldp_port_address_native.py",
+      "sha256": "417957b707c4af756cd642741e322e9b8be8fa541958abfe936199b77159e555"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_lldp_port_address_dependencies.py",
+      "sha256": "0b1a8a3ee5c10fd7224b35efd86552e4d2cf0d0f5de7107f04f4cedcee66d763"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/lldp-port-address-annotations.patch",
+    "sha256": "6d7cc0c3db8200191e5826f17f1b15b4376b19e57aabfceab6b7065025fe90cb"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/command.txt",
+      "sha256": "cd911873f5910ac3bb1155deb2a7366ce72d6921548cb692b986147a559d73f3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/properties.csv",
+      "sha256": "2e7f7bc66b485910f3b69c4a0466009cda345c2ac706d6e087d7a7c47b3e7624"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/result.json",
+      "sha256": "55f66b0684440f784bdf56d516774978cb3499ee94c7343c25b0b425e12a390a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/inputs-after.json",
+      "sha256": "c7f27051fa59d00c3a8e989549f2c6c0390ba672d2a9e088ee2143a2235285ae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/command.json",
+      "sha256": "b8f77f314ead4e90d4b53c66a892882b3eabf92bd7143fd8d37cf4cde099af23"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/inputs-before.json",
+      "sha256": "c7f27051fa59d00c3a8e989549f2c6c0390ba672d2a9e088ee2143a2235285ae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-unroll-second/command.log",
+      "sha256": "4384c8b16a7899441d77304ff262f83f54a54fd3c24db4243a5e36325b115a9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/run.txt",
+      "sha256": "b45a582377d3f93a8ef47460eee4e2e5c3f806f08b8a64f6d79afc8b1ff5b707"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/compile.txt",
+      "sha256": "7c2d93064c4fdd9954b9bf4d73209bc3e68315c59743a381fb5a5873a9ff3401"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/result.json",
+      "sha256": "880a90b754f11cb286596bc50d6043d1d462d39d1d0a2ff1de51579cad80d9e1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/inputs-after.json",
+      "sha256": "e4b6721a2b7a1d60c2ad8fa6a0b21d83e7c25879dd9fdf35931841789cdf352d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/control.c",
+      "sha256": "a1019b1f13586c86e67dd9d9aa3a37cb13becc81ea68509846fc0cad9620b631"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/compile.json",
+      "sha256": "7ed901100b2ce86f1504fab85a10ab98ccd5c72d169cfea32fc82f32df585d52"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/run.log",
+      "sha256": "d456f8263c78ab972ff770986ab3bc1f539c286590fc40ba9a5f517414eb2903"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/inputs-before.json",
+      "sha256": "e4b6721a2b7a1d60c2ad8fa6a0b21d83e7c25879dd9fdf35931841789cdf352d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-second/run.json",
+      "sha256": "fe3501e7ce479a6a36409505f90c6866d3d34075cebab6740fecd64b74929482"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-second/status.json",
+      "sha256": "b90ecc04c350b0434fc8552746be6c7fe1d490049dfa3d9a914527103e32a4ff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-second/lldpGeneratePortAddr.c",
+      "sha256": "adf14aa0f4c250a17d9f9f8e3a3de4f28df5a12828a398e1758111a1bf0db513"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-second/lldpGeneratePortAddr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-second/lldpGeneratePortAddr.txt",
+      "sha256": "189e3c4c63c40ccbcf325568ef4aa86d63dbbb1da521bac6f8263ba12e2b0011"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-second/inputs-after.json",
+      "sha256": "9ad7912ca46bdeeb4cd3ee26fff740d7914f2bd27f141a1eed3c794afbc33572"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-second/inputs-before.json",
+      "sha256": "9ad7912ca46bdeeb4cd3ee26fff740d7914f2bd27f141a1eed3c794afbc33572"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-second/lldpGeneratePortAddr.json",
+      "sha256": "6e91049bcc5ae55d1c95e3f48f8e648a03f95e6606e80a7ed48da82e4da3d4d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/lldp_misc.c",
+      "sha256": "063fa0623712c345a9c495b92f686949d019098dbfa69c94e60608658cc35408"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/command.txt",
+      "sha256": "0268dc1f3627fc0c83ea677bec0befc1ae14a7f02ce65ffd7b620ee22304cd72"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/properties.csv",
+      "sha256": "0c398248dfc3f54d5eb2f7024fb06979012b8e42a410d159cec546fbdcaaa952"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/result.json",
+      "sha256": "137cd00f47a71331a872654510ef092844a73d40aa5068c9cec0f0fa615ac032"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/entry.c",
+      "sha256": "0dbc4c5287fb118612ad1692a8cef9e72a30f9edfda40178da1c526fc0968105"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/inputs-after.json",
+      "sha256": "666131a158066338e76120af23d2c71538f520b8c955342b2e5d2bfd2e20d425"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/command.json",
+      "sha256": "bd75f1c4514afc427a1381fdaa36ad586c864dd130b95ca10ddb016ea2037ff2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/inputs-before.json",
+      "sha256": "666131a158066338e76120af23d2c71538f520b8c955342b2e5d2bfd2e20d425"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/byte-frame/command.log",
+      "sha256": "ed162e3aa28c7e80746a097478403a0647c1835874f8f173d6f0861d56fe63a0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/command.txt",
+      "sha256": "fb9a7be07244a82c94f9eb84e92d2ef88c1311f6c6a6f5b9f2add8751fe32d2c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/properties.csv",
+      "sha256": "2e7f7bc66b485910f3b69c4a0466009cda345c2ac706d6e087d7a7c47b3e7624"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/result.json",
+      "sha256": "55f66b0684440f784bdf56d516774978cb3499ee94c7343c25b0b425e12a390a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/inputs-after.json",
+      "sha256": "3f10f618a74eb6d7a5e9e4256c7e7ec94de15b78770ef14b462775cb71bf2600"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/command.json",
+      "sha256": "e18cfd2b6b9b958340f2ee720a0e57152681fef7b4c1c3907ac61fea35f9d8d7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/inputs-before.json",
+      "sha256": "3f10f618a74eb6d7a5e9e4256c7e7ec94de15b78770ef14b462775cb71bf2600"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependency-controls-second/six-iteration-paths/command.log",
+      "sha256": "e5aa259098d3975962a9e27f5f0877d78075662131a1355a8f3f159b90104835"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/overlap-first-diagnostic/control.c",
+      "sha256": "ce11b7c4e5bf05056aed063ed54ca444da46c3d87d848860c193de62ee794fb5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/overlap-first-diagnostic/compile.json",
+      "sha256": "0b33a15044ee4194c36c7b0f233a4c2a0b3cd226ecf1da9b2bfb35e369337f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/overlap-first-diagnostic/run.log",
+      "sha256": "3264d95c5a8931a1532f33dc82b88690a2a8a965af1b21b6278a55acd91041a3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-first/status.json",
+      "sha256": "b90ecc04c350b0434fc8552746be6c7fe1d490049dfa3d9a914527103e32a4ff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-first/lldpGeneratePortAddr.c",
+      "sha256": "adf14aa0f4c250a17d9f9f8e3a3de4f28df5a12828a398e1758111a1bf0db513"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-first/lldpGeneratePortAddr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-first/lldpGeneratePortAddr.txt",
+      "sha256": "80205af7ee7305f406206b5b1bfae41e088bcf090f75eb47935521efb08d1ad9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-first/inputs-after.json",
+      "sha256": "5daee0e8322219821b41716ad9e6a3f12fc5a08d6ea34bc9905021d6467b4c5a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-first/inputs-before.json",
+      "sha256": "5daee0e8322219821b41716ad9e6a3f12fc5a08d6ea34bc9905021d6467b4c5a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native_contexts-first/lldpGeneratePortAddr.json",
+      "sha256": "470e90029e0b908c8a6569cda604e7befa228cae1d820eaea00a97dbaf0a7ad7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/report.json",
+      "sha256": "0d3895d939b881204832a4c0395831cd7617d57b4d1a459470a9e05eb650224f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/command.txt",
+      "sha256": "560a0394321866bfe49f2aa3022f3e19084bb46243a2f7e44e6ca5063497b2de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/properties.csv",
+      "sha256": "ba2b5afaea672a744d961387d26b515b4fd7316c98e97a311701188a8fcd2f14"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/eva-properties.csv",
+      "sha256": "760e0819a7e115baf41e60d811bd32600f8f982f6882280f7d3b589086b3dd7b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/result.json",
+      "sha256": "c09523bf02ea0dfcfad286d4c6360e3ebc1aa6d209b02743438a32c0aab5819d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/entry.c",
+      "sha256": "82fac3d0988136e4d053bd6b59b16f9a5bd3e8a72fdd647f3cfab6f76fe41e98"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/inputs-after.json",
+      "sha256": "7830d212c2ec3cf08d512dcba10a75c9f7f5f8ddace381e7f4515c92d1022cf9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/command.json",
+      "sha256": "fa17513488a9aa54043dbcea0dbbbc38dc335890e49e0ae9712d0d21899a864c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/inputs-before.json",
+      "sha256": "7830d212c2ec3cf08d512dcba10a75c9f7f5f8ddace381e7f4515c92d1022cf9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-last-second/command.log",
+      "sha256": "73700e170790c15df4684937810043fb3a7979fd3cc79426b32f8470a71d83ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/result.json",
+      "sha256": "271972d8b2b594cd05a43f9968eb1b606afb9e568d3d56881977408a72005d2d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/command.txt",
+      "sha256": "ae6c906f5a1867490f0602edb46e297576a38a94612a8ec1aecb96854b0805ac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/eva-properties.csv",
+      "sha256": "2e7f7bc66b485910f3b69c4a0466009cda345c2ac706d6e087d7a7c47b3e7624"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/result.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/inputs-after.json",
+      "sha256": "c089aba5bbd2d752d7230e7ee47d3a63b6fb52722166dc2bdd7a0c369d834569"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/command.json",
+      "sha256": "8e8115610835cfe805e787feab5d679ef2595390be19176eb5f2da6d97902818"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/inputs-before.json",
+      "sha256": "c089aba5bbd2d752d7230e7ee47d3a63b6fb52722166dc2bdd7a0c369d834569"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/context/command.log",
+      "sha256": "e773801bb25d4183d592cee63f9440e334d3bdba86639999333b93a6feca0b7f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/command.txt",
+      "sha256": "b91f410127c8e733a026a5856d41e2fd8198d2928e23b90fb3cfac361cb5a36a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/result.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/inputs-after.json",
+      "sha256": "336578a8918478552ae7c5c0a3fb6b2e99e50a77fa07496c99e2dd4e6e592748"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/command.json",
+      "sha256": "33a23269c95f4fd11f2be25f7159a089223e4e5b8827a9f80030c82afa3294c5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/inputs-before.json",
+      "sha256": "336578a8918478552ae7c5c0a3fb6b2e99e50a77fa07496c99e2dd4e6e592748"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/region-second/independent/command.log",
+      "sha256": "74db596ae557fbc4360e808b7cbc9e86fec1fb7f0dca173157e73ebb90f33f71"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/native.json",
+      "sha256": "82177a7e65abcea5adf9233c8c6500711d55a937ce09e57389536d01c8ab533b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/command.txt",
+      "sha256": "25fa8b5e204637bf60aa2e970fba63ee429d411774acaf22acd6cd50f73033be"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/properties.csv",
+      "sha256": "2e7f7bc66b485910f3b69c4a0466009cda345c2ac706d6e087d7a7c47b3e7624"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/inputs-after.json",
+      "sha256": "db49bd1a81dd358340fbc6058c867ec74b92242c0d69ed6607b18252c55d0b71"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/command.json",
+      "sha256": "fb7ed9310dd155ccb608d73e9ddbe24a448fc33995bc92f0f7b3df714530f2c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/inputs-before.json",
+      "sha256": "db49bd1a81dd358340fbc6058c867ec74b92242c0d69ed6607b18252c55d0b71"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-second/lldpGeneratePortAddr/command.log",
+      "sha256": "ad0a7bd61362ef1c1d4fbee35fd60126b11f962f40d63600aabde7b0bf7cdca4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/summary.json",
+      "sha256": "6bce642df1cf7980d244d2c650895d638bae9c9b5806c9d8809a131af45d898f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/report.json",
+      "sha256": "79794ce62ebaf2ff516ff6c068ce025846bcc1063c9576cbd10ba5ec29a31c5c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/command.txt",
+      "sha256": "8f1efc67126883c3af67afdfa954c133ad983b96dc9126e12bacae24c38bcb20"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/properties.csv",
+      "sha256": "679a8794c84b68caa7ff5bc8f4d19fcb7d0f5b97156fef6dfd8e8da497e6e913"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/eva-properties.csv",
+      "sha256": "2e7f7bc66b485910f3b69c4a0466009cda345c2ac706d6e087d7a7c47b3e7624"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/result.json",
+      "sha256": "1949bb04a5594a93c992651d09d86685a5b946afa4104b324a7a683b782ff625"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/inputs-after.json",
+      "sha256": "2546379effe7c568c38134c02bbe4beb80163cfc00e6fef16c1b1e8fb24d3e9f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/command.json",
+      "sha256": "42f28646d1d007dacac925685048433201e0d42d1d3a3cd4bbf6472ed7f2044b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/inputs-before.json",
+      "sha256": "2546379effe7c568c38134c02bbe4beb80163cfc00e6fef16c1b1e8fb24d3e9f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-second/lldpGeneratePortAddr/command.log",
+      "sha256": "44924b7d81c6b4695386e6df9a72cf7ab48894f3d99307fead7fd2a92b37779d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/summary.json",
+      "sha256": "6bce642df1cf7980d244d2c650895d638bae9c9b5806c9d8809a131af45d898f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/report.json",
+      "sha256": "b267497a0f10b17831759f847efe51a11a1f1bbaae64c360f4133ba7a5c08ed2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/command.txt",
+      "sha256": "6cc5f8812570697bf91d2d389a679b04adbb1aa98b12f9c5fbd4fe5a9dc69238"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/properties.csv",
+      "sha256": "0198182550f63aff62861424202fdeef03046f6f90e5d542595eaaeeba83bfcd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/eva-properties.csv",
+      "sha256": "73f5f949c5e07c150b003e7c52ccdee27913bec5247f0099883ee14bb789e10c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/result.json",
+      "sha256": "2ace4744eef0df1ec2e04b3294d1efff80a174bc6eb20027441f307cf6e4cef0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/inputs-after.json",
+      "sha256": "e688996cdec54fc233e3c3e8680e4038e1f780684ae199001b98ac5ea9c39141"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/command.json",
+      "sha256": "7b23183f82c8c54c8e93642da464d5f56de2964819016a1d1e2bbef250699dbe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/inputs-before.json",
+      "sha256": "e688996cdec54fc233e3c3e8680e4038e1f780684ae199001b98ac5ea9c39141"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/command.log",
+      "sha256": "65c50b8e28123e2cd353c2ebe4a77437cb78195b54967ac5dfcb991a62436bdd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/context-first/lldpGeneratePortAddr/session/script/lldpGeneratePortAddr_loop_invariant_last_byte_preserved.json",
+      "sha256": "2eee6ea46cc635d3ce95e69e975269b7a708800e2994edba6e7a9fcbe0c2c5fc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/run.txt",
+      "sha256": "90f3940c0fb3f1223ee205349745e2bde740b6b5f868a6a97a4dc60d6c8ec3bd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/compile.txt",
+      "sha256": "548d77c907b5f42d05a570b1e37f04dd96550935723756e663a6b27ef657c671"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/inputs-after.json",
+      "sha256": "35628f0443ad94319c607b63115d0a26119367e162af3e12f5774eff5c8cf263"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/control.c",
+      "sha256": "6913ff487e978bf8c37d14e02e1f6c11a7fe5a893f3f7deef57978569897acb8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/compile.json",
+      "sha256": "a7025d31c68daa025d66298623d1a4c542f5f68d433183bcfb224fc1563c4597"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/run.log",
+      "sha256": "1806d8046e26f77afa0d7b08c99c9d425eeabd49e268c45d3917fbcf22ae0d9e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/inputs-before.json",
+      "sha256": "35628f0443ad94319c607b63115d0a26119367e162af3e12f5774eff5c8cf263"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/native-first/run.json",
+      "sha256": "03e508083110dc0098b82a6f74e03df9bd05847649314d875f71424295504faa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/validation/result.json",
+      "sha256": "7953e0514f442f823cb8549ad33d3c1ffd5077dd4eb411a9f6cb25e01aaaf8f4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/validation/policy.log",
+      "sha256": "305a24e1bd0b3e4221ac189920db70f7144dbd8c79ca1f37b0484d76067ae7d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/validation/inputs-after.json",
+      "sha256": "94846aaf294aa623d6b8cf264c815f741678b6d6bdc7955199b8c9b1a7773315"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/validation/inputs-before.json",
+      "sha256": "94846aaf294aa623d6b8cf264c815f741678b6d6bdc7955199b8c9b1a7773315"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/validation/features.log",
+      "sha256": "a969b166c71b844c169eb9db1c794421cb1693cf85fb4fbae3001f5406b8fad7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/report.json",
+      "sha256": "e5e55ce88659c33d52fb0175b6c9f8ab3ee30ab475f441df7c98298cc9b47a79"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/command.txt",
+      "sha256": "c0cc5ccc32cb8d9034319eca99dea41e0cc565099f7b0eac05849483014069e2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/properties.csv",
+      "sha256": "89c862309ac0ed1b63739341dd169677397bad0e8579f514d7eccbda859e57e9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/eva-properties.csv",
+      "sha256": "7c699cdece808e2ae077868a56eac5e9b85621ae4023c4b1bf78d601702348c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/result.json",
+      "sha256": "3a022e5ebc7e81615d0105511b2d83648d44feb3bc5a0ab1cce29197fc71c4e6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/entry.c",
+      "sha256": "a8dba49ab4e1e42a81742c1ce4710c5b3efa7712bef9dda0601e34f1431cdc26"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/inputs-after.json",
+      "sha256": "85fbba2675821a34a938c9c7f338be998a01c9c111321e19e8620fa57e8212a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/command.json",
+      "sha256": "e4ed81e487be544521f8183ab07dced64cac85250ea73b3435f167bb4541e0d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/inputs-before.json",
+      "sha256": "85fbba2675821a34a938c9c7f338be998a01c9c111321e19e8620fa57e8212a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/negative-frame-second/command.log",
+      "sha256": "dda029c4b5c67f169c0b64bf1554fb0c5e3c0e1b69a7dd634691a88ac6196d7a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/native.json",
+      "sha256": "42e6666e4b788ce64a6a01910a13a182af249c22f8c7f3b8a241d1b3915d0819"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/command.txt",
+      "sha256": "fb0ec3ef045965be2fb77566cda99392dd8dff038fed3bc58eaa3bb9f24ec528"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/properties.csv",
+      "sha256": "73f5f949c5e07c150b003e7c52ccdee27913bec5247f0099883ee14bb789e10c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/inputs-after.json",
+      "sha256": "7c17d024c5e333a99a1be927405e7695bfb6a77b5cf03720d6c900eded6cb34b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/command.json",
+      "sha256": "fe9c8ada80caedf80e606b6ab424948805efe4733f298b5e462b0516ecd10efd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/inputs-before.json",
+      "sha256": "7c17d024c5e333a99a1be927405e7695bfb6a77b5cf03720d6c900eded6cb34b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-lldp-port-address-next/dependencies-first/lldpGeneratePortAddr/command.log",
+      "sha256": "2a034860ca42c8590a80c814280c3b03d924711f7027e7a37b8fa152a238a86b"
+    }
+  ],
+  "annotation_counts": {
+    "full_contract_copies": 2,
+    "requires_per_copy": 9,
+    "ensures_per_copy": 3,
+    "behaviors_per_copy": 2,
+    "from_per_copy": 2,
+    "loop_invariants": 6,
+    "caller_assertions": 11,
+    "new_axioms": 0,
+    "adopted_model_changes": 0
+  },
+  "validation": {
+    "path": "proof/frama-c/codebase/out-lldp-port-address-next/validation/result.json",
+    "sha256": "7953e0514f442f823cb8549ad33d3c1ffd5077dd4eb411a9f6cb25e01aaaf8f4"
+  }
+}

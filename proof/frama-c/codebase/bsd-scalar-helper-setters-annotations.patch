@@ -1,0 +1,383 @@
+--- a/core/bsd_socket_options.c
++++ b/core/bsd_socket_options.c
+@@ -137,18 +137,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext) &&
+-      \initialized(&socket->options);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if 1 && defined(_OS_PORT_NONE_H)
++   //Original object, context, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext) && \initialized(&socket->options);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_BROADCAST) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_BROADCAST));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->options) ==> socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetSoBroadcastOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+@@ -3372,17 +3393,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->mss;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if TCP_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original object, context, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->mss \from *optval,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->mss==(uint16_t)((size_t)\old(*optval)<TCP_MIN_MSS ? TCP_MIN_MSS : ((size_t)\old(*optval)>TCP_MAX_MSS ? TCP_MAX_MSS : (size_t)\old(*optval)));
++      ensures \initialized(&socket->mss);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->mss) ==> socket->mss==\old(socket->mss);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetTcpMaxSegOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+--- a/core/bsd_socket_options.h
++++ b/core/bsd_socket_options.h
+@@ -77,6 +77,39 @@
+ int_t socketSetSoReuseAddrOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if 1 && defined(_OS_PORT_NONE_H)
++   //Original object, context, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext) && \initialized(&socket->options);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_BROADCAST) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_BROADCAST));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->options) ==> socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetSoBroadcastOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
+@@ -1053,6 +1086,39 @@
+ int_t socketSetTcpNoDelayOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if TCP_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original object, context, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->mss \from *optval,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->mss==(uint16_t)((size_t)\old(*optval)<TCP_MIN_MSS ? TCP_MIN_MSS : ((size_t)\old(*optval)>TCP_MAX_MSS ? TCP_MAX_MSS : (size_t)\old(*optval)));
++      ensures \initialized(&socket->mss);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->mss) ==> socket->mss==\old(socket->mss);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetTcpMaxSegOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -12880,5 +12880,49 @@
+       "proof/frama-c/models/bsd_timeout_helper.h"
+     ],
+     "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetSoBroadcastOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/socket.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h",
++      "proof/frama-c/models/bsd_scalar_socket_helpers.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetTcpMaxSegOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/socket.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h",
++      "proof/frama-c/models/bsd_scalar_socket_helpers.h"
++    ],
++    "filter_init": false
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2987,3 +2987,7 @@
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoSndTimeoOption')]["coverage"] += ' Full input domain partitioned on the actual timeval fields at INT32_MAX/1000 and (INT32_MAX%1000+1)*1000 to preserve Eva boundary precision. Direct NULL socketSetTimeout control spans the full uint32 timeout domain.'
+ 
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoRcvTimeoOption')]["coverage"] += ' Full input domain partitioned on the actual timeval fields at INT32_MAX/1000 and (INT32_MAX%1000+1)*1000 to preserve Eva boundary precision. Direct NULL socketSetTimeout control spans the full uint32 timeout domain.'
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoBroadcastOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_scalar_helper_setters_socketSetSoBroadcastOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Socket is a subobject of its owning NetContext.socketTable; no socket/context separation is imposed. Full signed input/length/errno and old field domain, exact broadcast bit set/clear, untouched mutex/input frames, actual socket helper/errno/no-RTOS lock bodies, and direct NULL-helper control.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetTcpMaxSegOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_scalar_helper_setters_socketSetTcpMaxSegOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Socket is a subobject of its owning NetContext.socketTable; no socket/context separation is imposed. Full signed input/length/errno and old field domain, exact size_t conversion followed by MSS clamp, untouched mutex/input frames, actual socket helper/errno/no-RTOS lock bodies, and direct NULL-helper control.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_scalar_helper_setters_socketSetSoBroadcastOption.c
+@@ -0,0 +1,35 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(TCP_SUPPORT==ENABLED && SOCKET_MAX_COUNT>0 && sizeof(bool_t)==4 && (bool_t)-1<0 && sizeof(uint_t)==4 && sizeof(size_t)==8 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature, storage and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket *socket=&context.socketTable[0];int_t value=1;socket->netContext=&context;socket->options=0;
++ int_t result=socketSetSoBroadcastOption(socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket->errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket->errnoCode); */
++ /*@ assert short_field: socket->options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket->interface); */
++ uint32_t oldField=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&oldField) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket->options=oldField;socket->errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetSoBroadcastOption(socket,&value,requested);
++ else result=socketSetSoBroadcastOption(socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_field: socket->options==(requested<4 ? oldField : (input!=0 ? (oldField | SOCKET_OPTION_BROADCAST) : (oldField & (uint_t)~SOCKET_OPTION_BROADCAST))); */
++ /*@ assert errno_result: socket->errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket->netContext==&context; */
++ /*@ assert field_initialized: \initialized(&socket->options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket->interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ error_t nullResult=socketEnableBroadcast(NULL,input);
++ /*@ assert null_helper_status: nullResult==ERROR_INVALID_PARAMETER; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_scalar_helper_setters_socketSetTcpMaxSegOption.c
+@@ -0,0 +1,37 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(TCP_SUPPORT==ENABLED && SOCKET_MAX_COUNT>0 && sizeof(bool_t)==4 && (bool_t)-1<0 && sizeof(uint_t)==4 && sizeof(size_t)==8 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature, storage and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket *socket=&context.socketTable[0];int_t value=1;socket->netContext=&context;
++ int_t result=socketSetTcpMaxSegOption(socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket->errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket->errnoCode); */
++ /*@ assert short_field: !\initialized(&socket->mss); */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket->interface); */
++ uint16_t oldField=(uint16_t)Frama_C_interval(0,UINT16_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&oldField) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket->mss=oldField;socket->errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetTcpMaxSegOption(socket,&value,requested);
++ else result=socketSetTcpMaxSegOption(socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_field: socket->mss==(requested<4 ? oldField : (uint16_t)((size_t)input<TCP_MIN_MSS ? TCP_MIN_MSS : ((size_t)input>TCP_MAX_MSS ? TCP_MAX_MSS : (size_t)input))); */
++ /*@ assert errno_result: socket->errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket->netContext==&context; */
++ /*@ assert field_initialized: \initialized(&socket->mss); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket->interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ size_t ignoredMss=(size_t)Frama_C_unsigned_long_long_interval(0,ULLONG_MAX);
++ /*@ assert null_helper_argument_initialized: \initialized(&ignoredMss); */
++ error_t nullResult=socketSetMaxSegmentSize(NULL,ignoredMss);
++ /*@ assert null_helper_status: nullResult==ERROR_INVALID_PARAMETER; */
++}
+--- /dev/null
++++ b/proof/frama-c/models/bsd_scalar_socket_helpers.h
+@@ -0,0 +1,53 @@
++/* Contracts checked against actual core/socket.c and no-RTOS lock bodies. */
++#ifndef PROOF_BSD_SCALAR_SOCKET_HELPERS_H
++#define PROOF_BSD_SCALAR_SOCKET_HELPERS_H
++#include "core/net.h"
++#include "core/socket.h"
++#ifndef _OS_PORT_NONE_H
++#error Proof scalar socket helpers require the actual no-RTOS backend
++#endif
++_Static_assert(sizeof(bool_t)==4 && (bool_t)-1<0 && sizeof(uint_t)==4 && (uint_t)-1>0 && sizeof(size_t)==8,"Reviewed scalar socket widths");
++_Static_assert(TCP_SUPPORT==ENABLED && 0<TCP_MIN_MSS && TCP_MIN_MSS<=TCP_MAX_MSS && TCP_MAX_MSS<=UINT16_MAX,"Reviewed MSS clamp bounds");
++/*@
++   requires socket==\null || \valid(socket);
++   requires socket!=\null ==> \initialized(&socket->netContext) && \initialized(&socket->options);
++   requires socket!=\null ==> \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_socket:
++      assumes socket==\null;
++      assigns \result \from indirect:socket;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior live_socket:
++      assumes socket!=\null;
++      assigns socket->options \from socket->options,indirect:socket,indirect:enable;
++      assigns \result \from indirect:socket;
++      ensures \result==NO_ERROR;
++      ensures socket->options==(enable!=0 ? (\old(socket->options) | SOCKET_OPTION_BROADCAST) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_BROADCAST));
++      ensures \initialized(&socket->options);
++   complete behaviors;
++   disjoint behaviors;
++*/
++error_t socketEnableBroadcast(Socket *socket,bool_t enable);
++/*@
++   requires socket==\null || \valid(socket);
++   requires socket!=\null ==> \initialized(&socket->netContext);
++   requires socket!=\null ==> \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_socket:
++      assumes socket==\null;
++      assigns \result \from indirect:socket;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior live_socket:
++      assumes socket!=\null;
++      assigns socket->mss \from mss,indirect:mss,indirect:socket;
++      assigns \result \from indirect:socket;
++      ensures \result==NO_ERROR;
++      ensures socket->mss==(uint16_t)(\old(mss)<TCP_MIN_MSS ? TCP_MIN_MSS : (\old(mss)>TCP_MAX_MSS ? TCP_MAX_MSS : \old(mss)));
++      ensures \initialized(&socket->mss);
++   complete behaviors;
++   disjoint behaviors;
++*/
++error_t socketSetMaxSegmentSize(Socket *socket,size_t mss);
++#endif

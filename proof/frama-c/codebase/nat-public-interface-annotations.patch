@@ -1,0 +1,134 @@
+--- a/nat/nat.c
++++ b/nat/nat.c
+@@ -207,10 +207,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires context != \null && publicInterface != \null ==> \valid(context);
++   requires context != \null && publicInterface != \null ==> \initialized(&context->netContext);
++   requires context != \null && publicInterface != \null ==> \valid(context->netContext);
++   requires context != \null && publicInterface != \null ==> \initialized(&context->numSessions);
++   requires context != \null && publicInterface != \null && context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires context != \null && publicInterface != \null && context->numSessions > 0 ==> \valid(context->sessions + (0 .. context->numSessions-1));
++   requires context != \null && publicInterface != \null && context->numSessions > 0 ==>
++      \separated(&context->netContext, &context->publicInterface, &context->numSessions, &context->sessions,
++         &context->sessions[0 .. context->numSessions-1].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null || publicInterface == \null;
++      assigns \result \from indirect:context,indirect:publicInterface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior present:
++      assumes context != \null && publicInterface != \null;
++      assigns context->publicInterface \from publicInterface,indirect:publicInterface,indirect:context;
++      assigns context->sessions[0 .. context->numSessions-1].protocol \from indirect:context,indirect:publicInterface,indirect:context->numSessions,indirect:context->sessions;
++      assigns \result \from indirect:context,indirect:publicInterface;
++      ensures \result == NO_ERROR;
++      ensures context->publicInterface == publicInterface;
++      ensures \initialized(&context->publicInterface);
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natSetPublicInterface(NatContext *context,
+    NetInterface *publicInterface)
+@@ -230,6 +255,20 @@
+    context->publicInterface = publicInterface;
+ 
+    //Loop through the NAT sessions
++   /*@
++      loop invariant 0 <= i <= \at(context->numSessions,Pre);
++      loop invariant context->numSessions == \at(context->numSessions,Pre);
++      loop invariant \initialized(&context->numSessions);
++      loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
++      loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
++      loop invariant context->publicInterface == publicInterface;
++      loop invariant \initialized(&context->publicInterface);
++      loop invariant context->netContext == \at(context->netContext,Pre);
++      loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
++      loop invariant \forall integer j; 0 <= j < i ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
++      loop assigns i, \at(context->sessions,Pre)[0 .. i-1].protocol;
++      loop variant \at(context->numSessions,Pre) - i;
++   */
+    for(i = 0; i < context->numSessions; i++)
+    {
+       //Terminate session
+--- a/nat/nat.h
++++ b/nat/nat.h
+@@ -234,10 +234,35 @@
+ error_t natInit(NatContext *context, const NatSettings *settings);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires context != \null && publicInterface != \null ==> \valid(context);
++   requires context != \null && publicInterface != \null ==> \initialized(&context->netContext);
++   requires context != \null && publicInterface != \null ==> \valid(context->netContext);
++   requires context != \null && publicInterface != \null ==> \initialized(&context->numSessions);
++   requires context != \null && publicInterface != \null && context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires context != \null && publicInterface != \null && context->numSessions > 0 ==> \valid(context->sessions + (0 .. context->numSessions-1));
++   requires context != \null && publicInterface != \null && context->numSessions > 0 ==>
++      \separated(&context->netContext, &context->publicInterface, &context->numSessions, &context->sessions,
++         &context->sessions[0 .. context->numSessions-1].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null || publicInterface == \null;
++      assigns \result \from indirect:context,indirect:publicInterface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior present:
++      assumes context != \null && publicInterface != \null;
++      assigns context->publicInterface \from publicInterface,indirect:publicInterface,indirect:context;
++      assigns context->sessions[0 .. context->numSessions-1].protocol \from indirect:context,indirect:publicInterface,indirect:context->numSessions,indirect:context->sessions;
++      assigns \result \from indirect:context,indirect:publicInterface;
++      ensures \result == NO_ERROR;
++      ensures context->publicInterface == publicInterface;
++      ensures \initialized(&context->publicInterface);
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natSetPublicInterface(NatContext *context,
+    NetInterface *publicInterface);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11063,5 +11063,18 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "nat/nat.c",
++    "name": "natSetPublicInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2731,3 +2731,5 @@
+ EVA_CONTEXTS[('nat/nat.c', 'natSetPortRangeForwardingRule')] = {'path': 'proof/frama-c/codebase/contexts/nat_rule_range_natSetPortRangeForwardingRule.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL context, NULL private interface with unused live/one-past context, explicit error-count/index sites, full invalid-protocol intervals, four selected slots per TCP/UDP with full uint16 port triples and uint32 IP/count values, live/one-past stored private interface, initially unwritten selected fields and marked other protocols. Only selected rule storage required; inverted and wrapping port ranges retained. Actual no-RTOS locks.'}
+ 
+ EVA_CONTEXTS[('nat/nat.c', 'natSetPortForwardingRule')] = {'path': 'proof/frama-c/codebase/contexts/nat_rule_single_natSetPortForwardingRule.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL context, NULL private interface with unused live/one-past context, explicit error-count/index sites, full invalid-protocol intervals, four selected slots per TCP/UDP with full uint16 public/private ports and uint32 IP/count, live/one-past stored private interface, initially unwritten selected fields and marked other protocols. Exact equal public endpoints and equal private endpoints; actual range setter and no-RTOS locks separately checked.'}
++
++EVA_CONTEXTS[('nat/nat.c', 'natSetPublicInterface')] = {'path': 'proof/frama-c/codebase/contexts/nat_public_interface_natSetPublicInterface.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL context, NULL interface with unused live/one-past context; live/one-past stored interface; zero count with session pointer unwritten; four-entry backing with count 0..4 and initially unwritten protocols, plus a separate fully initialized symbolic-marker table for untouched-suffix value frames and repeated calls. Full uint32 marker; actual no-RTOS locks.'}

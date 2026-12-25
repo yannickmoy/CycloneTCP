@@ -97,10 +97,22 @@ error_t syslogClientInit(SyslogClientContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context != \null ==> \valid(context);
    terminates \true;
    exits \false;
-   assigns context->interface;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t syslogClientBindToInterface(SyslogClientContext *context,
    NetInterface *interface)

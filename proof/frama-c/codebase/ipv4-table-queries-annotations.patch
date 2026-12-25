@@ -1,0 +1,202 @@
+--- a/ipv4/arp_cache.c
++++ b/ipv4/arp_cache.c
+@@ -175,11 +175,15 @@
+ 
+ /*@
+    requires \valid_read(interface);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state));
+-   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].ipAddr));
+-   assigns \nothing;
+-   ensures \result == \null ||
+-      (\exists integer k; 0 <= k < ARP_CACHE_SIZE && \result == &interface->arpCache[k]);
++   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) ==> \initialized(&interface->arpCache[k].state);
++   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state != ARP_STATE_NONE ==> \initialized(&interface->arpCache[k].ipAddr);
++   terminates \true;
++   exits \false;
++   assigns \result \from interface,indirect:interface,indirect:ipAddr,
++      indirect:interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
++      indirect:interface->arpCache[0 .. ARP_CACHE_SIZE-1].ipAddr;
++   ensures (\result == \null) <==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> interface->arpCache[k].state == ARP_STATE_NONE || interface->arpCache[k].ipAddr != ipAddr);
++   ensures \result == \null || (\exists integer k; 0 <= k < ARP_CACHE_SIZE && \result == &interface->arpCache[k] && interface->arpCache[k].state != ARP_STATE_NONE && interface->arpCache[k].ipAddr == ipAddr && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr));
+ */
+ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
+ {
+@@ -187,9 +191,11 @@
+    ArpCacheEntry *entry;
+ 
+    //Loop through ARP cache entries
+-   /*@ loop invariant 0 <= i <= ARP_CACHE_SIZE;
+-       loop assigns i, entry;
+-       loop variant ARP_CACHE_SIZE - i;
++   /*@
++      loop invariant bounds: 0 <= i <= ARP_CACHE_SIZE;
++      loop invariant prefix: \forall integer k; 0 <= k < i ==> interface->arpCache[k].state == ARP_STATE_NONE || interface->arpCache[k].ipAddr != ipAddr;
++      loop assigns i,entry;
++      loop variant ARP_CACHE_SIZE-i;
+    */
+    for(i = 0; i < ARP_CACHE_SIZE; i++)
+    {
+--- a/ipv4/arp_cache.h
++++ b/ipv4/arp_cache.h
+@@ -50,6 +50,8 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ ArpCacheEntry *arpCreateEntry(NetInterface *interface);
++/* Detailed contract: ipv4/arp_cache.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr);
+ 
+ void arpFlushCache(NetInterface *interface);
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -474,8 +474,11 @@
+ 
+ /*@
+    requires \valid_read(interface);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+-   assigns \nothing;
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:interface,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
++   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_VALID) ? TRUE : FALSE);
+ */
+ bool_t ipv4IsHostAddrValid(NetInterface *interface)
+ {
+@@ -487,9 +490,11 @@
+    flag = FALSE;
+ 
+    //Loop through the list of IPv4 addresses assigned to the interface
+-   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+-       loop assigns i, flag, entry;
+-       loop variant IPV4_ADDR_LIST_SIZE - i;
++   /*@
++      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
++      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_VALID) ? TRUE : FALSE);
++      loop assigns i,flag,entry;
++      loop variant IPV4_ADDR_LIST_SIZE-i;
+    */
+    for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
+    {
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -58,6 +58,8 @@
+ error_t ipv4SelectDefaultGateway(NetInterface *interface, Ipv4Addr srcAddr,
+    Ipv4Addr *defaultGatewayAddr);
+ 
++/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ bool_t ipv4IsHostAddrValid(NetInterface *interface);
+ bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr);
+ bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -387,53 +387,39 @@
+     "reviewed": true
+   },
+   {
+-    "name": "ipv4IsHostAddrValid",
++    "name": "ipv4IsOnLink",
+     "file": "ipv4/ipv4_misc.c",
+     "inline": [],
+     "units": [],
+     "reviewed": true
+   },
+   {
+-    "name": "ipv4IsOnLink",
++    "name": "ipv4CheckDestAddr",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "coverage_note": "Propagates ipv4IsBroadcastAddr's entry requirements; loop bounds, frame and decreasing IPV4_ADDR_LIST_SIZE - i variant establish runtime safety and termination."
++  },
++  {
++    "name": "ipv4CheckSourceAddr",
++    "file": "ipv4/ipv4_misc.c",
++    "inline": [],
++    "units": [],
++    "reviewed": true,
++    "allow_no_rte": true,
++    "coverage_note": "Trace-disabled profile: callee preconditions and frame obligations; body has no dereferences, loops or other RTE-generating operations. Entry requirements propagate ipv4IsBroadcastAddr's contract."
++  },
++  {
++    "name": "ipv4IsBroadcastAddr",
+     "file": "ipv4/ipv4_misc.c",
+     "inline": [],
+     "units": [],
+     "reviewed": true
+   },
+   {
+-    "name": "ipv4CheckDestAddr",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "coverage_note": "Propagates ipv4IsBroadcastAddr's entry requirements; loop bounds, frame and decreasing IPV4_ADDR_LIST_SIZE - i variant establish runtime safety and termination."
+-  },
+-  {
+-    "name": "ipv4CheckSourceAddr",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "coverage_note": "Trace-disabled profile: callee preconditions and frame obligations; body has no dereferences, loops or other RTE-generating operations. Entry requirements propagate ipv4IsBroadcastAddr's contract."
+-  },
+-  {
+-    "name": "ipv4IsBroadcastAddr",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
+-  },
+-  {
+     "name": "ipv4IsTentativeAddr",
+     "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
+-  },
+-  {
+-    "name": "arpFindEntry",
+-    "file": "ipv4/arp_cache.c",
+     "inline": [],
+     "units": [],
+     "reviewed": true
+@@ -10710,5 +10696,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "ipv4/ipv4_misc.c",
++    "name": "ipv4IsHostAddrValid",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "ipv4/arp_cache.c",
++    "name": "arpFindEntry",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2655,3 +2655,7 @@
+ EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}
+ 
+ EVA_CONTEXTS[('ipv6/ipv6.c', 'ipv6GetGlobalAddrState')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_global_state_ipv6GetGlobalAddrState.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual IPv6 global-address state getter, default three slots, full uint32 indices and enum states. Explicit unsigned increment wrap: UINT_MAX selects slot zero. NULL and one-past invalid-index interfaces; only selected state initialized on the wrap control. No interface writes.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsHostAddrValid')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_table_query_ipv4IsHostAddrValid.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual fixed-table IPv4 query. Host validity uses default one-slot list and full uint32 enum. ARP uses default eight entries, full uint32 key/owner states, free uninitialized keys, unread suffix after an early match, duplicate keys and first-match removal controls. No table writes by either target.'}
++
++EVA_CONTEXTS[('ipv4/arp_cache.c', 'arpFindEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_table_query_arpFindEntry.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual fixed-table IPv4 query. Host validity uses default one-slot list and full uint32 enum. ARP uses default eight entries, full uint32 key/owner states, free uninitialized keys, unread suffix after an early match, duplicate keys and first-match removal controls. No table writes by either target.'}

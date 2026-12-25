@@ -1,0 +1,419 @@
+--- a/ftp/ftp_client_misc.c
++++ b/ftp/ftp_client_misc.c
+@@ -1278,10 +1278,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t ftpClientCheckTimeout(FtpClientContext *context)
+ {
+--- a/ftp/ftp_client_misc.h
++++ b/ftp/ftp_client_misc.h
+@@ -130,10 +130,23 @@
+ error_t ftpClientTerminateDataTransfer(FtpClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t ftpClientCheckTimeout(FtpClientContext *context);
+ 
+--- a/http/http_client_misc.c
++++ b/http/http_client_misc.c
+@@ -680,10 +680,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t httpClientCheckTimeout(HttpClientContext *context)
+ {
+--- a/http/http_client_misc.h
++++ b/http/http_client_misc.h
+@@ -144,10 +144,23 @@
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t httpClientCheckTimeout(HttpClientContext *context);
+ 
+--- a/modbus/modbus_client_misc.c
++++ b/modbus/modbus_client_misc.c
+@@ -486,10 +486,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t modbusClientCheckTimeout(ModbusClientContext *context)
+ {
+--- a/modbus/modbus_client_misc.h
++++ b/modbus/modbus_client_misc.h
+@@ -108,10 +108,23 @@
+ void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t modbusClientCheckTimeout(ModbusClientContext *context);
+ 
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -839,10 +839,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->startTime);
++   requires \initialized(&context->settings.timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->startTime,indirect:context->settings.timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t mqttClientCheckTimeout(MqttClientContext *context)
+ {
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -263,10 +263,23 @@
+    size_t *pos, char_t **string, size_t *stringLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->startTime);
++   requires \initialized(&context->settings.timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->startTime,indirect:context->settings.timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t mqttClientCheckTimeout(MqttClientContext *context);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11127,5 +11127,100 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "http/http_client_misc.c",
++    "name": "httpClientCheckTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
++  },
++  {
++    "file": "ftp/ftp_client_misc.c",
++    "name": "ftpClientCheckTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
++  },
++  {
++    "file": "smtp/smtp_client_misc.c",
++    "name": "smtpClientCheckTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
++  },
++  {
++    "file": "modbus/modbus_client_misc.c",
++    "name": "modbusClientCheckTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
++  },
++  {
++    "file": "mqtt/mqtt_client_misc.c",
++    "name": "mqttClientCheckTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2739,3 +2739,13 @@
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natCreateSession')] = {'path': 'proof/frama-c/codebase/contexts/nat_session_select_natCreateSession.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Empty with table pointer unwritten; first/second free with counts through UINT32_MAX and unread suffix/timestamps; sole occupied with timestamp unwritten; 2..4 occupied entries/full uint32 nonzero protocols/timestamps/tick, selected pointer membership/readability/init and frames/repeat. Actual no-RTOS clock; no exact oldest-time theorem.'}
+ 
+ EVA_CONTEXTS[('nat/nat.c', 'natDeinit')] = {'path': 'proof/frama-c/codebase/contexts/nat_deinit_natDeinit.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL, context with only lock pointer initialized, unwritten net nat pointer/mutex, all context bytes cleared/initialized; reset lock pointer before repeat with full uint32 session/rule counts and signed running, unused unwritten backing tables unchanged. Actual no-RTOS locks and existing memset library model.'}
++
++EVA_CONTEXTS[('http/http_client_misc.c', 'httpClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_httpClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
++
++EVA_CONTEXTS[('ftp/ftp_client_misc.c', 'ftpClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_ftpClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
++
++EVA_CONTEXTS[('smtp/smtp_client_misc.c', 'smtpClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_smtpClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
++
++EVA_CONTEXTS[('modbus/modbus_client_misc.c', 'modbusClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_modbusClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_mqttClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
+--- a/smtp/smtp_client_misc.c
++++ b/smtp/smtp_client_misc.c
+@@ -630,10 +630,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t smtpClientCheckTimeout(SmtpClientContext *context)
+ {
+--- a/smtp/smtp_client_misc.h
++++ b/smtp/smtp_client_misc.h
+@@ -105,10 +105,23 @@
+    const char_t *contentTransferEncoding, bool_t last);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++#if (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid_read(context);
++   requires \initialized(&context->timestamp);
++   requires \initialized(&context->timeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_TIMEOUT;
++#endif
++#endif
+ */
+ error_t smtpClientCheckTimeout(SmtpClientContext *context);
+ 

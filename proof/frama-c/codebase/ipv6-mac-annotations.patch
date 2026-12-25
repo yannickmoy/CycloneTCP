@@ -1,0 +1,113 @@
+--- a/ipv6/ipv6_multicast.c
++++ b/ipv6/ipv6_multicast.c
+@@ -711,15 +711,29 @@
+  **/
+ 
+ /*@
+-   requires \valid_read(ipAddr);
+-   requires \initialized(ipAddr->b + (0 .. 15));
+-   requires \valid(macAddr);
+-   requires \separated(ipAddr, macAddr);
++   requires \valid_read(&ipAddr->b[0]);
++   requires \initialized(&ipAddr->b[0]);
++   requires ipv6IsMulticastAddr(ipAddr) ==> \valid(macAddr);
++   requires ipv6IsMulticastAddr(ipAddr) ==> \valid_read(ipAddr->b + (12 .. 15));
++   requires ipv6IsMulticastAddr(ipAddr) ==> \initialized(ipAddr->b + (12 .. 15));
+    terminates \true;
+    exits \false;
+-   assigns macAddr->b[0 .. 5];
+-   ensures ipv6IsMulticastAddr(ipAddr) ==> \result == NO_ERROR;
+-   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
++   behavior invalid_address:
++      assumes !ipv6IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
++      ensures \result == ERROR_INVALID_ADDRESS;
++   behavior mapped:
++      assumes ipv6IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
++      assigns macAddr->b[0 .. 5] \from ipAddr->b[12 .. 15], indirect: ipAddr,
++         indirect: macAddr, indirect: ipAddr->b[0];
++      ensures \result == NO_ERROR;
++      ensures \initialized(macAddr->b + (0 .. 5));
++      ensures macAddr->b[0] == 0x33 && macAddr->b[1] == 0x33;
++      ensures \separated(macAddr->b + (0 .. 4), ipAddr->b + (12 .. 15)) ==>
++         (\forall integer k; 0 <= k < 4 ==> macAddr->b[k+2] == \old(ipAddr->b[k+12]));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr)
+ {
+--- a/ipv6/ipv6_multicast.h
++++ b/ipv6/ipv6_multicast.h
+@@ -88,6 +88,31 @@
+ 
+ /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+  * the public structure definitions are complete (--contract-interfaces). */
++/*@
++   requires \valid_read(&ipAddr->b[0]);
++   requires \initialized(&ipAddr->b[0]);
++   requires ipv6IsMulticastAddr(ipAddr) ==> \valid(macAddr);
++   requires ipv6IsMulticastAddr(ipAddr) ==> \valid_read(ipAddr->b + (12 .. 15));
++   requires ipv6IsMulticastAddr(ipAddr) ==> \initialized(ipAddr->b + (12 .. 15));
++   terminates \true;
++   exits \false;
++   behavior invalid_address:
++      assumes !ipv6IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
++      ensures \result == ERROR_INVALID_ADDRESS;
++   behavior mapped:
++      assumes ipv6IsMulticastAddr(ipAddr);
++      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
++      assigns macAddr->b[0 .. 5] \from ipAddr->b[12 .. 15], indirect: ipAddr,
++         indirect: macAddr, indirect: ipAddr->b[0];
++      ensures \result == NO_ERROR;
++      ensures \initialized(macAddr->b + (0 .. 5));
++      ensures macAddr->b[0] == 0x33 && macAddr->b[1] == 0x33;
++      ensures \separated(macAddr->b + (0 .. 4), ipAddr->b + (12 .. 15)) ==>
++         (\forall integer k; 0 <= k < 4 ==> macAddr->b[k+2] == \old(ipAddr->b[k+12]));
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr);
+ 
+ /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2214,3 +2214,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4MapMulticastAddrToMac')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_mac.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint32 address patterns partitioned into multicast and both invalid ranges, initially unwritten output, null output and non-dereferenceable one-past output for invalid addresses; low/high boundary mappings. x86_64 little-endian configuration.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4MapMulticastAddrToMac')]['coverage'] = 'Every uint32 address via 256 first-byte call sites and arbitrary upper 24 bits, plus null output for all addresses. All 240 invalid first bytes use one-past output; all 16 valid first bytes use writable storage. Little-endian x86_64 context.'
++
++EVA_CONTEXTS[('ipv6/ipv6_multicast.c', 'ipv6MapMulticastAddrToMac')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_mac.c', 'units': [], 'lib_entry': False, 'coverage': 'Every first-byte class and arbitrary four-byte suffix, unwritten irrelevant bytes and output, null/one-past output on invalid class; same-base and offset-12 overlap controls. No input/output separation required for safety and initialization; exact old-suffix mapping conditional on unmodified source bytes.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -3453,13 +3453,6 @@
+   },
+   {
+     "file": "ipv6/ipv6_multicast.c",
+-    "name": "ipv6MapMulticastAddrToMac",
+-    "reviewed": true,
+-    "model": "Bytes",
+-    "strategy": "SMT"
+-  },
+-  {
+-    "file": "ipv6/ipv6_multicast.c",
+     "name": "ipv6CreateMulticastFilterEntry",
+     "reviewed": true,
+     "model": "Bytes",
+@@ -8837,5 +8830,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "ipv6/ipv6_multicast.c",
++    "name": "ipv6MapMulticastAddrToMac",
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]

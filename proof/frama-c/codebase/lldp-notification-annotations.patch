@@ -1,0 +1,132 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -1084,10 +1084,46 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)notificationEnable)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && 1 <= portIndex <= context->numPorts ==> \initialized(&context->ports);
++   requires context != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].notificationEnable);
++   requires context != \null && 1 <= portIndex <= context->numPorts ==> \valid(notificationEnable);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior zero_index:
++      assumes context != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && 1 <= portIndex <= context->numPorts;
++      assigns *notificationEnable \from context->ports[portIndex-1].notificationEnable,
++         indirect: context, indirect: notificationEnable, indirect: portIndex,
++         indirect: context->ports, indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(notificationEnable);
++      ensures *notificationEnable == \old(context->ports[portIndex-1].notificationEnable);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetNotificationEnable(LldpAgentContext *context,
+    uint_t portIndex, bool_t *notificationEnable)
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -514,10 +514,46 @@
+    uint_t portIndex, LldpAdminStatus *adminStatus);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)notificationEnable)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && 1 <= portIndex <= context->numPorts ==> \initialized(&context->ports);
++   requires context != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].notificationEnable);
++   requires context != \null && 1 <= portIndex <= context->numPorts ==> \valid(notificationEnable);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior zero_index:
++      assumes context != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && 1 <= portIndex <= context->numPorts;
++      assigns *notificationEnable \from context->ports[portIndex-1].notificationEnable,
++         indirect: context, indirect: notificationEnable, indirect: portIndex,
++         indirect: context->ports, indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(notificationEnable);
++      ensures *notificationEnable == \old(context->ports[portIndex-1].notificationEnable);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetNotificationEnable(LldpAgentContext *context,
+    uint_t portIndex, bool_t *notificationEnable);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8776,5 +8776,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetNotificationEnable",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual RX-enabled notification getter, exact old bool_t field and actual error codes. Output validity required on successful reads because implementation does not check null output. Null output retained on no-dereference error paths; selected-port/null-output negative control rejects precisely that precondition. Independent 38-goal WP, index-partitioned context, aliases and From pass; disabled constant branch separate."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2186,3 +2186,5 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsTLVsUnrecognizedTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsTLVsUnrecognizedTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsAgeoutsTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsAgeoutsTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetNotificationEnable')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notification_get.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned indices and bool_t field representations; selected indices partitioned. Separate/self/other-row/running-field output aliases. Null outputs only on no-dereference error paths; valid selected ports require writable output. Null context returns WRITE_FAILED as implemented; empty pointer and unrelated fields remain unwritten. Other tables/heaps covered independently.'}

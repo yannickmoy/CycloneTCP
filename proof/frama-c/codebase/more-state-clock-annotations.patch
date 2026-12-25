@@ -1,0 +1,154 @@
+--- a/ftp/ftp_client_misc.c
++++ b/ftp/ftp_client_misc.c
+@@ -50,10 +50,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from newState,indirect:context;
++   assigns context->timestamp \from systemTicks,indirect:context;
++   ensures context->state == newState;
++   ensures \initialized(&context->state);
++   ensures \initialized(&context->timestamp);
++#endif
+ */
+ void ftpClientChangeState(FtpClientContext *context, FtpClientState newState)
+ {
+--- a/ftp/ftp_client_misc.h
++++ b/ftp/ftp_client_misc.h
+@@ -42,10 +42,17 @@
+ 
+ //FTP client related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from newState,indirect:context;
++   assigns context->timestamp \from systemTicks,indirect:context;
++   ensures context->state == newState;
++   ensures \initialized(&context->state);
++   ensures \initialized(&context->timestamp);
++#endif
+ */
+ void ftpClientChangeState(FtpClientContext *context, FtpClientState newState);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10938,5 +10938,45 @@
+       "systemTicks"
+     ],
+     "coverage_note": "No-RTOS clock, full signed running flag. Safety, pure frame, normalization/stopped/zero-interval cases and remaining-time bounds; no exact-time/concurrency claim."
++  },
++  {
++    "file": "ftp/ftp_client_misc.c",
++    "name": "ftpClientChangeState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ],
++    "coverage_note": "Pinned no-RTOS clock. Addressable systemTicks follows existing checked clock integration; exact full-width state and timestamp initialization, no exact-time/concurrency claim."
++  },
++  {
++    "file": "smtp/smtp_client_misc.c",
++    "name": "smtpClientChangeState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ],
++    "coverage_note": "Pinned no-RTOS clock. Addressable systemTicks follows existing checked clock integration; exact full-width state and timestamp initialization, no exact-time/concurrency claim."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2715,3 +2715,7 @@
+ EVA_CONTEXTS[('core/net_misc.c', 'netTimerExpired')] = {'path': 'proof/frama-c/codebase/contexts/timer_query_bounds_netTimerExpired.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'No-RTOS clock, full signed running flag and uint32 start/interval/tick, stopped timer with unwritten start/interval, actual const stopped timer and negative running flag with zero interval. Claims normalization, stopped/zero-interval behavior and remaining-time bounds, not an exact volatile-time deadline theorem.'}
+ 
+ EVA_CONTEXTS[('core/net_misc.c', 'netGetRemainingTime')] = {'path': 'proof/frama-c/codebase/contexts/timer_query_bounds_netGetRemainingTime.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'No-RTOS clock, full signed running flag and uint32 start/interval/tick, stopped timer with unwritten start/interval, actual const stopped timer and negative running flag with zero interval. Claims normalization, stopped/zero-interval behavior and remaining-time bounds, not an exact volatile-time deadline theorem.'}
++
++EVA_CONTEXTS[('ftp/ftp_client_misc.c', 'ftpClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/more_state_clock_ftpClientChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and clock, unwritten destination fields, exact state, initialized timestamp, untouched replyCode/timeout, repeated call. Actual pinned no-RTOS clock and independently checked existing declaration. No exact-time/asynchronous-update claim.'}
++
++EVA_CONTEXTS[('smtp/smtp_client_misc.c', 'smtpClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/more_state_clock_smtpClientChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and clock, unwritten destination fields, exact state, initialized timestamp, untouched replyCode/timeout, repeated call. Actual pinned no-RTOS clock and independently checked existing declaration. No exact-time/asynchronous-update claim.'}
+--- a/smtp/smtp_client_misc.c
++++ b/smtp/smtp_client_misc.c
+@@ -50,10 +50,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from newState,indirect:context;
++   assigns context->timestamp \from systemTicks,indirect:context;
++   ensures context->state == newState;
++   ensures \initialized(&context->state);
++   ensures \initialized(&context->timestamp);
++#endif
+ */
+ void smtpClientChangeState(SmtpClientContext *context,
+    SmtpClientState newState)
+--- a/smtp/smtp_client_misc.h
++++ b/smtp/smtp_client_misc.h
+@@ -42,10 +42,17 @@
+ 
+ //SMTP client related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from newState,indirect:context;
++   assigns context->timestamp \from systemTicks,indirect:context;
++   ensures context->state == newState;
++   ensures \initialized(&context->state);
++   ensures \initialized(&context->timestamp);
++#endif
+ */
+ void smtpClientChangeState(SmtpClientContext *context,
+    SmtpClientState newState);

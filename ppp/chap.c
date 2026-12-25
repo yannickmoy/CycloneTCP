@@ -95,10 +95,23 @@ error_t chapStartAuth(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   requires \valid(&context->chapFsm.localState);
+   requires \valid(&context->chapFsm.peerState);
+   terminates \true;
+   exits \false;
+   assigns context->chapFsm.localState, context->chapFsm.peerState \from indirect:context;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures context->chapFsm.localState == CHAP_STATE_0_INITIAL;
+   ensures context->chapFsm.peerState == CHAP_STATE_0_INITIAL;
+   ensures \initialized(&context->chapFsm.localState);
+   ensures \initialized(&context->chapFsm.peerState);
+#else
+   //Logging-enabled behavior requires a separate effect model.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t chapAbortAuth(PppContext *context)
 {

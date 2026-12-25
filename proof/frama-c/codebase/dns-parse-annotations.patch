@@ -1,0 +1,123 @@
+--- a/dns/dns_common.c
++++ b/dns/dns_common.c
+@@ -145,10 +145,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \valid_read((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
++   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \initialized((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
++   terminates level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length || length<=(size_t)-1-DNS_LABEL_MAX_SIZE;
++   decreases DNS_NAME_MAX_RECURSION-level;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from pos, ((const uint8_t *)message)[sizeof(DnsHeader) .. length-1], indirect:message, indirect:length, indirect:pos, indirect:level, indirect:((const uint8_t *)message)[sizeof(DnsHeader) .. length-1];
++   ensures \result==0 || sizeof(DnsHeader)<\result<=length;
++   ensures level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length ==> \result==0;
+ */
+ size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
+    uint_t level)
+@@ -167,6 +171,14 @@
+    src = (uint8_t *) message;
+ 
+    //Parse encoded domain name
++   /*@
++      loop invariant pos<=length || pos==\at(pos,Pre);
++      loop invariant \at(pos,Pre)<sizeof(DnsHeader) || \at(pos,Pre)>=length ==> pos==\at(pos,Pre);
++      loop invariant pos>=sizeof(DnsHeader) && pos<length ==> \valid_read((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
++      loop invariant pos>=sizeof(DnsHeader) && pos<length ==> \initialized((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
++      loop assigns pos,n,pointer;
++      loop variant length-pos;
++   */
+    while(pos >= sizeof(DnsHeader) && pos < length)
+    {
+       //Check label length
+--- a/dns/dns_common.h
++++ b/dns/dns_common.h
+@@ -291,10 +291,14 @@
+ size_t dnsEncodeName(const char_t *src, uint8_t *dest);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \valid_read((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
++   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \initialized((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
++   terminates level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length || length<=(size_t)-1-DNS_LABEL_MAX_SIZE;
++   decreases DNS_NAME_MAX_RECURSION-level;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from pos, ((const uint8_t *)message)[sizeof(DnsHeader) .. length-1], indirect:message, indirect:length, indirect:pos, indirect:level, indirect:((const uint8_t *)message)[sizeof(DnsHeader) .. length-1];
++   ensures \result==0 || sizeof(DnsHeader)<\result<=length;
++   ensures level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length ==> \result==0;
+ */
+ size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
+    uint_t level);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -1731,6 +1731,11 @@
+         if type(history) is not int or history < 0:
+             raise ValueError('partition_history must be a nonnegative integer')
+         options += ['-eva-partition-history', str(history)]
++    if 'unroll_recursive_calls' in context:
++        unroll = context['unroll_recursive_calls']
++        if type(unroll) is not int or unroll < 0:
++            raise ValueError('unroll_recursive_calls must be a nonnegative integer')
++        options += ['-eva-unroll-recursive-calls', str(unroll)]
+     if 'interprocedural_history' in context:
+         if type(context['interprocedural_history']) is not bool:
+             raise ValueError('interprocedural_history must be boolean')
+@@ -2478,3 +2483,7 @@
+ EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/more_callback_webSocketRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL object/callback, one-past object plus NULL callback, unwritten destination, two compatible callback symbols, exact store/replacement, rejected update preserves old pointer, arbitrary full-width timeout preserved and socket unwritten. Callback declarations are never invoked; no callback-effect assumptions.'}
+ 
+ EVA_CONTEXTS[('http/http_common.c', 'httpCheckCharset')] = {'path': 'proof/frama-c/codebase/contexts/http_charset.c', 'units': [], 'lib_entry': False, 'coverage': 'Four independently arbitrary signed-char bytes, full uint32 mask at constant lengths zero through four, empty NULL/one-past/unwritten storage, zero/OCTET masks, complete input frame, observed NUL-as-TCHAR and space-as-VCHAR behavior. Six libc specifications remain external assumptions.'}
++
++EVA_CONTEXTS[('dns/dns_common.c', 'dnsParseName')] = {'path': 'proof/frama-c/codebase/contexts/dns_parse.c', 'units': [], 'lib_entry': False, 'coverage': 'Four arbitrary initialized post-header bytes, header unwritten, full size_t position and uint_t recursion level. Empty/null/one-past, root, one label, truncated pointer, self-compression cycle, compressed root and reserved tag. Recursive analysis and byte/packed-header casts require explicit review.'}
++
++EVA_CONTEXTS[('dns/dns_common.c', 'dnsParseName')].update(unroll_recursive_calls=5)
+--- a/proof/frama-c/test_proof_policy.py
++++ b/proof/frama-c/test_proof_policy.py
+@@ -14,6 +14,14 @@
+ 
+ 
+ class PolicyTests(unittest.TestCase):
++    def test_scoped_recursive_unrolling_rejects_invalid_depths(self):
++        self.assertEqual(policy.eva_context_precision_options({'unroll_recursive_calls': 5}),
++                         ['-eva-unroll-recursive-calls', '5'])
++        self.assertEqual(policy.eva_context_precision_options({}), [])
++        for value in [-1, True, '5']:
++            with self.subTest(value=value), self.assertRaises(ValueError):
++                policy.eva_context_precision_options({'unroll_recursive_calls': value})
++
+     def test_scoped_eva_partitions_validate_options_and_follow_precision_preset(self):
+         self.assertEqual(policy.eva_context_precision_options(None), [])
+         self.assertEqual(policy.eva_context_precision_options({'coverage': 'unchanged'}), [])
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9964,5 +9964,20 @@
+     "units": [
+       "proof/frama-c/codebase/strategies/http_charset.c"
+     ]
++  },
++  {
++    "file": "dns/dns_common.c",
++    "name": "dnsParseName",
++    "model": "Typed",
++    "strategy": "DnsParseSMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "proof/frama-c/codebase/strategies/dns_parse.c"
++    ],
++    "variant_with_terminates": true,
++    "termination_scope": "Early guards terminate; active scans terminate when length <= SIZE_MAX-DNS_LABEL_MAX_SIZE. Larger lengths remain allowed without a total-termination claim."
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/dns_parse.c
+@@ -0,0 +1,3 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* Bounded SMT replay for unresolved byte-view obligations; no assumptions. */
++/*@ \wp::strategy DnsParseSMT: \prover("alt-ergo","z3","cvc5",1); */

@@ -45,6 +45,17 @@
  * @return Error code
  **/
 
+/*@
+   requires \valid_read(s+(0 .. length-1));
+   requires \initialized(s+(0 .. length-1));
+   terminates \true;
+   exits \false;
+   assigns \result \from s[0 .. length-1], charset, indirect:s, indirect:length, indirect:charset, indirect:s[0 .. length-1];
+   ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
+   ensures length==0 ==> \result==NO_ERROR;
+   ensures (charset & HTTP_CHARSET_OCTET)!=0 ==> \result==NO_ERROR;
+   ensures length>0 && charset==0 ==> \result==ERROR_INVALID_SYNTAX;
+*/
 error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset)
 {
    error_t error;
@@ -59,6 +70,10 @@ error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset)
    /*@
       loop invariant bounds: 0 <= i <= length;
       loop invariant status: error == NO_ERROR || error == ERROR_INVALID_SYNTAX;
+      loop invariant i==0 ==> error==NO_ERROR;
+      loop invariant \initialized(s+(0 .. length-1));
+      loop invariant (charset & HTTP_CHARSET_OCTET)!=0 ==> error==NO_ERROR;
+      loop invariant i>0 && charset==0 ==> error==ERROR_INVALID_SYNTAX;
       loop assigns i, c, m, error;
       loop variant length - i;
    */
@@ -118,6 +133,7 @@ error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset)
          m |= HTTP_CHARSET_TCHAR;
       }
 
+      /*@ assert octet_in_mask: (m & HTTP_CHARSET_OCTET)==HTTP_CHARSET_OCTET; */
       //Invalid character?
       if((m & charset) == 0)
       {
@@ -534,6 +550,19 @@ error_t httpCopyParamValue(const HttpParam *param, char_t *value,
  * @param[out] output NULL-terminated string resulting from the conversion
  **/
 
+/*@
+   requires inputLen <= INT32_MAX/2+1;
+   requires \valid_read(input+(0 .. inputLen-1));
+   requires \initialized(input+(0 .. inputLen-1));
+   requires \valid(output+(0 .. 2*inputLen));
+   terminates \true;
+   exits \false;
+   assigns output[0 .. 2*inputLen] \from input[0 .. inputLen-1],indirect:input[0 .. inputLen-1],indirect:input,indirect:inputLen,indirect:output;
+   ensures output[2*inputLen]=='\0';
+   ensures \initialized(output+(0 .. 2*inputLen));
+   ensures \forall integer k;0<=k<2*inputLen ==> httpIsHexDigit(output[k]);
+   ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
+*/
 void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output)
 {
    int_t i;
@@ -546,17 +575,23 @@ void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output)
    };
 
    //Process byte array
+   /*@ assert table_mapping: \forall integer n;0<=n<16 ==> hexDigit[n]==httpHexDigit(n); */
    /*@
-      loop invariant bounds: -1 <= i < inputLen;
-      loop invariant initialized: \initialized(input + (0 .. inputLen - 1));
-      loop assigns i, output[0 .. 2 * inputLen - 1];
-      loop variant i + 1;
+      loop invariant -1<=i<inputLen;
+      loop invariant \initialized(input+(0 .. inputLen-1));
+      loop invariant \initialized(output+(2*(i+1) .. 2*inputLen-1));
+      loop invariant \forall integer k;2*(i+1)<=k<2*inputLen ==> httpIsHexDigit(output[k]);
+      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;i<k<inputLen ==> output[2*k]==httpHexDigit((\at(input[k],Pre)>>4)&15) && output[2*k+1]==httpHexDigit(\at(input[k],Pre)&15));
+      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<=i ==> input[k]==\at(input[k],Pre));
+      loop assigns i,output[0 .. 2*inputLen-1];
+      loop variant i+1;
    */
    for(i = inputLen - 1; i >= 0; i--)
    {
       /*@ assert lower_nibble: 0 <= (input[i] & 0x0F) <= 15; */
       //Convert lower nibble
       output[i * 2 + 1] = hexDigit[input[i] & 0x0F];
+      /*@ assert current_input_preserved: \let k = i; (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> input[k]==\at(input[k],Pre); */
       /*@ assert upper_nibble: 0 <= ((input[i] >> 4) & 0x0F) <= 15; */
       //Then convert upper nibble
       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];

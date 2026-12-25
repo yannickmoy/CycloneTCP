@@ -1,0 +1,81 @@
+--- a/ipv6/ipv6_misc.c
++++ b/ipv6/ipv6_misc.c
+@@ -53,9 +53,14 @@
+ 
+ #if !defined(IPV6_CHANGE_ADDR_STATE_HOOK)
+ /*@
+-   requires \valid(entry);
++   requires \valid_read(entry);
+    requires \initialized(&entry->state);
+-   assigns entry->state;
++   requires newState != entry->state ==> \valid(&entry->state);
++   terminates \true;
++   exits \false;
++   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \from newState,indirect:entry,indirect:entry->state;
++   ensures entry->state == newState;
++   ensures \initialized(&entry->state);
+ */
+ #endif
+ void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
+--- a/ipv6/ipv6_misc.h
++++ b/ipv6/ipv6_misc.h
+@@ -41,6 +41,18 @@
+ #endif
+ 
+ //IPv6 related functions
++#if !defined(IPV6_CHANGE_ADDR_STATE_HOOK)
++/*@
++   requires \valid_read(entry);
++   requires \initialized(&entry->state);
++   requires newState != entry->state ==> \valid(&entry->state);
++   terminates \true;
++   exits \false;
++   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \from newState,indirect:entry,indirect:entry->state;
++   ensures entry->state == newState;
++   ensures \initialized(&entry->state);
++*/
++#endif
+ void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState);
+ Ipv6AddrState ipv6GetAddrState(NetInterface *interface, const Ipv6Addr *addr);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -334,14 +334,6 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
+-  },
+-  {
+-    "name": "ipv6ChangeAddrState",
+-    "file": "ipv6/ipv6_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "coverage_note": "Address-state hook macro is undefined in this profile."
+   },
+   {
+     "file": "ipv4/ipv4_multicast.c",
+@@ -10815,5 +10807,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "ipv6/ipv6_misc.c",
++    "name": "ipv6ChangeAddrState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2701,3 +2701,5 @@
+ EVA_CONTEXTS[('ipv6/ipv6_misc.c', 'ipv6GetCommonPrefixLength')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_common_prefix_ipv6GetCommonPrefixLength.c', 'units': [], 'lib_entry': True, 'coverage': 'Independent full uint8 values in all sixteen byte positions, exact common-prefix length, self alias, and first-byte mismatch with unwritten suffix. Actual byte-member accesses only, no libc helper.'}
+ 
+ EVA_CONTEXTS[('web_socket/web_socket_misc.c', 'webSocketCheckStatusCode')] = {'path': 'proof/frama-c/codebase/contexts/websocket_status_code_webSocketCheckStatusCode.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 status-code domain, exact accepted sets 1000..1003, 1007..1011 and 3000..65535. Boundary/gap controls explicitly retain 5000 and UINT16_MAX acceptance. Actual implementation predicate, not protocol compliance.'}
++
++EVA_CONTEXTS[('ipv6/ipv6_misc.c', 'ipv6ChangeAddrState')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_state_change_ipv6ChangeAddrState.c', 'units': [], 'lib_entry': True, 'coverage': 'Default configuration without IPV6_CHANGE_ADDR_STATE_HOOK. Full uint32 old/new state, changed/same state, unwritten lifetime fields, and a const-qualified view passed only on the no-write branch. Native controls additionally use actual static const storage.'}

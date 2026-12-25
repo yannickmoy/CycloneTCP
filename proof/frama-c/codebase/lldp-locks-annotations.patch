@@ -1,0 +1,126 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -49,10 +49,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   //Other RTOS backends require their own mutex effect/termination model.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpMgmtLock(LldpAgentContext *context)
+ {
+@@ -67,10 +73,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   //Other RTOS backends require their own mutex effect/termination model.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpMgmtUnlock(LldpAgentContext *context)
+ {
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -42,17 +42,29 @@
+ 
+ //LLDP related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   //Other RTOS backends require their own mutex effect/termination model.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpMgmtLock(LldpAgentContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#else
++   //Other RTOS backends require their own mutex effect/termination model.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpMgmtUnlock(LldpAgentContext *context);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11585,5 +11585,37 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtLock",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtUnlock",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2817,3 +2817,7 @@
+ EVA_CONTEXTS[('coap/coap_message.c', 'coapSetType')] = {'path': 'proof/frama-c/codebase/contexts/coap_header_setters_coapSetType.c', 'units': [], 'lib_entry': False, 'coverage': 'Short 0..3 lengths with unwritten header, full 4..SIZE_MAX length domain and full unsigned enum domain, arbitrary first byte, exact truncation and preserved neighboring header bytes, zero/MAX enum values and SIZE_MAX metadata. Type setter requires initialized first byte because it preserves version/token bits; code setter does not require old destination initialization. Packed/bit-field model warnings retained.'}
+ 
+ EVA_CONTEXTS[('core/tcp_misc.c', 'tcpGetOption')] = {'path': 'proof/frama-c/codebase/contexts/tcp_get_option_tcpGetOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Retained readable/initialized fixed TCP header; all dataOffset 0..5 short/empty inputs, maximal option extent, END/NOP markers, zero/one/oversized option lengths, first duplicate and later match, absent/truncated options, full kind domain, byte frames and initialized result. Packed/flexible-array address identities are checked assertions, not assumptions.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtLock')] = {'path': 'proof/frama-c/codebase/contexts/lldp_locks_lldpMgmtLock.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual pinned no-RTOS mutex stub, no concurrency claim: readable unwritten context, full uint32 mutex/interval contents, preserved initialization and values, unrelated unwritten fields, and actual read-only context. Other RTOS backends remain open.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtUnlock')] = {'path': 'proof/frama-c/codebase/contexts/lldp_locks_lldpMgmtUnlock.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual pinned no-RTOS mutex stub, no concurrency claim: readable unwritten context, full uint32 mutex/interval contents, preserved initialization and values, unrelated unwritten fields, and actual read-only context. Other RTOS backends remain open.'}

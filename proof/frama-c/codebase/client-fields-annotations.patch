@@ -1,0 +1,577 @@
+--- a/ftp/ftp_client.c
++++ b/ftp/ftp_client.c
+@@ -111,16 +111,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null || callback == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null || callback == \null);
+-      assigns context->tlsInitCallback;
++      assumes context != \null && callback != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == NO_ERROR;
+       ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -151,16 +155,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->timeout;
++      assumes context != \null;
++      assigns context->timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -1829,10 +1837,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid_read(context);
+-   requires initialized_value: context != \null ==> \initialized(&context->replyCode);
+-   assigns \nothing;
+-   ensures value: \result == (context == \null ? 0 : context->replyCode);
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->replyCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior present:
++      assumes context != \null;
++      assigns \result \from context->replyCode, indirect:context;
++      ensures \result == context->replyCode;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint_t ftpClientGetReplyCode(FtpClientContext *context)
+ {
+--- a/ftp/ftp_client.h
++++ b/ftp/ftp_client.h
+@@ -292,11 +292,47 @@
+ 
+ #if (FTP_CLIENT_TLS_SUPPORT == ENABLED)
+ 
++/*@
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && callback != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
+    FtpClientTlsInitCallback callback);
+ 
+ #endif
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout);
+ 
+ error_t ftpClientBindToInterface(FtpClientContext *context,
+@@ -444,6 +480,22 @@
+ */
+ error_t ftpClientDeleteFile(FtpClientContext *context, const char_t *path);
+ 
++/*@
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->replyCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior present:
++      assumes context != \null;
++      assigns \result \from context->replyCode, indirect:context;
++      ensures \result == context->replyCode;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ uint_t ftpClientGetReplyCode(FtpClientContext *context);
+ 
+ /*@
+--- a/http/http_client.c
++++ b/http/http_client.c
+@@ -129,17 +129,23 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->tlsInitCallback, context->tlsInitParam;
++      assumes context != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context;
++      assigns context->tlsInitParam \from param, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
+       ensures context->tlsInitParam == param;
++      ensures \initialized(&context->tlsInitParam);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -207,65 +213,71 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
+-   behavior invalid_context:
++   requires context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1) ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior absent:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+-   behavior invalid_version:
+-      assumes context != \null;
+-      assumes version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
+-      assigns \nothing;
++   behavior unsupported:
++      assumes context != \null && version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
++      assigns \result \from indirect:context, indirect:version;
+       ensures \result == ERROR_INVALID_VERSION;
++   behavior supported:
++      assumes context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1);
++      assigns context->version \from version, indirect:context, indirect:version;
++      assigns \result \from indirect:context, indirect:version;
++      ensures \result == NO_ERROR;
++      ensures context->version == version;
++      ensures \initialized(&context->version);
++   complete behaviors;
++   disjoint behaviors;
++*/
++error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
++{
++   //Make sure the HTTP client context is valid
++   if(context == NULL)
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Check HTTP version
++   if(version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1)
++   {
++      return ERROR_INVALID_VERSION;
++   }
++
++   //Save the protocol version to be used
++   context->version = version;
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Set communication timeout
++ * @param[in] context Pointer to the HTTP client context
++ * @param[in] timeout Timeout value, in milliseconds
++ * @return Error code
++ **/
++
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+       assumes context != \null;
+-      assumes version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1;
+-      assigns context->version;
+-      ensures \result == NO_ERROR;
+-      ensures context->version == version;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+-error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
+-{
+-   //Make sure the HTTP client context is valid
+-   if(context == NULL)
+-   {
+-      return ERROR_INVALID_PARAMETER;
+-   }
+-
+-   //Check HTTP version
+-   if(version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1)
+-   {
+-      return ERROR_INVALID_VERSION;
+-   }
+-
+-   //Save the protocol version to be used
+-   context->version = version;
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+-
+-/**
+- * @brief Set communication timeout
+- * @param[in] context Pointer to the HTTP client context
+- * @param[in] timeout Timeout value, in milliseconds
+- * @return Error code
+- **/
+-
+-/*@
+-   requires valid_context: context == \null || \valid(context);
+-   behavior invalid:
+-      assumes context == \null;
+-      assigns \nothing;
+-      ensures \result == ERROR_INVALID_PARAMETER;
+-   behavior success:
+-      assumes !(context == \null);
+-      assigns context->timeout;
++      assigns context->timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -1869,10 +1881,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid_read(context);
+-   requires initialized_value: context != \null ==> \initialized(&context->statusCode);
+-   assigns \nothing;
+-   ensures value: \result == (context == \null ? 0 : context->statusCode);
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->statusCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior present:
++      assumes context != \null;
++      assigns \result \from context->statusCode, indirect:context;
++      ensures \result == context->statusCode;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint_t httpClientGetStatus(HttpClientContext *context)
+ {
+--- a/http/http_client.h
++++ b/http/http_client.h
+@@ -305,6 +305,27 @@
+ 
+ #if (HTTP_CLIENT_TLS_SUPPORT == ENABLED)
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context;
++      assigns context->tlsInitParam \from param, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
++      ensures context->tlsInitParam == param;
++      ensures \initialized(&context->tlsInitParam);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientRegisterTlsInitCallback(HttpClientContext *context,
+    HttpClientTlsInitCallback callback, void *param);
+ 
+@@ -313,7 +334,47 @@
+ error_t httpClientRegisterRandCallback(HttpClientContext *context,
+    HttpClientRandCallback callback);
+ 
++/*@
++   requires context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1) ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior unsupported:
++      assumes context != \null && version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
++      assigns \result \from indirect:context, indirect:version;
++      ensures \result == ERROR_INVALID_VERSION;
++   behavior supported:
++      assumes context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1);
++      assigns context->version \from version, indirect:context, indirect:version;
++      assigns \result \from indirect:context, indirect:version;
++      ensures \result == NO_ERROR;
++      ensures context->version == version;
++      ensures \initialized(&context->version);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version);
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout);
+ 
+ error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
+@@ -356,6 +417,22 @@
+ error_t httpClientWriteTrailer(HttpClientContext *context);
+ 
+ error_t httpClientReadHeader(HttpClientContext *context);
++/*@
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->statusCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior present:
++      assumes context != \null;
++      assigns \result \from context->statusCode, indirect:context;
++      ensures \result == context->statusCode;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ uint_t httpClientGetStatus(HttpClientContext *context);
+ 
+ const char_t *httpClientGetHeaderField(HttpClientContext *context,
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2380,3 +2380,17 @@
+ EVA_CONTEXTS[('coap/coap_client_block.c', 'coapClientSetRxBlockSize')] = {'path': 'proof/frama-c/codebase/contexts/coap_blocks_coapClientSetRxBlockSize.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full unsigned block-size domain and exact enum selection/clamp. NULL, known powers, zero/unsupported/max values, embedded requests, unwritten old target, opposite direction/state/parent metadata preservation. Actual compiled max-block helper and pinned no-RTOS locks.'}
+ 
+ EVA_CONTEXTS[('core/tcp.c', 'tcpSetInitialRto')] = {'path': 'proof/frama-c/codebase/contexts/tcp_initial_rto.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full positive unsigned RTO range, exact MIN-then-MAX result, NULL and zero with one-past/unwritten interface, threshold endpoints, selected field unwritten initially, metadata preserved, actual netLock/netUnlock and no-RTOS mutex helpers.'}
++
++EVA_CONTEXTS[('http/http_client.c', 'httpClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/client_field_httpClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
++
++EVA_CONTEXTS[('http/http_client.c', 'httpClientSetVersion')] = {'path': 'proof/frama-c/codebase/contexts/client_field_httpClientSetVersion.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
++
++EVA_CONTEXTS[('http/http_client.c', 'httpClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_field_httpClientSetTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
++
++EVA_CONTEXTS[('http/http_client.c', 'httpClientGetStatus')] = {'path': 'proof/frama-c/codebase/contexts/client_field_httpClientGetStatus.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
++
++EVA_CONTEXTS[('ftp/ftp_client.c', 'ftpClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/client_field_ftpClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
++
++EVA_CONTEXTS[('ftp/ftp_client.c', 'ftpClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_field_ftpClientSetTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
++
++EVA_CONTEXTS[('ftp/ftp_client.c', 'ftpClientGetReplyCode')] = {'path': 'proof/frama-c/codebase/contexts/client_field_ftpClientGetReplyCode.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1009,21 +1009,6 @@
+     "reviewed": true
+   },
+   {
+-    "file": "ftp/ftp_client.c",
+-    "name": "ftpClientGetReplyCode",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "ftp/ftp_client.c",
+-    "name": "ftpClientRegisterTlsInitCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "ftp/ftp_client.c",
+-    "name": "ftpClientSetTimeout",
+-    "reviewed": true
+-  },
+-  {
+     "file": "ftp/ftp_server.c",
+     "name": "ftpServerGetDefaultSettings",
+     "reviewed": true,
+@@ -1035,26 +1020,6 @@
+   {
+     "file": "http/http_client.c",
+     "name": "httpClientBindToInterface",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "http/http_client.c",
+-    "name": "httpClientGetStatus",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "http/http_client.c",
+-    "name": "httpClientRegisterTlsInitCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "http/http_client.c",
+-    "name": "httpClientSetTimeout",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "http/http_client.c",
+-    "name": "httpClientSetVersion",
+     "reviewed": true
+   },
+   {
+@@ -9460,5 +9425,75 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "http/http_client.c",
++    "name": "httpClientRegisterTlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "http/http_client.c",
++    "name": "httpClientSetVersion",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "http/http_client.c",
++    "name": "httpClientSetTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "http/http_client.c",
++    "name": "httpClientGetStatus",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "ftp/ftp_client.c",
++    "name": "ftpClientRegisterTlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "ftp/ftp_client.c",
++    "name": "ftpClientSetTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "ftp/ftp_client.c",
++    "name": "ftpClientGetReplyCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

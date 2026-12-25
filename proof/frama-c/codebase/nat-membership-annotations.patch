@@ -1,0 +1,181 @@
+--- a/nat/nat_misc.c
++++ b/nat/nat_misc.c
+@@ -116,10 +116,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && context->running != 0 ==> \initialized(&context->publicInterface);
++   requires context != \null && context->running != 0 ==> context->publicInterface == \null || \object_pointer(context->publicInterface);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == FALSE;
++   behavior inactive:
++      assumes context != \null && context->running == 0;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == FALSE;
++   behavior active:
++      assumes context != \null && context->running != 0;
++      assigns \result \from indirect:context,indirect:context->running,indirect:interface,indirect:context->publicInterface;
++      ensures \result == (context->publicInterface == interface ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t natIsPublicInterface(NatContext *context, NetInterface *interface)
+ {
+@@ -151,10 +167,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && context->running != 0 ==> \initialized(&context->numPrivateInterfaces);
++   requires context != \null && context->running != 0 ==> (context->numPrivateInterfaces <= NAT_MAX_PRIVATE_INTERFACES || (\exists integer k; 0 <= k < NAT_MAX_PRIVATE_INTERFACES && context->privateInterfaces[k] == interface));
++   requires context != \null && context->running != 0 ==> (\forall integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && (\forall integer j; 0 <= j < k ==> context->privateInterfaces[j] != interface) ==> \initialized(&context->privateInterfaces[k]));
++   requires context != \null && context->running != 0 ==> (\forall integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && (\forall integer j; 0 <= j < k ==> context->privateInterfaces[j] != interface) ==> context->privateInterfaces[k] == \null || \object_pointer(context->privateInterfaces[k]));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == FALSE;
++   behavior inactive:
++      assumes context != \null && context->running == 0;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == FALSE;
++   behavior active:
++      assumes context != \null && context->running != 0;
++      assigns \result \from indirect:context,indirect:context->running,indirect:interface,indirect:context->numPrivateInterfaces,
++         indirect:context->privateInterfaces[0 .. (context->numPrivateInterfaces < NAT_MAX_PRIVATE_INTERFACES ? context->numPrivateInterfaces : NAT_MAX_PRIVATE_INTERFACES)-1];
++      ensures \result == ((\exists integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && context->privateInterfaces[k] == interface) ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t natIsPrivateInterface(NatContext *context, NetInterface *interface)
+ {
+@@ -168,8 +203,17 @@
+    if(context != NULL && context->running)
+    {
+       //Loop through private interfaces
++      /*@
++         loop invariant bounds: 0 <= i <= context->numPrivateInterfaces;
++         loop invariant capacity: i <= NAT_MAX_PRIVATE_INTERFACES;
++         loop invariant not_found: res == FALSE;
++         loop invariant prefix: \forall integer k; 0 <= k < i ==> context->privateInterfaces[k] != interface;
++         loop assigns i,res;
++         loop variant context->numPrivateInterfaces-i;
++      */
+       for(i = 0; i < context->numPrivateInterfaces; i++)
+       {
++         /*@ assert readable_slot: i < NAT_MAX_PRIVATE_INTERFACES; */
+          //Matching interface?
+          if(context->privateInterfaces[i] == interface)
+          {
+--- a/nat/nat_misc.h
++++ b/nat/nat_misc.h
+@@ -50,17 +50,52 @@
+ void natTick(NatContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && context->running != 0 ==> \initialized(&context->publicInterface);
++   requires context != \null && context->running != 0 ==> context->publicInterface == \null || \object_pointer(context->publicInterface);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == FALSE;
++   behavior inactive:
++      assumes context != \null && context->running == 0;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == FALSE;
++   behavior active:
++      assumes context != \null && context->running != 0;
++      assigns \result \from indirect:context,indirect:context->running,indirect:interface,indirect:context->publicInterface;
++      ensures \result == (context->publicInterface == interface ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t natIsPublicInterface(NatContext *context, NetInterface *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && context->running != 0 ==> \initialized(&context->numPrivateInterfaces);
++   requires context != \null && context->running != 0 ==> (context->numPrivateInterfaces <= NAT_MAX_PRIVATE_INTERFACES || (\exists integer k; 0 <= k < NAT_MAX_PRIVATE_INTERFACES && context->privateInterfaces[k] == interface));
++   requires context != \null && context->running != 0 ==> (\forall integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && (\forall integer j; 0 <= j < k ==> context->privateInterfaces[j] != interface) ==> \initialized(&context->privateInterfaces[k]));
++   requires context != \null && context->running != 0 ==> (\forall integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && (\forall integer j; 0 <= j < k ==> context->privateInterfaces[j] != interface) ==> context->privateInterfaces[k] == \null || \object_pointer(context->privateInterfaces[k]));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == FALSE;
++   behavior inactive:
++      assumes context != \null && context->running == 0;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == FALSE;
++   behavior active:
++      assumes context != \null && context->running != 0;
++      assigns \result \from indirect:context,indirect:context->running,indirect:interface,indirect:context->numPrivateInterfaces,
++         indirect:context->privateInterfaces[0 .. (context->numPrivateInterfaces < NAT_MAX_PRIVATE_INTERFACES ? context->numPrivateInterfaces : NAT_MAX_PRIVATE_INTERFACES)-1];
++      ensures \result == ((\exists integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && context->privateInterfaces[k] == interface) ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t natIsPrivateInterface(NatContext *context, NetInterface *interface);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10581,5 +10581,25 @@
+     "units": [
+       "mqtt_sn/mqtt_sn_message.c"
+     ]
++  },
++  {
++    "file": "nat/nat_misc.c",
++    "name": "natIsPublicInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "nat/nat_misc.c",
++    "name": "natIsPrivateInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2609,3 +2609,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_message.c', 'mqttSnClientProcessWillTopicResp')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_will_process_mqttSnClientProcessWillTopicResp.c', 'units': ['mqtt_sn/mqtt_sn_message.c'], 'lib_entry': True, 'coverage': 'Actual parser and response-state update. Full uint32 state/type and byte response, empty message with NULL/one-past context; skipped state permits unwritten type, skipped type permits unwritten outputs. Matching updates, wrapped length, embedded context.message alias and error preservation.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_message.c', 'mqttSnClientProcessWillMsgResp')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_will_process_mqttSnClientProcessWillMsgResp.c', 'units': ['mqtt_sn/mqtt_sn_message.c'], 'lib_entry': True, 'coverage': 'Actual parser and response-state update. Full uint32 state/type and byte response, empty message with NULL/one-past context; skipped state permits unwritten type, skipped type permits unwritten outputs. Matching updates, wrapped length, embedded context.message alias and error preservation.'}
++
++EVA_CONTEXTS[('nat/nat_misc.c', 'natIsPublicInterface')] = {'path': 'proof/frama-c/codebase/contexts/nat_membership_natIsPublicInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NAT membership predicate with all signed bool_t enables; NULL/inactive context, NULL/live/one-past pointer equality without pointee access. Private table uses default capacity four, unwritten inactive/empty metadata and unread suffix after first match. UINT_MAX counts with first/final in-bounds match are included; general contract requires an early match if count exceeds capacity.'}
++
++EVA_CONTEXTS[('nat/nat_misc.c', 'natIsPrivateInterface')] = {'path': 'proof/frama-c/codebase/contexts/nat_membership_natIsPrivateInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NAT membership predicate with all signed bool_t enables; NULL/inactive context, NULL/live/one-past pointer equality without pointee access. Private table uses default capacity four, unwritten inactive/empty metadata and unread suffix after first match. UINT_MAX counts with first/final in-bounds match are included; general contract requires an early match if count exceeds capacity.'}

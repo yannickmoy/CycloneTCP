@@ -1,0 +1,103 @@
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -132,13 +132,25 @@
+  **/
+ 
+ /*@
+-   requires writable_context: context == \null || \valid(context);
+-   requires readable_callbacks: context != \null ==> \valid_read(callbacks);
+-   requires initialized_callbacks: context != \null ==> \initialized(callbacks);
+-   requires separate_callbacks: context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks, callbacks));
+-   assigns context->callbacks;
+-   ensures result: \result == (context == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+-   ensures stored: context != \null ==> context->callbacks == *callbacks;
++   requires context != \null ==> \valid(context);
++   requires context != \null ==> \valid_read(callbacks);
++   requires context != \null ==> \initialized(callbacks);
++   requires context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks,callbacks));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->callbacks \from *callbacks,indirect:context,indirect:callbacks;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->callbacks == \old(*callbacks);
++      ensures \initialized(&context->callbacks);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttClientRegisterCallbacks(MqttClientContext *context,
+    const MqttClientCallbacks *callbacks)
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -378,6 +378,27 @@
+ error_t mqttClientInit(MqttClientContext *context);
+ void mqttClientInitCallbacks(MqttClientCallbacks *callbacks);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   requires context != \null ==> \valid_read(callbacks);
++   requires context != \null ==> \initialized(callbacks);
++   requires context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks,callbacks));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->callbacks \from *callbacks,indirect:context,indirect:callbacks;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->callbacks == \old(*callbacks);
++      ensures \initialized(&context->callbacks);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientRegisterCallbacks(MqttClientContext *context,
+    const MqttClientCallbacks *callbacks);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1229,11 +1229,6 @@
+     "allow_no_rte": true,
+     "zero_rte_reason": "Body delegates writes to modeled memset; call preconditions, frame and zero-byte postcondition are proved, with no direct RTE guard generated.",
+     "scope_note": "Zero-byte contents are specified; copied initialization flags are not supplied by the selected library model and are not claimed."
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientRegisterCallbacks",
+-    "reviewed": true
+   },
+   {
+     "file": "nts/nts_client_misc.c",
+@@ -10786,5 +10781,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientRegisterCallbacks",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2691,3 +2691,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsBroadcastAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_subnet_predicate_ipv4IsBroadcastAddr.c', 'units': [], 'lib_entry': True, 'coverage': 'Default one-slot IPv4 subnet predicates; full uint32 state/key/address/mask, inactive unwritten address/mask, pure frames, TENTATIVE and unnamed active states, directed broadcast versus /32 mask, global-broadcast NULL/one-past interface bypass. No contiguous-mask assumption.'}
+ 
+ EVA_CONTEXTS[('modbus/modbus_client.c', 'modbusClientGetExceptionCode')] = {'path': 'proof/frama-c/codebase/contexts/modbus_exception_getter_modbusClientGetExceptionCode.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL context/output, one-past unused companion pointers, unwritten source and output on error, exact full uint32 enum copy, output initialization, self-alias output and unchanged unrelated storage.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientRegisterCallbacks')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_callback_copy_mqttClientRegisterCallbacks.c', 'units': [], 'lib_entry': True, 'coverage': 'TLS-enabled ten-field callback structure copy. NULL context with NULL/unwritten/one-past source, independent NULL/A/B choices for every typed callback field, unwritten destination, exact/self copy, all-NULL replacement and unchanged unrelated fields. Callbacks are never invoked.'}

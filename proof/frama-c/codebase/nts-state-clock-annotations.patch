@@ -1,0 +1,84 @@
+--- a/nts/nts_client_misc.c
++++ b/nts/nts_client_misc.c
+@@ -53,10 +53,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from newState,indirect:context;
++   assigns context->timestamp \from systemTicks,indirect:context;
++   ensures context->state == newState;
++   ensures \initialized(&context->state);
++   ensures \initialized(&context->timestamp);
++#endif
+ */
+ void ntsClientChangeState(NtsClientContext *context,
+    NtsClientState newState)
+--- a/nts/nts_client_misc.h
++++ b/nts/nts_client_misc.h
+@@ -42,10 +42,17 @@
+ 
+ //NTS client related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from newState,indirect:context;
++   assigns context->timestamp \from systemTicks,indirect:context;
++   ensures context->state == newState;
++   ensures \initialized(&context->state);
++   ensures \initialized(&context->timestamp);
++#endif
+ */
+ void ntsClientChangeState(NtsClientContext *context,
+    NtsClientState newState);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11004,5 +11004,25 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "nts/nts_client_misc.c",
++    "name": "ntsClientChangeState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ],
++    "coverage_note": "Pinned no-RTOS clock. Addressable systemTicks follows existing checked clock integration; exact full-width state and timestamp initialization, no exact-time/concurrency claim."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2723,3 +2723,5 @@
+ EVA_CONTEXTS[('nat/nat.c', 'natStart')] = {'path': 'proof/frama-c/codebase/contexts/nat_operation_natStart.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL; separate zero, full negative and full positive running-flag call sites retain all signed flags while avoiding a merged From SELF dependency. Untouched unwritten metadata. Stop additionally zero count with unwritten pointer, separate constant-count 0..4 call sites and unwritten session protocols/remaining fields. Repeated calls. Actual no-RTOS locks; INFO trace disabled.'}
+ 
+ EVA_CONTEXTS[('nat/nat.c', 'natStop')] = {'path': 'proof/frama-c/codebase/contexts/nat_operation_natStop.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL; separate zero, full negative and full positive running-flag call sites retain all signed flags while avoiding a merged From SELF dependency. Untouched unwritten metadata. Stop additionally zero count with unwritten pointer, separate constant-count 0..4 call sites and unwritten session protocols/remaining fields. Repeated calls. Actual no-RTOS locks; INFO trace disabled.'}
++
++EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/nts_state_clock_ntsClientChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and clock, unwritten destination fields, exact state, initialized timestamp, untouched kissCode/timeout, repeated call. Actual pinned no-RTOS clock and independently checked existing declaration. No exact-time/asynchronous-update claim.'}

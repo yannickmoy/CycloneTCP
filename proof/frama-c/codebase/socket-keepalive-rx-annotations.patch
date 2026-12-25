@@ -1,0 +1,166 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13024,5 +13024,51 @@
+       "proof/frama-c/models/common_helpers.h"
+     ],
+     "filter_init": false
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketEnableKeepAlive",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "inline": [
++      "osGetSystemTime"
++    ],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h",
++      "proof/frama-c/models/bsd_keepalive_helper.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
++  },
++  {
++    "file": "core/socket.c",
++    "name": "socketSetRxBufferSize",
++    "model": "Typed",
++    "strategy": "TcpScale",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "inline": [],
++    "units": [
++      "core/net.c",
++      "../Common/os_port_none.c",
++      "core/tcp.c",
++      "core/tcp_misc.c",
++      "proof/frama-c/codebase/strategies/tcp_scale.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h",
++      "proof/frama-c/models/bsd_receive_buffer_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/codebase/test_features.py
++++ b/proof/frama-c/codebase/test_features.py
+@@ -87,4 +87,9 @@
+     def test_bsd_receive_buffer_profile_exercises_window_scale(self):
+         m=self.module()
+         self.assertEqual(m.entry_overrides('core/bsd_socket_options.c', ''), {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
+-        self.assertEqual(m.entry_overrides('core/socket.c', ''), {})
++        self.assertEqual(m.entry_overrides('core/net.c', ''), {})
++
++    def test_core_socket_receive_buffer_profile_exercises_window_scale(self):
++        m=self.module()
++        self.assertEqual(m.entry_overrides('core/socket.c', ''), {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
++        self.assertEqual(m.entry_overrides('core/tcp.c', ''), {})
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -74,7 +74,7 @@
+     # Exercise the LLC registration bodies instead of their disabled stubs.
+     if file == 'core/ethernet.c':
+         return {'ETH_LLC_SUPPORT': 'ENABLED'}
+-    if file in ('core/tcp_misc.c', 'core/bsd_socket_options.c'):
++    if file in ('core/tcp_misc.c', 'core/bsd_socket_options.c', 'core/socket.c'):
+         return {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'}
+     if file.startswith(('ipv4/','ipv6/','core/')):return {}
+     if first_definition is None:
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2999,3 +2999,7 @@
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoKeepAliveOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_keepalive_toggle_socketSetSoKeepAliveOption.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/short/disabled/enabled cases; containing NetContext.socketTable; unwritten fields preserved on errors/disable; full signed input/length/flag/errno and uint32 probe/time/clock fields; input can alias keepAliveEnabled. Actual keep-alive/no-RTOS clock bodies expanded, no clock contract assumed. Conditional clock initialization and existing socket/clock separation explicit.'}
+ 
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoBindToDeviceOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_bind_device_socketSetSoBindToDeviceOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual negative-length unbind, zero-length first-interface binding with non-NULL input/unwritten names, empty table, prefix/duplicate/absent names; three-entry table context with full signed lengths and character input. Independent table-count domain is full uint32. Standard strncmp model remains an external assumption; no body replacement.'}
++
++EVA_CONTEXTS[('core/socket.c', 'socketEnableKeepAlive')] = {'path': 'proof/frama-c/codebase/contexts/socket_keepalive_rx_socketEnableKeepAlive.c', 'units': [], 'lib_entry': False, 'coverage': 'Standalone nullable helper; Socket inside owning NetContext. Full signed enable and uint32 old fields/clock; disabled unwritten counter/timestamp; actual embedded clock body without an assumed clock contract.'}
++
++EVA_CONTEXTS[('core/socket.c', 'socketSetRxBufferSize')] = {'path': 'proof/frama-c/codebase/contexts/socket_keepalive_rx_socketSetRxBufferSize.c', 'units': [], 'lib_entry': False, 'coverage': 'Standalone nullable helper; Socket inside owning NetContext. Full size_t input/old buffer, uint32 type/state, uint8 old shift; error paths preserve uninitialized output fields. Window scaling enabled with default maximum; actual state/scale/lock callees.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/socket_keepalive_rx_socketSetRxBufferSize.c
+@@ -0,0 +1,39 @@
++#include "core/socket.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(TCP_SUPPORT==ENABLED && TCP_WINDOW_SCALE_SUPPORT==ENABLED && sizeof(size_t)==8 && sizeof(TcpState)==4 && (TcpState)-1>0 && sizeof(uint_t)==4 && TCP_MAX_RX_BUFFER_SIZE<=UINT16_MAX,"Reviewed receive-buffer profile");
++void proofEvaGeneratedEntry(void){
++ NetContext context;Socket *socket=&context.socketTable[0];socket->netContext=&context;socket->type=SOCKET_TYPE_DGRAM;socket->state=TCP_STATE_CLOSED;
++ size_t size=(size_t)Frama_C_unsigned_long_long_interval(0,ULLONG_MAX);
++ /*@ assert size_initialized: \initialized(&size); */
++ error_t result=socketSetRxBufferSize(NULL,size);
++ /*@ assert null_status: result==ERROR_INVALID_PARAMETER; */
++ result=socketSetRxBufferSize(socket,size);
++ /*@ assert wrong_type_status: result==ERROR_INVALID_SOCKET; */
++ /*@ assert wrong_type_unwritten: !\initialized(&socket->rxBufferSize) && !\initialized(&socket->rcvWndShift); */
++ socket->type=SOCKET_TYPE_STREAM;result=socketSetRxBufferSize(socket,0);
++ /*@ assert zero_size_status: result==ERROR_INVALID_PARAMETER; */
++ /*@ assert zero_size_unwritten: !\initialized(&socket->rxBufferSize) && !\initialized(&socket->rcvWndShift); */
++ size_t oldSize=(size_t)Frama_C_unsigned_long_long_interval(0,ULLONG_MAX);
++ uint8_t oldShift=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ uint_t type=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ TcpState state=(TcpState)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&oldSize) && \initialized(&oldShift) && \initialized(&type) && \initialized(&state); */
++ socket->rxBufferSize=oldSize;socket->rcvWndShift=oldShift;socket->type=type;socket->state=state;
++ if(socket->type<SOCKET_TYPE_STREAM)result=socketSetRxBufferSize(socket,size);
++ else if(socket->type>SOCKET_TYPE_STREAM)result=socketSetRxBufferSize(socket,size);
++ else if(socket->state!=TCP_STATE_CLOSED)result=socketSetRxBufferSize(socket,size);
++ else if(size<1)result=socketSetRxBufferSize(socket,size);
++ else if(size>TCP_MAX_RX_BUFFER_SIZE)result=socketSetRxBufferSize(socket,size);
++ else result=socketSetRxBufferSize(socket,size);
++ /*@ assert exact_status: result==(type!=SOCKET_TYPE_STREAM || state!=TCP_STATE_CLOSED ? ERROR_INVALID_SOCKET : (size<1 || size>TCP_MAX_RX_BUFFER_SIZE ? ERROR_INVALID_PARAMETER : NO_ERROR)); */
++ /*@ assert exact_buffer: socket->rxBufferSize==(result==NO_ERROR ? size : oldSize); */
++ /*@ assert exact_shift: socket->rcvWndShift==(result==NO_ERROR ? 0 : oldShift); */
++ /*@ assert fields_initialized: \initialized(&socket->rxBufferSize) && \initialized(&socket->rcvWndShift); */
++ /*@ assert type_frame: socket->type==type; */
++ /*@ assert state_frame: socket->state==state; */
++ /*@ assert context_frame: socket->netContext==&context; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket->interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/socket_keepalive_rx_socketEnableKeepAlive.c
+@@ -0,0 +1,33 @@
++#include "core/socket.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(TCP_SUPPORT==ENABLED && TCP_KEEP_ALIVE_SUPPORT==ENABLED && sizeof(bool_t)==4 && (bool_t)-1<0 && sizeof(systime_t)==4 && sizeof(uint_t)==4,"Reviewed keep-alive profile");
++void proofEvaGeneratedEntry(void){
++ NetContext context;Socket *socket=&context.socketTable[0];socket->netContext=&context;
++ int_t input=Frama_C_interval(INT_MIN,INT_MAX);
++ /*@ assert input_initialized: \initialized(&input); */
++ error_t result=socketEnableKeepAlive(NULL,input);
++ /*@ assert null_status: result==ERROR_INVALID_PARAMETER; */
++ result=socketEnableKeepAlive(socket,0);
++ /*@ assert disabled_status: result==NO_ERROR; */
++ /*@ assert disabled_flag: socket->keepAliveEnabled==FALSE; */
++ /*@ assert disabled_unwritten: !\initialized(&socket->keepAliveProbeCount) && !\initialized(&socket->keepAliveTimestamp); */
++ uint32_t ticks=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint_t probes=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ systime_t timestamp=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ bool_t enabled=Frama_C_interval(INT_MIN,INT_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&ticks) && \initialized(&probes) && \initialized(&timestamp) && \initialized(&enabled); */
++ systemTicks=ticks;socket->keepAliveProbeCount=probes;socket->keepAliveTimestamp=timestamp;socket->keepAliveEnabled=enabled;
++ if(input<0)result=socketEnableKeepAlive(socket,input);
++ else if(input==0)result=socketEnableKeepAlive(socket,input);
++ else result=socketEnableKeepAlive(socket,input);
++ /*@ assert success_status: result==NO_ERROR; */
++ /*@ assert exact_flag: socket->keepAliveEnabled==(input!=0 ? TRUE : FALSE); */
++ /*@ assert exact_probes: socket->keepAliveProbeCount==(input!=0 ? 0 : probes); */
++ /*@ assert preserved_timestamp: input==0 ==> socket->keepAliveTimestamp==timestamp; */
++ /*@ assert fields_initialized: \initialized(&socket->keepAliveEnabled) && \initialized(&socket->keepAliveProbeCount) && \initialized(&socket->keepAliveTimestamp); */
++ /*@ assert context_frame: socket->netContext==&context; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket->interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}

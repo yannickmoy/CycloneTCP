@@ -1,0 +1,4134 @@
+{
+  "schema_version": 1,
+  "accepted_independent": false,
+  "accepted_context": false,
+  "accepted_scheduled_context_goals": true,
+  "scope": "Runtime safety, unconditional termination under guarded nonwrapping bound, returned complete matching option and initialized two-byte header, PAD/END never returned, first-option exactness and malformed-first rejection. No universal earliest-match postcondition; native oracle checks first match on finite cases. Packed/flexible-array address bridge remains unproved.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-dhcp-get-option-second/run-inputs.json",
+    "sha256": "93c7de6c61415126b526bbca2f0b2b6e33c8ac151b12a2520d42e0d709e10307"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-dhcp-get-option-second/summary.json",
+    "sha256": "ad2851f9f09302106effec92b49dc6e23475109c509b6e2a29919c9406098e64"
+  },
+  "function": "dhcpGetOption",
+  "ordinary": {
+    "status": "unproved",
+    "exit_code": 0,
+    "log": "dhcp__dhcp_common.c/dhcpGetOption/proof.log",
+    "command": "dhcp__dhcp_common.c/dhcpGetOption/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "dhcpGetOption": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/dhcp_get_option_dhcpGetOption.c",
+          "units": [],
+          "lib_entry": false,
+          "coverage": "NULL/one-past short and header-only inputs, unwritten fixed header with initialized options, arbitrary selector and one-byte option, padding/end not returned, zero-length options, duplicate earliest match, later match, absent/truncated options and frame/initialized header. Packed flexible-array casts retained as model diagnostics. Long-input addition bound excludes the top fifteen size_t lengths."
+        },
+        "entry_context_sha256": "d2637e262aeaa42e7e3b37cf0494d67a961e0f1d1257aee76b4a5a4a1cc3b885",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 41,
+        "target_status_counts": {
+          "Valid": 37,
+          "Unknown": 4
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "dhcp",
+            "file": "dhcp_common.c",
+            "line": "153",
+            "function": "dhcpGetOption",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\result \u2262 \\null \u21d2 (\u2203 \u2124 j; 0 \u2264 j \u2227 j + 2 \u2264 \\old(length) - sizeof(DhcpMessage) \u2227 (uint8_t *)\\result \u2261 &\\old(message)->options[j] \u2227 \\old(message)->options[j] \u2261 \\old(optionCode) \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_PAD \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_END \u2227 (j + 2) + \\old(message)->options[j + 1] \u2264 \\old(length) - sizeof(DhcpMessage))"
+          },
+          {
+            "directory": "dhcp",
+            "file": "dhcp_common.c",
+            "line": "154",
+            "function": "dhcpGetOption",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "(unsigned int)\\old(optionCode) \u2261 DHCP_OPT_PAD \u2228 (unsigned int)\\old(optionCode) \u2261 DHCP_OPT_END \u21d2 \\result \u2261 \\null"
+          },
+          {
+            "directory": "dhcp",
+            "file": "dhcp_common.c",
+            "line": "158",
+            "function": "dhcpGetOption",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(length) \u2265 sizeof(DhcpMessage) + 2 \u2227 \\old(message)->options[0] \u2261 \\old(optionCode) \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_PAD \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_END \u2227 2 + \\old(message)->options[1] \u2264 \\old(length) - sizeof(DhcpMessage) \u21d2 (uint8_t *)\\result \u2261 &\\old(message)->options[0]"
+          },
+          {
+            "directory": "dhcp",
+            "file": "dhcp_common.c",
+            "line": "177",
+            "function": "dhcpGetOption",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "length \u2261 \\at(length,Pre) - sizeof(DhcpMessage)"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "dhcp",
+            "file": "dhcp_common.c",
+            "line": "139",
+            "function": "dhcpGetOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "dhcp",
+            "file": "dhcp_common.c",
+            "line": "140",
+            "function": "dhcpGetOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "dhcp",
+            "file": "dhcp_common.c",
+            "line": "141",
+            "function": "dhcpGetOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 3
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "42",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "42",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "42",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "44",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "44",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "44",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "47",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "47",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "47",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "50",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "50",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "50",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "52",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "52",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+            "file": "entry.c",
+            "line": "52",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dhcpGetOption",
+            "status": "Valid",
+            "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 39
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "dhcp__dhcp_common.c/dhcpGetOption/report.json",
+    "report_sha256": "379f443bce491ac99cf4dbb19f9de061d3cb602164078c80136f72000acfbbea",
+    "warnings": [],
+    "goals": {
+      "dhcpGetOption": 61
+    },
+    "rte_subgoals": {
+      "dhcpGetOption": 24
+    },
+    "unproved_goals": [
+      "typed_dhcpGetOption_assert_option_pointer"
+    ],
+    "context_proof": {
+      "status": "context_proved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 47,
+      "target_status_counts": {
+        "Valid": 47
+      },
+      "unproved_target_properties": [],
+      "entry_preconditions": [
+        {
+          "directory": "dhcp",
+          "file": "dhcp_common.c",
+          "line": "139",
+          "function": "dhcpGetOption",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "dhcp",
+          "file": "dhcp_common.c",
+          "line": "140",
+          "function": "dhcpGetOption",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "dhcp",
+          "file": "dhcp_common.c",
+          "line": "141",
+          "function": "dhcpGetOption",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 3
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "33",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "33",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "33",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "38",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "42",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "42",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "42",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "44",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "44",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "44",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "47",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "47",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "47",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "50",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "50",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "50",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "52",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "52",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+          "file": "entry.c",
+          "line": "52",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dhcpGetOption",
+          "status": "Valid",
+          "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 39
+      },
+      "goals": {
+        "dhcpGetOption": 22
+      },
+      "unproved_goals": []
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_dhcpGetOption_complete_parse_short",
+      "property": "dhcpGetOption_complete_parse_short",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_disjoint_parse_short",
+      "property": "dhcpGetOption_disjoint_parse_short",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_established",
+      "property": "dhcpGetOption_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 176,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_preserved",
+      "property": "dhcpGetOption_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 176,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0474,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0446,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_2_established",
+      "property": "dhcpGetOption_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 177,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00508,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0161,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_2_preserved",
+      "property": "dhcpGetOption_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 177,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_3_established",
+      "property": "dhcpGetOption_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 178,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_3_preserved",
+      "property": "dhcpGetOption_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 178,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0288,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0264,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_4_established",
+      "property": "dhcpGetOption_loop_invariant_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 179,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_invariant_4_preserved",
+      "property": "dhcpGetOption_loop_invariant_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 179,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.045,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0441,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization",
+      "property": "dhcpGetOption_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 183,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_2",
+      "property": "dhcpGetOption_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 186,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_pointer_value",
+      "property": "dhcpGetOption_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 186,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00592,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0221,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_option_pointer",
+      "property": "dhcpGetOption_assert_option_pointer",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 187,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00835,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_option_code_address",
+      "property": "dhcpGetOption_assert_option_code_address",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 188,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_3",
+      "property": "dhcpGetOption_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 191,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_4",
+      "property": "dhcpGetOption_assert_rte_initialization_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 191,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0116,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0199,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_mem_access",
+      "property": "dhcpGetOption_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 191,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00998,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0246,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_5",
+      "property": "dhcpGetOption_assert_rte_initialization_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 196,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_6",
+      "property": "dhcpGetOption_assert_rte_initialization_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 196,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_mem_access_2",
+      "property": "dhcpGetOption_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 196,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_7",
+      "property": "dhcpGetOption_assert_rte_initialization_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 205,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_option_length_address",
+      "property": "dhcpGetOption_assert_option_length_address",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 210,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_8",
+      "property": "dhcpGetOption_assert_rte_initialization_8",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 212,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_9",
+      "property": "dhcpGetOption_assert_rte_initialization_9",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 212,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_10",
+      "property": "dhcpGetOption_assert_rte_initialization_10",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 212,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0167,
+          "success": 0
+        },
+        {
+          "prover": "Z3:4.13.3",
+          "time": 0.0729,
+          "success": 1
+        }
+      ],
+      "tactics": 1,
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_mem_access_3",
+      "property": "dhcpGetOption_assert_rte_mem_access_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 212,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0131,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0299,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_11",
+      "property": "dhcpGetOption_assert_rte_initialization_11",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 218,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_12",
+      "property": "dhcpGetOption_assert_rte_initialization_12",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 218,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_mem_access_4",
+      "property": "dhcpGetOption_assert_rte_mem_access_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 218,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_13",
+      "property": "dhcpGetOption_assert_rte_initialization_13",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 220,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_14",
+      "property": "dhcpGetOption_assert_rte_initialization_14",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 224,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_15",
+      "property": "dhcpGetOption_assert_rte_initialization_15",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 224,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_16",
+      "property": "dhcpGetOption_assert_rte_initialization_16",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 224,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_mem_access_5",
+      "property": "dhcpGetOption_assert_rte_mem_access_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 224,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_signed_overflow",
+      "property": "dhcpGetOption_assert_rte_signed_overflow",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 224,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_assert_rte_initialization_17",
+      "property": "dhcpGetOption_assert_rte_initialization_17",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 183,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_assigns",
+      "property": "dhcpGetOption_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 180,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_variant_positive",
+      "property": "dhcpGetOption_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 181,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_loop_variant_decrease",
+      "property": "dhcpGetOption_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 181,
+      "function": "dhcpGetOption",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.04,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0469,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures",
+      "property": "dhcpGetOption_parse_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 151,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.139,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0221,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures_2",
+      "property": "dhcpGetOption_parse_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 152,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.139,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0277,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures_3",
+      "property": "dhcpGetOption_parse_ensures_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 153,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.039,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0349,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures_4",
+      "property": "dhcpGetOption_parse_ensures_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 154,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures_5",
+      "property": "dhcpGetOption_parse_ensures_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 155,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.116,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0243,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures_6",
+      "property": "dhcpGetOption_parse_ensures_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 156,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures_7",
+      "property": "dhcpGetOption_parse_ensures_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 157,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.134,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.022,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_ensures_8",
+      "property": "dhcpGetOption_parse_ensures_8",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 158,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.175,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.029,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_assigns_part1",
+      "property": "dhcpGetOption_parse_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_assigns_part2",
+      "property": "dhcpGetOption_parse_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_assigns_part3",
+      "property": "dhcpGetOption_parse_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_assigns_part4",
+      "property": "dhcpGetOption_parse_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_assigns_part5",
+      "property": "dhcpGetOption_parse_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_parse_assigns_part6",
+      "property": "dhcpGetOption_parse_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "parse",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_short_ensures",
+      "property": "dhcpGetOption_short_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 147,
+      "function": "dhcpGetOption",
+      "behavior": "short",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_short_assigns_part1",
+      "property": "dhcpGetOption_short_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "short",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_short_assigns_part2",
+      "property": "dhcpGetOption_short_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "short",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_short_assigns_part3",
+      "property": "dhcpGetOption_short_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "short",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_short_assigns_part4",
+      "property": "dhcpGetOption_short_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "short",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_short_assigns_part5",
+      "property": "dhcpGetOption_short_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "short",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dhcpGetOption_short_assigns_part6",
+      "property": "dhcpGetOption_short_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+      "line": 162,
+      "function": "dhcpGetOption",
+      "behavior": "short",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_dhcpGetOption_complete_parse_short",
+        "property": "dhcpGetOption_complete_parse_short",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 162,
+        "function": "dhcpGetOption",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_disjoint_parse_short",
+        "property": "dhcpGetOption_disjoint_parse_short",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 162,
+        "function": "dhcpGetOption",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_loop_invariant_established",
+        "property": "dhcpGetOption_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 177,
+        "function": "dhcpGetOption",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00612,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.02,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_loop_invariant_preserved",
+        "property": "dhcpGetOption_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 177,
+        "function": "dhcpGetOption",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_loop_assigns",
+        "property": "dhcpGetOption_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 180,
+        "function": "dhcpGetOption",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_loop_variant_positive",
+        "property": "dhcpGetOption_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 181,
+        "function": "dhcpGetOption",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_loop_variant_decrease",
+        "property": "dhcpGetOption_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 181,
+        "function": "dhcpGetOption",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0389,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0462,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_parse_ensures",
+        "property": "dhcpGetOption_parse_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 153,
+        "function": "dhcpGetOption",
+        "behavior": "parse",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0385,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0343,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_parse_ensures_2",
+        "property": "dhcpGetOption_parse_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 154,
+        "function": "dhcpGetOption",
+        "behavior": "parse",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dhcpGetOption_parse_ensures_3",
+        "property": "dhcpGetOption_parse_ensures_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dhcp/dhcp_common.c",
+        "line": 158,
+        "function": "dhcpGetOption",
+        "behavior": "parse",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.125,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0291,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "139",
+        "function": "dhcpGetOption",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "140",
+        "function": "dhcpGetOption",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "141",
+        "function": "dhcpGetOption",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "142",
+        "function": "dhcpGetOption",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "143",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "146",
+        "function": "dhcpGetOption",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: length);"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "147",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 \\null"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "150",
+        "function": "dhcpGetOption",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from message, message->options[0 .. (length - sizeof(DhcpMessage)) - 1], (indirect: message), (indirect: message->options[0 .. (length - sizeof(DhcpMessage)) - 1]), (indirect: length), (indirect: optionCode);"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "151",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 \\null \u2228 \\valid_read((uint8_t *)\\result + (0 .. 1))"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "152",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 \\null \u2228 \\initialized((uint8_t *)\\result + (0 .. 1))"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "153",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2262 \\null \u21d2 (\u2203 \u2124 j; 0 \u2264 j \u2227 j + 2 \u2264 \\old(length) - sizeof(DhcpMessage) \u2227 (uint8_t *)\\result \u2261 &\\old(message)->options[j] \u2227 \\old(message)->options[j] \u2261 \\old(optionCode) \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_PAD \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_END \u2227 (j + 2) + \\old(message)->options[j + 1] \u2264 \\old(length) - sizeof(DhcpMessage))"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "154",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "(unsigned int)\\old(optionCode) \u2261 DHCP_OPT_PAD \u2228 (unsigned int)\\old(optionCode) \u2261 DHCP_OPT_END \u21d2 \\result \u2261 \\null"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "155",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "(unsigned int)\\old(message)->options[0] \u2261 DHCP_OPT_END \u21d2 \\result \u2261 \\null"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "156",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(length) \u2261 sizeof(DhcpMessage) + 1 \u21d2 \\result \u2261 \\null"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "157",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(length) \u2265 sizeof(DhcpMessage) + 2 \u2227 (unsigned int)\\old(message)->options[0] \u2262 DHCP_OPT_PAD \u2227 (unsigned int)\\old(message)->options[0] \u2262 DHCP_OPT_END \u2227 2 + \\old(message)->options[1] > \\old(length) - sizeof(DhcpMessage) \u21d2 \\result \u2261 \\null"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "158",
+        "function": "dhcpGetOption",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(length) \u2265 sizeof(DhcpMessage) + 2 \u2227 \\old(message)->options[0] \u2261 \\old(optionCode) \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_PAD \u2227 (unsigned int)\\old(optionCode) \u2262 DHCP_OPT_END \u2227 2 + \\old(message)->options[1] \u2264 \\old(length) - sizeof(DhcpMessage) \u21d2 (uint8_t *)\\result \u2261 &\\old(message)->options[0]"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "162",
+        "function": "dhcpGetOption",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "162",
+        "function": "dhcpGetOption",
+        "property kind": "complete behaviors",
+        "status": "Valid",
+        "property": "complete"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "162",
+        "function": "dhcpGetOption",
+        "property kind": "disjoint behaviors",
+        "status": "Valid",
+        "property": "disjoint"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "176",
+        "function": "dhcpGetOption",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "0 \u2264 i \u2264 length"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "177",
+        "function": "dhcpGetOption",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "length \u2261 \\at(length,Pre) - sizeof(DhcpMessage)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "178",
+        "function": "dhcpGetOption",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "i \u2261 0 \u2228 (unsigned int)message->options[0] \u2262 DHCP_OPT_END"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "179",
+        "function": "dhcpGetOption",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "i \u2261 0 \u2228 (unsigned int)message->options[0] \u2261 DHCP_OPT_PAD \u2228 (length \u2265 2 \u2227 2 + message->options[1] \u2264 length \u2227 message->options[0] \u2262 optionCode)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "180",
+        "function": "dhcpGetOption",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns i, option;"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "183",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "183",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "186",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "186",
+        "function": "dhcpGetOption",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(&message->options[i],alignof(DhcpOption))"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "186",
+        "function": "dhcpGetOption",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 &message->options[i] \u2228 \\object_pointer(&message->options[i])"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "187",
+        "function": "dhcpGetOption",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(uint8_t *)option \u2261 &message->options[i]"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "188",
+        "function": "dhcpGetOption",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "&option->code \u2261 &message->options[i]"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "191",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "191",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option->code)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "191",
+        "function": "dhcpGetOption",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&option->code)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "196",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "196",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option->code)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "196",
+        "function": "dhcpGetOption",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&option->code)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "205",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "210",
+        "function": "dhcpGetOption",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "&option->length \u2261 &message->options[i] + 1"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "212",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "212",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "212",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option->length)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "212",
+        "function": "dhcpGetOption",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&option->length)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "218",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "218",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option->code)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "218",
+        "function": "dhcpGetOption",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&option->code)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "220",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "224",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "224",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "224",
+        "function": "dhcpGetOption",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&option->length)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "224",
+        "function": "dhcpGetOption",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&option->length)"
+      },
+      {
+        "directory": "dhcp",
+        "file": "dhcp_common.c",
+        "line": "224",
+        "function": "dhcpGetOption",
+        "property kind": "signed_overflow",
+        "status": "Valid",
+        "property": "(int)option->length + 1 \u2264 2147483647"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "36",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "36",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "36",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "37",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(uint8_t *)answer \u2261 &bytes[240]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "38",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "38",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "38",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "39",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(uint8_t *)answer \u2261 &bytes[244]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "40",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "40",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "40",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "41",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "42",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "42",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "42",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "43",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "44",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "44",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "44",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "45",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "47",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "47",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "47",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "48",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(uint8_t *)answer \u2261 &bytes[241]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "49",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "bytes[240] \u2261 0 \u2227 bytes[241] \u2261 4 \u2227 bytes[242] \u2261 0 \u2227 bytes[243] \u2261 255 \u2227 bytes[246] \u2261 77"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "50",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "50",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "50",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "51",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "52",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "bounded_addition: length \u2265 sizeof(DhcpMessage) \u21d2 length - sizeof(DhcpMessage) \u2264 18446744073709551615UL - 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "52",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "initialized_options: length > sizeof(DhcpMessage) \u21d2 \\initialized(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "52",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dhcpGetOption",
+        "status": "Valid",
+        "property": "readable_options: length > sizeof(DhcpMessage) \u21d2 \\valid_read(&message->options[0 .. (length - sizeof(DhcpMessage)) - 1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "53",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2261 \\null \u2228 (uint8_t *)answer \u2261 &bytes[241]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+        "file": "entry.c",
+        "line": "54",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "answer \u2262 \\null \u21d2 \\initialized((uint8_t *)answer + (0 .. 1))"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "dhcp",
+      "file": "dhcp_common.c",
+      "line": "146",
+      "function": "dhcpGetOption",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: length);"
+    },
+    {
+      "directory": "dhcp",
+      "file": "dhcp_common.c",
+      "line": "150",
+      "function": "dhcpGetOption",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from message, message->options[0 .. (length - sizeof(DhcpMessage)) - 1], (indirect: message), (indirect: message->options[0 .. (length - sizeof(DhcpMessage)) - 1]), (indirect: length), (indirect: optionCode);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "10",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "12",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "30",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "32",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "34",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "37",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "(uint8_t *)answer \u2261 &bytes[240]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "39",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "(uint8_t *)answer \u2261 &bytes[244]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "41",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "43",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "45",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "48",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "(uint8_t *)answer \u2261 &bytes[241]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "49",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "bytes[240] \u2261 0 \u2227 bytes[241] \u2261 4 \u2227 bytes[242] \u2261 0 \u2227 bytes[243] \u2261 255 \u2227 bytes[246] \u2261 77"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "51",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "53",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2261 \\null \u2228 (uint8_t *)answer \u2261 &bytes[241]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dhcp-get-option-second/dhcp__dhcp_common.c/dhcpGetOption/eva/dhcpGetOption",
+      "file": "entry.c",
+      "line": "54",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "answer \u2262 \\null \u21d2 \\initialized((uint8_t *)answer + (0 .. 1))"
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 4456933,
+    "scope": "Actual dhcpGetOption body; subtraction-bounded byte-parser first-match oracle. All code/selector pairs over four first-length patterns and eight extents (2097152 calls), all length-octet pairs over four extents/three offsets/three selectors (2359296), all 241 short/header-only lengths with NULL and one-past arguments (482), actual read-only input (2) and unwritten fixed header (1). Complete 800-byte input frames in patterned cases. ASan/UBSan."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "dhcp/dhcp_common.c",
+      "sha256": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4"
+    },
+    {
+      "path": "dhcp/dhcp_common.h",
+      "sha256": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/dhcp_get_option_dhcpGetOption.c",
+      "sha256": "d2637e262aeaa42e7e3b37cf0494d67a961e0f1d1257aee76b4a5a4a1cc3b885"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dhcp_get_option_native_contexts.py",
+      "sha256": "a83f783a9f83bd61384e471d4b587dd45759a38a07f19d5cf09f2fdc364862d8"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dhcp_get_option_context.py",
+      "sha256": "3db371eb9b2d3903a846c956707d7a213bf258a3b3b269a38d26419a28437e51"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dhcp_get_option_dependencies.py",
+      "sha256": "b827b77f5f58670374c48c4145f7086bc7151da33a9b8496b7c45acb19f97c04"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dhcp_get_option_native.py",
+      "sha256": "2e26c55ed0307e4675cdcde7568d190e4aaf9b1ad951692ae1a7040351947340"
+    },
+    {
+      "path": "proof/frama-c/codebase/dhcp-get-option-selection.json",
+      "sha256": "217de5eb5c6b37f60447fb63e13534562bbe3aeec3361e0c9effa5ff0d44c7d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/dhcp-get-option-contexts.json",
+      "sha256": "e87e4b27dbfd928bd666c796b11608cf009ce65722b37ec8661ce93f2ca88a26"
+    },
+    {
+      "path": "proof/frama-c/codebase/dhcp-get-option-targets.json",
+      "sha256": "4386a0f2afa7a3fa7d4bbd948add1e8d20bc07be6d919ffba74f99d3826b275f"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/dhcp-get-option-annotations.patch",
+    "sha256": "eafac7e66059aa1d1b70a32560aad4f4d2b4f203c239d375e2323c75eca9418f"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/run.txt",
+      "sha256": "fb080f9b33736d583fd7497fdcb8c41e9eea327a66e7fb7e155fd04e2465cdd8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/compile.txt",
+      "sha256": "2312a9f3ed29b546f48ddc822ed03810e3d7d96446c2971ed1aafcdd0f01897a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/result.json",
+      "sha256": "42acb88c6e32cccf6013b64622b6811942faa28fb34ee7782e71903702f2171c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/inputs-after.json",
+      "sha256": "f4dc9e02bdd0039be9f0a9d5535c59b3ee7fefb77bd56175885ede8bae861b9e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/control.c",
+      "sha256": "3dfe4267d90730a72a6899003084c957f2d5fe9675459c9a3190738426dfa7f5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/compile.json",
+      "sha256": "93cc3792c556688ad48c46bc931ab68aa66859ddcc4e6272531b59518cb0d33b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/run.log",
+      "sha256": "50a24f9ab5390ad48f6bf1b847d88fa4231b85beea88a133f2501d6c96dfb7c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/inputs-before.json",
+      "sha256": "f4dc9e02bdd0039be9f0a9d5535c59b3ee7fefb77bd56175885ede8bae861b9e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-second/run.json",
+      "sha256": "91d0be209701c765f69b962d684987ec845403ffd4b5e8c26934d661a161e1d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-second/status.json",
+      "sha256": "bdd96903c4b1fbb9598d6e2741131f6c9ddea3a44cde684ba98b66ea426d34c3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-second/dhcpGetOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-second/dhcpGetOption.txt",
+      "sha256": "48af6480d336d34a8e2e8c853f08bf6f28a632a392cc48ab2a7a2a75c737a038"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-second/dhcpGetOption.c",
+      "sha256": "16907348dfae2ab395d7ea4a21df3990d375d888ce3b7953507b68d3c6b1d1e9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-second/dhcpGetOption.json",
+      "sha256": "be5a30015e88370c2cc668af690022463cf6b98edf47871f9b6a438c0e86aebc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-second/inputs-after.json",
+      "sha256": "0e56cad211047ea696887ba21239ad531765c6995e3de3d3f2bcee5a4b2d87d1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-second/inputs-before.json",
+      "sha256": "0e56cad211047ea696887ba21239ad531765c6995e3de3d3f2bcee5a4b2d87d1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/first-inputs/dhcp/dhcp_common.h",
+      "sha256": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/first-inputs/dhcp/dhcp_common.c",
+      "sha256": "e47b1b3c972ef812f6e1947da967e89629b9a81900a6a7171cfef5f5bd2f3525"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-first/status.json",
+      "sha256": "bdd96903c4b1fbb9598d6e2741131f6c9ddea3a44cde684ba98b66ea426d34c3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-first/dhcpGetOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-first/dhcpGetOption.txt",
+      "sha256": "6e24610b062b20ac5f1d471b4ab7e652f0930875b58e3f651d256fa037942ad3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-first/dhcpGetOption.c",
+      "sha256": "16907348dfae2ab395d7ea4a21df3990d375d888ce3b7953507b68d3c6b1d1e9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-first/dhcpGetOption.json",
+      "sha256": "ac9599ead7932fc1b58c31e995eae3fcdb91dc57c0d91689a1a4605c2c7310a5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-first/inputs-after.json",
+      "sha256": "552b875d542f36b4884400c90f700ea3b942116b34ea2b5bf2ddc13ac13dc13a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native_contexts-first/inputs-before.json",
+      "sha256": "552b875d542f36b4884400c90f700ea3b942116b34ea2b5bf2ddc13ac13dc13a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/native.json",
+      "sha256": "7840b80d70580877482ed340a9745a38eb7a99aa936265b93422fa4406fb13cc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/command.txt",
+      "sha256": "20d4b743b2dd70dba1236c7455db861a1d48308166f3ac1bf81f3e03c6578384"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/properties.csv",
+      "sha256": "b742b9aca8c734359b6b1504b50d4f1c25f9cb6a7baf7f173dc09cb4b6ce91c3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/inputs-after.json",
+      "sha256": "e42190683a354c8187f7053db27f8be84199f440e046dc81f26aa184a7f8dc62"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/command.json",
+      "sha256": "d459553606c92f63b557b848ea8a516423a3f476e4f6db7e3f676b3015bf5245"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/inputs-before.json",
+      "sha256": "e42190683a354c8187f7053db27f8be84199f440e046dc81f26aa184a7f8dc62"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/eva.sav",
+      "sha256": "d1c6121aae9338b0540b21b03f3e8ed5bafa449ad2cc297a40a83f26950d28e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-second/dhcpGetOption/command.log",
+      "sha256": "9931bb3d6af55d402f9c166e9ee3874f47ab4578aa7ad22d403af1381f601832"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/region/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/region/command.txt",
+      "sha256": "a249ca29a0f30c5a31cbbca22c16068c3f060a61c9f825e127b8f86114a4f49e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/region/driver.py",
+      "sha256": "39ccb75717d1006333c14cece2e7debb47df38714a44051f3aa0c43665ea3aa4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/region/inputs-after.json",
+      "sha256": "7a5086954903ef686070f5ac70714304327e2b095ade02270a50e28ec2da7612"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/region/command.json",
+      "sha256": "01d32cdbd173d7ef6caa9acf902a42f87a65d846244e005523186318651e751c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/region/inputs-before.json",
+      "sha256": "7a5086954903ef686070f5ac70714304327e2b095ade02270a50e28ec2da7612"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/region/command.log",
+      "sha256": "08b81985d58dfc0e4e535bc2248af78a6fa9cbed7211fbea0eba2878cf65d788"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/report.json",
+      "sha256": "26f37295c24624571b29e38345ce39b99a46f96a6291bfd0ad0f3228676055c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/command.txt",
+      "sha256": "ce35aa157eb931583993c34222372f8512673d8cce5d17327cd6f816a1add3ea"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/properties.csv",
+      "sha256": "bf7666e46e61dc07ee22094e84c87b4ce0cd56901b23a788754cbc968405c739"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/eva-properties.csv",
+      "sha256": "b742b9aca8c734359b6b1504b50d4f1c25f9cb6a7baf7f173dc09cb4b6ce91c3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/result.json",
+      "sha256": "bacab1fb7e81210b23f8e61c1aaaaaf3a74701b698ba85cd6d88eedecef55138"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/inputs-after.json",
+      "sha256": "00febb654ffd540a33e2e01508e9aad4d73ce4ab17de0b2590f3e72dc05526b4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/command.json",
+      "sha256": "d0e615a59583c02251b5aa4f3420307e6d8bac9a6b24cc98f7266d24c0f871c7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/inputs-before.json",
+      "sha256": "00febb654ffd540a33e2e01508e9aad4d73ce4ab17de0b2590f3e72dc05526b4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/eva.sav",
+      "sha256": "d371e47bdaba6abd07306ffa692ebffc863767adb99ea81cd8ef6177361be5dc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-second/dhcpGetOption/command.log",
+      "sha256": "1c349380fe1aaef671ef306578ec0637c28be36e7c59870e7f208f804a9ddcc6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/summary.json",
+      "sha256": "14e96da6970055f49811425846a272911871d0b1f9946f96744b475a1f1d0636"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/report.json",
+      "sha256": "d235503ca92b891df8cf57c127433fdea3ec1549ec100945c52b01912c765667"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/command.txt",
+      "sha256": "c5fbc8949fbcb4be5c78776e50f03ceeba5484c73bbed9d0f59c84670f4cca6f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/properties.csv",
+      "sha256": "eb26c628ea52bf804be65c934f14fcdf74c2b4cc0acb2dde07e6da1d241194e0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/eva-properties.csv",
+      "sha256": "7cfd827d86970210b956ae970d56645596910985513da7d661c475434b05cc0a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/result.json",
+      "sha256": "ed83f236e5977a71c2230d364218455755fb5ae6571ecf9cd9aa9eaa71937003"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/inputs-after.json",
+      "sha256": "e19b8bc81a0944384abdbfe806dac7c16e24b09c388d12e51c69a600035279c4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/command.json",
+      "sha256": "f2ca61699dac852365c3216a15caa8282ebb690fb0bbb1f312fd89038469ce20"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/inputs-before.json",
+      "sha256": "e19b8bc81a0944384abdbfe806dac7c16e24b09c388d12e51c69a600035279c4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/eva.sav",
+      "sha256": "ababdbd836a3c18dbcb80b4675471796bed6f28bfe26c2899a15d397f7b07be0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/command.log",
+      "sha256": "0ca9e32a5a26946aefe59007b22a262645f278fb257b769430a721d39653e5f1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/session/script/dhcpGetOption_parse_ensures_3.json",
+      "sha256": "1c6f08a3d4e6f50796dcdc82310799e86d3e0469d2063c5bf22bfcbe95df8107"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/context-first/dhcpGetOption/session/script/dhcpGetOption_parse_ensures.json",
+      "sha256": "457573f6947f9bc3463e33137baf2e0478ba7c730d3e27546492c669e2c500fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/run.txt",
+      "sha256": "36aa2405f9fafbe2bc3e9726f4529f094ed06db1509d6d3974155bc3bf22be6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/compile.txt",
+      "sha256": "21ac2bee19ff3e8c8874cc28c92bc80e5f50aa7d100ae59f34426a000015970d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/result.json",
+      "sha256": "42acb88c6e32cccf6013b64622b6811942faa28fb34ee7782e71903702f2171c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/inputs-after.json",
+      "sha256": "00a6685a4eadd37c30a20ab6b5a72a57d3bfecf65f5a24481ebab4edbc3af679"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/control.c",
+      "sha256": "3dfe4267d90730a72a6899003084c957f2d5fe9675459c9a3190738426dfa7f5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/compile.json",
+      "sha256": "d3ee33b8f85eacffca2acb1ec53744393d391efee62be0cf650cea955226366b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/run.log",
+      "sha256": "50a24f9ab5390ad48f6bf1b847d88fa4231b85beea88a133f2501d6c96dfb7c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/inputs-before.json",
+      "sha256": "00a6685a4eadd37c30a20ab6b5a72a57d3bfecf65f5a24481ebab4edbc3af679"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/native-first/run.json",
+      "sha256": "2d38ba64e899e582d02ac755aa7c37b52ca7c68964f376dd0d01638028cc6d2a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/validation/policy.log",
+      "sha256": "305a24e1bd0b3e4221ac189920db70f7144dbd8c79ca1f37b0484d76067ae7d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/validation/inputs-after.json",
+      "sha256": "7260aec6b409aac079aa25e9a01d1fa108bfb17b1440e6670c91bb93c41f681f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/validation/inputs-before.json",
+      "sha256": "7260aec6b409aac079aa25e9a01d1fa108bfb17b1440e6670c91bb93c41f681f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/validation/features.log",
+      "sha256": "2cdbdb6f2b7b40cb2f8d07e0147bc98dec5236be4e0f5aaacc83437e09df1f2e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/report.json",
+      "sha256": "ee1d65f04c195edc863f7e160f3edc8c2fcc7e0ecedcad8d7035f9c6fb0b3426"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/command.txt",
+      "sha256": "5f72c0b38c9ed02d0c09abec902920268abfe6f33ca6ec398d685dd16369e28d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/driver.py",
+      "sha256": "db7545ea415fd49d1805782e5105a0846e29b3b80db2de845d7d693954cbf7ad"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/inputs-after.json",
+      "sha256": "05f45262fd86952bbdfe959707de3dd0ca753caeaa0087b7305ab8ae11703e00"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/command.json",
+      "sha256": "f58573e7e4a8d0179aaf27126de00b4013d57b2cf880918a512bc14df7600fb3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/inputs-before.json",
+      "sha256": "05f45262fd86952bbdfe959707de3dd0ca753caeaa0087b7305ab8ae11703e00"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/goal-inspection/command.log",
+      "sha256": "9c37cf12c7c8285f9a3d12897e195ee2a49bc85d616b941517a45e6c788673b5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/native.json",
+      "sha256": "97051b5504a5e24c6dabf42d4fd893ceac6b6bc56844cbbc2b870cbefe473de0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/command.txt",
+      "sha256": "5a8c5a4d89eb9187a858e7bda97a1135ea84229415a5abb43bae0ea9a6e2e9fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/properties.csv",
+      "sha256": "7cfd827d86970210b956ae970d56645596910985513da7d661c475434b05cc0a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/inputs-after.json",
+      "sha256": "6e29857f8ed6b4f68e8df08cc0b6888e928ca34480c6726bd5be4cc9aeb8cfd2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/command.json",
+      "sha256": "f98064de962af85a988ffb311c6efec8daa1e02717bdc5bca8846995e7ecbc75"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/inputs-before.json",
+      "sha256": "6e29857f8ed6b4f68e8df08cc0b6888e928ca34480c6726bd5be4cc9aeb8cfd2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/eva.sav",
+      "sha256": "c5f006e30bbb540ab7628ef2c1fe5d554234d0a220115cff745f173474cea601"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dhcp-get-option-next/dependencies-first/dhcpGetOption/command.log",
+      "sha256": "349b627da3eb424f4941b44a57887f37dd5dac53542bc1027a2ee6e748c81aae"
+    }
+  ],
+  "history_manifest": {
+    "path": "proof/frama-c/codebase/out-dhcp-get-option-first/run-inputs.json",
+    "sha256": "a0e4eb9ff26f07b707bd57f8d40ad3720c52c3f50d5726e0f19ec2897d2c4a18"
+  },
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 3,
+    "ensures": 9,
+    "from_locations": 2,
+    "terminates": 1,
+    "exits": 1,
+    "behaviors": 2,
+    "body_assertions": 3,
+    "loop_invariants": 4,
+    "loop_assigns": 1,
+    "loop_variants": 1,
+    "caller_assertions": 15,
+    "new_axioms": 0,
+    "new_library_contracts": 0
+  }
+}

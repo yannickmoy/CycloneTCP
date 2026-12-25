@@ -242,19 +242,54 @@ void nbnsProcessMessage(NetInterface *interface,
 size_t nbnsEncodeName(const char_t *src, uint8_t *dest);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+   //Only a wrapped guard that admits the scan is excluded; early errors are retained.
+   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+   requires (size_t)(pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   ensures \result == 0 || \result == \old(pos) + 34;
+   ensures \result != 0 ==> \result < length;
+   ensures \result != 0 && dest != \null ==> (\exists integer k; 0 <= k <= 15 && \initialized(dest + (0 .. k)) && dest[k] == 0);
+   behavior skipped:
+      assumes (size_t)(pos + 34) >= length;
+      assigns \result \from indirect:length, indirect:pos;
+      ensures \result == 0;
+   behavior scan_only:
+      assumes (size_t)(pos + 34) < length && dest == \null;
+      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+   behavior decode:
+      assumes (size_t)(pos + 34) < length && dest != \null;
+      assigns dest[0 .. 15] \from dest[0 .. 15], ((const uint8_t *)message)[pos .. pos+33], indirect:message, indirect:pos, indirect:length, indirect:dest, indirect:((const uint8_t *)message)[pos .. pos+33];
+      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+   complete behaviors;
+   disjoint behaviors;
 */
 size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
    char_t *dest);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+   //Read the initialized reference prefix through NUL, or all fifteen bytes when no NUL appears.
+   requires (size_t)(pos + 34) < length && (((const uint8_t *)message)[pos] == 32 && 'A' <= ((const uint8_t *)message)[pos+1] <= 'P' && 'A' <= ((const uint8_t *)message)[pos+2] <= 'P') ==> (\forall integer k; 0 <= k < 15 && (\forall integer j; 0 <= j < k ==> name[j] != 0) ==> \valid_read(name+k) && \initialized(name+k));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures \result == FALSE || \result == TRUE;
+   behavior skipped:
+      assumes (size_t)(pos + 34) >= length;
+      assigns \result \from indirect:length, indirect:pos;
+      ensures \result == FALSE;
+   behavior scan:
+      assumes (size_t)(pos + 34) < length;
+      assigns \result \from indirect:message, indirect:length, indirect:pos, indirect:name,
+         indirect:((const uint8_t *)message)[pos .. pos+33], indirect:name[0 .. 14];
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t nbnsCompareName(const NbnsHeader *message, size_t length, size_t pos,
    const char_t *name);

@@ -1,0 +1,126 @@
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -759,10 +759,44 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-2;
++   requires *pos+2<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \initialized(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \valid(stringLen) && \separated(pos,stringLen);
++   requires *pos+2<=bufferLen ==> ((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]) <= SIZE_MAX-(*pos+2);
++   requires *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])));
++   requires *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])<=bufferLen ==> \valid(string) && \separated(string,pos,stringLen);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)pos)[..], ((char *)string)[..], ((char *)stringLen)[..];
++   behavior missing_prefix:
++      assumes *pos+2>bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior missing_payload:
++      assumes *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])>bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:bufferLen,indirect:buffer,indirect:buffer[*pos .. *pos+1];
++      assigns *stringLen \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:stringLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++      ensures \initialized(stringLen);
++      ensures *stringLen==\old(((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]));
++   behavior success:
++      assumes *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])<=bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:bufferLen,indirect:buffer,indirect:buffer[*pos .. *pos+1];
++      assigns *stringLen \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:stringLen;
++      assigns *string \from buffer,*pos,indirect:pos,indirect:bufferLen,indirect:buffer,indirect:buffer[*pos .. *pos+1],indirect:string;
++      assigns *pos \from *pos,buffer[*pos .. *pos+1],indirect:pos,indirect:bufferLen,indirect:buffer,indirect:stringLen;
++      ensures \result==NO_ERROR;
++      ensures \initialized(stringLen);
++      ensures *stringLen==\old(((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]));
++      ensures \initialized(string);
++      ensures *string==(char_t *)(buffer+\old(*pos)+2);
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+2+\old(((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttDeserializeString(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, char_t **string, size_t *stringLen)
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -220,10 +220,44 @@
+    size_t *pos, uint16_t *value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)pos)[..], ((char *)string)[..], ((char *)stringLen)[..];
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-2;
++   requires *pos+2<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \initialized(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \valid(stringLen) && \separated(pos,stringLen);
++   requires *pos+2<=bufferLen ==> ((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]) <= SIZE_MAX-(*pos+2);
++   requires *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])));
++   requires *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])<=bufferLen ==> \valid(string) && \separated(string,pos,stringLen);
++   terminates \true;
++   exits \false;
++   behavior missing_prefix:
++      assumes *pos+2>bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior missing_payload:
++      assumes *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])>bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:bufferLen,indirect:buffer,indirect:buffer[*pos .. *pos+1];
++      assigns *stringLen \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:stringLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++      ensures \initialized(stringLen);
++      ensures *stringLen==\old(((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]));
++   behavior success:
++      assumes *pos+2<=bufferLen && *pos+2+((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1])<=bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:bufferLen,indirect:buffer,indirect:buffer[*pos .. *pos+1];
++      assigns *stringLen \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:stringLen;
++      assigns *string \from buffer,*pos,indirect:pos,indirect:bufferLen,indirect:buffer,indirect:buffer[*pos .. *pos+1],indirect:string;
++      assigns *pos \from *pos,buffer[*pos .. *pos+1],indirect:pos,indirect:bufferLen,indirect:buffer,indirect:stringLen;
++      ensures \result==NO_ERROR;
++      ensures \initialized(stringLen);
++      ensures *stringLen==\old(((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]));
++      ensures \initialized(string);
++      ensures *string==(char_t *)(buffer+\old(*pos)+2);
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+2+\old(((size_t)(buffer[*pos]<<8)|(size_t)buffer[*pos+1]));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttDeserializeString(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, char_t **string, size_t *stringLen);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2460,3 +2460,5 @@
+ EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientGetResponseCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_code_coapClientGetResponseCode.c', 'units': ['coap/coap_message.c'], 'lib_entry': False, 'coverage': 'All code bytes and full size_t lengths, NULL guards and one-past ignored pointers where supported, malformed lengths 0..3 with unwritten code byte/output, exact success and output initialization, untouched header bytes/position and guards. Actual coapGetCode body included for wrappers.'}
+ 
+ EVA_CONTEXTS[('coap/coap_server_request.c', 'coapServerGetMethodCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_code_coapServerGetMethodCode.c', 'units': ['coap/coap_message.c'], 'lib_entry': False, 'coverage': 'All code bytes and full size_t lengths, NULL guards and one-past ignored pointers where supported, malformed lengths 0..3 with unwritten code byte/output, exact success and output initialization, untouched header bytes/position and guards. Actual coapGetCode body included for wrappers.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttDeserializeString')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_string_mqttDeserializeString.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary complete 16-bit prefixes; constant positions zero through two and capacities 0/1/2/3/4/8; only prefix bytes initialized; distinct unwritten metadata outputs; NULL/one-past early failures, full-length payload rejection and empty string returning one-past.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9869,5 +9869,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client_misc.c",
++    "name": "mqttDeserializeString",
++    "model": "Typed",
++    "strategy": "CoreShift",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]

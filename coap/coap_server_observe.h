@@ -99,10 +99,32 @@ error_t coapServerProcessAck(CoapServerContext *context);
 error_t coapServerProcessReset(CoapServerContext *context);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \initialized(&context->numResources);
+   requires context->numResources > 0 ==> \initialized(&context->resources);
+   requires context->numResources > 0 ==>
+      \valid_read(context->resources + (0 .. context->numResources-1));
+   requires \forall integer k; 0 <= k < context->numResources ==>
+      \initialized(&context->resources[k].uri[0]);
+   requires \forall integer k; 0 <= k < context->numResources && context->resources[k].uri[0] != 0 ==>
+      valid_read_string(&context->resources[k].uri[0]) &&
+      \initialized(&context->resources[k].uri[0] + (0 .. strlen(&context->resources[k].uri[0])));
+   requires (\exists integer k; 0 <= k < context->numResources && context->resources[k].uri[0] != 0) ==>
+      valid_read_string(uri) && \initialized(uri + (0 .. strlen(uri)));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from context->resources, indirect:context,
+      indirect:context->resources, indirect:context->numResources,
+      indirect:context->resources[0 .. context->numResources-1].uri[0 .. COAP_SERVER_MAX_URI_LEN],
+      indirect:uri,
+      indirect:uri[0 .. ((\exists integer k; 0 <= k < context->numResources && context->resources[k].uri[0] != 0) ? strlen(uri) : -1)];
+   ensures \result == \null <==>
+      (\forall integer k; 0 <= k < context->numResources ==>
+         context->resources[k].uri[0] == 0 || strcmp(&context->resources[k].uri[0],uri) != 0);
+   ensures \result != \null ==> \exists integer k; 0 <= k < context->numResources &&
+      \result == context->resources+k && context->resources[k].uri[0] != 0 &&
+      strcmp(&context->resources[k].uri[0],uri) == 0 &&
+      (\forall integer j; 0 <= j < k ==> context->resources[j].uri[0] == 0 || strcmp(&context->resources[j].uri[0],uri) != 0);
 */
 CoapResource *coapServerFindResource(CoapServerContext *context,
    const char_t *uri);

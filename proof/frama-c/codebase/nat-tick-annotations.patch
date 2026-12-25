@@ -1,0 +1,126 @@
+--- a/nat/nat_misc.c
++++ b/nat/nat_misc.c
+@@ -49,10 +49,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->numSessions);
++   requires context != \null ==> \initialized(&systemTicks);
++   requires context != \null && context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires context != \null && context->numSessions > 0 ==> \valid_read(context->sessions + (0 .. context->numSessions-1));
++   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions ==> \initialized(&context->sessions[j].protocol));
++   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol != 0 ==> \initialized(&context->sessions[j].timestamp));
++   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol != 0 ==> \valid(&context->sessions[j].protocol));
++   requires context != \null && context->numSessions > 0 ==> \separated(&context->numSessions, &context->sessions, &context->sessions[0 .. context->numSessions-1].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \nothing;
++   behavior present:
++      assumes context != \null;
++      assigns context->sessions[0 .. context->numSessions-1].protocol \from context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].timestamp,indirect:context->sessions,indirect:context->numSessions,indirect:context,indirect:systemTicks;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == \old(context->sessions[j].protocol) || \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ void natTick(NatContext *context)
+ {
+@@ -70,6 +89,18 @@
+    time = osGetSystemTime();
+ 
+    //Loop through the NAT sessions
++   /*@
++      loop invariant 0 <= i <= \at(context->numSessions,Pre);
++      loop invariant context->numSessions == \at(context->numSessions,Pre);
++      loop invariant \initialized(&context->numSessions);
++      loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
++      loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
++      loop invariant \forall integer j; 0 <= j < \at(context->numSessions,Pre) ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
++      loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == \at(context->sessions[j].protocol,Pre) || \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
++      loop invariant \forall integer j; i <= j < \at(context->numSessions,Pre) ==> \at(context->sessions,Pre)[j].protocol == \at(context->sessions[j].protocol,Pre);
++      loop assigns i, session, \at(context->sessions,Pre)[0 .. (i < \at(context->numSessions,Pre) ? i : \at(context->numSessions,Pre))-1].protocol;
++      loop variant \at(context->numSessions,Pre) - i;
++   */
+    for(i = 0; i < context->numSessions; i++)
+    {
+       //Point to the current session
+--- a/nat/nat_misc.h
++++ b/nat/nat_misc.h
+@@ -42,10 +42,29 @@
+ 
+ //NAT related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->numSessions);
++   requires context != \null ==> \initialized(&systemTicks);
++   requires context != \null && context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires context != \null && context->numSessions > 0 ==> \valid_read(context->sessions + (0 .. context->numSessions-1));
++   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions ==> \initialized(&context->sessions[j].protocol));
++   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol != 0 ==> \initialized(&context->sessions[j].timestamp));
++   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol != 0 ==> \valid(&context->sessions[j].protocol));
++   requires context != \null && context->numSessions > 0 ==> \separated(&context->numSessions, &context->sessions, &context->sessions[0 .. context->numSessions-1].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \nothing;
++   behavior present:
++      assumes context != \null;
++      assigns context->sessions[0 .. context->numSessions-1].protocol \from context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].timestamp,indirect:context->sessions,indirect:context->numSessions,indirect:context,indirect:systemTicks;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == \old(context->sessions[j].protocol) || \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ void natTick(NatContext *context);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11076,5 +11076,24 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "nat/nat_misc.c",
++    "name": "natTick",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2733,3 +2733,5 @@
+ EVA_CONTEXTS[('nat/nat.c', 'natSetPortForwardingRule')] = {'path': 'proof/frama-c/codebase/contexts/nat_rule_single_natSetPortForwardingRule.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL context, NULL private interface with unused live/one-past context, explicit error-count/index sites, full invalid-protocol intervals, four selected slots per TCP/UDP with full uint16 public/private ports and uint32 IP/count, live/one-past stored private interface, initially unwritten selected fields and marked other protocols. Exact equal public endpoints and equal private endpoints; actual range setter and no-RTOS locks separately checked.'}
+ 
+ EVA_CONTEXTS[('nat/nat.c', 'natSetPublicInterface')] = {'path': 'proof/frama-c/codebase/contexts/nat_public_interface_natSetPublicInterface.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL context, NULL interface with unused live/one-past context; live/one-past stored interface; zero count with session pointer unwritten; four-entry backing with count 0..4 and initially unwritten protocols, plus a separate fully initialized symbolic-marker table for untouched-suffix value frames and repeated calls. Full uint32 marker; actual no-RTOS locks.'}
++
++EVA_CONTEXTS[('nat/nat_misc.c', 'natTick')] = {'path': 'proof/frama-c/codebase/contexts/nat_tick_natTick.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'NULL, empty with sessions pointer unwritten, counts 0..4 and all zero protocols with timestamps unwritten; TCP/UDP/ICMP/full uint32 other protocol with full uint32 timestamps/ticks, metadata and unused-field frames, repeat. Actual pinned no-RTOS clock. No exact volatile-time theorem.'}

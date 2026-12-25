@@ -1,0 +1,108 @@
+--- a/proof/frama-c/codebase/verify_http_state_clock_body.py
++++ b/proof/frama-c/codebase/verify_http_state_clock_body.py
+@@ -2,7 +2,12 @@
+ import pathlib,shlex,sys,json,argparse,subprocess,re
+ r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();header=r/'proof/frama-c/models/snmp_boot_clock.h';s=header.read_text();i=s.index('systime_t osGetSystemTime(');a=s.rfind('/*@',0,i);z=s.index('*/',a)+2;assert not s[z:i].strip();stripped=s[:a]+'\n'*s[a:z].count('\n')+s[z:];assert v.verify.tokens(s)==v.verify.tokens(stripped);view=out/'clock-body-view.h';view.write_text(stripped);v.write_json(out/'body-view.json',{'original':str(header),'sha256':v.digest(header),'view_sha256':v.digest(view),'removed_contract':s[a:z],'callee_statement_contracts_absent':True,'production_changes':False})
+-items=json.load((b/'http-state-clock-contexts.json').open());extra={header,view,pathlib.Path(__file__).resolve(),b/'http-state-clock-contexts.json',run/'run-inputs.json',run/'why3.conf'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);records=[]
++items=json.load((b/'http-state-clock-contexts.json').open());extra={header,view,pathlib.Path(__file__).resolve(),b/'http-state-clock-contexts.json',run/'run-inputs.json',run/'why3.conf'}
++for item in items:
++ profile=run/item['file'].replace('/','__');target=profile/item['fn']
++ extra.update({target/'command.txt',profile/'native-command.txt',profile/'config/net_config.h'})
++ extra.update((target/'interfaces').glob('*.c'))
++before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);records=[]
+ try:
+  for x in items:
+   fn=x['fn'];d=run/'http__http_client_misc.c'/fn;work=out/fn;work.mkdir();a=shlex.split((d/'command.txt').read_text());assert '-inline-calls' not in a and '-inline-stmt-contracts' not in a;a=[arg.replace(str(header),str(view)) for arg in a];i=a.index('-then');a[i:i]=['-inline-calls','osGetSystemTime'];a[a.index('-wp-report-json')+1]=str(work/'report.json');a[a.index('-wp-session')+1]=str(work/'session');parse=a[:a.index('-then')]+['-print','-ocode',str(work/'parsed.c')];v.command_run(parse,work,'parse');text=(work/'parsed.c').read_text();i=text.rindex('void '+fn+'(');start=text.index('\n{',i);body=text[start:text.index('\n}',start)+2];assert not re.search(r'\bosGetSystemTime\s*\(',body);assert not any(word in body for word in ['requires','ensures','assigns']);status={}
+--- a/proof/frama-c/codebase/verify_http_state_clock_dependencies.py
++++ b/proof/frama-c/codebase/verify_http_state_clock_dependencies.py
+@@ -7,5 +7,5 @@
+  for _ in range(120):
+   if src.exists():break
+   time.sleep(1)
+- extra={src,entry/'entry.c',profile/'config/net_config.h',profile/'native-command.txt',run/'why3.conf'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);a=shlex.split(src.read_text());a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];v.command_run(a,out)
++ extra={src,entry/'entry.c',profile/'config/net_config.h',profile/'native-command.txt',run/'why3.conf'};extra.update((d/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);a=shlex.split(src.read_text());a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];v.command_run(a,out)
+  a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];one=subprocess.check_output(a,cwd=r);a[-1]=str(b/'out-http-state-clock-next/before'/file);two=subprocess.check_output(a,cwd=r);assert one==two;v.write_json(out/'native.json',{'preprocessing_identical':True,'command_before':a});after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after});assert before==after;rs=list(csv.DictReader((out/'properties.csv').open(),delimiter='\t'));print(fn,'From',dict(collections.Counter(x['status'] for x in rs if x['function']==fn and x['property kind']=='from clause')),'controls',dict(collections.Counter(x['status'] for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion')),flush=True)
+--- a/proof/frama-c/codebase/verify_http_state_clock_helpers.py
++++ b/proof/frama-c/codebase/verify_http_state_clock_helpers.py
+@@ -1,7 +1,7 @@
+ """Check the actual pinned no-RTOS clock declaration against its implementation."""
+ import pathlib,shlex,sys,json,argparse,subprocess,csv
+ r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();d=run/'http__http_client_misc.c/httpClientChangeState';src=d/'command.txt';a=shlex.split(src.read_text());extra={src,run/'why3.conf',d.parent/'config/net_config.h',pathlib.Path(__file__).resolve()};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();d=run/'http__http_client_misc.c/httpClientChangeState';src=d/'command.txt';a=shlex.split(src.read_text());extra={src,run/'why3.conf',d.parent/'config/net_config.h',pathlib.Path(__file__).resolve()};extra.update((d/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
+ for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]='osGetSystemTime'
+ a[a.index('-wp-report-json')+1]=str(out/'report.json');a[a.index('-wp-session')+1]=str(out/'session')
+ try:v.command_run(a,out)
+--- a/proof/frama-c/codebase/verify_persist_timer_start_body.py
++++ b/proof/frama-c/codebase/verify_persist_timer_start_body.py
+@@ -2,7 +2,12 @@
+ import pathlib,shlex,sys,json,argparse,subprocess,re
+ r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();header=r/'proof/frama-c/models/snmp_boot_clock.h';s=header.read_text();i=s.index('systime_t osGetSystemTime(');a=s.rfind('/*@',0,i);z=s.index('*/',a)+2;assert not s[z:i].strip();stripped=s[:a]+'\n'*s[a:z].count('\n')+s[z:];assert v.verify.tokens(s)==v.verify.tokens(stripped);view=out/'clock-body-view.h';view.write_text(stripped);v.write_json(out/'body-view.json',{'original':str(header),'sha256':v.digest(header),'view_sha256':v.digest(view),'removed_contract':s[a:z],'callee_statement_contracts_absent':True,'production_changes':False})
+-items=json.load((b/'persist-timer-start-contexts.json').open());extra={header,view,pathlib.Path(__file__).resolve(),b/'persist-timer-start-contexts.json',run/'run-inputs.json',run/'why3.conf'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);records=[]
++items=json.load((b/'persist-timer-start-contexts.json').open());extra={header,view,pathlib.Path(__file__).resolve(),b/'persist-timer-start-contexts.json',run/'run-inputs.json',run/'why3.conf'}
++for item in items:
++ profile=run/item['file'].replace('/','__');target=profile/item['fn']
++ extra.update({target/'command.txt',profile/'native-command.txt',profile/'config/net_config.h'})
++ extra.update((target/'interfaces').glob('*.c'))
++before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);records=[]
+ try:
+  for x in items:
+   selected=x['fn'];fn='netStartTimer';d=run/x['file'].replace('/','__')/selected;work=out/selected;work.mkdir();a=shlex.split((d/'command.txt').read_text());a[a.index('-wp-fct')+1]=fn;a[a.index('-rte-initialized')+1]=fn;assert '-inline-calls' not in a and '-inline-stmt-contracts' not in a;a=[arg.replace(str(header),str(view)) for arg in a];i=a.index('-then');a[i:i]=['-inline-calls','osGetSystemTime'];a[a.index('-wp-report-json')+1]=str(work/'report.json');a[a.index('-wp-session')+1]=str(work/'session');parse=a[:a.index('-then')]+['-print','-ocode',str(work/'parsed.c')];v.command_run(parse,work,'parse');text=(work/'parsed.c').read_text();i=text.rindex('void '+fn+'(');start=text.index('\n{',i);body=text[start:text.index('\n}',start)+2];assert not re.search(r'\bosGetSystemTime\s*\(',body);assert not any(word in body for word in ['requires','ensures','assigns']);status={}
+--- a/proof/frama-c/codebase/verify_persist_timer_start_dependencies.py
++++ b/proof/frama-c/codebase/verify_persist_timer_start_dependencies.py
+@@ -7,5 +7,5 @@
+  for _ in range(120):
+   if src.exists():break
+   time.sleep(1)
+- extra={src,entry/'entry.c',profile/'config/net_config.h',profile/'native-command.txt',run/'why3.conf'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);a=shlex.split(src.read_text());a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];v.command_run(a,out)
++ extra={src,entry/'entry.c',profile/'config/net_config.h',profile/'native-command.txt',run/'why3.conf'};extra.update((d/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);a=shlex.split(src.read_text());a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];v.command_run(a,out)
+  a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];one=subprocess.check_output(a,cwd=r);a[-1]=str(b/'out-persist-timer-start-next/before'/file);two=subprocess.check_output(a,cwd=r);assert one==two;v.write_json(out/'native.json',{'preprocessing_identical':True,'command_before':a});after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after});assert before==after;rs=list(csv.DictReader((out/'properties.csv').open(),delimiter='\t'));print(fn,'From',dict(collections.Counter(x['status'] for x in rs if x['function']==fn and x['property kind']=='from clause')),'controls',dict(collections.Counter(x['status'] for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion')),flush=True)
+--- a/proof/frama-c/codebase/verify_persist_timer_start_helpers.py
++++ b/proof/frama-c/codebase/verify_persist_timer_start_helpers.py
+@@ -1,7 +1,7 @@
+ """Check the actual pinned no-RTOS clock declaration against its implementation."""
+ import pathlib,shlex,sys,json,argparse,subprocess,csv
+ r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();d=run/'core__net_misc.c/netStartTimer';src=d/'command.txt';a=shlex.split(src.read_text());extra={src,run/'why3.conf',d.parent/'config/net_config.h',pathlib.Path(__file__).resolve()};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();d=run/'core__net_misc.c/netStartTimer';src=d/'command.txt';a=shlex.split(src.read_text());extra={src,run/'why3.conf',d.parent/'config/net_config.h',pathlib.Path(__file__).resolve()};extra.update((d/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
+ for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]='osGetSystemTime'
+ a[a.index('-wp-report-json')+1]=str(out/'report.json');a[a.index('-wp-session')+1]=str(out/'session')
+ try:v.command_run(a,out)
+--- a/proof/frama-c/codebase/verify_timer_query_bounds_body.py
++++ b/proof/frama-c/codebase/verify_timer_query_bounds_body.py
+@@ -2,7 +2,12 @@
+ import pathlib,shlex,sys,json,argparse,subprocess,re
+ r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();header=r/'proof/frama-c/models/snmp_boot_clock.h';s=header.read_text();i=s.index('systime_t osGetSystemTime(');a=s.rfind('/*@',0,i);z=s.index('*/',a)+2;assert not s[z:i].strip();stripped=s[:a]+'\n'*s[a:z].count('\n')+s[z:];assert v.verify.tokens(s)==v.verify.tokens(stripped);view=out/'clock-body-view.h';view.write_text(stripped);v.write_json(out/'body-view.json',{'original':str(header),'sha256':v.digest(header),'view_sha256':v.digest(view),'removed_contract':s[a:z],'callee_statement_contracts_absent':True,'production_changes':False})
+-items=json.load((b/'timer-query-bounds-contexts.json').open());extra={header,view,pathlib.Path(__file__).resolve(),b/'timer-query-bounds-contexts.json',run/'run-inputs.json',run/'why3.conf'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);records=[]
++items=json.load((b/'timer-query-bounds-contexts.json').open());extra={header,view,pathlib.Path(__file__).resolve(),b/'timer-query-bounds-contexts.json',run/'run-inputs.json',run/'why3.conf'}
++for item in items:
++ profile=run/item['file'].replace('/','__');target=profile/item['fn']
++ extra.update({target/'command.txt',profile/'native-command.txt',profile/'config/net_config.h'})
++ extra.update((target/'interfaces').glob('*.c'))
++before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);records=[]
+ try:
+  for x in items:
+   fn=x['fn'];d=run/'core__net_misc.c'/fn;work=out/fn;work.mkdir();a=shlex.split((d/'command.txt').read_text());assert '-inline-calls' not in a and '-inline-stmt-contracts' not in a;a=[arg.replace(str(header),str(view)) for arg in a];i=a.index('-then');a[i:i]=['-inline-calls','osGetSystemTime'];a[a.index('-wp-report-json')+1]=str(work/'report.json');a[a.index('-wp-session')+1]=str(work/'session');parse=a[:a.index('-then')]+['-print','-ocode',str(work/'parsed.c')];v.command_run(parse,work,'parse');text=(work/'parsed.c').read_text();i=text.rindex(x['return']+' '+fn+'(');start=text.index('\n{',i);body=text[start:text.index('\n}',start)+2];assert not re.search(r'\bosGetSystemTime\s*\(',body);assert not any(word in body for word in ['requires','ensures','assigns']);status={}
+--- a/proof/frama-c/codebase/verify_timer_query_bounds_dependencies.py
++++ b/proof/frama-c/codebase/verify_timer_query_bounds_dependencies.py
+@@ -7,5 +7,5 @@
+  for _ in range(120):
+   if src.exists():break
+   time.sleep(1)
+- extra={src,entry/'entry.c',profile/'config/net_config.h',profile/'native-command.txt',run/'why3.conf'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);a=shlex.split(src.read_text());a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];v.command_run(a,out)
++ extra={src,entry/'entry.c',profile/'config/net_config.h',profile/'native-command.txt',run/'why3.conf'};extra.update((d/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);a=shlex.split(src.read_text());a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];v.command_run(a,out)
+  a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];one=subprocess.check_output(a,cwd=r);a[-1]=str(b/'out-timer-query-bounds-next/before'/file);two=subprocess.check_output(a,cwd=r);assert one==two;v.write_json(out/'native.json',{'preprocessing_identical':True,'command_before':a});after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after});assert before==after;rs=list(csv.DictReader((out/'properties.csv').open(),delimiter='\t'));print(fn,'From',dict(collections.Counter(x['status'] for x in rs if x['function']==fn and x['property kind']=='from clause')),'controls',dict(collections.Counter(x['status'] for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion')),flush=True)
+--- a/proof/frama-c/codebase/verify_timer_query_bounds_helpers.py
++++ b/proof/frama-c/codebase/verify_timer_query_bounds_helpers.py
+@@ -1,7 +1,7 @@
+ """Check the actual pinned no-RTOS clock declaration against its implementation."""
+ import pathlib,shlex,sys,json,argparse,subprocess,csv
+ r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();d=run/'core__net_misc.c/netTimerExpired';src=d/'command.txt';a=shlex.split(src.read_text());extra={src,run/'why3.conf',d.parent/'config/net_config.h',pathlib.Path(__file__).resolve()};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();d=run/'core__net_misc.c/netTimerExpired';src=d/'command.txt';a=shlex.split(src.read_text());extra={src,run/'why3.conf',d.parent/'config/net_config.h',pathlib.Path(__file__).resolve()};extra.update((d/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
+ for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]='osGetSystemTime'
+ a[a.index('-wp-report-json')+1]=str(out/'report.json');a[a.index('-wp-session')+1]=str(out/'session')
+ try:v.command_run(a,out)

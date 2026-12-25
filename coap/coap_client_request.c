@@ -133,12 +133,28 @@ CoapClientRequest *coapClientCreateRequest(CoapClientContext *context)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires request == \null || \valid(request);
+   requires request != \null ==> \initialized(&request->context);
+   requires request != \null ==> \valid(request->context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes request == \null;
+      assigns \result \from indirect:request;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes request != \null;
+      assigns request->timeout \from timeout, indirect:request;
+      assigns \result \from indirect:request;
+      ensures \result == NO_ERROR;
+      ensures request->timeout == timeout;
+      ensures \initialized(&request->timeout);
+   complete behaviors;
+   disjoint behaviors;
 */
+#endif
 error_t coapClientSetRequestTimeout(CoapClientRequest *request,
    systime_t timeout)
 {
@@ -376,12 +392,25 @@ error_t coapClientCancelRequest(CoapClientRequest *request)
  * @param[in] request CoAP request handle
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires request == \null || \valid(request);
+   requires request != \null ==> \initialized(&request->context);
+   requires request != \null ==> \valid(request->context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes request == \null;
+      assigns \nothing;
+   behavior present:
+      assumes request != \null;
+      assigns request->state \from indirect:request;
+      ensures request->state == COAP_REQ_STATE_UNUSED;
+      ensures \initialized(&request->state);
+   complete behaviors;
+   disjoint behaviors;
 */
+#endif
 void coapClientDeleteRequest(CoapClientRequest *request)
 {
    //Valid CoAP request?
@@ -403,12 +432,32 @@ void coapClientDeleteRequest(CoapClientRequest *request)
  * @return Pointer to the request message
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(request);
+   requires \initialized(&request->context);
+   requires \valid_read(request->context);
+   requires \initialized(&request->state);
+   requires (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED) ==> \valid(&request->state);
+   requires (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED) ==> \initialized(&request->callback);
+   terminates \true;
+   exits \false;
+   behavior accessible:
+      assumes (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED);
+      assigns request->state \from indirect:request, indirect:request->state;
+      assigns \result \from request, indirect:request->state;
+      ensures request->state == COAP_REQ_STATE_INIT;
+      ensures \result == &request->message;
+      ensures \valid_read(\result);
+   behavior busy:
+      assumes !(request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED);
+      assigns \result \from indirect:request, indirect:request->state;
+      ensures \result == \null;
+      ensures request->state == \old(request->state);
+   complete behaviors;
+   disjoint behaviors;
 */
+#endif
 CoapMessage *coapClientGetRequestMessage(CoapClientRequest *request)
 {
    CoapClientContext *context;
@@ -453,12 +502,21 @@ CoapMessage *coapClientGetRequestMessage(CoapClientRequest *request)
  * @return Pointer to the response message
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(request);
+   requires \initialized(&request->context);
+   requires \valid_read(request->context);
+   requires \initialized(&request->state);
+   terminates \true;
+   exits \false;
+   assigns \result \from request->context, indirect:request, indirect:request->state;
+   ensures \result == ((request->state == COAP_REQ_STATE_INIT ||
+      request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE) ?
+      &request->context->response : (CoapMessage *)\null);
+   ensures \result == \null || \valid_read(\result);
 */
+#endif
 CoapMessage *coapClientGetResponseMessage(CoapClientRequest *request)
 {
    CoapClientContext *context;
@@ -584,10 +642,30 @@ error_t coapClientSetMethodCode(CoapMessage *message, CoapCode code)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires (message != \null && code != \null) ==> \valid_read(message);
+   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
    terminates \true;
    exits \false;
-   assigns ((char *)code)[..];
+   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
+   behavior absent:
+      assumes message == \null || code == \null;
+      assigns \result \from indirect:message, indirect:code;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior malformed:
+      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
+      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == NO_ERROR;
+      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
+      ensures \initialized(code);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapClientGetMethodCode(const CoapMessage *message, CoapCode *code)
 {
@@ -610,10 +688,30 @@ error_t coapClientGetMethodCode(const CoapMessage *message, CoapCode *code)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires (message != \null && code != \null) ==> \valid_read(message);
+   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
    terminates \true;
    exits \false;
-   assigns ((char *)code)[..];
+   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
+   behavior absent:
+      assumes message == \null || code == \null;
+      assigns \result \from indirect:message, indirect:code;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior malformed:
+      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
+      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == NO_ERROR;
+      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
+      ensures \initialized(code);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapClientGetResponseCode(const CoapMessage *message, CoapCode *code)
 {

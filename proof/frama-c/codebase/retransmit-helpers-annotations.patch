@@ -1,0 +1,177 @@
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -1303,10 +1303,23 @@
+ 
+ /*@
+    requires \valid_read(group);
+-   requires \initialized(group);
++   requires \initialized(&group->retransmitCount);
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires group->retransmitCount == 0 ==> \initialized(&group->allow.numSources);
++   requires group->retransmitCount == 0 && group->allow.numSources == 0 ==>
++      \initialized(&group->block.numSources);
++#endif
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   assigns \result \from indirect: group, indirect: group->retransmitCount,
++      indirect: group->allow.numSources, indirect: group->block.numSources;
++   ensures \result == (group->retransmitCount > 0 || group->allow.numSources > 0 ||
++      group->block.numSources > 0 ? TRUE : FALSE);
++#else
++   assigns \result \from indirect: group, indirect: group->retransmitCount;
++   ensures \result == (group->retransmitCount > 0 ? TRUE : FALSE);
++#endif
+ */
+ bool_t igmpHostGetGroupRetransmitStatus(IgmpHostGroup *group)
+ {
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -150,10 +150,23 @@
+ bool_t igmpHostGetRetransmitStatus(IgmpHostContext *context);
+ /*@
+    requires \valid_read(group);
+-   requires \initialized(group);
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++   requires \initialized(&group->retransmitCount);
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires group->retransmitCount == 0 ==> \initialized(&group->allow.numSources);
++   requires group->retransmitCount == 0 && group->allow.numSources == 0 ==>
++      \initialized(&group->block.numSources);
++#endif
++   terminates \true;
++   exits \false;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   assigns \result \from indirect: group, indirect: group->retransmitCount,
++      indirect: group->allow.numSources, indirect: group->block.numSources;
++   ensures \result == (group->retransmitCount > 0 || group->allow.numSources > 0 ||
++      group->block.numSources > 0 ? TRUE : FALSE);
++#else
++   assigns \result \from indirect: group, indirect: group->retransmitCount;
++   ensures \result == (group->retransmitCount > 0 ? TRUE : FALSE);
++#endif
+ */
+ bool_t igmpHostGetGroupRetransmitStatus(IgmpHostGroup *group);
+ /*@
+--- a/mld/mld_node_misc.c
++++ b/mld/mld_node_misc.c
+@@ -1322,10 +1322,23 @@
+ 
+ /*@
+    requires \valid_read(group);
+-   requires \initialized(group);
++   requires \initialized(&group->retransmitCount);
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   requires group->retransmitCount == 0 ==> \initialized(&group->allow.numSources);
++   requires group->retransmitCount == 0 && group->allow.numSources == 0 ==>
++      \initialized(&group->block.numSources);
++#endif
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   assigns \result \from indirect: group, indirect: group->retransmitCount,
++      indirect: group->allow.numSources, indirect: group->block.numSources;
++   ensures \result == (group->retransmitCount > 0 || group->allow.numSources > 0 ||
++      group->block.numSources > 0 ? TRUE : FALSE);
++#else
++   assigns \result \from indirect: group, indirect: group->retransmitCount;
++   ensures \result == (group->retransmitCount > 0 ? TRUE : FALSE);
++#endif
+ */
+ bool_t mldNodeGetGroupRetransmitStatus(MldNodeGroup *group)
+ {
+--- a/mld/mld_node_misc.h
++++ b/mld/mld_node_misc.h
+@@ -163,10 +163,23 @@
+ bool_t mldNodeGetRetransmitStatus(MldNodeContext *context);
+ /*@
+    requires \valid_read(group);
+-   requires \initialized(group);
++   requires \initialized(&group->retransmitCount);
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   requires group->retransmitCount == 0 ==> \initialized(&group->allow.numSources);
++   requires group->retransmitCount == 0 && group->allow.numSources == 0 ==>
++      \initialized(&group->block.numSources);
++#endif
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   assigns \result \from indirect: group, indirect: group->retransmitCount,
++      indirect: group->allow.numSources, indirect: group->block.numSources;
++   ensures \result == (group->retransmitCount > 0 || group->allow.numSources > 0 ||
++      group->block.numSources > 0 ? TRUE : FALSE);
++#else
++   assigns \result \from indirect: group, indirect: group->retransmitCount;
++   ensures \result == (group->retransmitCount > 0 ? TRUE : FALSE);
++#endif
+ */
+ bool_t mldNodeGetGroupRetransmitStatus(MldNodeGroup *group);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -2066,11 +2066,6 @@
+   },
+   {
+     "file": "igmp/igmp_host_misc.c",
+-    "name": "igmpHostGetGroupRetransmitStatus",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "igmp/igmp_host_misc.c",
+     "name": "igmpHostGetRetransmitStatus",
+     "reviewed": true
+   },
+@@ -2132,12 +2127,6 @@
+       "lldpMibBase"
+     ],
+     "scope_note": "Explicit separation of value from lldpMibBase; represent the global in aliased memory, without waiving memory-model diagnostics."
+-  },
+-  {
+-    "file": "mld/mld_node_misc.c",
+-    "name": "mldNodeGetGroupRetransmitStatus",
+-    "reviewed": true,
+-    "model": "Bytes"
+   },
+   {
+     "file": "mld/mld_node_misc.c",
+@@ -8913,5 +8902,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "igmp/igmp_host_misc.c",
++    "name": "igmpHostGetGroupRetransmitStatus",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mld/mld_node_misc.c",
++    "name": "mldNodeGetGroupRetransmitStatus",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2236,3 +2236,7 @@
+ EVA_CONTEXTS[('igmp/igmp_router_misc.c', 'igmpRouterFindGroup')] = {'path': 'proof/frama-c/codebase/contexts/selector_igmpRouterFindGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary uint group count in independent contract; context counts 0,1,2,3 with zero allowing an unwritten, null or one-past group pointer. All state/address representations in arbitrary-data calls; inactive addresses unwritten, exact zero address, last and first duplicate controls.  Readable returned storage only; no writes/callees/separation.'}
+ 
+ EVA_CONTEXTS[('igmp/igmp_snooping_misc.c', 'igmpSnoopingFindGroup')] = {'path': 'proof/frama-c/codebase/contexts/selector_igmpSnoopingFindGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary uint group count in independent contract; context counts 0,1,2,3 with zero allowing an unwritten, null or one-past group pointer. All state/address representations/port values in arbitrary-data calls; inactive addresses unwritten, exact zero address, last and first duplicate controls. Unwritten ports for nonmatching addresses and explicit port mismatch. Readable returned storage only; no writes/callees/separation.'}
++
++EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostGetGroupRetransmitStatus')] = {'path': 'proof/frama-c/codebase/contexts/retransmit_igmpHostGetGroupRetransmitStatus.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned counter/count values, no source-capacity bound needed because no source element is read. Positive retransmit skips unwritten allow/block; positive allow skips unwritten block; positive block and all zero controls. Unrelated group fields and source arrays remain unwritten. No writes or callees.'}
++
++EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeGetGroupRetransmitStatus')] = {'path': 'proof/frama-c/codebase/contexts/retransmit_mldNodeGetGroupRetransmitStatus.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned counter/count values, no source-capacity bound needed because no source element is read. Positive retransmit skips unwritten allow/block; positive allow skips unwritten block; positive block and all zero controls. Unrelated group fields and source arrays remain unwritten. No writes or callees.'}

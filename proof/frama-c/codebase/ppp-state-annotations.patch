@@ -1,0 +1,74 @@
+--- a/ppp/ppp_fsm.c
++++ b/ppp/ppp_fsm.c
+@@ -1000,10 +1000,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(fsm);
++   terminates \true;
++   exits \false;
++   assigns fsm->state \from newState,indirect:fsm;
++   ensures fsm->state == newState;
++   ensures \initialized(&fsm->state);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void pppChangeState(PppFsm *fsm, PppState newState)
+ {
+--- a/ppp/ppp_fsm.h
++++ b/ppp/ppp_fsm.h
+@@ -287,10 +287,17 @@
+    const PppCallbacks *callbacks, const PppEchoPacket *echoReqPacket);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(fsm);
++   terminates \true;
++   exits \false;
++   assigns fsm->state \from newState,indirect:fsm;
++   ensures fsm->state == newState;
++   ensures \initialized(&fsm->state);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void pppChangeState(PppFsm *fsm, PppState newState);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11260,5 +11260,15 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "ppp/ppp_fsm.c",
++    "name": "pppChangeState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2753,3 +2753,5 @@
+ EVA_CONTEXTS[('sntp/sntp_client_misc.c', 'sntpClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/sntp_timeout_sntpClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Independent full uint32 start/timeout/retransmit-start/retransmit-timeout/tick; state initially unwritten then full uint32 initialized, conditional state/init/backoff and unchanged error-path assertions. Actual non-RTOS branch/clock. No exact volatile-deadline postcondition.'}
+ 
+ EVA_CONTEXTS[('web_socket/web_socket_misc.c', 'webSocketChangeState')] = {'path': 'proof/frama-c/codebase/contexts/websocket_state_clock_webSocketChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state/ticks, all destinations initially unwritten, exact main state/reset substates/init and unused timeout/buffer lengths/endpoint, repeat. Actual pinned no-RTOS clock; no exact volatile-time postcondition.'}
++
++EVA_CONTEXTS[('ppp/ppp_fsm.c', 'pppChangeState')] = {'path': 'proof/frama-c/codebase/contexts/ppp_state_pppChangeState.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 new state, initially unwritten destination and unrelated identifier/counters/timestamp; repeated call with full uint32 metadata marker and frame assertions. Ordinary below-INFO tracing profile only.'}

@@ -63,10 +63,18 @@ void lldpMibConstrShutdownLldpdu(LldpPortEntry *port);
 */
 void lldpTxFrame(LldpPortEntry *port);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (LLDP_TX_MODE_SUPPORT == ENABLED)
+   requires \valid(&port->somethingChangedLocal);
+#endif
    terminates \true;
    exits \false;
-   assigns ((char *)port)[..];
+#if (LLDP_TX_MODE_SUPPORT == ENABLED)
+   assigns port->somethingChangedLocal \from indirect:port;
+   ensures port->somethingChangedLocal == FALSE;
+   ensures \initialized(&port->somethingChangedLocal);
+#else
+   assigns \nothing;
+#endif
 */
 void lldpTxInitializeLLDP(LldpPortEntry *port);
 /*@

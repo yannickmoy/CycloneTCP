@@ -91,10 +91,23 @@ error_t papStartAuth(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   requires \valid(&context->papFsm.localState);
+   requires \valid(&context->papFsm.peerState);
+   terminates \true;
+   exits \false;
+   assigns context->papFsm.localState, context->papFsm.peerState \from indirect:context;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures context->papFsm.localState == PAP_STATE_0_INITIAL;
+   ensures context->papFsm.peerState == PAP_STATE_0_INITIAL;
+   ensures \initialized(&context->papFsm.localState);
+   ensures \initialized(&context->papFsm.peerState);
+#else
+   //Logging-enabled behavior requires a separate effect model.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t papAbortAuth(PppContext *context)
 {

@@ -1,0 +1,3634 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "accepted_context": false,
+  "accepted_scheduled_context_goals": true,
+  "scope": "Runtime safety, unconditional termination, exact two-byte big-endian unsigned port and initialization, error for every other size_t length with no pointer access, conditional field frame, no input/output separation. Combined caller remains model-qualified because its explicit word/byte alias setup triggers a Typed cast warning. No cryptographic operations selected.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-nts-port-record-registered/run-inputs.json",
+    "sha256": "23f1b3a6493568ab33036ec53593d142eaa7a80ba6674ed608386db7e443d47a"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-nts-port-record-registered/summary.json",
+    "sha256": "cab0076e1959e937a64bfa90bb24226bd555faeccaddc302206ee0a78ac45404"
+  },
+  "function": "ntsClientParseNtpv4PortRecord",
+  "ordinary": {
+    "status": "proved",
+    "exit_code": 0,
+    "log": "nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/proof.log",
+    "command": "nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "ntsClientParseNtpv4PortRecord": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/nts_port_record_ntsClientParseNtpv4PortRecord.c",
+          "units": [],
+          "lib_entry": true,
+          "coverage": "Full size_t wrong lengths with NULL/unwritten/one-past arguments, arbitrary two-octet unaligned input, exact unsigned big-endian value including port zero, readonly input, maximum value, input/output alias and neighboring scalar frame. No separation requirement; no crypto operations selected. Wrong lengths are split into separate 0..1 and 3..SIZE_MAX call sites, retaining the entire domain without interval merging across length 2."
+        },
+        "entry_context_sha256": "571507d9db9330441bfa40648d8f8c7bee124b17f399de4942493312064d0a70",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 22,
+        "target_status_counts": {
+          "Valid": 18,
+          "Unknown": 4
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "nts",
+            "file": "nts_client_misc.c",
+            "line": "864",
+            "function": "ntsClientParseNtpv4PortRecord",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(context)->ntpServerPort \u2261 256 * \\old(*(body + 0)) + \\old(*(body + 1))"
+          },
+          {
+            "directory": "nts",
+            "file": "nts_client_misc.c",
+            "line": "880",
+            "function": "ntsClientParseNtpv4PortRecord",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "*(body + 0) << 8 \u2261 256 * *(body + 0)"
+          },
+          {
+            "directory": "nts",
+            "file": "nts_client_misc.c",
+            "line": "882",
+            "function": "ntsClientParseNtpv4PortRecord",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "(*(body + 1) & 255) \u2261 *(body + 1)"
+          },
+          {
+            "directory": "nts",
+            "file": "nts_client_misc.c",
+            "line": "884",
+            "function": "ntsClientParseNtpv4PortRecord",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "(*(body + 0) << 8 | *(body + 1)) \u2261 256 * *(body + 0) + *(body + 1)"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "nts",
+            "file": "nts_client_misc.c",
+            "line": "850",
+            "function": "ntsClientParseNtpv4PortRecord",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "nts",
+            "file": "nts_client_misc.c",
+            "line": "851",
+            "function": "ntsClientParseNtpv4PortRecord",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "nts",
+            "file": "nts_client_misc.c",
+            "line": "852",
+            "function": "ntsClientParseNtpv4PortRecord",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 3
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "39",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "39",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+            "file": "entry.c",
+            "line": "39",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+            "status": "Valid",
+            "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 30
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/report.json",
+    "report_sha256": "8e2d64a98e552a6105c5bd2092b70cb1c88cc8d02c94d1f3be76af7c8d3d78d1",
+    "warnings": [],
+    "goals": {
+      "ntsClientParseNtpv4PortRecord": 28
+    },
+    "rte_subgoals": {
+      "ntsClientParseNtpv4PortRecord": 11
+    },
+    "unproved_goals": [],
+    "context_proof": {
+      "status": "unproved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 28,
+      "target_status_counts": {
+        "Valid": 22,
+        "Partially proven": 4,
+        "Unknown": 2
+      },
+      "unproved_target_properties": [
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "861",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "assigns clause",
+          "status": "Partially proven",
+          "property": "assigns context->ntpServerPort, \\result;"
+        },
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "864",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "postcondition",
+          "status": "Partially proven",
+          "property": "\\old(context)->ntpServerPort \u2261 256 * \\old(*(body + 0)) + \\old(*(body + 1))"
+        },
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "869",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "assigns clause",
+          "status": "Partially proven",
+          "property": "assigns \\nothing;"
+        },
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "880",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "*(body + 0) << 8 \u2261 256 * *(body + 0)"
+        },
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "882",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "(*(body + 1) & 255) \u2261 *(body + 1)"
+        },
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "884",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "user assertion",
+          "status": "Partially proven",
+          "property": "(*(body + 0) << 8 | *(body + 1)) \u2261 256 * *(body + 0) + *(body + 1)"
+        }
+      ],
+      "entry_preconditions": [
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "850",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "851",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "nts",
+          "file": "nts_client_misc.c",
+          "line": "852",
+          "function": "ntsClientParseNtpv4PortRecord",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 3
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "17",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "17",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "17",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "36",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "39",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "39",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-nts-port-record-registered/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+          "file": "entry.c",
+          "line": "39",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+          "status": "Valid",
+          "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 30
+      },
+      "goals": {
+        "ntsClientParseNtpv4PortRecord": 12
+      },
+      "unproved_goals": [
+        "typed_ntsClientParseNtpv4PortRecord_assert_port_high_shift",
+        "typed_ntsClientParseNtpv4PortRecord_assert_port_low_mask"
+      ]
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_complete_success_wrong_length",
+      "property": "ntsClientParseNtpv4PortRecord_complete_success_wrong_length",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 869,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_disjoint_success_wrong_length",
+      "property": "ntsClientParseNtpv4PortRecord_disjoint_success_wrong_length",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 869,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_high_shift",
+      "property": "ntsClientParseNtpv4PortRecord_assert_port_high_shift",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 880,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00824,
+          "success": 258
+        }
+      ],
+      "subgoals": 258,
+      "tactics": 1,
+      "proved": 258
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_high_mask",
+      "property": "ntsClientParseNtpv4PortRecord_assert_port_high_mask",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 881,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00942,
+          "success": 258
+        }
+      ],
+      "subgoals": 258,
+      "tactics": 1,
+      "proved": 258
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_low_mask",
+      "property": "ntsClientParseNtpv4PortRecord_assert_port_low_mask",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 882,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00681,
+          "success": 1
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0254,
+          "success": 1
+        }
+      ],
+      "subgoals": 2,
+      "tactics": 1,
+      "proved": 2
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_disjoint",
+      "property": "ntsClientParseNtpv4PortRecord_assert_port_disjoint",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 883,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_value",
+      "property": "ntsClientParseNtpv4PortRecord_assert_port_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 884,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.014,
+          "success": 0
+        },
+        {
+          "prover": "CVC5:1.2.1",
+          "time": 0.104,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_initialization",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00561,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.031,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_initialization_2",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00698,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0322,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_mem_access",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_mem_access_2",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00649,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0307,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_mem_access_3",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_mem_access_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00769,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.038,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_pointer_value",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0064,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.04,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_pointer_value_2",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_pointer_value_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00722,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0646,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_shift",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_shift",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_shift_2",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_shift_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_signed_overflow",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_signed_overflow",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_assert_rte_signed_overflow_2",
+      "property": "ntsClientParseNtpv4PortRecord_assert_rte_signed_overflow_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 885,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_success_ensures",
+      "property": "ntsClientParseNtpv4PortRecord_success_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 863,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "success",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_success_ensures_2",
+      "property": "ntsClientParseNtpv4PortRecord_success_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 864,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "success",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0155,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0787,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_success_ensures_3",
+      "property": "ntsClientParseNtpv4PortRecord_success_ensures_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 865,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "success",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_success_assigns_part1",
+      "property": "ntsClientParseNtpv4PortRecord_success_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 861,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "success",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_success_assigns_part2",
+      "property": "ntsClientParseNtpv4PortRecord_success_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 861,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "success",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_success_assigns_part3",
+      "property": "ntsClientParseNtpv4PortRecord_success_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 861,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "success",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_wrong_length_ensures",
+      "property": "ntsClientParseNtpv4PortRecord_wrong_length_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 858,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "wrong_length",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_wrong_length_assigns_part1",
+      "property": "ntsClientParseNtpv4PortRecord_wrong_length_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 869,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "wrong_length",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_wrong_length_assigns_part2",
+      "property": "ntsClientParseNtpv4PortRecord_wrong_length_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 869,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "wrong_length",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ntsClientParseNtpv4PortRecord_wrong_length_assigns_part3",
+      "property": "ntsClientParseNtpv4PortRecord_wrong_length_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+      "line": 869,
+      "function": "ntsClientParseNtpv4PortRecord",
+      "behavior": "wrong_length",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "integrity": {
+    "wp_goals_valid": true,
+    "goals": {
+      "ntsClientParseNtpv4PortRecord": 28
+    },
+    "rte_goals": {
+      "ntsClientParseNtpv4PortRecord": 11
+    },
+    "unproved_goals": [],
+    "unproved_obligations": [],
+    "certificate": false,
+    "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+  },
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_ntsClientParseNtpv4PortRecord_complete_success_wrong_length",
+        "property": "ntsClientParseNtpv4PortRecord_complete_success_wrong_length",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+        "line": 869,
+        "function": "ntsClientParseNtpv4PortRecord",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_ntsClientParseNtpv4PortRecord_disjoint_success_wrong_length",
+        "property": "ntsClientParseNtpv4PortRecord_disjoint_success_wrong_length",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+        "line": 869,
+        "function": "ntsClientParseNtpv4PortRecord",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_high_shift",
+        "property": "ntsClientParseNtpv4PortRecord_assert_port_high_shift",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+        "line": 880,
+        "function": "ntsClientParseNtpv4PortRecord",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0415,
+            "success": 258
+          }
+        ],
+        "subgoals": 258,
+        "tactics": 1,
+        "proved": 258
+      },
+      {
+        "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_low_mask",
+        "property": "ntsClientParseNtpv4PortRecord_assert_port_low_mask",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+        "line": 882,
+        "function": "ntsClientParseNtpv4PortRecord",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00416,
+            "success": 1
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0383,
+            "success": 1
+          }
+        ],
+        "subgoals": 2,
+        "tactics": 1,
+        "proved": 2
+      },
+      {
+        "goal": "typed_ntsClientParseNtpv4PortRecord_assert_port_value",
+        "property": "ntsClientParseNtpv4PortRecord_assert_port_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+        "line": 884,
+        "function": "ntsClientParseNtpv4PortRecord",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00527,
+            "success": 0
+          },
+          {
+            "prover": "CVC5:1.2.1",
+            "time": 0.132,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_ntsClientParseNtpv4PortRecord_success_ensures",
+        "property": "ntsClientParseNtpv4PortRecord_success_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/nts/nts_client_misc.c",
+        "line": 864,
+        "function": "ntsClientParseNtpv4PortRecord",
+        "behavior": "success",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0135,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.118,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_exact",
+        "property": "proofEvaGeneratedEntry_assert_exact",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord/entry.c",
+        "line": 29,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_input_frame",
+        "property": "proofEvaGeneratedEntry_assert_input_frame",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord/entry.c",
+        "line": 31,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_unrelated_frame",
+        "property": "proofEvaGeneratedEntry_assert_unrelated_frame",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord/entry.c",
+        "line": 32,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_alias_frame",
+        "property": "proofEvaGeneratedEntry_assert_alias_frame",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord/entry.c",
+        "line": 41,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "850",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "851",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "852",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "853",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "854",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "857",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: length);"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "858",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "861",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns context->ntpServerPort, \\result;"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "861",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns context->ntpServerPort \\from *(body + (0 .. 1)), (indirect: body), (indirect: context), (indirect: length);"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "862",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: length);"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "863",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 NO_ERROR"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "864",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(context)->ntpServerPort \u2261 256 * \\old(*(body + 0)) + \\old(*(body + 1))"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "865",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(&\\old(context)->ntpServerPort)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "869",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "869",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "complete behaviors",
+        "status": "Valid",
+        "property": "complete"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "869",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "disjoint behaviors",
+        "status": "Valid",
+        "property": "disjoint"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "880",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "*(body + 0) << 8 \u2261 256 * *(body + 0)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "881",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(*(body + 0) << 8 & 255) \u2261 0"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "882",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(*(body + 1) & 255) \u2261 *(body + 1)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "883",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(*(body + 0) << 8 & *(body + 1)) \u2261 0"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "884",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(*(body + 0) << 8 | *(body + 1)) \u2261 256 * *(body + 0) + *(body + 1)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(body + 0)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(body + 1)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(body + 0)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(body + 1)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "signed_overflow",
+        "status": "Valid",
+        "property": "(int)((uint16_t)*(body + 0)) << 8 \u2264 2147483647"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "shift",
+        "status": "Valid",
+        "property": "0 \u2264 (int)((uint16_t)*(body + 0))"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(body + 0,alignof(uint8_t))"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 body + 0 \u2228 \\object_pointer(body + 0)"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "signed_overflow",
+        "status": "Valid",
+        "property": "(int)((uint16_t)*(body + 1)) << 0 \u2264 2147483647"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "shift",
+        "status": "Valid",
+        "property": "0 \u2264 (int)((uint16_t)*(body + 1))"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(body + 1,alignof(uint8_t))"
+      },
+      {
+        "directory": "nts",
+        "file": "nts_client_misc.c",
+        "line": "885",
+        "function": "ntsClientParseNtpv4PortRecord",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 body + 1 \u2228 \\object_pointer(body + 1)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&(bytes[0]))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&context.ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&(bytes[0]))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&context.ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "context.ntpServerPort \u2261 256 * high + low"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\initialized(&context.ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "bytes[1] \u2261 high \u2227 bytes[2] \u2261 low"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "context.timeout \u2261 marker"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "35",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2227 context.ntpServerPort \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "36",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "36",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "36",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "37",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2227 context.ntpServerPort \u2261 65535"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "39",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "initialized_body: length \u2261 sizeof(uint16_t) \u21d2 \\initialized(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "39",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "readable_body: length \u2261 sizeof(uint16_t) \u21d2 \\valid_read(body + (0 .. 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "39",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ntsClientParseNtpv4PortRecord",
+        "status": "Valid",
+        "property": "writable_port: length \u2261 sizeof(uint16_t) \u21d2 \\valid(&context->ntpServerPort)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "40",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2227 context.ntpServerPort \u2261 0x1234"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+        "file": "entry.c",
+        "line": "41",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "context.timeout \u2261 marker"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "nts",
+      "file": "nts_client_misc.c",
+      "line": "857",
+      "function": "ntsClientParseNtpv4PortRecord",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: length);"
+    },
+    {
+      "directory": "nts",
+      "file": "nts_client_misc.c",
+      "line": "861",
+      "function": "ntsClientParseNtpv4PortRecord",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns context->ntpServerPort \\from *(body + (0 .. 1)), (indirect: body), (indirect: context), (indirect: length);"
+    },
+    {
+      "directory": "nts",
+      "file": "nts_client_misc.c",
+      "line": "862",
+      "function": "ntsClientParseNtpv4PortRecord",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: length);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "9",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "11",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "12",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&(bytes[0]))"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "13",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&context.ntpServerPort)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "15",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "18",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "20",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "21",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&(bytes[0]))"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "22",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&context.ntpServerPort)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "24",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "28",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "29",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "context.ntpServerPort \u2261 256 * high + low"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "30",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\\initialized(&context.ntpServerPort)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "31",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "bytes[1] \u2261 high \u2227 bytes[2] \u2261 low"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "32",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "context.timeout \u2261 marker"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "35",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2227 context.ntpServerPort \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "37",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2227 context.ntpServerPort \u2261 65535"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "40",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2227 context.ntpServerPort \u2261 0x1234"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-nts-port-record-fifth/nts__nts_client_misc.c/ntsClientParseNtpv4PortRecord/eva/ntsClientParseNtpv4PortRecord",
+      "file": "entry.c",
+      "line": "41",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "context.timeout \u2261 marker"
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 1310719,
+    "scope": "Every unsigned port value at eight separate input offsets and three partial/full destination overlaps; three size_t high partitions with every uint16 low part excluding length 2, each with NULL/unwritten/one-past argument pairs; actual static-const error context and success input. Arithmetic base-256 oracle, complete context/input byte frames and no input/output separation restriction. ASan/UBSan."
+  },
+  "native_binding": "Fourth native run has identical current production C/H and generated net_config.h; only annotation-only proof strategy and registry changed subsequently.",
+  "checked_case_splits": [
+    {
+      "assertion": "port_high_shift",
+      "children": 258,
+      "all_qed": true,
+      "script": {
+        "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_shift.json",
+        "sha256": "76f8b7c4ca3ff03d6c098dff53d51f1c830f9ef8ddfa8ed17940e1cca341e6ee"
+      }
+    },
+    {
+      "assertion": "port_high_mask",
+      "children": 258,
+      "all_qed": true,
+      "script": {
+        "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_mask.json",
+        "sha256": "76f8b7c4ca3ff03d6c098dff53d51f1c830f9ef8ddfa8ed17940e1cca341e6ee"
+      }
+    }
+  ],
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "nts/nts_client_misc.c",
+      "sha256": "32014c933ce74bc55dc2accfc78f80b0ff457f5101eb9e6df9fd81adb060dad5"
+    },
+    {
+      "path": "nts/nts_client_misc.h",
+      "sha256": "b19c14a4986203873952e04db06224128a489e35e50f65391436afb99b76cce7"
+    },
+    {
+      "path": "nts/nts_client.h",
+      "sha256": "87ea22ed7cbb166562ad850a823cac8973e90dfb42f9220ac31a2c3982c9bc95"
+    },
+    {
+      "path": "proof/frama-c/codebase/strategies/nts_port_record.c",
+      "sha256": "2caf7f37717f6a6dc2f6e03158eded873b232a16a189a6e927817a3cd410a30f"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/nts_port_record_ntsClientParseNtpv4PortRecord.c",
+      "sha256": "571507d9db9330441bfa40648d8f8c7bee124b17f399de4942493312064d0a70"
+    },
+    {
+      "path": "../Common/cpu_endian.h",
+      "sha256": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_nts_port_record_native_contexts.py",
+      "sha256": "9368a9e8e5e15b53c319823f796b7448372935439c38c7e5d5a36585966c7111"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_nts_port_record_context.py",
+      "sha256": "fa7cca7402374dba76dc0a64ef9005c6c85f070aad5b7983c093b133a56e6908"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_nts_port_record_native.py",
+      "sha256": "4cb6c8355614ad4edcf91bb031394519e69641845fdb99d4da5aa1acc1a493fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_nts_port_record_dependencies.py",
+      "sha256": "88a897d7ef006f9f39214a325178a095f3ad7e180ada7e6d396ee03d5e3f7e14"
+    },
+    {
+      "path": "proof/frama-c/codebase/nts-port-record-contexts.json",
+      "sha256": "92ef482217273d709160c88fcbf8c8a8358a4467cd3cc9c4fb3b87c9bc36bb01"
+    },
+    {
+      "path": "proof/frama-c/codebase/nts-port-record-targets.json",
+      "sha256": "6a5e50de316aca35cd659dce31f97a86ff72fbc3ba216b06bbb64baaf1cc415f"
+    },
+    {
+      "path": "proof/frama-c/codebase/nts-port-record-selection.json",
+      "sha256": "71d51d8d69e2582de4a6f126089cc2f0ab57e76c55f7fa18da4cc95bf033f802"
+    }
+  ],
+  "existing_bitwise_model_record_time_sha256": "2843934c585b3bf29cc81d98200abacf87c8720d0b0a8e2ba48495e4e4ca4099",
+  "patch": {
+    "path": "proof/frama-c/codebase/nts-port-record-annotations.patch",
+    "sha256": "75c1f59051d23958681555ef052392b64324ce3825741c4dcd475a76f9fb0e45"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/pre-registration-integrity.json",
+      "sha256": "3b6b0e87b3333ae57ccd057e5dea4cd3a8fbaddbd0639255a8272db8fb4011ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/summary.json",
+      "sha256": "228775658d0b1f5458e1c207a2f203bdc182d02eefa4ba7acaa8af6c7be07725"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/report.json",
+      "sha256": "8110c9a0bb466fbd170a4e55e83c1aea46198e05bf70522e915a7b88921d9ac9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "946b538b688b93cb43a0b4615e101bb1d01f5f1b3b327b1e42337afcd7c342a6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "abc542c1cfbcc0cc5cce410b7cb39d43a832cbcd21530664af49e99b5368c9ff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/eva-properties.csv",
+      "sha256": "5dd93b894912634b3481cf467bbf1bfc287ec468d575de6060145d2861451f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/result.json",
+      "sha256": "7a39dad2430c7ca9a64c4b99b69332d2ff2c27e136b98eeac02dd277917ef697"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "637c8c9cdc9c22c39233ac4ebef749c5804ae7228c12cf671a310c0ab088c1a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "888218cb674476fceaa7b661c63742898013d6cd247051cd85b7a7d1378eea65"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "637c8c9cdc9c22c39233ac4ebef749c5804ae7228c12cf671a310c0ab088c1a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "614103a9856f80b602692eb346f0ff80b03d44e1fb528524d3266d0dab2eabe9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "0289289e689b011cd37dfc4102c0e136b931103868a2c5b87785fce84c2069a9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_shift.json",
+      "sha256": "76f8b7c4ca3ff03d6c098dff53d51f1c830f9ef8ddfa8ed17940e1cca341e6ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-third/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_value.json",
+      "sha256": "f9ceaa90dfd5d20a98a5623a7dca1316a674cf8b3c8ba852a244c435341899ca"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/run.txt",
+      "sha256": "6e3a12196d055edd7ece8b4abe931d2a1021738ce4912b0c42be873a07d43e76"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/compile.txt",
+      "sha256": "076139d0203808186778de9ffa8c1020e2164a5c98ad0cfff4731f7534b1a67e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/result.json",
+      "sha256": "237e78f2ac255e8b1629a7d98241800775b15c9478e94ecbacd849ec8a2dd82c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/inputs-after.json",
+      "sha256": "72a3a779645e79638b1cba891706bc6885c727e07d42d70640e298b01ea3a909"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/control.c",
+      "sha256": "16fb646394416f8c9a1320a99fef676cfdb02d068047f018ccdafa9fb3f7fc9f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/compile.json",
+      "sha256": "e9f63b07c8a1676ab35a9b1f12595b0c77611b84c07ba1893682b497e41a8b4f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/run.log",
+      "sha256": "56a2a31982f0a4bb113f0ea1e2ecc45baa4f110f713b895ec488531c256f23ef"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/inputs-before.json",
+      "sha256": "72a3a779645e79638b1cba891706bc6885c727e07d42d70640e298b01ea3a909"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-second/run.json",
+      "sha256": "88eed1674fd9b1dc946e77b590ca2ea3219650f909fd10e4fe807b00e51fa331"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-second/ntsClientParseNtpv4PortRecord.txt",
+      "sha256": "edfc496de93c23d1bebb082979aef26067da99516b6dd6f4f82fda044fdb1a43"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-second/ntsClientParseNtpv4PortRecord.c",
+      "sha256": "6b969dca3777ec1ca4d2525f3d58a2bfc02104f66fc07c97cf87f4da1c66ea10"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-second/status.json",
+      "sha256": "e21e70d21693bf625910ea7ea76648a32b0812cfe418e2044fb0b356aa80660a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-second/ntsClientParseNtpv4PortRecord.json",
+      "sha256": "0f9c31310e5fd69263f7f20ab7ec62f55028b5cec11d8558bf8e84576b93bfd4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-second/inputs-after.json",
+      "sha256": "b23a4f4d1cdbf8337ea28474048ad18564650b7c7b9ad5c837302e75fe21d244"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-second/ntsClientParseNtpv4PortRecord.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-second/inputs-before.json",
+      "sha256": "b23a4f4d1cdbf8337ea28474048ad18564650b7c7b9ad5c837302e75fe21d244"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/report.json",
+      "sha256": "1d8f68d979306a0edb1c4c8d0c8ee4a027f0b48981d35b84bf00bf0adeb02279"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "07c9ae4c430cdc9015022c55ce406a15f052f90e0b965c3711eb069305dddd94"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "a2fb37e5e1e238a7c7be8a8e686b54edd3c4748c537f6bfcfc817cf476550eb3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/eva-properties.csv",
+      "sha256": "71030641c930003e11e371071d1092c983e948ad39757a1fe10988441a807704"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/result.json",
+      "sha256": "3aa13cea1a0ade96d343e8d314c46a1fc2c0b8610dc1b7579acd183b8973f369"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "63486a40e760de4b0c174a5bc2a9c8f0e99f89ffd32139a4e485ffa7219e75af"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "b655da7ad51b600c1a58d7370e83356c77678242c18fce61ef5803158071dbf8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "63486a40e760de4b0c174a5bc2a9c8f0e99f89ffd32139a4e485ffa7219e75af"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "86ee438b502c629f18d0d9c4d6efd54c35048ba664f397ece6d3070bc9a6353b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "acefb60d400246090552acdc21d0a71c2c48b82d80d4a26559c893e8b0a36fdc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_shift.json",
+      "sha256": "76f8b7c4ca3ff03d6c098dff53d51f1c830f9ef8ddfa8ed17940e1cca341e6ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fifth/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_low_mask.json",
+      "sha256": "0948c3e2d612445c15d1b40cd4427943749c27da4f9e512a93047cfbccb39981"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/first-inputs/nts/nts_client_misc.c",
+      "sha256": "9aa76a827eaef3ee8e51614e680a69737a719c403d68add5562b1912c2b2d2e1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/first-inputs/nts/nts_client_misc.h",
+      "sha256": "b19c14a4986203873952e04db06224128a489e35e50f65391436afb99b76cce7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/first-inputs/proof/frama-c/proof_policy.py",
+      "sha256": "5d4f8bba6474441050265cc46142fb0840feb38121eb590faf74b8388d53c326"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/first-inputs/proof/frama-c/codebase/nts-port-record-targets.json",
+      "sha256": "4ae62c0a013f210cfb4553f67e65e061913cce50814695e625b833dd9fb794bf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/first-inputs/proof/frama-c/codebase/targets.json",
+      "sha256": "e8e99cbab7080a3807ed0d109102d8790b456c2a55c612dead5b576163a5a472"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/first-inputs/proof/frama-c/codebase/contexts/nts_port_record_ntsClientParseNtpv4PortRecord.c",
+      "sha256": "b2cea196f3f1864f70e509cf44d1a010f2de6d6329736c4b29fa95dfc9fe8274"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/second-strategy/nts_port_record.c",
+      "sha256": "7494cd72de97788c1451f8bcf4aafa68e458356af37edf691a671801d8299193"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-first/ntsClientParseNtpv4PortRecord.txt",
+      "sha256": "31d3a9c13002d158215612cba5d3ec8decec1432c1946acc5724351e80f38bec"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-first/ntsClientParseNtpv4PortRecord.c",
+      "sha256": "65c9c7c071eb8793716a79c9ca64fd1131af35944457df5c1d29f7f5c02dc829"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-first/status.json",
+      "sha256": "e21e70d21693bf625910ea7ea76648a32b0812cfe418e2044fb0b356aa80660a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-first/ntsClientParseNtpv4PortRecord.json",
+      "sha256": "e4d573b40cd8ad9a621669e0e07f9516849ac401bbc5bf5608914069b90f02ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-first/inputs-after.json",
+      "sha256": "977532219ce249bf207c1de33f8ad856737cfd80760aeef9e61f16ae216bcb2c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-first/ntsClientParseNtpv4PortRecord.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-first/inputs-before.json",
+      "sha256": "977532219ce249bf207c1de33f8ad856737cfd80760aeef9e61f16ae216bcb2c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fourth/ntsClientParseNtpv4PortRecord.txt",
+      "sha256": "67d962a3849740c7931066d70f939ae0325f245d77ba27c1ce38e6a161047c44"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fourth/ntsClientParseNtpv4PortRecord.c",
+      "sha256": "6b969dca3777ec1ca4d2525f3d58a2bfc02104f66fc07c97cf87f4da1c66ea10"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fourth/status.json",
+      "sha256": "e21e70d21693bf625910ea7ea76648a32b0812cfe418e2044fb0b356aa80660a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fourth/ntsClientParseNtpv4PortRecord.json",
+      "sha256": "fa7f5e655cdddcd18b79c8095bb1b344771583ddac13f94357f9751f353efc44"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fourth/inputs-after.json",
+      "sha256": "ebd6868486fa41a650529b452367c45ea3784e2b9397417495ee9df0a078cd40"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fourth/ntsClientParseNtpv4PortRecord.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fourth/inputs-before.json",
+      "sha256": "ebd6868486fa41a650529b452367c45ea3784e2b9397417495ee9df0a078cd40"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/run.txt",
+      "sha256": "509408e78aff1b9a44b3b3e3f209af8a8dbd364f47be0cf6e05415acac80ad32"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/compile.txt",
+      "sha256": "46374a5f375f5cb92d7669e914da726d3c92876660456aa742405d6c0a7cee84"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/result.json",
+      "sha256": "237e78f2ac255e8b1629a7d98241800775b15c9478e94ecbacd849ec8a2dd82c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/inputs-after.json",
+      "sha256": "99fa252505504a8334136bb7d178b224240c11a156672e206171eb5a319a858b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/control.c",
+      "sha256": "16fb646394416f8c9a1320a99fef676cfdb02d068047f018ccdafa9fb3f7fc9f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/compile.json",
+      "sha256": "0e422786945df4ded10ba2f52f7ab3fc2f69a23d0a053ab5aa5004db243219d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/run.log",
+      "sha256": "56a2a31982f0a4bb113f0ea1e2ecc45baa4f110f713b895ec488531c256f23ef"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/inputs-before.json",
+      "sha256": "99fa252505504a8334136bb7d178b224240c11a156672e206171eb5a319a858b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-fourth/run.json",
+      "sha256": "8672ac321a8bbc4560a364ee8634345aa301a1f51bc47caa96f5c16d3785dbf0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/third-inputs/nts/nts_client_misc.c",
+      "sha256": "b33b81ea30d3721459c31acc8df445e9c34ee4527561e0ffc2f1c413cb595dc0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/third-inputs/proof/frama-c/codebase/strategies/nts_port_record.c",
+      "sha256": "1f72fc7535d2283add21163bd23b7c65ec9ec8c8c3ae858e5776bdc4ae46f7b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-third/ntsClientParseNtpv4PortRecord.txt",
+      "sha256": "addd4f40948fb19d936020c3a04da8ef5bb2a3827c23bd1aa21cd0c7945a873b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-third/ntsClientParseNtpv4PortRecord.c",
+      "sha256": "6b969dca3777ec1ca4d2525f3d58a2bfc02104f66fc07c97cf87f4da1c66ea10"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-third/status.json",
+      "sha256": "e21e70d21693bf625910ea7ea76648a32b0812cfe418e2044fb0b356aa80660a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-third/ntsClientParseNtpv4PortRecord.json",
+      "sha256": "018efd1cc4da2a37140d830aa62dac1799c10be75bb1cce2a5fdf5e0aa48ca42"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-third/inputs-after.json",
+      "sha256": "c63abd00bcd66346ae1dd6f2dd9b047527fda1a51a7a52e2c5fb3723336eecfe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-third/ntsClientParseNtpv4PortRecord.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-third/inputs-before.json",
+      "sha256": "c63abd00bcd66346ae1dd6f2dd9b047527fda1a51a7a52e2c5fb3723336eecfe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/native.json",
+      "sha256": "b6cbe6c3093a5383fa7ce3784ba873f19bbd242b9cb4dfd8df9b5d7adddf0eec"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "51f1afa3bb29873773e05fda4a311a487f85d244fe5fd6e7eb86223a63b12b44"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "ad6e9d15dd05b5137fd0c3b07b04691112a706f31cb5c560839e71c58334e55b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "686bce56a1386693481b73c5dfd8c184e30a29a9a264d05d6f07e9a7b305f3d9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "aa77173503b1cfee5c867498d96eae52d8cc0a10452eb46f242d8e7927826d0c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "686bce56a1386693481b73c5dfd8c184e30a29a9a264d05d6f07e9a7b305f3d9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "cfacec6f3d882f9fdec5ddf9f655cc72667f7346d5ee6935f5f54cb9704c2537"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-second/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "58dc719e3e80ac219602d33e52b2a051f3d76ca7ff259336c585146d0d015a81"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/native.json",
+      "sha256": "ba9cd368cc300a6acedd0e04ca8dd1ba91fe3fe51a8a64edc74d8160f9ae160d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "5ca229a0fa916565358626f26d88ba56b91662b93e88282541ebfee585645fff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "71030641c930003e11e371071d1092c983e948ad39757a1fe10988441a807704"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "ceec51f9ce9abd0591bbed7d06a67bd36ed3449375c8ac9b8e312e4c6721b405"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "8a096ed01dabda90c9aead40b34afcf43c75c6f19fd855d8703d37c06f30a164"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "ceec51f9ce9abd0591bbed7d06a67bd36ed3449375c8ac9b8e312e4c6721b405"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "8445bb0fdd6e5a1ddcd2d04112076b84f52fa7c1c7e2daa63674336cc3e67f77"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fifth/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "528de180a6e3ac3fb326c16c839ae6c98a07943a4faec4490a15dd2a0cc7273d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/fourth-strategy/nts_port_record.c",
+      "sha256": "7c9ab428fb1d1bedef8a953f2d07953a254932dc3fc445e26883ac25f0074506"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/summary.json",
+      "sha256": "228775658d0b1f5458e1c207a2f203bdc182d02eefa4ba7acaa8af6c7be07725"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/report.json",
+      "sha256": "431c2ee629299c9919ceaf35fba9e97ed8d4873aa01592a3b47ef35038ed23a9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "db697196373adfac35f9cf2c0d78be9b2ca5d38446d8aa39d052b06ac938ea12"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "febf40d2ddaa79b8b3d70f4b8db784c94e0f45ac77825ac090f74368cc3b8d05"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/eva-properties.csv",
+      "sha256": "ad6e9d15dd05b5137fd0c3b07b04691112a706f31cb5c560839e71c58334e55b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/result.json",
+      "sha256": "1e064e43c3ec973fb848369b201e8275b0b52349d82e7d62e15d23838f88477d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "b8208430e5a8544314a3e0ff5b18fe4159131ab75edf68d74a7b6c80c2e138e4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "9af415e9fe0d60553ad2aa3dd9e4bc7fbc0cc1752ff296891fc75c8e208437ac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "b8208430e5a8544314a3e0ff5b18fe4159131ab75edf68d74a7b6c80c2e138e4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "4fcee7fec57512dfc5f426a3430acec74ff396234853cb3f9a3f3fa807f0e09e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "ff099c0f67e41d4cbba861b43ed26f9b784563be171d27ac6b94cf86a9403c86"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_shift.json",
+      "sha256": "24b415b59cae368c945148dc5564aeddf7c516f2f69a59f5e9e3b30d9655113f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-second/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_value.json",
+      "sha256": "5abc40bf7fef36298816e551f071fd2f10086bf946dab70c4b14db94a6c0df41"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/report.json",
+      "sha256": "cb518f8ac721f3b5814e6b381f03cd31f6b5163f36c0898df091708f3452e7b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/command.txt",
+      "sha256": "d82ea70a5484d6a00d9fcfc38f4b22e6ca625face3ab9de84de34ccc97081dd5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/driver.py",
+      "sha256": "c435695f04e119891ea85f8a99dfce03b84411059b06777b210b1689526d9c83"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/inputs-after.json",
+      "sha256": "1e059b51ecd320a95cc1d0addceffe3fd5129bf9cf910b8ef31767bc3a986f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/command.json",
+      "sha256": "8e1964d353ef116bb3c15f32ef8259627747be38d623dbcc2728001711fba539"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/inputs-before.json",
+      "sha256": "1e059b51ecd320a95cc1d0addceffe3fd5129bf9cf910b8ef31767bc3a986f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/command.log",
+      "sha256": "f81f50b403aa0ad2e2c4df7378ee422e613bd260d66a28c488c2b5d020490955"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_shift.json",
+      "sha256": "76f8b7c4ca3ff03d6c098dff53d51f1c830f9ef8ddfa8ed17940e1cca341e6ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/independent-splits/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_mask.json",
+      "sha256": "76f8b7c4ca3ff03d6c098dff53d51f1c830f9ef8ddfa8ed17940e1cca341e6ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/summary.json",
+      "sha256": "228775658d0b1f5458e1c207a2f203bdc182d02eefa4ba7acaa8af6c7be07725"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/report.json",
+      "sha256": "2d2ea4807771397f064b07ca394fa57c48bb93602621c744e17f84794f595e79"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "e2343bfd4d2a93585af69a2af413a7d43b28cbe3c950204cad563a550ca7d3bb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "b24a1f619cfbd2c54b19afcfd931015a9b974bb41b7af8596d8afb51c8eae2f2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/eva-properties.csv",
+      "sha256": "ac8a9f02f5840e43ce442842504c99dc195e31406a5c1652f3f05af1e8db4964"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/result.json",
+      "sha256": "06ec662124752519906f4d08ba32c06d985cafd3e11cb913a58f245366fa393d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "eb2d6df9c4d9929e720409b48b8926f3d55b9c0dc844056992edd5fdce67acb6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "e7e9521ab6ff184d6b8f644cefc3658a8be142e9db3fc95cc73f87e15523872b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "eb2d6df9c4d9929e720409b48b8926f3d55b9c0dc844056992edd5fdce67acb6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "d5017ec028d870f62b88e081d52e070992f411fd17f9d7dbb0c0104399c9c89c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "f9bf4d27838284cc58016b89409627f82937a4d83871434f51113143cb9f755d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-first/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_success_ensures_2.json",
+      "sha256": "9230e96c61e74c142a8b5e4a10e758c2a7913ac5e2d8298f7de56413d019122d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/native.json",
+      "sha256": "aaba2cd2f2199bd86e1de4417402bb5661be6f222c38acec28544d25bbd6f6b7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "4e9286758e03647e4877a7882d3ab50deefa05825b6baa32e51401bf960c0d1e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "602831001bddd7019020f12dce53fc425aabe6aefc6f7496fd0fa8a7cabe33bd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "a373649db175ebed8c1bac934ccb49dad16bd3f0f394b9a077582b0be9a2519c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "8eedeb8659a6233454f0d5a9d55650915159f41153eb4c594121958a4e5542b0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "a373649db175ebed8c1bac934ccb49dad16bd3f0f394b9a077582b0be9a2519c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "e11b4e213bd711f26ae844b18c7170613bebe839e0b991c5293aa7a0e5dd5f48"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-fourth/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "98dc6f2fe76dbaf9bb09ec80fdb806a3c6b200fb87209e8f09723010e5a2b3dc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/report.json",
+      "sha256": "b5761e3b8e447edf9780597b9cdb70816de53b9fd466643547b9e08cd04be912"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "d98bec34fada2a4fc2fa4f2d8dd6c377aab7c09cf6e5c978869f4ed48800387d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "38f51d83de93b6db32c9063f9f084ea326e9a3134861e3a822f122b12a27638a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/eva-properties.csv",
+      "sha256": "602831001bddd7019020f12dce53fc425aabe6aefc6f7496fd0fa8a7cabe33bd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/result.json",
+      "sha256": "340eb1034c9f26086e6b8444783061a1247176759eb6b018939381cdb50e4b30"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "99978b4d004dc6d889c9dceb6bd7368893a8f0ec529528b651867941a207bfae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "ba2b0509c73aecacaaf68f894df722e7e48eae7849b22a10e299bf9d93e5f49f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "99978b4d004dc6d889c9dceb6bd7368893a8f0ec529528b651867941a207bfae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "66cd953145df19f35e46aa84264886abf4bc9749a094e23a4260de97dd6761bb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "127e3cf2f160764084d3e9142bc347753e008f6b5893030ead1354ef4b0a3ab1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_high_shift.json",
+      "sha256": "76f8b7c4ca3ff03d6c098dff53d51f1c830f9ef8ddfa8ed17940e1cca341e6ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/context-fourth/ntsClientParseNtpv4PortRecord/session/script/ntsClientParseNtpv4PortRecord_assert_port_low_mask.json",
+      "sha256": "6fd36374bf5d01cd2d4a71339659086109b74aeb864ca383f9f166de552c1f4a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fifth/ntsClientParseNtpv4PortRecord.txt",
+      "sha256": "6906d5b4a85b6c320e673fa23ac68802f4b6d05e27dfff358e508c091b3577df"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fifth/ntsClientParseNtpv4PortRecord.c",
+      "sha256": "6b969dca3777ec1ca4d2525f3d58a2bfc02104f66fc07c97cf87f4da1c66ea10"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fifth/status.json",
+      "sha256": "e21e70d21693bf625910ea7ea76648a32b0812cfe418e2044fb0b356aa80660a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fifth/ntsClientParseNtpv4PortRecord.json",
+      "sha256": "27c016cdf7d62aa55b9be0ffe7c6c405815c3f599ef6c002e943320e94a5cf85"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fifth/inputs-after.json",
+      "sha256": "dbb7c1ac1bb659beb7478e431294fbac7c8f32cc7230c2bef60b1e0b53290fcd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fifth/ntsClientParseNtpv4PortRecord.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native_contexts-fifth/inputs-before.json",
+      "sha256": "dbb7c1ac1bb659beb7478e431294fbac7c8f32cc7230c2bef60b1e0b53290fcd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/run.txt",
+      "sha256": "d83b5f5ae45347ae84f626e9cc4edfca87a837ff6095f252a8caf88d87f7d119"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/compile.txt",
+      "sha256": "0f5c72416918892b24632248464b62131e5a735c7f15ab799e654ace30bf0e2f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/result.json",
+      "sha256": "237e78f2ac255e8b1629a7d98241800775b15c9478e94ecbacd849ec8a2dd82c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/inputs-after.json",
+      "sha256": "06e9f5b4c75228c41a92aa22e45b49e10721c9aa0d1afa45eae88a19a32056e1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/control.c",
+      "sha256": "16fb646394416f8c9a1320a99fef676cfdb02d068047f018ccdafa9fb3f7fc9f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/compile.json",
+      "sha256": "222082a703cd35cdee7a06ee489f37e8dff4006f205c8add8b2c0d6b4fe72c09"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/run.log",
+      "sha256": "56a2a31982f0a4bb113f0ea1e2ecc45baa4f110f713b895ec488531c256f23ef"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/inputs-before.json",
+      "sha256": "06e9f5b4c75228c41a92aa22e45b49e10721c9aa0d1afa45eae88a19a32056e1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/native-first/run.json",
+      "sha256": "2e3788848a7f0e9ed5f27e5d75fd0b446f3e6d7635cb09cf9925f06155c0fd09"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/native.json",
+      "sha256": "c00b5d05285eed4f605621fca777384f8c8a0dbdcda6847126f786bcc6f1e09e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "47bcf3e8f84635d9a51bebd36a48456d61e5974c3200fecbbb7c6e724e7062fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "5dd93b894912634b3481cf467bbf1bfc287ec468d575de6060145d2861451f6b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "696c7baff39f9ea55cc3da82aea5d8489639ca8ad2de2333da7c9bb2c319e3fb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "a6c74b16eba82922a60a544d11cc11fefb0baaec3d8e6205c3d16511014eb1bb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "696c7baff39f9ea55cc3da82aea5d8489639ca8ad2de2333da7c9bb2c319e3fb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "c1865c3a43b1c9b0d84867630aa34c152b0471b249a2b4993ba9ccb638f2aa4c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-third/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "29cfe1bd3b304f9c1b817ed9a589534ac84f6f74cb5d37b53e9a85f9bce32e0e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/validation/policy.log",
+      "sha256": "5cb415f5b8ce9d058e5940d6af2a06ae56bda79748e6b481c55194c07fcf8c7d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/validation/inputs-after.json",
+      "sha256": "9880ad16366e6768a29db349ac2107f7e5abcc6afa119bf6e22432bdac64f5de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/validation/inputs-before.json",
+      "sha256": "9880ad16366e6768a29db349ac2107f7e5abcc6afa119bf6e22432bdac64f5de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/validation/features.log",
+      "sha256": "2cdbdb6f2b7b40cb2f8d07e0147bc98dec5236be4e0f5aaacc83437e09df1f2e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/report.json",
+      "sha256": "46b5398d97ff8eb224f4b21d6f88b6fd0d7c5ec156db3fd6a5535b7367082e1b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/command.txt",
+      "sha256": "febd3b0cfe80a0ca189d5bad6c0e0287a5f27550f003ef9c9acde727fa2c2003"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/driver.py",
+      "sha256": "5e193297e42f688a1fefab71895f3cc437a2fecd690f23f5b1fd43a11b68ec32"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/inputs-after.json",
+      "sha256": "d00f1c7ac9310e6904ba208b2e17869b2322e052045c56c29a0e8e6f262fbb30"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/command.json",
+      "sha256": "5421c419c4ba93c01f79eadccfa5963b313fffc102b2b04e194dba95a395533b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/inputs-before.json",
+      "sha256": "d00f1c7ac9310e6904ba208b2e17869b2322e052045c56c29a0e8e6f262fbb30"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/goal-inspection/command.log",
+      "sha256": "fa1a46661723653af724db4f32e95cb80e99cb734e220e2f85de41d24e92481c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/native.json",
+      "sha256": "ddff7951c86750d7509bd6d1effb43d059fab68e56fa365806c004f90309c191"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/command.txt",
+      "sha256": "165165dcdf02b6ac0ffba2c2d3b68932644408fae2d77f844d6adc2ed380ec38"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/properties.csv",
+      "sha256": "ac8a9f02f5840e43ce442842504c99dc195e31406a5c1652f3f05af1e8db4964"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/inputs-after.json",
+      "sha256": "52608d618d952fc880e8de82b2727210addfdcd62105ef4d55f0bc15c952ff11"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/command.json",
+      "sha256": "e306076fe04284e73b61bb4b30674044363c410a1148470a200d89668016de62"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/inputs-before.json",
+      "sha256": "52608d618d952fc880e8de82b2727210addfdcd62105ef4d55f0bc15c952ff11"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/eva.sav",
+      "sha256": "dac502f876fe9d9af915ce74d400a7b86bc5f32b57479d3835bddf066bbdb66a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-next/dependencies-first/ntsClientParseNtpv4PortRecord/command.log",
+      "sha256": "f14496db58136c10820c61413c3ccda167ab8e8b86919f7898002b3a42da9b92"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-first/run-inputs.json",
+      "sha256": "5fafaaa8c546690ab37643da6763bb30980a16ae3cf7d9fdabe46f5c4b66598a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-second/run-inputs.json",
+      "sha256": "c2d64b25ff56f187beb8aec322a4b6e78d2ffbe20a8c284498bc56f6467c2ce8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-third/run-inputs.json",
+      "sha256": "a7ca2b752aa800d33c604d5bc4ad0c2a94ea5472d03fa3301e7da4a6a4162872"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-fourth/run-inputs.json",
+      "sha256": "28229bdb0853891f7a40ded47755856f35c17356232522c51eb9299c154a3341"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-nts-port-record-fifth/run-inputs.json",
+      "sha256": "5acba64cf671fcf4f78b97e25236cf41c727f461a67ed4509782a95ce3b9ef3c"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 3,
+    "ensures": 4,
+    "from_statements": 3,
+    "terminates": 1,
+    "exits": 1,
+    "behaviors": 2,
+    "loop_hints": 0,
+    "checked_body_assertions": 5,
+    "caller_assertions": 19,
+    "strategy_declarations": 3,
+    "property_scoped_proof_hints": 2,
+    "new_axioms": 0,
+    "new_library_contracts": 0
+  }
+}

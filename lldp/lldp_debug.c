@@ -255,10 +255,18 @@ void lldpDumpTlv(const LldpTlv *tlv)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(paramList + (0 .. paramListLen-1));
+   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
+   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
+   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
+   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
+   terminates paramListLen <= (uint_t)-1;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
+   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
+   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
+   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
+   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
 */
 const char_t *lldpGetParamName(uint_t value, const LldpParamName *paramList,
    size_t paramListLen)
@@ -269,6 +277,12 @@ const char_t *lldpGetParamName(uint_t value, const LldpParamName *paramList,
    static const char_t defaultName[] = "Unknown";
 
    //Loop through the list of acceptable parameters
+   /*@
+      loop invariant 0 <= i <= paramListLen;
+      loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
+      loop assigns i;
+      loop variant paramListLen-i;
+   */
    for(i = 0; i < paramListLen; i++)
    {
       if(paramList[i].value == value)

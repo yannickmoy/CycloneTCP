@@ -1,0 +1,136 @@
+--- a/echo/echo_server_misc.c
++++ b/echo/echo_server_misc.c
+@@ -169,10 +169,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(connection);
++   requires \initialized(&connection->state);
++   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> \initialized(&connection->bufferPos) && \initialized(&connection->bufferLen) && \initialized(&connection->socket);
++   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> \valid(eventDesc);
++   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> connection->socket == \null || \object_pointer(connection->socket);
+    terminates \true;
+    exits \false;
+-   assigns eventDesc->eventMask, eventDesc->socket;
++   assigns (&eventDesc->socket)[0 .. (connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1)],
++      (&eventDesc->eventMask)[0 .. (connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1)];
++   behavior inactive:
++      assumes connection->state != ECHO_TCP_CONNECTION_STATE_OPEN;
++      assigns \nothing;
++   behavior active:
++      assumes connection->state == ECHO_TCP_CONNECTION_STATE_OPEN;
++      assigns eventDesc->socket \from connection->socket,indirect:connection->socket,indirect:connection,indirect:connection->state,indirect:connection->bufferPos,indirect:connection->bufferLen,indirect:eventDesc;
++      assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->bufferPos,indirect:connection->bufferLen,indirect:eventDesc;
++      ensures eventDesc->socket == \old(connection->socket);
++      ensures eventDesc->eventMask == (\old(connection->bufferPos) < \old(connection->bufferLen) ? SOCKET_EVENT_TX_READY : SOCKET_EVENT_RX_READY);
++      ensures \initialized(&eventDesc->socket);
++      ensures \initialized(&eventDesc->eventMask);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void echoServerRegisterTcpConnectionEvents(EchoTcpConnection *connection,
+    SocketEventDesc *eventDesc)
+--- a/echo/echo_server_misc.h
++++ b/echo/echo_server_misc.h
+@@ -58,10 +58,28 @@
+ void echoServerAcceptTcpConnection(EchoServerContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(connection);
++   requires \initialized(&connection->state);
++   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> \initialized(&connection->bufferPos) && \initialized(&connection->bufferLen) && \initialized(&connection->socket);
++   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> \valid(eventDesc);
++   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> connection->socket == \null || \object_pointer(connection->socket);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)eventDesc)[..];
++   assigns (&eventDesc->socket)[0 .. (connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1)],
++      (&eventDesc->eventMask)[0 .. (connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1)];
++   behavior inactive:
++      assumes connection->state != ECHO_TCP_CONNECTION_STATE_OPEN;
++      assigns \nothing;
++   behavior active:
++      assumes connection->state == ECHO_TCP_CONNECTION_STATE_OPEN;
++      assigns eventDesc->socket \from connection->socket,indirect:connection->socket,indirect:connection,indirect:connection->state,indirect:connection->bufferPos,indirect:connection->bufferLen,indirect:eventDesc;
++      assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->bufferPos,indirect:connection->bufferLen,indirect:eventDesc;
++      ensures eventDesc->socket == \old(connection->socket);
++      ensures eventDesc->eventMask == (\old(connection->bufferPos) < \old(connection->bufferLen) ? SOCKET_EVENT_TX_READY : SOCKET_EVENT_RX_READY);
++      ensures \initialized(&eventDesc->socket);
++      ensures \initialized(&eventDesc->eventMask);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void echoServerRegisterTcpConnectionEvents(EchoTcpConnection *connection,
+    SocketEventDesc *eventDesc);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10621,5 +10621,16 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "echo/echo_server_misc.c",
++    "name": "echoServerRegisterTcpConnectionEvents",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "filter_init": false
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -390,6 +390,7 @@
+                               '-wp-report-json',str(report),'-wp-session',str(bdir/'session'),'-wp-script','dry',
+                               '-wp-prover','qed' if args.diagnostic_qed else verify.WP_PROVERS,
+                               '-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
++                        cmd+=policy.initialization_filter_options(item)
+                         if item and item.get('model'):cmd+=['-wp-model',item['model']]
+                         if item and item.get('alias_vars'):cmd+=['-wp-alias-vars',','.join(item['alias_vars'])]
+                         if item and item.get('variant_with_terminates') is True:
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -1317,6 +1317,14 @@
+                                                                                      'covered.'}})
+ 
+ 
++def initialization_filter_options(target):
++    """Retain initialization hypotheses only for explicitly selected targets."""
++    value = (target or {}).get('filter_init', True)
++    if type(value) is not bool:
++        raise ValueError('filter_init must be a boolean')
++    return [] if value else ['-wp-no-filter-init']
++
++
+ def absolute_address_options(target):
+     """Keep absolute-address assumptions explicit and target-local."""
+     value = (target or {}).get('absolute_valid_range')
+@@ -2617,3 +2625,5 @@
+ EVA_CONTEXTS[('dns_sd/dns_sd_responder.c', 'dnsSdResponderStartProbing')] = {'path': 'proof/frama-c/codebase/contexts/dns_sd_reset_dnsSdResponderStartProbing.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual service-state reset loop: NULL, zero count with unwritten/NULL/one-past services pointer, first write into uninitialized states, counts zero through four and arbitrary uint32 old enum values. Other service/context fields unwritten. Universal contract retains full uint_t count with writable separated storage.'}
+ 
+ EVA_CONTEXTS[('dns_sd/dns_sd_responder.c', 'dnsSdResponderLinkChangeEvent')] = {'path': 'proof/frama-c/codebase/contexts/dns_sd_reset_dnsSdResponderLinkChangeEvent.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual service-state reset loop: NULL, zero count with unwritten/NULL/one-past services pointer, first write into uninitialized states, counts zero through four and arbitrary uint32 old enum values. Other service/context fields unwritten. Universal contract retains full uint_t count with writable separated storage.'}
++
++EVA_CONTEXTS[('echo/echo_server_misc.c', 'echoServerRegisterTcpConnectionEvents')] = {'path': 'proof/frama-c/codebase/contexts/echo_events_echoServerRegisterTcpConnectionEvents.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual TCP echo event selection with full uint32 enum and size_t position/length domains; inactive NULL/one-past output and unwritten metadata; active NULL/live/one-past socket pointers. No pointee or buffer reads; separate caller objects.'}
+--- a/proof/frama-c/test_proof_policy.py
++++ b/proof/frama-c/test_proof_policy.py
+@@ -14,6 +14,15 @@
+ 
+ 
+ class PolicyTests(unittest.TestCase):
++    def test_scoped_initialization_filter_preserves_default_and_validates_boolean(self):
++        for target in [None, {}, {'filter_init': True}]:
++            self.assertEqual(policy.initialization_filter_options(target), [])
++        self.assertEqual(policy.initialization_filter_options({'filter_init': False}),
++                         ['-wp-no-filter-init'])
++        for value in [None, 0, 1, 'false', []]:
++            with self.subTest(value=value), self.assertRaises(ValueError):
++                policy.initialization_filter_options({'filter_init': value})
++
+     def test_scoped_recursive_unrolling_rejects_invalid_depths(self):
+         self.assertEqual(policy.eva_context_precision_options({'unroll_recursive_calls': 5}),
+                          ['-eva-unroll-recursive-calls', '5'])

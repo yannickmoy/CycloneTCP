@@ -1,0 +1,106 @@
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -1717,10 +1717,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid_read(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k].addr);
++   terminates \true;
++   exits \false;
++   assigns \result \from list->numSources, list->sources[0 .. list->numSources-1].addr, srcAddr,
++      indirect: list, indirect: list->numSources,
++      indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++   ensures -1 <= \result < list->numSources;
++   ensures \result == -1 <==>
++      (\forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr);
++   ensures \result >= 0 ==> list->sources[\result].addr == srcAddr &&
++      (\forall integer k; 0 <= k < \result ==> list->sources[k].addr != srcAddr);
++#else
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \result == -1;
++#endif
+ */
+ int_t igmpHostFindSrcAddr(const IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
+ {
+@@ -1732,6 +1749,13 @@
+    index = -1;
+ 
+    //Loop through the list of source addresses
++   /*@
++      loop invariant bounds: 0 <= i <= list->numSources;
++      loop invariant not_found: index == -1;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> list->sources[k].addr != srcAddr;
++      loop assigns i, index;
++      loop variant list->numSources - i;
++   */
+    for(i = 0; i < list->numSources; i++)
+    {
+       //Matching IP address?
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -224,10 +224,27 @@
+ */
+ void igmpHostRemoveSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid_read(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k].addr);
++   terminates \true;
++   exits \false;
++   assigns \result \from list->numSources, list->sources[0 .. list->numSources-1].addr, srcAddr,
++      indirect: list, indirect: list->numSources,
++      indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++   ensures -1 <= \result < list->numSources;
++   ensures \result == -1 <==>
++      (\forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr);
++   ensures \result >= 0 ==> list->sources[\result].addr == srcAddr &&
++      (\forall integer k; 0 <= k < \result ==> list->sources[k].addr != srcAddr);
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == -1;
++#endif
+ */
+ int_t igmpHostFindSrcAddr(const IgmpHostSrcAddrList *list, Ipv4Addr srcAddr);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8676,5 +8676,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual IGMP group predicate: exact nonmember/wildcard/address-match semantics for all state/address representations, no writes or callees. Stored address initialization required only when actually read; unwritten nonmember/wildcard addresses retained. Independent WP, From and actual-body context checks close."
++  },
++  {
++    "file": "igmp/igmp_host_misc.c",
++    "name": "igmpHostFindSrcAddr",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual four-source IGMP address lookup loop, first matching index or -1; count within configured capacity, only active-prefix addresses initialized. All address values and counts retained; exact selection, frame and termination. Independent WP, count-partitioned context and From checks close; zero-capacity constant branch checked separately without unused invalid generated interfaces."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2166,3 +2166,5 @@
+ EVA_CONTEXTS[('igmp/igmp_snooping_misc.c', 'igmpSnoopingGetFloodPorts')] = {'path': 'proof/frama-c/codebase/contexts/igmp_flood_ports.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint count and ingress-port values; only numPorts initialized. Boundaries 0/31/32/UINT_MAX, ingress 0/1/32/33 and untouched table/group pointers. Other heaps covered by independent contract.'}
+ 
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostMatchGroup')] = {'path': 'proof/frama-c/codebase/contexts/igmp_host_match.c', 'units': [], 'lib_entry': False, 'coverage': 'All enum state representations and IPv4 address bit patterns; nonmember and wildcard cases with unwritten stored address, explicit matching/different addresses, unrelated flag/timer untouched. Other heaps covered by independent contract.'}
++
++EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostFindSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Four-source enabled profile: every count 0..capacity and every address bit pattern. Empty prefix leaves addresses unwritten, absent/last/first-duplicate cases, retransmit counter untouched. Other allocations covered by independent contract; other capacities excluded from this checkpoint.'}

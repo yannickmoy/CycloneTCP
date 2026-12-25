@@ -1,0 +1,283 @@
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -1103,15 +1103,40 @@
+  **/
+ 
+ /*@
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+    requires \valid_read(list1);
++   requires \valid_read(list2);
+    requires \initialized(&list1->numSources);
+-   requires list1->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+-   requires \initialized(list1->sources + (0 .. list1->numSources - 1));
+-   requires \valid_read(list2);
+    requires \initialized(&list2->numSources);
+-   requires list2->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+-   requires \initialized(list2->sources + (0 .. list2->numSources - 1));
++   requires list1->numSources == list2->numSources ==> list1->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires list1->numSources == list2->numSources ==>
++      (\forall integer k; 0 <= k < list1->numSources ==> \initialized(&list1->sources[k]));
++   requires list1->numSources == list2->numSources ==>
++      (\forall integer k; 0 <= k < list2->numSources ==> \initialized(&list2->sources[k]));
++   terminates \true;
++   exits \false;
++   behavior different_count:
++      assumes list1->numSources != list2->numSources;
++      assigns \result \from indirect: list1, indirect: list2, indirect: list1->numSources, indirect: list2->numSources;
++      ensures \result == FALSE;
++   behavior equal_count:
++      assumes list1->numSources == list2->numSources;
++      assigns \result \from indirect: list1, indirect: list2, indirect: list1->numSources, indirect: list2->numSources,
++         indirect: list1->sources[0 .. list1->numSources-1], indirect: list2->sources[0 .. list2->numSources-1];
++      ensures \result == TRUE || \result == FALSE;
++      ensures \result == TRUE ==>
++         (\forall integer k; 0 <= k < list1->numSources ==>
++            (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j]));
++      ensures (\forall integer k; 0 <= k < list1->numSources ==>
++            (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j])) ==> \result == TRUE;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
+    assigns \nothing;
++   ensures \result == TRUE;
++#endif
+ */
+ bool_t ipv4CompareSrcAddrLists(const Ipv4SrcAddrList *list1,
+    const Ipv4SrcAddrList *list2)
+@@ -1127,10 +1152,23 @@
+       res = TRUE;
+ 
+       //Loop through the first list of source addresses
+-      /*@ loop invariant 0 <= i <= list1->numSources;
+-       loop assigns i, res;
+-       loop variant list1->numSources - i;
+-   */
++      /*@
++         loop invariant bounds: 0 <= i <= list1->numSources;
++         loop invariant boolean: res == TRUE || res == FALSE;
++         loop invariant matched_prefix: res == TRUE ==>
++            (\forall integer k; 0 <= k < i ==>
++               (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j]));
++         loop invariant last_missing: res == FALSE ==> 1 <= i &&
++            (\forall integer j; 0 <= j < list2->numSources ==> list1->sources[i-1] != list2->sources[j]);
++         loop invariant failure_final: res == FALSE ==>
++            !(\forall integer k; 0 <= k < list1->numSources ==>
++               (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j]));
++         loop invariant missing_witness: res == FALSE ==>
++            (\exists integer k; 0 <= k < i &&
++               (\forall integer j; 0 <= j < list2->numSources ==> list1->sources[k] != list2->sources[j]));
++         loop assigns i, res;
++         loop variant list1->numSources-i;
++      */
+       for(i = 0; i < list1->numSources && res; i++)
+       {
+          //Check whether the current address is present in the second list
+@@ -1139,6 +1177,7 @@
+             res = FALSE;
+          }
+       }
++      /*@ assert completed_search: res == TRUE ==> i == list1->numSources; */
+    }
+    else
+    {
+--- a/ipv4/ipv4_multicast.h
++++ b/ipv4/ipv4_multicast.h
+@@ -188,6 +188,42 @@
+ */
+ int_t ipv4FindSrcAddr(const Ipv4SrcAddrList *list, Ipv4Addr srcAddr);
+ 
++/*@
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid_read(list1);
++   requires \valid_read(list2);
++   requires \initialized(&list1->numSources);
++   requires \initialized(&list2->numSources);
++   requires list1->numSources == list2->numSources ==> list1->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires list1->numSources == list2->numSources ==>
++      (\forall integer k; 0 <= k < list1->numSources ==> \initialized(&list1->sources[k]));
++   requires list1->numSources == list2->numSources ==>
++      (\forall integer k; 0 <= k < list2->numSources ==> \initialized(&list2->sources[k]));
++   terminates \true;
++   exits \false;
++   behavior different_count:
++      assumes list1->numSources != list2->numSources;
++      assigns \result \from indirect: list1, indirect: list2, indirect: list1->numSources, indirect: list2->numSources;
++      ensures \result == FALSE;
++   behavior equal_count:
++      assumes list1->numSources == list2->numSources;
++      assigns \result \from indirect: list1, indirect: list2, indirect: list1->numSources, indirect: list2->numSources,
++         indirect: list1->sources[0 .. list1->numSources-1], indirect: list2->sources[0 .. list2->numSources-1];
++      ensures \result == TRUE || \result == FALSE;
++      ensures \result == TRUE ==>
++         (\forall integer k; 0 <= k < list1->numSources ==>
++            (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j]));
++      ensures (\forall integer k; 0 <= k < list1->numSources ==>
++            (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j])) ==> \result == TRUE;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == TRUE;
++#endif
++*/
+ bool_t ipv4CompareSrcAddrLists(const Ipv4SrcAddrList *list1,
+    const Ipv4SrcAddrList *list2);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2202,3 +2202,7 @@
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4AddSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_source_add.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four: every count 0..4, prefixes 1..n, arbitrary requested address partitioned into each duplicate and absent. Actual verified lookup callee, unwritten inactive tail, duplicate/full/append and prefix preservation controls. Arbitrary existing arrays and other heaps belong to independent contract, not this bounded context.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4RemoveSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_source_remove.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every count and removal position on fixed ascending prefixes, all absent addresses via zero/high ranges, unwritten inactive tail, duplicate-first control. Arbitrary arrays remain covered by independent contract, not this bounded context.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4CompareSrcAddrLists')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_source_compare.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every pair of counts 0..4, arbitrary initialized equal-count prefixes, unwritten addresses when counts differ; UINT_MAX unequal count, empty, self-alias, reorder and duplicate asymmetry/cardinality controls. Actual verified lookup callee; exact implemented one-way inclusion, not general set equality.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4CompareSrcAddrLists')]['units'] = ['proof/frama-c/codebase/strategies/ipv4_source_membership.c']
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -548,13 +548,17 @@
+     "inline": []
+   },
+   {
++    "file": "ipv4/ipv4_multicast.c",
+     "name": "ipv4CompareSrcAddrLists",
+-    "file": "ipv4/ipv4_multicast.c",
+-    "inline": [
+-      "ipv4FindSrcAddr"
+-    ],
+-    "units": [],
+-    "reviewed": true
++    "model": "Typed",
++    "strategy": "SourceMembership",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "proof/frama-c/codebase/strategies/ipv4_source_membership.c"
++    ]
+   },
+   {
+     "name": "ipv4MapMulticastAddrToMac",
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/ipv4_source_membership.c
+@@ -0,0 +1,13 @@
++/* Built-in universal instantiation only; no axioms or admitted goals.
++   Syntax validated with installed Frama-C 33.0.
++   Reference: https://www.frama-c.com/download/frama-c-wp-manual.pdf (strategy syntax).
++*/
++/*@ \wp::strategy SourceMembershipSMT: \prover("alt-ergo", "z3", "cvc5", 3);
++    \wp::strategy SourceMembership:
++      \tactic("Wp.instance",
++         \when(h: (\forall integer k; _)),
++         \ingoal(shift_uint32(_, x)),
++         \select(h), \param("P1", x), \children(SourceMembershipSMT)),
++      SourceMembershipSMT;
++*/
++/*@ \wp::proof SourceMembership: ipv4CompareSrcAddrLists; */
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_source_compare_context.py
+@@ -0,0 +1,99 @@
++#!/usr/bin/env python3
++"""Replay the source-list comparison context with Eva and WP in one process.
++
++Frama-C 33.0 does not restore this custom strategy registration from an Eva
++save. Keep registration, actual-body dependency analysis, and WP in one process.
++This is bounded context evidence, separate from independent caller/callee WP.
++"""
++import argparse
++import collections
++import csv
++import json
++from pathlib import Path
++import shlex
++
++import verify_response_body as evidence
++
++ROOT = Path(__file__).resolve().parents[3]
++FUNCTIONS = ('ipv4CompareSrcAddrLists', 'ipv4FindSrcAddr', 'proofEvaGeneratedEntry')
++
++
++def set_option(command, option, value):
++    if option in command:
++        command[command.index(option) + 1] = str(value)
++    else:
++        command.extend((option, str(value)))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--run', type=Path, required=True)
++    parser.add_argument('--out', type=Path, required=True)
++    args = parser.parse_args()
++    run = args.run.resolve()
++    out = args.out.resolve()
++    base = run / 'ipv4__ipv4_multicast.c'
++    context = base / FUNCTIONS[0] / 'eva' / FUNCTIONS[0]
++    eva_command = context / 'command.txt'
++    wp_command = context / 'combined/command.txt'
++    extra = {eva_command, wp_command, base / 'config/net_config.h'}
++    out.mkdir(parents=True, exist_ok=False)
++    before = evidence.inputs(extra)
++    evidence.write_json(out / 'inputs-before.json', before)
++    success = False
++    try:
++        command = shlex.split(eva_command.read_text())
++        set_option(command, '-report-csv', out / 'eva-properties.csv')
++        set_option(command, '-save', out / 'eva.sav')
++        set_option(command, '-rte-select', ','.join(FUNCTIONS[:2]))
++        set_option(command, '-rte-initialized', ','.join(FUNCTIONS[:2]))
++        index = command.index('-eva')
++        command[index:index] = ['-deps', '-show-indirect-deps', '-from-verify-assigns']
++        tail = shlex.split(wp_command.read_text())
++        tail = tail[tail.index('-no-eva'):]
++        set_option(tail, '-wp-fct', ','.join(FUNCTIONS))
++        set_option(tail, '-wp-prover', 'tip,alt-ergo,z3,cvc5')
++        set_option(tail, '-wp-strategy', 'SourceMembership')
++        set_option(tail, '-wp-script', 'init')
++        set_option(tail, '-wp-report-json', out / 'report.json')
++        set_option(tail, '-wp-session', out / 'session')
++        set_option(tail, '-report-csv', out / 'properties.csv')
++        # A newly appended option must precede the final report stage.
++        if tail.index('-wp-strategy') > tail.index('-then'):
++            index = tail.index('-wp-strategy')
++            strategy = tail[index:index + 2]
++            del tail[index:index + 2]
++            index = tail.index('-then')
++            tail[index:index] = strategy
++        evidence.command_run(command + ['-then'] + tail, out)
++        goals = json.loads((out / 'report.json').read_text())
++        identities = {(g['goal'], g.get('behavior')) for g in goals}
++        if not goals or len(identities) != len(goals) or not all(g['passed'] for g in goals):
++            raise RuntimeError('The complete scheduled context proof did not pass')
++        if {g['function'] for g in goals} != set(FUNCTIONS):
++            raise RuntimeError('Unexpected context goal coverage')
++        with (out / 'properties.csv').open() as stream:
++            rows = list(csv.DictReader(stream, delimiter='\t'))
++        selected = [row for row in rows if row['function'] in FUNCTIONS]
++        if not selected or any(row['status'] != 'Valid' for row in selected):
++            raise RuntimeError('A selected caller, callee, or control property is not Valid')
++        result = {
++            'scope': 'bounded constructed context; independent proof is separate',
++            'scheduled_goals': len(goals),
++            'properties': selected,
++            'property_counts': dict(collections.Counter(row['function'] for row in selected)),
++        }
++        evidence.write_json(out / 'result.json', result)
++        success = True
++    finally:
++        after = evidence.inputs(extra)
++        unchanged = before == after
++        evidence.write_json(out / 'inputs-after.json', after)
++        evidence.write_json(out / 'status.json', {'inputs_unchanged': unchanged, 'passed': success and unchanged})
++        if not unchanged:
++            raise RuntimeError('Inputs changed during the context proof')
++    print(json.dumps({'context_goals': len(goals), 'all_selected_properties': 'Valid'}))
++
++
++if __name__ == '__main__':
++    main()

@@ -132,13 +132,25 @@ void mqttClientInitCallbacks(MqttClientCallbacks *callbacks)
  **/
 
 /*@
-   requires writable_context: context == \null || \valid(context);
-   requires readable_callbacks: context != \null ==> \valid_read(callbacks);
-   requires initialized_callbacks: context != \null ==> \initialized(callbacks);
-   requires separate_callbacks: context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks, callbacks));
-   assigns context->callbacks;
-   ensures result: \result == (context == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
-   ensures stored: context != \null ==> context->callbacks == *callbacks;
+   requires context != \null ==> \valid(context);
+   requires context != \null ==> \valid_read(callbacks);
+   requires context != \null ==> \initialized(callbacks);
+   requires context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks,callbacks));
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->callbacks \from *callbacks,indirect:context,indirect:callbacks;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->callbacks == \old(*callbacks);
+      ensures \initialized(&context->callbacks);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttClientRegisterCallbacks(MqttClientContext *context,
    const MqttClientCallbacks *callbacks)
@@ -165,16 +177,20 @@ error_t mqttClientRegisterCallbacks(MqttClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->settings.version;
+      assumes context != \null;
+      assigns context->settings.version \from version, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->settings.version == version;
+      ensures \initialized(&context->settings.version);
    complete behaviors;
    disjoint behaviors;
 */
@@ -203,16 +219,20 @@ error_t mqttClientSetVersion(MqttClientContext *context, MqttVersion version)
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->settings.transportProtocol;
+      assumes context != \null;
+      assigns context->settings.transportProtocol \from transportProtocol, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->settings.transportProtocol == transportProtocol;
+      ensures \initialized(&context->settings.transportProtocol);
    complete behaviors;
    disjoint behaviors;
 */
@@ -243,16 +263,20 @@ error_t mqttClientSetTransportProtocol(MqttClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null && callback != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null || callback == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context, indirect:callback;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null || callback == \null);
-      assigns context->callbacks.tlsInitCallback;
+      assumes context != \null && callback != \null;
+      assigns context->callbacks.tlsInitCallback \from callback, indirect:context, indirect:callback;
+      assigns \result \from indirect:context, indirect:callback;
       ensures \result == NO_ERROR;
       ensures context->callbacks.tlsInitCallback == callback;
+      ensures \initialized(&context->callbacks.tlsInitCallback);
    complete behaviors;
    disjoint behaviors;
 */
@@ -284,16 +308,20 @@ error_t mqttClientRegisterTlsInitCallback(MqttClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->callbacks.publishCallback;
+      assumes context != \null;
+      assigns context->callbacks.publishCallback \from callback, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->callbacks.publishCallback == callback;
+      ensures \initialized(&context->callbacks.publishCallback);
    complete behaviors;
    disjoint behaviors;
 */
@@ -322,16 +350,20 @@ error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->settings.timeout;
+      assumes context != \null;
+      assigns context->settings.timeout \from timeout, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->settings.timeout == timeout;
+      ensures \initialized(&context->settings.timeout);
    complete behaviors;
    disjoint behaviors;
 */
@@ -361,16 +393,20 @@ error_t mqttClientSetTimeout(MqttClientContext *context, systime_t timeout)
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->settings.keepAlive;
+      assumes context != \null;
+      assigns context->settings.keepAlive \from keepAlive, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->settings.keepAlive == keepAlive;
+      ensures \initialized(&context->settings.keepAlive);
    complete behaviors;
    disjoint behaviors;
 */
@@ -624,16 +660,20 @@ error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->interface;
+      assumes context != \null;
+      assigns context->interface \from interface, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->interface == interface;
+      ensures \initialized(&context->interface);
    complete behaviors;
    disjoint behaviors;
 */
@@ -814,10 +854,24 @@ error_t mqttClientConnect(MqttClientContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context != \null && packetId != 0 ==> \valid(context);
+   requires context != \null && packetId != 0 ==> \initialized(&context->packetId);
    terminates \true;
    exits \false;
-   assigns context->packetId;
+   behavior invalid:
+      assumes context == \null || packetId == 0;
+      assigns \result \from indirect:context, indirect:packetId;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && packetId != 0;
+      assigns context->packetId \from packetId, indirect:context,
+         indirect:packetId, indirect:context->packetId;
+      assigns \result \from indirect:context, indirect:packetId;
+      ensures \result == NO_ERROR;
+      ensures context->packetId == (\old(context->packetId) > 1 ? packetId - 1 : UINT16_MAX);
+      ensures \initialized(&context->packetId);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttClientSetPacketId(MqttClientContext *context, uint16_t packetId)
 {

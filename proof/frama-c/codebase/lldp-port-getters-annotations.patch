@@ -1,0 +1,1086 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -997,10 +997,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)adminStatus)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && adminStatus != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && adminStatus != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].adminStatus);
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==> \valid(adminStatus);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || adminStatus == \null;
++      assigns \result \from indirect: context, indirect: adminStatus;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && adminStatus != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: adminStatus, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && adminStatus != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: adminStatus, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts;
++      assigns *adminStatus \from context->ports[portIndex-1].adminStatus, indirect: context,
++         indirect: adminStatus, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: adminStatus, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(adminStatus);
++      ensures *adminStatus == \old(context->ports[portIndex-1].adminStatus);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetAdminStatus(LldpAgentContext *context,
+    uint_t portIndex, LldpAdminStatus *adminStatus)
+@@ -1093,10 +1132,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)mibBasicTlvsTxEnable)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && mibBasicTlvsTxEnable != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && mibBasicTlvsTxEnable != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].basicTlvFilter);
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==> \valid(mibBasicTlvsTxEnable);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || mibBasicTlvsTxEnable == \null;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && mibBasicTlvsTxEnable != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && mibBasicTlvsTxEnable != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts;
++      assigns *mibBasicTlvsTxEnable \from context->ports[portIndex-1].basicTlvFilter, indirect: context,
++         indirect: mibBasicTlvsTxEnable, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(mibBasicTlvsTxEnable);
++      ensures *mibBasicTlvsTxEnable == \old(context->ports[portIndex-1].basicTlvFilter);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetMibBasicTlvsTxEnable(LldpAgentContext *context,
+    uint_t portIndex, uint8_t *mibBasicTlvsTxEnable)
+@@ -2295,10 +2373,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesOutTotal)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesOutTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesOutTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesOutTotal);
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesOutTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesOutTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesOutTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesOutTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesOutTotal \from context->ports[portIndex-1].statsFramesOutTotal, indirect: context,
++         indirect: statsFramesOutTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesOutTotal);
++      ensures *statsFramesOutTotal == \old(context->ports[portIndex-1].statsFramesOutTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesOutTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesOutTotal)
+@@ -2343,10 +2460,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesDiscardedTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesDiscardedTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesDiscardedTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesDiscardedTotal);
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesDiscardedTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesDiscardedTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesDiscardedTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesDiscardedTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesDiscardedTotal \from context->ports[portIndex-1].statsFramesDiscardedTotal, indirect: context,
++         indirect: statsFramesDiscardedTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesDiscardedTotal);
++      ensures *statsFramesDiscardedTotal == \old(context->ports[portIndex-1].statsFramesDiscardedTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesDiscardedTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesDiscardedTotal)
+@@ -2391,10 +2547,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesInErrorsTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesInErrorsTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesInErrorsTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesInErrorsTotal);
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesInErrorsTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesInErrorsTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesInErrorsTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesInErrorsTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesInErrorsTotal \from context->ports[portIndex-1].statsFramesInErrorsTotal, indirect: context,
++         indirect: statsFramesInErrorsTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesInErrorsTotal);
++      ensures *statsFramesInErrorsTotal == \old(context->ports[portIndex-1].statsFramesInErrorsTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesInErrorsTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesInErrorsTotal)
+@@ -2439,10 +2634,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesInTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesInTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesInTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesInTotal);
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesInTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesInTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesInTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesInTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesInTotal \from context->ports[portIndex-1].statsFramesInTotal, indirect: context,
++         indirect: statsFramesInTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesInTotal);
++      ensures *statsFramesInTotal == \old(context->ports[portIndex-1].statsFramesInTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesInTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesInTotal)
+@@ -2487,10 +2721,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsTLVsDiscardedTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsTLVsDiscardedTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsTLVsDiscardedTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsTLVsDiscardedTotal);
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsTLVsDiscardedTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsTLVsDiscardedTotal == \null;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsTLVsDiscardedTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsTLVsDiscardedTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsTLVsDiscardedTotal \from context->ports[portIndex-1].statsTLVsDiscardedTotal, indirect: context,
++         indirect: statsTLVsDiscardedTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsTLVsDiscardedTotal);
++      ensures *statsTLVsDiscardedTotal == \old(context->ports[portIndex-1].statsTLVsDiscardedTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsTLVsDiscardedTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsTLVsDiscardedTotal)
+@@ -2535,10 +2808,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsTLVsUnrecognizedTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsTLVsUnrecognizedTotal);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsTLVsUnrecognizedTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsTLVsUnrecognizedTotal == \null;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsTLVsUnrecognizedTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsTLVsUnrecognizedTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsTLVsUnrecognizedTotal \from context->ports[portIndex-1].statsTLVsUnrecognizedTotal, indirect: context,
++         indirect: statsTLVsUnrecognizedTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsTLVsUnrecognizedTotal);
++      ensures *statsTLVsUnrecognizedTotal == \old(context->ports[portIndex-1].statsTLVsUnrecognizedTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsTLVsUnrecognizedTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsTLVsUnrecognizedTotal)
+@@ -2582,10 +2894,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsAgeoutsTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsAgeoutsTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsAgeoutsTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsAgeoutsTotal);
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsAgeoutsTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsAgeoutsTotal == \null;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsAgeoutsTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsAgeoutsTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsAgeoutsTotal \from context->ports[portIndex-1].statsAgeoutsTotal, indirect: context,
++         indirect: statsAgeoutsTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsAgeoutsTotal);
++      ensures *statsAgeoutsTotal == \old(context->ports[portIndex-1].statsAgeoutsTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsAgeoutsTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsAgeoutsTotal)
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -466,10 +466,49 @@
+    uint_t *notificationInterval);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)adminStatus)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && adminStatus != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && adminStatus != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].adminStatus);
++   requires context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts ==> \valid(adminStatus);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || adminStatus == \null;
++      assigns \result \from indirect: context, indirect: adminStatus;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && adminStatus != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: adminStatus, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && adminStatus != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: adminStatus, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && adminStatus != \null && 1 <= portIndex <= context->numPorts;
++      assigns *adminStatus \from context->ports[portIndex-1].adminStatus, indirect: context,
++         indirect: adminStatus, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: adminStatus, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(adminStatus);
++      ensures *adminStatus == \old(context->ports[portIndex-1].adminStatus);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetAdminStatus(LldpAgentContext *context,
+    uint_t portIndex, LldpAdminStatus *adminStatus);
+@@ -484,10 +523,49 @@
+    uint_t portIndex, bool_t *notificationEnable);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)mibBasicTlvsTxEnable)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && mibBasicTlvsTxEnable != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && mibBasicTlvsTxEnable != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].basicTlvFilter);
++   requires context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts ==> \valid(mibBasicTlvsTxEnable);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || mibBasicTlvsTxEnable == \null;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && mibBasicTlvsTxEnable != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && mibBasicTlvsTxEnable != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && mibBasicTlvsTxEnable != \null && 1 <= portIndex <= context->numPorts;
++      assigns *mibBasicTlvsTxEnable \from context->ports[portIndex-1].basicTlvFilter, indirect: context,
++         indirect: mibBasicTlvsTxEnable, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: mibBasicTlvsTxEnable, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(mibBasicTlvsTxEnable);
++      ensures *mibBasicTlvsTxEnable == \old(context->ports[portIndex-1].basicTlvFilter);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetMibBasicTlvsTxEnable(LldpAgentContext *context,
+    uint_t portIndex, uint8_t *mibBasicTlvsTxEnable);
+@@ -673,64 +751,337 @@
+    size_t *infoLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesOutTotal)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesOutTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesOutTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesOutTotal);
++   requires context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesOutTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesOutTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesOutTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesOutTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesOutTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesOutTotal \from context->ports[portIndex-1].statsFramesOutTotal, indirect: context,
++         indirect: statsFramesOutTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesOutTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesOutTotal);
++      ensures *statsFramesOutTotal == \old(context->ports[portIndex-1].statsFramesOutTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesOutTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesOutTotal);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesDiscardedTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesDiscardedTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesDiscardedTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesDiscardedTotal);
++   requires context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesDiscardedTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesDiscardedTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesDiscardedTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesDiscardedTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesDiscardedTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesDiscardedTotal \from context->ports[portIndex-1].statsFramesDiscardedTotal, indirect: context,
++         indirect: statsFramesDiscardedTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesDiscardedTotal);
++      ensures *statsFramesDiscardedTotal == \old(context->ports[portIndex-1].statsFramesDiscardedTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesDiscardedTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesDiscardedTotal);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesInErrorsTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesInErrorsTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesInErrorsTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesInErrorsTotal);
++   requires context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesInErrorsTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesInErrorsTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesInErrorsTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesInErrorsTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesInErrorsTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesInErrorsTotal \from context->ports[portIndex-1].statsFramesInErrorsTotal, indirect: context,
++         indirect: statsFramesInErrorsTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInErrorsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesInErrorsTotal);
++      ensures *statsFramesInErrorsTotal == \old(context->ports[portIndex-1].statsFramesInErrorsTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesInErrorsTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesInErrorsTotal);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsFramesInTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsFramesInTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsFramesInTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsFramesInTotal);
++   requires context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsFramesInTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsFramesInTotal == \null;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsFramesInTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsFramesInTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsFramesInTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsFramesInTotal \from context->ports[portIndex-1].statsFramesInTotal, indirect: context,
++         indirect: statsFramesInTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsFramesInTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsFramesInTotal);
++      ensures *statsFramesInTotal == \old(context->ports[portIndex-1].statsFramesInTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsFramesInTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsFramesInTotal);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsTLVsDiscardedTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsTLVsDiscardedTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsTLVsDiscardedTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsTLVsDiscardedTotal);
++   requires context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsTLVsDiscardedTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsTLVsDiscardedTotal == \null;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsTLVsDiscardedTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsTLVsDiscardedTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsTLVsDiscardedTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsTLVsDiscardedTotal \from context->ports[portIndex-1].statsTLVsDiscardedTotal, indirect: context,
++         indirect: statsTLVsDiscardedTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsDiscardedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsTLVsDiscardedTotal);
++      ensures *statsTLVsDiscardedTotal == \old(context->ports[portIndex-1].statsTLVsDiscardedTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsTLVsDiscardedTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsTLVsDiscardedTotal);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsTLVsUnrecognizedTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsTLVsUnrecognizedTotal);
++   requires context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsTLVsUnrecognizedTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsTLVsUnrecognizedTotal == \null;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsTLVsUnrecognizedTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsTLVsUnrecognizedTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsTLVsUnrecognizedTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsTLVsUnrecognizedTotal \from context->ports[portIndex-1].statsTLVsUnrecognizedTotal, indirect: context,
++         indirect: statsTLVsUnrecognizedTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsTLVsUnrecognizedTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsTLVsUnrecognizedTotal);
++      ensures *statsTLVsUnrecognizedTotal == \old(context->ports[portIndex-1].statsTLVsUnrecognizedTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsTLVsUnrecognizedTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsTLVsUnrecognizedTotal);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)statsAgeoutsTotal)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && statsAgeoutsTotal != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && statsAgeoutsTotal != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports);
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==>
++      \initialized(&context->ports[portIndex-1].statsAgeoutsTotal);
++   requires context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts ==> \valid(statsAgeoutsTotal);
++   terminates \true;
++   exits \false;
++   behavior invalid_pointer:
++      assumes context == \null || statsAgeoutsTotal == \null;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal;
++      ensures \result == ERROR_READ_FAILED;
++   behavior zero_index:
++      assumes context != \null && statsAgeoutsTotal != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && statsAgeoutsTotal != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior read:
++      assumes context != \null && statsAgeoutsTotal != \null && 1 <= portIndex <= context->numPorts;
++      assigns *statsAgeoutsTotal \from context->ports[portIndex-1].statsAgeoutsTotal, indirect: context,
++         indirect: statsAgeoutsTotal, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns \result \from indirect: context, indirect: statsAgeoutsTotal, indirect: portIndex,
++         indirect: context->numPorts;
++      ensures \result == NO_ERROR;
++      ensures \initialized(statsAgeoutsTotal);
++      ensures *statsAgeoutsTotal == \old(context->ports[portIndex-1].statsAgeoutsTotal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_READ_FAILED;
++#endif
+ */
+ error_t lldpMgmtGetStatsAgeoutsTotal(LldpAgentContext *context,
+    uint_t portIndex, uint32_t *statsAgeoutsTotal);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2168,3 +2168,21 @@
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostMatchGroup')] = {'path': 'proof/frama-c/codebase/contexts/igmp_host_match.c', 'units': [], 'lib_entry': False, 'coverage': 'All enum state representations and IPv4 address bit patterns; nonmember and wildcard cases with unwritten stored address, explicit matching/different addresses, unrelated flag/timer untouched. Other heaps covered by independent contract.'}
+ 
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostFindSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Four-source enabled profile: every count 0..capacity and every address bit pattern. Empty prefix leaves addresses unwritten, absent/last/first-duplicate cases, retransmit counter untouched. Other allocations covered by independent contract; other capacities excluded from this checkpoint.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetAdminStatus')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetAdminStatus.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetMibBasicTlvsTxEnable')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetMibBasicTlvsTxEnable.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsFramesOutTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsFramesOutTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsFramesDiscardedTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsFramesDiscardedTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsFramesInErrorsTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsFramesInErrorsTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsFramesInTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsFramesInTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsTLVsDiscardedTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsTLVsDiscardedTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsTLVsUnrecognizedTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsTLVsUnrecognizedTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsAgeoutsTotal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_get_lldpMgmtGetStatsAgeoutsTotal.c', 'units': [], 'lib_entry': False, 'coverage': 'Two-port context with arbitrary source-field values and all unsigned indices partitioned into zero/valid/high cases. Separate, self and other-row output aliases; uint32 getters additionally alias the context count. Null/one-past error companions, empty table with unwritten pointer, unchanged payload/port context. Only selected-row field initialization required by independent contract; other table sizes/heaps covered only independently.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8686,5 +8686,95 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual four-source IGMP address lookup loop, first matching index or -1; count within configured capacity, only active-prefix addresses initialized. All address values and counts retained; exact selection, frame and termination. Independent WP, count-partitioned context and From checks close; zero-capacity constant branch checked separately without unused invalid generated interfaces."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetAdminStatus",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetMibBasicTlvsTxEnable",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsFramesOutTotal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsFramesDiscardedTotal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsFramesInErrorsTotal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsFramesInTotal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsTLVsDiscardedTotal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsTLVsUnrecognizedTotal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtGetStatsAgeoutsTotal",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP per-port getter with null, zero-index, out-of-range and successful cases retained. Context/table/output requirements only where read or written; source field alone initialized. Exact old value and initialized output, no separation: self/other-row/count aliases tested. Independent 38-goal WP and index-partitioned From/context close; disabled constant branches separate."
+   }
+ ]

@@ -131,12 +131,7 @@ typedef struct
 error_t snmpIsAccessAllowed(SnmpAgentContext *context,
    const SnmpMessage *message, const uint8_t *oid, size_t oidLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+/* Detailed table-field contract is on the definition after context types are complete. */
 SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context);
 
 /*@
@@ -148,12 +143,7 @@ SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context);
 SnmpGroupEntry *snmpFindGroupEntry(SnmpAgentContext *context,
    uint_t securityModel, const char_t *securityName, size_t securityNameLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+/* Detailed table-field contract is on the definition after context types are complete. */
 SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context);
 
 /*@
@@ -176,12 +166,7 @@ SnmpAccessEntry *snmpSelectAccessEntry(SnmpAgentContext *context,
    const char_t *groupName, const char_t *contextName, size_t contextNameLen,
    SnmpSecurityModel securityModel, SnmpSecurityLevel securityLevel);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+/* Detailed table-field contract is on the definition after context types are complete. */
 SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context);
 
 /*@

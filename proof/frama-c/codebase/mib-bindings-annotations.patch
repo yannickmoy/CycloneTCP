@@ -1,0 +1,653 @@
+--- a/mibs/snmp_community_mib_impl.c
++++ b/mibs/snmp_community_mib_impl.c
+@@ -83,15 +83,19 @@
+  **/
+ 
+ /*@
+-   requires valid_storage: \valid(&snmpCommunityMibBase);
+-   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+-   assigns snmpCommunityMibBase.context;
+-   ensures stored: snmpCommunityMibBase.context == (SnmpAgentContext *)context;
+-   ensures success: \result == NO_ERROR;
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpCommunityMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpCommunityMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpCommunityMibBase.context);
++   ensures \result == NO_ERROR;
+ */
+ error_t snmpCommunityMibLoad(void *context)
+ {
+    //Register SNMP agent context
++   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+    snmpCommunityMibBase.context = context;
+ 
+    //Successful processing
+@@ -105,8 +109,11 @@
+  **/
+ 
+ /*@
+-   assigns snmpCommunityMibBase.context;
+-   ensures cleared: snmpCommunityMibBase.context == \null;
++   terminates \true;
++   exits \false;
++   assigns snmpCommunityMibBase.context \from \nothing;
++   ensures snmpCommunityMibBase.context == \null;
++   ensures \initialized(&snmpCommunityMibBase.context);
+ */
+ void snmpCommunityMibUnload(void *context)
+ {
+--- a/mibs/snmp_community_mib_impl.h
++++ b/mibs/snmp_community_mib_impl.h
+@@ -52,7 +52,24 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t snmpCommunityMibInit(void);
++/*@
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpCommunityMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpCommunityMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpCommunityMibBase.context);
++   ensures \result == NO_ERROR;
++*/
+ error_t snmpCommunityMibLoad(void *context);
++/*@
++   terminates \true;
++   exits \false;
++   assigns snmpCommunityMibBase.context \from \nothing;
++   ensures snmpCommunityMibBase.context == \null;
++   ensures \initialized(&snmpCommunityMibBase.context);
++*/
+ void snmpCommunityMibUnload(void *context);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/mibs/snmp_framework_mib_impl.c
++++ b/mibs/snmp_framework_mib_impl.c
+@@ -76,15 +76,19 @@
+  **/
+ 
+ /*@
+-   requires valid_storage: \valid(&snmpFrameworkMibBase);
+-   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+-   assigns snmpFrameworkMibBase.context;
+-   ensures stored: snmpFrameworkMibBase.context == (SnmpAgentContext *)context;
+-   ensures success: \result == NO_ERROR;
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpFrameworkMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpFrameworkMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpFrameworkMibBase.context);
++   ensures \result == NO_ERROR;
+ */
+ error_t snmpFrameworkMibLoad(void *context)
+ {
+    //Register SNMP agent context
++   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+    snmpFrameworkMibBase.context = context;
+ 
+    //Successful processing
+@@ -98,8 +102,11 @@
+  **/
+ 
+ /*@
+-   assigns snmpFrameworkMibBase.context;
+-   ensures cleared: snmpFrameworkMibBase.context == \null;
++   terminates \true;
++   exits \false;
++   assigns snmpFrameworkMibBase.context \from \nothing;
++   ensures snmpFrameworkMibBase.context == \null;
++   ensures \initialized(&snmpFrameworkMibBase.context);
+ */
+ void snmpFrameworkMibUnload(void *context)
+ {
+--- a/mibs/snmp_framework_mib_impl.h
++++ b/mibs/snmp_framework_mib_impl.h
+@@ -47,7 +47,24 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t snmpFrameworkMibInit(void);
++/*@
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpFrameworkMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpFrameworkMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpFrameworkMibBase.context);
++   ensures \result == NO_ERROR;
++*/
+ error_t snmpFrameworkMibLoad(void *context);
++/*@
++   terminates \true;
++   exits \false;
++   assigns snmpFrameworkMibBase.context \from \nothing;
++   ensures snmpFrameworkMibBase.context == \null;
++   ensures \initialized(&snmpFrameworkMibBase.context);
++*/
+ void snmpFrameworkMibUnload(void *context);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/mibs/snmp_mib_impl.c
++++ b/mibs/snmp_mib_impl.c
+@@ -135,15 +135,19 @@
+  **/
+ 
+ /*@
+-   requires valid_storage: \valid(&snmpMibBase);
+-   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+-   assigns snmpMibBase.context;
+-   ensures stored: snmpMibBase.context == (SnmpAgentContext *)context;
+-   ensures success: \result == NO_ERROR;
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpMibBase.context);
++   ensures \result == NO_ERROR;
+ */
+ error_t snmpMibLoad(void *context)
+ {
+    //Register SNMP agent context
++   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+    snmpMibBase.context = context;
+ 
+    //Successful processing
+@@ -157,8 +161,11 @@
+  **/
+ 
+ /*@
+-   assigns snmpMibBase.context;
+-   ensures cleared: snmpMibBase.context == \null;
++   terminates \true;
++   exits \false;
++   assigns snmpMibBase.context \from \nothing;
++   ensures snmpMibBase.context == \null;
++   ensures \initialized(&snmpMibBase.context);
+ */
+ void snmpMibUnload(void *context)
+ {
+--- a/mibs/snmp_mib_impl.h
++++ b/mibs/snmp_mib_impl.h
+@@ -47,7 +47,24 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t snmpMibInit(void);
++/*@
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpMibBase.context);
++   ensures \result == NO_ERROR;
++*/
+ error_t snmpMibLoad(void *context);
++/*@
++   terminates \true;
++   exits \false;
++   assigns snmpMibBase.context \from \nothing;
++   ensures snmpMibBase.context == \null;
++   ensures \initialized(&snmpMibBase.context);
++*/
+ void snmpMibUnload(void *context);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/mibs/snmp_usm_mib_impl.c
++++ b/mibs/snmp_usm_mib_impl.c
+@@ -113,15 +113,19 @@
+  **/
+ 
+ /*@
+-   requires valid_storage: \valid(&snmpUsmMibBase);
+-   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+-   assigns snmpUsmMibBase.context;
+-   ensures stored: snmpUsmMibBase.context == (SnmpAgentContext *)context;
+-   ensures success: \result == NO_ERROR;
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpUsmMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpUsmMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpUsmMibBase.context);
++   ensures \result == NO_ERROR;
+ */
+ error_t snmpUsmMibLoad(void *context)
+ {
+    //Register SNMP agent context
++   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+    snmpUsmMibBase.context = context;
+ 
+    //Successful processing
+@@ -135,8 +139,11 @@
+  **/
+ 
+ /*@
+-   assigns snmpUsmMibBase.context;
+-   ensures cleared: snmpUsmMibBase.context == \null;
++   terminates \true;
++   exits \false;
++   assigns snmpUsmMibBase.context \from \nothing;
++   ensures snmpUsmMibBase.context == \null;
++   ensures \initialized(&snmpUsmMibBase.context);
+ */
+ void snmpUsmMibUnload(void *context)
+ {
+--- a/mibs/snmp_usm_mib_impl.h
++++ b/mibs/snmp_usm_mib_impl.h
+@@ -47,7 +47,24 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t snmpUsmMibInit(void);
++/*@
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpUsmMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpUsmMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpUsmMibBase.context);
++   ensures \result == NO_ERROR;
++*/
+ error_t snmpUsmMibLoad(void *context);
++/*@
++   terminates \true;
++   exits \false;
++   assigns snmpUsmMibBase.context \from \nothing;
++   ensures snmpUsmMibBase.context == \null;
++   ensures \initialized(&snmpUsmMibBase.context);
++*/
+ void snmpUsmMibUnload(void *context);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/mibs/snmp_vacm_mib_impl.c
++++ b/mibs/snmp_vacm_mib_impl.c
+@@ -89,15 +89,19 @@
+  **/
+ 
+ /*@
+-   requires valid_storage: \valid(&snmpVacmMibBase);
+-   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
+-   assigns snmpVacmMibBase.context;
+-   ensures stored: snmpVacmMibBase.context == (SnmpAgentContext *)context;
+-   ensures success: \result == NO_ERROR;
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpVacmMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpVacmMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpVacmMibBase.context);
++   ensures \result == NO_ERROR;
+ */
+ error_t snmpVacmMibLoad(void *context)
+ {
+    //Register SNMP agent context
++   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+    snmpVacmMibBase.context = context;
+ 
+    //Successful processing
+@@ -111,8 +115,11 @@
+  **/
+ 
+ /*@
+-   assigns snmpVacmMibBase.context;
+-   ensures cleared: snmpVacmMibBase.context == \null;
++   terminates \true;
++   exits \false;
++   assigns snmpVacmMibBase.context \from \nothing;
++   ensures snmpVacmMibBase.context == \null;
++   ensures \initialized(&snmpVacmMibBase.context);
+ */
+ void snmpVacmMibUnload(void *context)
+ {
+--- a/mibs/snmp_vacm_mib_impl.h
++++ b/mibs/snmp_vacm_mib_impl.h
+@@ -47,7 +47,24 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t snmpVacmMibInit(void);
++/*@
++   requires context == \null || \object_pointer((char *)context);
++   terminates \true;
++   exits \false;
++   assigns snmpVacmMibBase.context \from context;
++   assigns \result \from \nothing;
++   ensures snmpVacmMibBase.context == (SnmpAgentContext *)context;
++   ensures \initialized(&snmpVacmMibBase.context);
++   ensures \result == NO_ERROR;
++*/
+ error_t snmpVacmMibLoad(void *context);
++/*@
++   terminates \true;
++   exits \false;
++   assigns snmpVacmMibBase.context \from \nothing;
++   ensures snmpVacmMibBase.context == \null;
++   ensures \initialized(&snmpVacmMibBase.context);
++*/
+ void snmpVacmMibUnload(void *context);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1209,10 +1209,14 @@
+   {
+     "file": "mibs/snmp_community_mib_impl.c",
+     "name": "snmpCommunityMibLoad",
+-    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
+     "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Bytes",
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof.",
+     "alias_vars": [
+       "snmpCommunityMibBase"
+     ]
+@@ -1220,93 +1224,113 @@
+   {
+     "file": "mibs/snmp_community_mib_impl.c",
+     "name": "snmpCommunityMibUnload",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof."
++  },
++  {
++    "file": "mibs/snmp_framework_mib_impl.c",
++    "name": "snmpFrameworkMibGetSnmpEngineBoots",
++    "reviewed": true,
++    "model": "Bytes",
++    "alias_vars": [
++      "snmpFrameworkMibBase"
++    ]
++  },
++  {
++    "file": "mibs/snmp_framework_mib_impl.c",
++    "name": "snmpFrameworkMibGetSnmpEngineMaxMessageSize",
++    "reviewed": true,
++    "model": "Bytes+raw"
++  },
++  {
++    "file": "mibs/snmp_framework_mib_impl.c",
++    "name": "snmpFrameworkMibGetSnmpEngineTime",
++    "reviewed": true,
++    "model": "Bytes",
++    "alias_vars": [
++      "snmpFrameworkMibBase"
++    ]
++  },
++  {
++    "file": "mibs/snmp_framework_mib_impl.c",
++    "name": "snmpFrameworkMibLoad",
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof.",
++    "alias_vars": [
++      "snmpFrameworkMibBase"
++    ]
++  },
++  {
++    "file": "mibs/snmp_framework_mib_impl.c",
++    "name": "snmpFrameworkMibUnload",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof."
++  },
++  {
++    "file": "mibs/snmp_mib_impl.c",
++    "name": "snmpMibGetSnmpSetSerialNo",
++    "reviewed": true,
++    "model": "Bytes+raw"
++  },
++  {
++    "file": "mibs/snmp_mib_impl.c",
++    "name": "snmpMibLoad",
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof.",
++    "alias_vars": [
++      "snmpMibBase"
++    ]
++  },
++  {
++    "file": "mibs/snmp_mib_impl.c",
++    "name": "snmpMibUnload",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof."
++  },
++  {
++    "file": "mibs/snmp_mib_impl.c",
++    "name": "snmpv2MibGetSnmpTrapOID",
++    "reviewed": true
++  },
++  {
++    "file": "mibs/snmp_mpd_mib_impl.c",
++    "name": "snmpMpdMibLoad",
+     "reviewed": true,
+     "allow_no_rte": true,
+     "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+     "model": "Typed"
+   },
+   {
+-    "file": "mibs/snmp_framework_mib_impl.c",
+-    "name": "snmpFrameworkMibGetSnmpEngineBoots",
+-    "reviewed": true,
+-    "model": "Bytes",
+-    "alias_vars": [
+-      "snmpFrameworkMibBase"
+-    ]
+-  },
+-  {
+-    "file": "mibs/snmp_framework_mib_impl.c",
+-    "name": "snmpFrameworkMibGetSnmpEngineMaxMessageSize",
+-    "reviewed": true,
+-    "model": "Bytes+raw"
+-  },
+-  {
+-    "file": "mibs/snmp_framework_mib_impl.c",
+-    "name": "snmpFrameworkMibGetSnmpEngineTime",
+-    "reviewed": true,
+-    "model": "Bytes",
+-    "alias_vars": [
+-      "snmpFrameworkMibBase"
+-    ]
+-  },
+-  {
+-    "file": "mibs/snmp_framework_mib_impl.c",
+-    "name": "snmpFrameworkMibLoad",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Bytes",
+-    "alias_vars": [
+-      "snmpFrameworkMibBase"
+-    ]
+-  },
+-  {
+-    "file": "mibs/snmp_framework_mib_impl.c",
+-    "name": "snmpFrameworkMibUnload",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Typed"
+-  },
+-  {
+-    "file": "mibs/snmp_mib_impl.c",
+-    "name": "snmpMibGetSnmpSetSerialNo",
+-    "reviewed": true,
+-    "model": "Bytes+raw"
+-  },
+-  {
+-    "file": "mibs/snmp_mib_impl.c",
+-    "name": "snmpMibLoad",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Bytes",
+-    "alias_vars": [
+-      "snmpMibBase"
+-    ]
+-  },
+-  {
+-    "file": "mibs/snmp_mib_impl.c",
+-    "name": "snmpMibUnload",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Typed"
+-  },
+-  {
+-    "file": "mibs/snmp_mib_impl.c",
+-    "name": "snmpv2MibGetSnmpTrapOID",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mibs/snmp_mpd_mib_impl.c",
+-    "name": "snmpMpdMibLoad",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Typed"
+-  },
+-  {
+     "file": "mibs/snmp_usm_mib_impl.c",
+     "name": "snmpUsmMibGetUserSpinLock",
+     "reviewed": true,
+@@ -1315,10 +1339,14 @@
+   {
+     "file": "mibs/snmp_usm_mib_impl.c",
+     "name": "snmpUsmMibLoad",
+-    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
+     "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Bytes",
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof.",
+     "alias_vars": [
+       "snmpUsmMibBase"
+     ]
+@@ -1326,10 +1354,14 @@
+   {
+     "file": "mibs/snmp_usm_mib_impl.c",
+     "name": "snmpUsmMibUnload",
+-    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
+     "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Typed"
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof."
+   },
+   {
+     "file": "mibs/snmp_vacm_mib_impl.c",
+@@ -1340,10 +1372,14 @@
+   {
+     "file": "mibs/snmp_vacm_mib_impl.c",
+     "name": "snmpVacmMibLoad",
+-    "reviewed": true,
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
+     "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Bytes",
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof.",
+     "alias_vars": [
+       "snmpVacmMibBase"
+     ]
+@@ -1351,10 +1387,14 @@
+   {
+     "file": "mibs/snmp_vacm_mib_impl.c",
+     "name": "snmpVacmMibUnload",
+-    "reviewed": true,
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
+     "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required.",
+-    "model": "Typed"
++    "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof."
+   },
+   {
+     "file": "mibs/tcp_mib_impl.c",
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2264,3 +2264,23 @@
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostChangeCompatibilityMode')] = {'path': 'proof/frama-c/codebase/contexts/compatibility_igmpHostChangeCompatibilityMode.c', 'units': ['core/net_misc.c'], 'lib_entry': False, 'coverage': 'Five alternative cases with arbitrary mode/state/filter-mode/count representations; old counters, timer flags and source arrays may be unwritten. All inactive, EXCLUDE with unwritten count, nonempty INCLUDE and simultaneous first/last empty INCLUDE removal. Actual netStopTimer and flush/group helper bodies. Existing undefined trace macro profile only; no source count capacity restriction. Supplemental WP retains the actual timer body in an isolated unit to exclude unrelated ancillary constant initializers; the original Eva run retains the full core unit. Two MLD union controls remain validated by Eva.'}
+ 
+ EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeChangeCompatibilityMode')] = {'path': 'proof/frama-c/codebase/contexts/compatibility_mldNodeChangeCompatibilityMode.c', 'units': ['core/net_misc.c'], 'lib_entry': False, 'coverage': 'Five alternative cases with arbitrary mode/state/filter-mode/count representations; old counters, timer flags and source arrays may be unwritten. All inactive, EXCLUDE with unwritten count, nonempty INCLUDE and simultaneous first/last empty INCLUDE removal. Actual netStopTimer and flush/group helper bodies. Existing undefined trace macro profile only; no source count capacity restriction. Supplemental WP retains the actual timer body in an isolated unit to exclude unrelated ancillary constant initializers; the original Eva run retains the full core unit. Two MLD union controls remain validated by Eva.'}
++
++EVA_CONTEXTS[('mibs/snmp_mib_impl.c', 'snmpMibLoad')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpMibLoad.c', 'units': ['mibs/snmp_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_mib_impl.c', 'snmpMibUnload')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpMibUnload.c', 'units': ['mibs/snmp_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_usm_mib_impl.c', 'snmpUsmMibLoad')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpUsmMibLoad.c', 'units': ['mibs/snmp_usm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_usm_mib_impl.c', 'snmpUsmMibUnload')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpUsmMibUnload.c', 'units': ['mibs/snmp_usm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_vacm_mib_impl.c', 'snmpVacmMibLoad')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpVacmMibLoad.c', 'units': ['mibs/snmp_vacm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_vacm_mib_impl.c', 'snmpVacmMibUnload')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpVacmMibUnload.c', 'units': ['mibs/snmp_vacm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_community_mib_impl.c', 'snmpCommunityMibLoad')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpCommunityMibLoad.c', 'units': ['mibs/snmp_community_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_community_mib_impl.c', 'snmpCommunityMibUnload')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpCommunityMibUnload.c', 'units': ['mibs/snmp_community_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_framework_mib_impl.c', 'snmpFrameworkMibLoad')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpFrameworkMibLoad.c', 'units': ['mibs/snmp_framework_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}
++
++EVA_CONTEXTS[('mibs/snmp_framework_mib_impl.c', 'snmpFrameworkMibUnload')] = {'path': 'proof/frama-c/codebase/contexts/mib_binding_snmpFrameworkMibUnload.c', 'units': ['mibs/snmp_framework_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual MIB global definition and module objects linked. NULL, unwritten context storage, aligned one-past context pointer and self-reference into the MIB base; pointee contents never read. Load stores the supplied pointer; unload ignores its argument and clears the slot. Unrelated metadata arbitrary and preserved where present. Compile-time alignment control for the self-reference case; no separation requirement.'}

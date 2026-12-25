@@ -1,0 +1,124 @@
+--- a/dhcp/dhcp_client_misc.c
++++ b/dhcp/dhcp_client_misc.c
+@@ -1489,10 +1489,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(&context->interface);
++   requires \initialized(&context->ipAddrIndex);
++   requires \initialized(&context->manualDnsConfig);
++   requires \valid(context->interface);
++   requires context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway \from indirect:context, indirect:context->interface, indirect:context->ipAddrIndex;
++   assigns context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1] \from context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1], indirect:context, indirect:context->interface, indirect:context->manualDnsConfig;
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].addr == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].addr);
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].state == IPV4_ADDR_STATE_INVALID;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].state);
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].subnetMask == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].subnetMask);
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].defaultGateway == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].defaultGateway);
++   ensures \old(context->manualDnsConfig) != 0 ==> (\forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE ==> (\initialized(\old(context->interface)->ipv4Context.dnsServerList+k) <==> \initialized{Pre}(\at(context->interface,Pre)->ipv4Context.dnsServerList+k)));
++   ensures \old(context->manualDnsConfig) != 0 ==> (\forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE && \initialized{Pre}(\at(context->interface,Pre)->ipv4Context.dnsServerList+k) ==> \old(context->interface)->ipv4Context.dnsServerList[k] == \old(context->interface->ipv4Context.dnsServerList[k]));
++   behavior manual_dns:
++      assumes context->manualDnsConfig != 0;
++      assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway \from indirect:context, indirect:context->interface, indirect:context->ipAddrIndex;
++   behavior automatic_dns:
++      assumes context->manualDnsConfig == 0;
++      assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway, context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1] \from context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1], indirect:context, indirect:context->interface, indirect:context->ipAddrIndex, indirect:context->manualDnsConfig;
++      ensures \forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE ==> context->interface->ipv4Context.dnsServerList[k] == IPV4_UNSPECIFIED_ADDR;
++      ensures \initialized(context->interface->ipv4Context.dnsServerList + (0 .. IPV4_DNS_SERVER_LIST_SIZE-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void dhcpClientResetConfig(DhcpClientContext *context)
+ {
+@@ -1519,6 +1545,13 @@
+    if(!context->manualDnsConfig)
+    {
+       //Loop through the list of DNS servers
++      /*@
++         loop invariant 0 <= j <= IPV4_DNS_SERVER_LIST_SIZE;
++         loop invariant \forall integer k; 0 <= k < j ==> interface->ipv4Context.dnsServerList[k] == IPV4_UNSPECIFIED_ADDR;
++         loop invariant \initialized(interface->ipv4Context.dnsServerList + (0 .. j-1));
++         loop assigns j, interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1];
++         loop variant IPV4_DNS_SERVER_LIST_SIZE-j;
++      */
+       for(j = 0; j < IPV4_DNS_SERVER_LIST_SIZE; j++)
+       {
+          //The DNS server is no longer valid
+--- a/dhcp/dhcp_client_misc.h
++++ b/dhcp/dhcp_client_misc.h
+@@ -149,10 +149,36 @@
+    DhcpState newState, systime_t delay);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \initialized(&context->interface);
++   requires \initialized(&context->ipAddrIndex);
++   requires \initialized(&context->manualDnsConfig);
++   requires \valid(context->interface);
++   requires context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway \from indirect:context, indirect:context->interface, indirect:context->ipAddrIndex;
++   assigns context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1] \from context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1], indirect:context, indirect:context->interface, indirect:context->manualDnsConfig;
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].addr == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].addr);
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].state == IPV4_ADDR_STATE_INVALID;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].state);
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].subnetMask == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].subnetMask);
++   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].defaultGateway == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].defaultGateway);
++   ensures \old(context->manualDnsConfig) != 0 ==> (\forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE ==> (\initialized(\old(context->interface)->ipv4Context.dnsServerList+k) <==> \initialized{Pre}(\at(context->interface,Pre)->ipv4Context.dnsServerList+k)));
++   ensures \old(context->manualDnsConfig) != 0 ==> (\forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE && \initialized{Pre}(\at(context->interface,Pre)->ipv4Context.dnsServerList+k) ==> \old(context->interface)->ipv4Context.dnsServerList[k] == \old(context->interface->ipv4Context.dnsServerList[k]));
++   behavior manual_dns:
++      assumes context->manualDnsConfig != 0;
++      assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway \from indirect:context, indirect:context->interface, indirect:context->ipAddrIndex;
++   behavior automatic_dns:
++      assumes context->manualDnsConfig == 0;
++      assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway, context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1] \from context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1], indirect:context, indirect:context->interface, indirect:context->ipAddrIndex, indirect:context->manualDnsConfig;
++      ensures \forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE ==> context->interface->ipv4Context.dnsServerList[k] == IPV4_UNSPECIFIED_ADDR;
++      ensures \initialized(context->interface->ipv4Context.dnsServerList + (0 .. IPV4_DNS_SERVER_LIST_SIZE-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void dhcpClientResetConfig(DhcpClientContext *context);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2511,3 +2511,5 @@
+ EVA_CONTEXTS[('tftp/tftp_server.c', 'tftpServerGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/task_defaults_tftpServerGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
+ 
+ EVA_CONTEXTS[('core/udp.c','udpIsPortInUse')] = {'path': 'proof/frama-c/codebase/contexts/udp_port.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint16 empty-table and matching-port queries. Empty-table calls preserve unwritten port fields; subsequent active-entry cases initialize all ports to avoid quantified-initialization reachability loss. Matches at all 16 socket and 20 callback indices; misses use stored port 53/query 54. Earlier symbolic misses and partially initialized active-table probes are retained as unresolved diagnostics. Compatible callback stored but never called; preserved sentinels and unrelated unwritten metadata. Default table capacities checked explicitly.'}
++
++EVA_CONTEXTS[('dhcp/dhcp_client_misc.c','dhcpClientResetConfig')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_reset.c', 'units': [], 'lib_entry': False, 'coverage': 'Automatic DNS with unwritten old fields, all configured address indices, arbitrary uint32 sentinels/DNS and nonzero signed-int manual flags; manual DNS values and unwritten DNS slots preserved; unrelated context/interface/address fields unwritten. Two DNS slots explicitly checked.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10112,5 +10112,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "dhcp/dhcp_client_misc.c",
++    "name": "dhcpClientResetConfig",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

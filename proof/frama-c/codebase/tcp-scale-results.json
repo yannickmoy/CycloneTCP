@@ -1,0 +1,2193 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "accepted_full_caller_replay": true,
+  "scope": "Feature-enabled TCP receive-window scale: least shift fitting the uint32_t conversion of full size_t capacity into UINT16_MAX; scale in 0..16. Disabled empty body is not counted.",
+  "ordinary": {
+    "status": "proved",
+    "exit_code": 0,
+    "log": "core__tcp_misc.c/tcpComputeWindowScaleFactor/proof.log",
+    "command": "core__tcp_misc.c/tcpComputeWindowScaleFactor/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "tcpComputeWindowScaleFactor": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/tcp_scale.c",
+          "units": [],
+          "lib_entry": true,
+          "coverage": "Enabled window scaling, full size_t capacity converted to uint32, exact fitting/minimal shift, 32-bit maximum and truncation at 2^32, scaling thresholds, unwritten output and unrelated socket type, arbitrary sentinels. No helpers."
+        },
+        "entry_context_sha256": "f55e5d384c8326b16d4c23f0f89a65be1e1a2bbd70b0ada051f076f045f14240",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 15,
+        "target_status_counts": {
+          "Valid": 11,
+          "Unknown": 4
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "core",
+            "file": "tcp_misc.c",
+            "line": "1804",
+            "function": "tcpComputeWindowScaleFactor",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "window \u2261 (uint32_t)\\at(socket->rxBufferSize,Pre) >> n"
+          },
+          {
+            "directory": "core",
+            "file": "tcp_misc.c",
+            "line": "1805",
+            "function": "tcpComputeWindowScaleFactor",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "n > 0 \u21d2 (uint32_t)\\at(socket->rxBufferSize,Pre) >> (n - 1) > 65535"
+          },
+          {
+            "directory": "core",
+            "file": "tcp_misc.h",
+            "line": "189",
+            "function": "tcpComputeWindowScaleFactor",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "(uint32_t)\\old(socket->rxBufferSize) >> \\old(socket)->rcvWndShift \u2264 65535"
+          },
+          {
+            "directory": "core",
+            "file": "tcp_misc.h",
+            "line": "190",
+            "function": "tcpComputeWindowScaleFactor",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(socket)->rcvWndShift > 0 \u21d2 (uint32_t)\\old(socket->rxBufferSize) >> (\\old(socket)->rcvWndShift - 1) > 65535"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "core",
+            "file": "tcp_misc.h",
+            "line": "180",
+            "function": "tcpComputeWindowScaleFactor",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "core",
+            "file": "tcp_misc.h",
+            "line": "181",
+            "function": "tcpComputeWindowScaleFactor",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "core",
+            "file": "tcp_misc.h",
+            "line": "182",
+            "function": "tcpComputeWindowScaleFactor",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(&socket->rcvWndShift)"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 3
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\initialized(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid(&socket->rcvWndShift)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid_read(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\initialized(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid(&socket->rcvWndShift)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid_read(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\initialized(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid(&socket->rcvWndShift)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid_read(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\initialized(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid(&socket->rcvWndShift)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid_read(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\initialized(&socket->rxBufferSize)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid(&socket->rcvWndShift)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of tcpComputeWindowScaleFactor",
+            "status": "Valid",
+            "property": "\\valid_read(&socket->rxBufferSize)"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 15
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "core__tcp_misc.c/tcpComputeWindowScaleFactor/report.json",
+    "report_sha256": "3f4f2262f4581bdde064517cbff7fbb987cdcdf1aeea75bf7aa9f2fad638b948",
+    "warnings": [],
+    "goals": {
+      "tcpComputeWindowScaleFactor": 26
+    },
+    "rte_subgoals": {
+      "tcpComputeWindowScaleFactor": 7
+    },
+    "unproved_goals": [],
+    "context_proof": {
+      "status": "context_proved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 19,
+      "target_status_counts": {
+        "Valid": 19
+      },
+      "unproved_target_properties": [],
+      "entry_preconditions": [
+        {
+          "directory": "core",
+          "file": "tcp_misc.h",
+          "line": "180",
+          "function": "tcpComputeWindowScaleFactor",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "core",
+          "file": "tcp_misc.h",
+          "line": "181",
+          "function": "tcpComputeWindowScaleFactor",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "core",
+          "file": "tcp_misc.h",
+          "line": "182",
+          "function": "tcpComputeWindowScaleFactor",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid(&socket->rcvWndShift)"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 3
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\initialized(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid(&socket->rcvWndShift)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid_read(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\initialized(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid(&socket->rcvWndShift)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid_read(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\initialized(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid(&socket->rcvWndShift)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid_read(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\initialized(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid(&socket->rcvWndShift)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid_read(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\initialized(&socket->rxBufferSize)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid(&socket->rcvWndShift)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-tcp-scale-registered/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of tcpComputeWindowScaleFactor",
+          "status": "Valid",
+          "property": "\\valid_read(&socket->rxBufferSize)"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 15
+      },
+      "goals": {
+        "tcpComputeWindowScaleFactor": 13
+      },
+      "unproved_goals": []
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_ensures",
+      "property": "tcpComputeWindowScaleFactor_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 188,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00686,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0232,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_ensures_2",
+      "property": "tcpComputeWindowScaleFactor_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 189,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00682,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0272,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_ensures_3",
+      "property": "tcpComputeWindowScaleFactor_ensures_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 190,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0123,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0277,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_ensures_4",
+      "property": "tcpComputeWindowScaleFactor_ensures_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 191,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assert_rte_initialization",
+      "property": "tcpComputeWindowScaleFactor_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1799,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assert_rte_mem_access",
+      "property": "tcpComputeWindowScaleFactor_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1799,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_established",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1803,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_preserved",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1803,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0299,
+          "success": 19
+        }
+      ],
+      "subgoals": 19,
+      "tactics": 1,
+      "proved": 19
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_2_established",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1804,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_2_preserved",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1804,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0124,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0305,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_3_established",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1805,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_3_preserved",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1805,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00603,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0293,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_initialized_established",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant_initialized",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1806,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_initialized_preserved",
+      "property": "tcpComputeWindowScaleFactor_loop_invariant_initialized",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1806,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assert_rte_initialization_2",
+      "property": "tcpComputeWindowScaleFactor_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1810,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assert_rte_initialization_3",
+      "property": "tcpComputeWindowScaleFactor_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1812,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assert_rte_initialization_4",
+      "property": "tcpComputeWindowScaleFactor_assert_rte_initialization_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1810,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assert_rte_initialization_5",
+      "property": "tcpComputeWindowScaleFactor_assert_rte_initialization_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1816,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assert_rte_mem_access_2",
+      "property": "tcpComputeWindowScaleFactor_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1816,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_assigns",
+      "property": "tcpComputeWindowScaleFactor_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1807,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assigns_part1",
+      "property": "tcpComputeWindowScaleFactor_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 187,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assigns_part2",
+      "property": "tcpComputeWindowScaleFactor_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 187,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assigns_part3",
+      "property": "tcpComputeWindowScaleFactor_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 187,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_assigns_part4",
+      "property": "tcpComputeWindowScaleFactor_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+      "line": 187,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_variant_positive",
+      "property": "tcpComputeWindowScaleFactor_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1808,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_tcpComputeWindowScaleFactor_loop_variant_decrease",
+      "property": "tcpComputeWindowScaleFactor_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+      "line": 1808,
+      "function": "tcpComputeWindowScaleFactor",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00613,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0596,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "integrity": {
+    "wp_goals_valid": true,
+    "goals": {
+      "tcpComputeWindowScaleFactor": 26
+    },
+    "rte_goals": {
+      "tcpComputeWindowScaleFactor": 7
+    },
+    "unproved_goals": [],
+    "unproved_obligations": [],
+    "certificate": false,
+    "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+  },
+  "caller": {
+    "goals": [
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor/entry.c",
+        "line": 8,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor/entry.c",
+        "line": 8,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_fitting_window",
+        "property": "proofEvaGeneratedEntry_assert_fitting_window",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor/entry.c",
+        "line": 17,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_least_shift",
+        "property": "proofEvaGeneratedEntry_assert_least_shift",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor/entry.c",
+        "line": 18,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_capacity_preserved",
+        "property": "proofEvaGeneratedEntry_assert_capacity_preserved",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor/entry.c",
+        "line": 20,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_left_preserved",
+        "property": "proofEvaGeneratedEntry_assert_left_preserved",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor/entry.c",
+        "line": 33,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_right_preserved",
+        "property": "proofEvaGeneratedEntry_assert_right_preserved",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor/entry.c",
+        "line": 34,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0245,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0202,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_ensures",
+        "property": "tcpComputeWindowScaleFactor_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+        "line": 189,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00396,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0244,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_ensures_2",
+        "property": "tcpComputeWindowScaleFactor_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.h",
+        "line": 190,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00475,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0268,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_established",
+        "property": "tcpComputeWindowScaleFactor_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+        "line": 1804,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_preserved",
+        "property": "tcpComputeWindowScaleFactor_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+        "line": 1804,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00489,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0352,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_2_established",
+        "property": "tcpComputeWindowScaleFactor_loop_invariant_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+        "line": 1805,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_loop_invariant_2_preserved",
+        "property": "tcpComputeWindowScaleFactor_loop_invariant_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+        "line": 1805,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00516,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0303,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_loop_assigns",
+        "property": "tcpComputeWindowScaleFactor_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+        "line": 1807,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_loop_variant_positive",
+        "property": "tcpComputeWindowScaleFactor_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+        "line": 1808,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_tcpComputeWindowScaleFactor_loop_variant_decrease",
+        "property": "tcpComputeWindowScaleFactor_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/tcp_misc.c",
+        "line": 1808,
+        "function": "tcpComputeWindowScaleFactor",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00574,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0699,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1799",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1799",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1803",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "0 \u2264 n \u2264 16"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1804",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "window \u2261 (uint32_t)\\at(socket->rxBufferSize,Pre) >> n"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1805",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "n > 0 \u21d2 (uint32_t)\\at(socket->rxBufferSize,Pre) >> (n - 1) > 65535"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1806",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "\\initialized(&n) \u2227 \\initialized(&window)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1807",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns n, window;"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1810",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&window)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1810",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&n)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1812",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&window)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1816",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&n)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.c",
+        "line": "1816",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&socket->rcvWndShift)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "180",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid_read(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "181",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "182",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid(&socket->rcvWndShift)"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "184",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "185",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "187",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns socket->rcvWndShift;"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "187",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns socket->rcvWndShift \\from socket->rxBufferSize, (indirect: socket->rxBufferSize), (indirect: socket);"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "188",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "0 \u2264 \\old(socket)->rcvWndShift \u2264 16"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "189",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "(uint32_t)\\old(socket->rxBufferSize) >> \\old(socket)->rcvWndShift \u2264 65535"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "190",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(socket)->rcvWndShift > 0 \u21d2 (uint32_t)\\old(socket->rxBufferSize) >> (\\old(socket)->rcvWndShift - 1) > 65535"
+      },
+      {
+        "directory": "core",
+        "file": "tcp_misc.h",
+        "line": "191",
+        "function": "tcpComputeWindowScaleFactor",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(&\\old(socket)->rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&box.socket.rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\initialized(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid(&socket->rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid_read(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.socket.rcvWndShift \u2264 16"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(uint32_t)capacity >> box.socket.rcvWndShift \u2264 65535"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.socket.rcvWndShift > 0 \u21d2 (uint32_t)capacity >> (box.socket.rcvWndShift - 1) > 65535"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\\initialized(&box.socket.rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.socket.rxBufferSize \u2261 capacity"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\initialized(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid(&socket->rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid_read(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.socket.rcvWndShift \u2261 16"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\initialized(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid(&socket->rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid_read(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.socket.rcvWndShift \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\initialized(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid(&socket->rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid_read(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.socket.rcvWndShift \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\initialized(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid(&socket->rcvWndShift)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of tcpComputeWindowScaleFactor",
+        "status": "Valid",
+        "property": "\\valid_read(&socket->rxBufferSize)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.socket.rcvWndShift \u2261 1"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.left \u2261 marker"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "box.right \u2261 marker"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+        "file": "entry.c",
+        "line": "35",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&box.socket.type)"
+      }
+    ]
+  },
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-tcp-scale-registered/run-inputs.json",
+    "sha256": "0035c764f80a2162fcb84ff7d0ca9adce1edf6aeff4a8a862ff102d99dbefb4c"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-tcp-scale-registered/summary.json",
+    "sha256": "3a08b9161e03227ade2f4a1cb8bc2661f7529e1f278284128d88ed55d336d0f6"
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "dependencies": [
+    {
+      "directory": "core",
+      "file": "tcp_misc.h",
+      "line": "187",
+      "function": "tcpComputeWindowScaleFactor",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns socket->rcvWndShift \\from socket->rxBufferSize, (indirect: socket->rxBufferSize), (indirect: socket);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "14",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&box.socket.rcvWndShift)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "16",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "box.socket.rcvWndShift \u2264 16"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "17",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "(uint32_t)capacity >> box.socket.rcvWndShift \u2264 65535"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "18",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "box.socket.rcvWndShift > 0 \u21d2 (uint32_t)capacity >> (box.socket.rcvWndShift - 1) > 65535"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "19",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\\initialized(&box.socket.rcvWndShift)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "20",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "box.socket.rxBufferSize \u2261 capacity"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "23",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "box.socket.rcvWndShift \u2261 16"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "26",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "box.socket.rcvWndShift \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "29",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "box.socket.rcvWndShift \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "32",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "box.socket.rcvWndShift \u2261 1"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "33",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "box.left \u2261 marker"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "34",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "box.right \u2261 marker"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-tcp-scale-second/core__tcp_misc.c/tcpComputeWindowScaleFactor/eva/tcpComputeWindowScaleFactor",
+      "file": "entry.c",
+      "line": "35",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&box.socket.type)"
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 393456,
+    "scope": "Actual enabled body, independent count-of-thresholds oracle, finite boundary/domain partitions with full Socket object comparison."
+  },
+  "sources": [
+    {
+      "path": "core/tcp_misc.c",
+      "sha256": "32120ff99c9dddf3c41518ac579ccd85b053b06dbf01a4121c04035e35e972f3"
+    },
+    {
+      "path": "core/tcp_misc.h",
+      "sha256": "e551bdf2abc851e2c9745c4cf7a53608e3ffd0406e7e93b1bcd176a1eddbc1a9"
+    },
+    {
+      "path": "proof/frama-c/proof_policy.py",
+      "sha256": "a97bd60a6811585b93372bbcb52c63a1bc71f7f55d4b85be3493a9d28fd4632c"
+    },
+    {
+      "path": "proof/frama-c/codebase/targets.json",
+      "sha256": "97fdd37dbf9d29953c38a2a0ebe76b0e8af92e9525af34eb6c0a32db7876e492"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_codebase.py",
+      "sha256": "8a428ac0c82913942d1775ec7a5f12e6be29352d1534d356c6c10451858b533a"
+    },
+    {
+      "path": "proof/frama-c/codebase/test_features.py",
+      "sha256": "4867862d08039a8a4f1787e7ebdc89d0dbd14ccc5618bf1b2fbe9fc1dab0b5e6"
+    },
+    {
+      "path": "proof/frama-c/codebase/strategies/tcp_scale.c",
+      "sha256": "7e80c23194c6acdec07ee3dbc42e409ae3166312ae1f74cf2b816615b6dee34d"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/tcp-scale-annotations.patch",
+    "sha256": "ee19d64ad5736b55a11e2de1a65c7d88b7c7cba5c361413df698b4845c23556e"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/report.json",
+      "sha256": "020fcf7c02f9f56a143dd4341dc07e92db462a4d9864221312a9233c7d9ca766"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/command.txt",
+      "sha256": "f3a359f891682812de332c8a35c0ad6cce8c2dcac4d95af5fe207ccc3abd45a3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/properties.csv",
+      "sha256": "204e5f0a7457f6ac442f6fd8875064dccd844a8104d0070c1eaff9fdcd53472d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/eva-properties.csv",
+      "sha256": "1cc65dec00a8a4a0ad59ced097310e83a4ee7e12f27e11e4381b382d2939fcc0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/result.json",
+      "sha256": "fe2dbda65339f9a08831d0adb52ee8ed29ce2880f4a7c1658a8f8123b1ca6ca7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/inputs-after.json",
+      "sha256": "46708552330ceee2a69695a1886b87e60040b1cc3af60401098d531f7e2133c2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/command.json",
+      "sha256": "48b6421c4953cc9f266b1d0cd123747541bc3a837c34f498f3476a7b487c4fc9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/inputs-before.json",
+      "sha256": "46708552330ceee2a69695a1886b87e60040b1cc3af60401098d531f7e2133c2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/eva.sav",
+      "sha256": "dffa0416fcadc2d4b66e09ed81f238c3ede87b228e05f286db14d20f45abac12"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/context-second/tcpComputeWindowScaleFactor/command.log",
+      "sha256": "b1aab4a902f7f4ad17f02e29541d3c17f68140f6d0ba27c22a4ddeb119bfe532"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/native.json",
+      "sha256": "2fff1e2636d6b47d42a652e8c1628df2c73ab0699ad3dfb1e12d4450138e4a94"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/command.txt",
+      "sha256": "d585f5181c7bb5a5fad393a3e364fdb51787867bd55e7bf36e001b9d7418223e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/properties.csv",
+      "sha256": "61aeca417874725821dc1c759b5668dd3f2a49e9cd661339e6bae01156116a5d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/inputs-after.json",
+      "sha256": "4863b49d78f97c483a5fc60be77391898d03bedac912b34380afee9dc801c98c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/command.json",
+      "sha256": "c6cf08c186e4df5cb06448d70ef3394252c2b090f2dc0268ee5f2ef8fd717c21"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/inputs-before.json",
+      "sha256": "4863b49d78f97c483a5fc60be77391898d03bedac912b34380afee9dc801c98c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/eva.sav",
+      "sha256": "25cff3112a7cf5adf1700620c31a830bece3ad46e0b412ee8427161098ed092f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/dependencies-second/tcpComputeWindowScaleFactor/command.log",
+      "sha256": "559bca36789ad110cc40a196205dd8ce4062c53b7975eebe580cdf1fab9ca9c1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/run.txt",
+      "sha256": "dae7c7eb8f535a21db152da7b658b534247380f220d09f4b4aef4fa2d39adeb8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/compile.txt",
+      "sha256": "da8717ba0bd714a52f80afed561868d1417e13baf69e1fc3ad7f3cfe731de494"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/result.json",
+      "sha256": "fc2199b8a7c6a0dd166b01173bcfb4f9a3dc63a8521e56758aafd6d77164e7b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/inputs-after.json",
+      "sha256": "4397e72b6ef6d0ee55d5918a5e4e7e47a267a207a6516e87525abed95e4b318c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/control.c",
+      "sha256": "41e2aa1dfdd16c3706b7458d6db200076814d16b1ddd28c11c21de9ccfe65b29"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/compile.json",
+      "sha256": "27d7a613003796772fa9524fcc41d17116cd537cce0e87099d8ebc4ff390804e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/run.log",
+      "sha256": "13e8fec002b9c073601dce0e674c9178920d21744f0234cb84c2fae458ff1828"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/control",
+      "sha256": "ad73305a359320dc8dcdf127df5826f96d86f3749956386bcb27cda6c5888889"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/inputs-before.json",
+      "sha256": "4397e72b6ef6d0ee55d5918a5e4e7e47a267a207a6516e87525abed95e4b318c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-second/run.json",
+      "sha256": "2b35b84efce3f83365681dce07cc014411cffec28cedb4083c1e323d40338f33"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-context-second/status.json",
+      "sha256": "02b7712af72a72fcc776ec579ebfdf1375476bb8e5c57e0ad308ee31680e23d7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-context-second/tcpComputeWindowScaleFactor.txt",
+      "sha256": "cf4a8dfef2f0077ca66198cbc1dd6092d97c60255cfce13602569406e1aaf9c4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-context-second/tcpComputeWindowScaleFactor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-context-second/inputs-after.json",
+      "sha256": "b50ab290a7f48a3108f7cdef7657de1dd5a9640af0fc0b97a784a32291f9f1b3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-context-second/inputs-before.json",
+      "sha256": "b50ab290a7f48a3108f7cdef7657de1dd5a9640af0fc0b97a784a32291f9f1b3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-context-second/tcpComputeWindowScaleFactor.c",
+      "sha256": "d53e14ffa64e4dd68a74e8634f978a6599d64342ab02436f0cb16e885217bf4b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/native-context-second/tcpComputeWindowScaleFactor.json",
+      "sha256": "ef98d76b2c314edd0d4ed92b9b7d4148ba0b4ecc6f67867e6c519cd6069c70dc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/validation/runner.log",
+      "sha256": "316558a93ba028238bcd514bbec8a07c6b5122f2fa8e4ce8499b5d85bc6111f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/validation/result.json",
+      "sha256": "6c7940963f159835857b6a3ba65177f6b9a8d90dc2aff9e5178827f2e44ecefe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/validation/policy.log",
+      "sha256": "aeaf5a7a57aff3cb4ac471cdfa265ff13916f4148c7175cfc74d6958f24f1590"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/validation/inputs-after.json",
+      "sha256": "4b4d5b333f305cb073da849edc2a9fb386f7a3157e778e0429d70950ae81b19d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/validation/inputs-before.json",
+      "sha256": "4b4d5b333f305cb073da849edc2a9fb386f7a3157e778e0429d70950ae81b19d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/validation/features.log",
+      "sha256": "16daa6e504281dedbb2801940bba19235c2720391210fe0c0237d4e32fa573ea"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/bounds-print/command.json",
+      "sha256": "551d2188a52f9632ab2914aa7fdeddab2e4d324f666955026eac4e38a2631e19"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-tcp-scale-next/bounds-print/command.log",
+      "sha256": "731fc6e33fb1cdd10f881fff64fd813388d44f2f4a9eab3597200f0b7e2d539c"
+    }
+  ],
+  "annotation_counts": {
+    "production_functions": 1,
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "enabled_requires": 3,
+    "enabled_ensures": 4,
+    "enabled_assigns_from_statements": 1,
+    "disabled_assigns_nothing": 1,
+    "terminates": 1,
+    "exits": 1,
+    "added_loop_invariants": 3,
+    "total_loop_invariants": 4,
+    "loop_assigns": 1,
+    "loop_variant": 1,
+    "body_assertions_or_lemmas": 0,
+    "caller_assertions": 13,
+    "caller_calls": 5,
+    "checked_strategy_declarations": 2
+  }
+}

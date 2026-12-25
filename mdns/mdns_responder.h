@@ -230,12 +230,6 @@ struct _MdnsResponderContext
 
 
 //mDNS related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)settings)[..];
-*/
 void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings);
 
 /*@
@@ -247,26 +241,8 @@ void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings);
 error_t mdnsResponderInit(MdnsResponderContext *context,
    const MdnsResponderSettings *settings);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 error_t mdnsResponderStart(MdnsResponderContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 error_t mdnsResponderStop(MdnsResponderContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 MdnsState mdnsResponderGetState(MdnsResponderContext *context);
 
 /*@

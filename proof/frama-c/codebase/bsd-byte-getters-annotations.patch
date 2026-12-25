@@ -1,0 +1,896 @@
+--- a/core/bsd_socket_options.c
++++ b/core/bsd_socket_options.c
+@@ -3678,12 +3678,43 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+-   requires separated: \separated(socket, optval, optlen);
+-   requires initialized: \initialized(&socket->tos);
+-   assigns *optval, *optlen, socket->errnoCode;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
++#if (IPV4_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->tos);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->tos,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->tos);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV4_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ int_t socketGetIpTosOption(Socket *socket, int_t *optval,
+    socklen_t *optlen)
+@@ -3730,12 +3761,43 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+-   requires separated: \separated(socket, optval, optlen);
+-   requires initialized: \initialized(&socket->ttl);
+-   assigns *optval, *optlen, socket->errnoCode;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
++#if (IPV4_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->ttl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->ttl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->ttl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV4_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ int_t socketGetIpTtlOption(Socket *socket, int_t *optval,
+    socklen_t *optlen)
+@@ -3782,12 +3844,43 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+-   requires separated: \separated(socket, optval, optlen);
+-   requires initialized: \initialized(&socket->multicastTtl);
+-   assigns *optval, *optlen, socket->errnoCode;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
++#if (IPV4_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->multicastTtl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->multicastTtl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->multicastTtl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV4_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ int_t socketGetIpMulticastTtlOption(Socket *socket, int_t *optval,
+    socklen_t *optlen)
+@@ -4294,12 +4387,43 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+-   requires separated: \separated(socket, optval, optlen);
+-   requires initialized: \initialized(&socket->tos);
+-   assigns *optval, *optlen, socket->errnoCode;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
++#if (IPV6_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->tos);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->tos,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->tos);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV6_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ int_t socketGetIpv6TrafficClassOption(Socket *socket, int_t *optval,
+    socklen_t *optlen)
+@@ -4346,12 +4470,43 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+-   requires separated: \separated(socket, optval, optlen);
+-   requires initialized: \initialized(&socket->ttl);
+-   assigns *optval, *optlen, socket->errnoCode;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
++#if (IPV6_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->ttl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->ttl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->ttl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV6_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ int_t socketGetIpv6UnicastHopsOption(Socket *socket, int_t *optval,
+    socklen_t *optlen)
+@@ -4400,12 +4555,43 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires outputs: \valid(optval) && \valid(optlen) && \initialized(optlen);
+-   requires separated: \separated(socket, optval, optlen);
+-   requires initialized: \initialized(&socket->multicastTtl);
+-   assigns *optval, *optlen, socket->errnoCode;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
++#if (IPV6_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->multicastTtl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->multicastTtl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->multicastTtl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV6_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ int_t socketGetIpv6MulticastHopsOption(Socket *socket, int_t *optval,
+    socklen_t *optlen)
+--- a/core/bsd_socket_options.h
++++ b/core/bsd_socket_options.h
+@@ -425,12 +425,129 @@
+ int_t socketGetSoNoCheckOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
++/*@
++#if (IPV4_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->tos);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->tos,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->tos);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV4_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
++*/
+ int_t socketGetIpTosOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
++/*@
++#if (IPV4_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->ttl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->ttl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->ttl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV4_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
++*/
+ int_t socketGetIpTtlOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
++/*@
++#if (IPV4_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->multicastTtl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->multicastTtl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->multicastTtl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV4_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
++*/
+ int_t socketGetIpMulticastTtlOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
+@@ -644,12 +761,129 @@
+ int_t socketGetIpRecvTtlOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
++/*@
++#if (IPV6_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->tos);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->tos,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->tos);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV6_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
++*/
+ int_t socketGetIpv6TrafficClassOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
++/*@
++#if (IPV6_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->ttl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->ttl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->ttl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV6_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
++*/
+ int_t socketGetIpv6UnicastHopsOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
++/*@
++#if (IPV6_SUPPORT == ENABLED)
++   //Retain the existing valid-object, initialized-input and separation domain.
++   //The proof profile checks the default empty BSD_SOCKET_SET_ERRNO hook.
++   requires \valid(socket);
++   requires \valid(optval) && \valid(optlen);
++   requires \initialized(optlen);
++   requires \separated(socket,optval,optlen);
++   requires \initialized(&socket->multicastTtl);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes *optlen >= sizeof(int_t);
++      assigns *optval \from indirect:socket,socket->multicastTtl,indirect:optlen,indirect:*optlen,indirect:optval;
++      assigns *optlen \from indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures *optval==\old(socket->multicastTtl);
++      ensures *optlen==sizeof(int_t);
++      ensures \initialized(optval);
++      ensures \initialized(optlen);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes *optlen < sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:*optlen;
++      assigns \result \from indirect:optlen,indirect:*optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures *optlen==\old(*optlen);
++      ensures \initialized{Pre}(optval) ==> *optval==\old(*optval);
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //IPV6_SUPPORT-disabled fallback is outside this proof profile.
++   terminates \false;
++   exits \true;
++#endif
++*/
+ int_t socketGetIpv6MulticastHopsOption(Socket *socket, int_t *optval,
+    socklen_t *optlen);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -12077,5 +12077,107 @@
+       "proof/frama-c/models/bsd_errno_default.h"
+     ],
+     "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketGetIpTosOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketGetIpTtlOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketGetIpMulticastTtlOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketGetIpv6TrafficClassOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketGetIpv6UnicastHopsOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketGetIpv6MulticastHopsOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2885,3 +2885,15 @@
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetIpDontFragOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_getters_socketGetIpDontFragOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, full uint32 flags, arbitrary signed old errno/output, exact boolean/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Actual errno helper and compile-time empty-hook guard.'}
+ 
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetTcpNoDelayOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_getters_socketGetTcpNoDelayOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, full uint32 flags, arbitrary signed old errno/output, exact boolean/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Actual errno helper and compile-time empty-hook guard.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetIpTosOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpTosOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, all uint8 field values, arbitrary signed old errno/output, exact field/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Checked arbitrary-input initialization, actual errno helper and compile-time empty-hook guard.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetIpTtlOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpTtlOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, all uint8 field values, arbitrary signed old errno/output, exact field/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Checked arbitrary-input initialization, actual errno helper and compile-time empty-hook guard.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetIpMulticastTtlOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpMulticastTtlOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, all uint8 field values, arbitrary signed old errno/output, exact field/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Checked arbitrary-input initialization, actual errno helper and compile-time empty-hook guard.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetIpv6TrafficClassOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpv6TrafficClassOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, all uint8 field values, arbitrary signed old errno/output, exact field/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Checked arbitrary-input initialization, actual errno helper and compile-time empty-hook guard.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetIpv6UnicastHopsOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpv6UnicastHopsOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, all uint8 field values, arbitrary signed old errno/output, exact field/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Checked arbitrary-input initialization, actual errno helper and compile-time empty-hook guard.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketGetIpv6MulticastHopsOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpv6MulticastHopsOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten optval/errno, short request; full int32 lengths including negatives, all uint8 field values, arbitrary signed old errno/output, exact field/status/length/errno and unchanged unrelated fields. Separate short/success call sites retain full domain. Checked arbitrary-input initialization, actual errno helper and compile-time empty-hook guard.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpMulticastTtlOption.c
+@@ -0,0 +1,31 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV4_SUPPORT==ENABLED && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed signed option length and IP byte-field profile");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;int_t value;socklen_t length=0;
++ socket.multicastTtl=197;
++ int_t result=socketGetIpMulticastTtlOption(&socket,&value,&length);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_length_unchanged: length==0; */
++ /*@ assert output_unwritten: !\initialized(&value); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ uint8_t flags=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int_t oldValue=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&oldValue) && \initialized(&requested); */
++ socket.multicastTtl=flags;socket.errnoCode=savedErrno;value=oldValue;length=requested;
++ if(requested<4) result=socketGetIpMulticastTtlOption(&socket,&value,&length);
++ else result=socketGetIpMulticastTtlOption(&socket,&value,&length);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert value_result: value==(requested<4 ? oldValue : flags); */
++ /*@ assert length_result: length==(requested<4 ? requested : 4); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert field_unchanged: socket.multicastTtl==flags; */
++ /*@ assert outputs_initialized: \initialized(&value) && \initialized(&length); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpv6UnicastHopsOption.c
+@@ -0,0 +1,31 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT==ENABLED && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed signed option length and IP byte-field profile");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;int_t value;socklen_t length=0;
++ socket.ttl=197;
++ int_t result=socketGetIpv6UnicastHopsOption(&socket,&value,&length);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_length_unchanged: length==0; */
++ /*@ assert output_unwritten: !\initialized(&value); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ uint8_t flags=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int_t oldValue=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&oldValue) && \initialized(&requested); */
++ socket.ttl=flags;socket.errnoCode=savedErrno;value=oldValue;length=requested;
++ if(requested<4) result=socketGetIpv6UnicastHopsOption(&socket,&value,&length);
++ else result=socketGetIpv6UnicastHopsOption(&socket,&value,&length);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert value_result: value==(requested<4 ? oldValue : flags); */
++ /*@ assert length_result: length==(requested<4 ? requested : 4); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert field_unchanged: socket.ttl==flags; */
++ /*@ assert outputs_initialized: \initialized(&value) && \initialized(&length); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpTtlOption.c
+@@ -0,0 +1,31 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV4_SUPPORT==ENABLED && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed signed option length and IP byte-field profile");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;int_t value;socklen_t length=0;
++ socket.ttl=197;
++ int_t result=socketGetIpTtlOption(&socket,&value,&length);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_length_unchanged: length==0; */
++ /*@ assert output_unwritten: !\initialized(&value); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ uint8_t flags=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int_t oldValue=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&oldValue) && \initialized(&requested); */
++ socket.ttl=flags;socket.errnoCode=savedErrno;value=oldValue;length=requested;
++ if(requested<4) result=socketGetIpTtlOption(&socket,&value,&length);
++ else result=socketGetIpTtlOption(&socket,&value,&length);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert value_result: value==(requested<4 ? oldValue : flags); */
++ /*@ assert length_result: length==(requested<4 ? requested : 4); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert field_unchanged: socket.ttl==flags; */
++ /*@ assert outputs_initialized: \initialized(&value) && \initialized(&length); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpTosOption.c
+@@ -0,0 +1,31 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV4_SUPPORT==ENABLED && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed signed option length and IP byte-field profile");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;int_t value;socklen_t length=0;
++ socket.tos=197;
++ int_t result=socketGetIpTosOption(&socket,&value,&length);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_length_unchanged: length==0; */
++ /*@ assert output_unwritten: !\initialized(&value); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ uint8_t flags=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int_t oldValue=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&oldValue) && \initialized(&requested); */
++ socket.tos=flags;socket.errnoCode=savedErrno;value=oldValue;length=requested;
++ if(requested<4) result=socketGetIpTosOption(&socket,&value,&length);
++ else result=socketGetIpTosOption(&socket,&value,&length);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert value_result: value==(requested<4 ? oldValue : flags); */
++ /*@ assert length_result: length==(requested<4 ? requested : 4); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert field_unchanged: socket.tos==flags; */
++ /*@ assert outputs_initialized: \initialized(&value) && \initialized(&length); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpv6MulticastHopsOption.c
+@@ -0,0 +1,31 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT==ENABLED && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed signed option length and IP byte-field profile");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;int_t value;socklen_t length=0;
++ socket.multicastTtl=197;
++ int_t result=socketGetIpv6MulticastHopsOption(&socket,&value,&length);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_length_unchanged: length==0; */
++ /*@ assert output_unwritten: !\initialized(&value); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ uint8_t flags=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int_t oldValue=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&oldValue) && \initialized(&requested); */
++ socket.multicastTtl=flags;socket.errnoCode=savedErrno;value=oldValue;length=requested;
++ if(requested<4) result=socketGetIpv6MulticastHopsOption(&socket,&value,&length);
++ else result=socketGetIpv6MulticastHopsOption(&socket,&value,&length);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert value_result: value==(requested<4 ? oldValue : flags); */
++ /*@ assert length_result: length==(requested<4 ? requested : 4); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert field_unchanged: socket.multicastTtl==flags; */
++ /*@ assert outputs_initialized: \initialized(&value) && \initialized(&length); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_byte_getters_socketGetIpv6TrafficClassOption.c
+@@ -0,0 +1,31 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT==ENABLED && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed signed option length and IP byte-field profile");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;int_t value;socklen_t length=0;
++ socket.tos=197;
++ int_t result=socketGetIpv6TrafficClassOption(&socket,&value,&length);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_length_unchanged: length==0; */
++ /*@ assert output_unwritten: !\initialized(&value); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ uint8_t flags=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int_t oldValue=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&oldValue) && \initialized(&requested); */
++ socket.tos=flags;socket.errnoCode=savedErrno;value=oldValue;length=requested;
++ if(requested<4) result=socketGetIpv6TrafficClassOption(&socket,&value,&length);
++ else result=socketGetIpv6TrafficClassOption(&socket,&value,&length);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert value_result: value==(requested<4 ? oldValue : flags); */
++ /*@ assert length_result: length==(requested<4 ? requested : 4); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert field_unchanged: socket.tos==flags; */
++ /*@ assert outputs_initialized: \initialized(&value) && \initialized(&length); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++}

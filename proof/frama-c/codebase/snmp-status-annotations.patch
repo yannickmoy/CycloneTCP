@@ -1,0 +1,132 @@
+--- a/snmp/snmp_agent_misc.c
++++ b/snmp/snmp_agent_misc.c
+@@ -706,10 +706,90 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(message);
++   requires \initialized(&message->version);
++#if (MIB2_SUPPORT == ENABLED && MIB2_SNMP_GROUP_SUPPORT == ENABLED)
++   //The WP model and application layout place message storage outside the global MIB allocation.
++   requires \separated(message + (..), &mib2Base);
++   requires (status == ERROR_BUFFER_OVERFLOW) ==> \initialized(&mib2Base.snmpGroup.snmpOutTooBigs);
++   requires (message->version == SNMP_VERSION_1 && (status == ERROR_OBJECT_NOT_FOUND || status == ERROR_INSTANCE_NOT_FOUND || status == ERROR_ACCESS_DENIED || status == ERROR_AUTHORIZATION_FAILED)) ==> \initialized(&mib2Base.snmpGroup.snmpOutNoSuchNames);
++   requires (message->version == SNMP_VERSION_1 && (status == ERROR_WRONG_TYPE || status == ERROR_WRONG_LENGTH || status == ERROR_WRONG_ENCODING || status == ERROR_WRONG_VALUE || status == ERROR_INCONSISTENT_VALUE)) ==> \initialized(&mib2Base.snmpGroup.snmpOutBadValues);
++   requires (status == ERROR_READ_FAILED || status == ERROR_WRITE_FAILED || (message->version == SNMP_VERSION_1 && status == ERROR_NOT_WRITABLE)) ==> \initialized(&mib2Base.snmpGroup.snmpOutGenErrs);
++#endif
++   terminates \true;
++   exits \false;
++   behavior translate:
++      assumes status == NO_ERROR ||
++         status == ERROR_BUFFER_OVERFLOW ||
++         status == ERROR_OBJECT_NOT_FOUND ||
++         status == ERROR_INSTANCE_NOT_FOUND ||
++         status == ERROR_ACCESS_DENIED ||
++         status == ERROR_AUTHORIZATION_FAILED ||
++         status == ERROR_WRONG_TYPE ||
++         status == ERROR_WRONG_LENGTH ||
++         status == ERROR_WRONG_ENCODING ||
++         status == ERROR_WRONG_VALUE ||
++         status == ERROR_INCONSISTENT_VALUE ||
++         status == ERROR_READ_FAILED ||
++         status == ERROR_WRITE_FAILED ||
++         status == ERROR_NOT_WRITABLE;
++      assigns message->errorStatus \from indirect: status, indirect: message, indirect: message->version;
++      assigns message->errorIndex \from index, indirect: status, indirect: message, indirect: message->version;
++#if (MIB2_SUPPORT == ENABLED && MIB2_SNMP_GROUP_SUPPORT == ENABLED)
++      assigns mib2Base.snmpGroup.snmpOutTooBigs \from mib2Base.snmpGroup.snmpOutTooBigs, indirect: status, indirect: message, indirect: message->version;
++      assigns mib2Base.snmpGroup.snmpOutNoSuchNames \from mib2Base.snmpGroup.snmpOutNoSuchNames, indirect: status, indirect: message, indirect: message->version;
++      assigns mib2Base.snmpGroup.snmpOutBadValues \from mib2Base.snmpGroup.snmpOutBadValues, indirect: status, indirect: message, indirect: message->version;
++      assigns mib2Base.snmpGroup.snmpOutGenErrs \from mib2Base.snmpGroup.snmpOutGenErrs, indirect: status, indirect: message, indirect: message->version;
++#endif
++      assigns \result \from indirect: status, indirect: message, indirect: message->version;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&message->errorStatus);
++      ensures \initialized(&message->errorIndex);
++      ensures status == NO_ERROR ==> message->errorStatus == SNMP_ERROR_NONE;
++      ensures status == ERROR_BUFFER_OVERFLOW ==> message->errorStatus == SNMP_ERROR_TOO_BIG;
++      ensures status == ERROR_READ_FAILED ==> message->errorStatus == SNMP_ERROR_GENERIC;
++      ensures status == ERROR_WRITE_FAILED ==> message->errorStatus == SNMP_ERROR_GENERIC;
++      ensures status == ERROR_NOT_WRITABLE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_GENERIC : SNMP_ERROR_NOT_WRITABLE);
++      ensures status == ERROR_AUTHORIZATION_FAILED ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_AUTHORIZATION);
++      ensures status == ERROR_OBJECT_NOT_FOUND ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_NO_ACCESS);
++      ensures status == ERROR_INSTANCE_NOT_FOUND ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_NO_ACCESS);
++      ensures status == ERROR_ACCESS_DENIED ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_NO_ACCESS);
++      ensures status == ERROR_WRONG_TYPE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_TYPE);
++      ensures status == ERROR_WRONG_LENGTH ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_LENGTH);
++      ensures status == ERROR_WRONG_ENCODING ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_ENCODING);
++      ensures status == ERROR_WRONG_VALUE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_VALUE);
++      ensures status == ERROR_INCONSISTENT_VALUE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_INCONSISTENT_VALUE);
++      ensures message->errorIndex == ((status == NO_ERROR || status == ERROR_BUFFER_OVERFLOW ||
++         (status == ERROR_AUTHORIZATION_FAILED && message->version != SNMP_VERSION_1)) ? 0 : (int32_t) index);
++#if (MIB2_SUPPORT == ENABLED && MIB2_SNMP_GROUP_SUPPORT == ENABLED)
++      ensures (status == ERROR_BUFFER_OVERFLOW) ==> mib2Base.snmpGroup.snmpOutTooBigs == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutTooBigs) + 1);
++      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutTooBigs) && !(status == ERROR_BUFFER_OVERFLOW) ==> mib2Base.snmpGroup.snmpOutTooBigs == \old(mib2Base.snmpGroup.snmpOutTooBigs);
++      ensures (message->version == SNMP_VERSION_1 && (status == ERROR_OBJECT_NOT_FOUND || status == ERROR_INSTANCE_NOT_FOUND || status == ERROR_ACCESS_DENIED || status == ERROR_AUTHORIZATION_FAILED)) ==> mib2Base.snmpGroup.snmpOutNoSuchNames == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutNoSuchNames) + 1);
++      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutNoSuchNames) && !(message->version == SNMP_VERSION_1 && (status == ERROR_OBJECT_NOT_FOUND || status == ERROR_INSTANCE_NOT_FOUND || status == ERROR_ACCESS_DENIED || status == ERROR_AUTHORIZATION_FAILED)) ==> mib2Base.snmpGroup.snmpOutNoSuchNames == \old(mib2Base.snmpGroup.snmpOutNoSuchNames);
++      ensures (message->version == SNMP_VERSION_1 && (status == ERROR_WRONG_TYPE || status == ERROR_WRONG_LENGTH || status == ERROR_WRONG_ENCODING || status == ERROR_WRONG_VALUE || status == ERROR_INCONSISTENT_VALUE)) ==> mib2Base.snmpGroup.snmpOutBadValues == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutBadValues) + 1);
++      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutBadValues) && !(message->version == SNMP_VERSION_1 && (status == ERROR_WRONG_TYPE || status == ERROR_WRONG_LENGTH || status == ERROR_WRONG_ENCODING || status == ERROR_WRONG_VALUE || status == ERROR_INCONSISTENT_VALUE)) ==> mib2Base.snmpGroup.snmpOutBadValues == \old(mib2Base.snmpGroup.snmpOutBadValues);
++      ensures (status == ERROR_READ_FAILED || status == ERROR_WRITE_FAILED || (message->version == SNMP_VERSION_1 && status == ERROR_NOT_WRITABLE)) ==> mib2Base.snmpGroup.snmpOutGenErrs == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutGenErrs) + 1);
++      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutGenErrs) && !(status == ERROR_READ_FAILED || status == ERROR_WRITE_FAILED || (message->version == SNMP_VERSION_1 && status == ERROR_NOT_WRITABLE)) ==> mib2Base.snmpGroup.snmpOutGenErrs == \old(mib2Base.snmpGroup.snmpOutGenErrs);
++#endif
++   behavior discard:
++      assumes !(status == NO_ERROR ||
++         status == ERROR_BUFFER_OVERFLOW ||
++         status == ERROR_OBJECT_NOT_FOUND ||
++         status == ERROR_INSTANCE_NOT_FOUND ||
++         status == ERROR_ACCESS_DENIED ||
++         status == ERROR_AUTHORIZATION_FAILED ||
++         status == ERROR_WRONG_TYPE ||
++         status == ERROR_WRONG_LENGTH ||
++         status == ERROR_WRONG_ENCODING ||
++         status == ERROR_WRONG_VALUE ||
++         status == ERROR_INCONSISTENT_VALUE ||
++         status == ERROR_READ_FAILED ||
++         status == ERROR_WRITE_FAILED ||
++         status == ERROR_NOT_WRITABLE);
++      assigns \nothing;
++      ensures \result == status;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t snmpTranslateStatusCode(SnmpMessage *message, error_t status, uint_t index)
+ {
+--- a/snmp/snmp_agent_misc.h
++++ b/snmp/snmp_agent_misc.h
+@@ -107,12 +107,7 @@
+    uint_t genericTrapType, uint_t specificTrapCode,
+    const SnmpTrapObject *objectList, uint_t objectListSize);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed field/global contract is on the definition after MIB types are complete. */
+ error_t snmpTranslateStatusCode(SnmpMessage *message, error_t status, uint_t index);
+ 
+ //C++ guard
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2104,3 +2104,5 @@
+ EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeUnsignedInt64')].update({'units': ['../Common/cpu_endian.c'], 'coverage': 'All uint64_t values; initially unwritten separate 9-byte destination and length object. Null-output paths include non-dereferenceable one-past companions. A second call uses a 3-word union and destination offsets 0..sizeof(size_t), covering overlapping byte/length outputs on x86_64. Other allocation layouts remain outside this context.'})
+ 
+ EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpInitResponse')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpInitResponse.c', 'units': [], 'lib_entry': False, 'coverage': 'Only directly read context/request fields and the v1 response enterprise length initialized. All int32 scalar values, byte flags and size_t lengths retained, including invalid versions and wrap. Copied pointer fields can be null, in-bounds or one-past an unwritten array; pointee payloads remain uninitialized. Other context fields and response payload/bufferLen stay unwritten. All SNMP versions enabled; real overhead helper body.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_misc.c', 'snmpTranslateStatusCode')] = {'path': 'proof/frama-c/codebase/contexts/snmp_misc_snmpTranslateStatusCode.c', 'units': [], 'lib_entry': False, 'coverage': 'Automatic message with only version initialized; all int32 versions, all 32-bit status representations and uint_t indices. MIB-II SNMP counters enabled, all uint32 counter values including wrap. Other message fields unwritten; distinct message and global MIB allocation blocks. Recognized statuses and intervening unknown-status intervals use separate call sites without dropping values. Concurrency and other layouts excluded.'}
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -102,6 +102,8 @@
+                                          'WEB_SOCKET_DIGEST_AUTH_SUPPORT'],
+         'snmp/snmp_agent_pdu.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent_message.c': ['SNMP_V3_SUPPORT'],
++        'snmp/snmp_agent_misc.c': ['SNMP_V3_SUPPORT', 'MIB2_SUPPORT',
++                                 'MIB2_SNMP_GROUP_SUPPORT'],
+     }.get(file, []))
+     if file.startswith('coap/coap_server'):
+         # Exercise the observer fields and notification setter, whose internal

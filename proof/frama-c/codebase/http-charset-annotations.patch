@@ -1,0 +1,100 @@
+--- a/http/http_common.c
++++ b/http/http_common.c
+@@ -45,6 +45,17 @@
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(s+(0 .. length-1));
++   requires \initialized(s+(0 .. length-1));
++   terminates \true;
++   exits \false;
++   assigns \result \from s[0 .. length-1], charset, indirect:s, indirect:length, indirect:charset, indirect:s[0 .. length-1];
++   ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++   ensures length==0 ==> \result==NO_ERROR;
++   ensures (charset & HTTP_CHARSET_OCTET)!=0 ==> \result==NO_ERROR;
++   ensures length>0 && charset==0 ==> \result==ERROR_INVALID_SYNTAX;
++*/
+ error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset)
+ {
+    error_t error;
+@@ -59,6 +70,10 @@
+    /*@
+       loop invariant bounds: 0 <= i <= length;
+       loop invariant status: error == NO_ERROR || error == ERROR_INVALID_SYNTAX;
++      loop invariant i==0 ==> error==NO_ERROR;
++      loop invariant \initialized(s+(0 .. length-1));
++      loop invariant (charset & HTTP_CHARSET_OCTET)!=0 ==> error==NO_ERROR;
++      loop invariant i>0 && charset==0 ==> error==ERROR_INVALID_SYNTAX;
+       loop assigns i, c, m, error;
+       loop variant length - i;
+    */
+@@ -118,6 +133,7 @@
+          m |= HTTP_CHARSET_TCHAR;
+       }
+ 
++      /*@ assert octet_in_mask: (m & HTTP_CHARSET_OCTET)==HTTP_CHARSET_OCTET; */
+       //Invalid character?
+       if((m & charset) == 0)
+       {
+--- a/http/http_common.h
++++ b/http/http_common.h
+@@ -164,10 +164,15 @@
+ 
+ //HTTP related functions
+ /*@
+-   requires readable: \valid_read(s + (0 .. length - 1));
+-   requires initialized: \initialized(s + (0 .. length - 1));
+-   assigns \nothing;
+-   ensures status: \result == NO_ERROR || \result == ERROR_INVALID_SYNTAX;
++   requires \valid_read(s+(0 .. length-1));
++   requires \initialized(s+(0 .. length-1));
++   terminates \true;
++   exits \false;
++   assigns \result \from s[0 .. length-1], charset, indirect:s, indirect:length, indirect:charset, indirect:s[0 .. length-1];
++   ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++   ensures length==0 ==> \result==NO_ERROR;
++   ensures (charset & HTTP_CHARSET_OCTET)!=0 ==> \result==NO_ERROR;
++   ensures length>0 && charset==0 ==> \result==ERROR_INVALID_SYNTAX;
+ */
+ error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2476,3 +2476,5 @@
+ EVA_CONTEXTS[('smtp/smtp_client.c', 'smtpClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/more_callback_smtpClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL object/callback, one-past object plus NULL callback, unwritten destination, two compatible callback symbols, exact store/replacement, rejected update preserves old pointer, arbitrary full-width timeout preserved and socket unwritten. Callback declarations are never invoked; no callback-effect assumptions.'}
+ 
+ EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/more_callback_webSocketRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL object/callback, one-past object plus NULL callback, unwritten destination, two compatible callback symbols, exact store/replacement, rejected update preserves old pointer, arbitrary full-width timeout preserved and socket unwritten. Callback declarations are never invoked; no callback-effect assumptions.'}
++
++EVA_CONTEXTS[('http/http_common.c', 'httpCheckCharset')] = {'path': 'proof/frama-c/codebase/contexts/http_charset.c', 'units': [], 'lib_entry': False, 'coverage': 'Four independently arbitrary signed-char bytes, full uint32 mask at constant lengths zero through four, empty NULL/one-past/unwritten storage, zero/OCTET masks, complete input frame, observed NUL-as-TCHAR and space-as-VCHAR behavior. Six libc specifications remain external assumptions.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9950,5 +9950,19 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "http/http_common.c",
++    "name": "httpCheckCharset",
++    "model": "Typed",
++    "strategy": "HttpCharsetBits",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true,
++    "units": [
++      "proof/frama-c/codebase/strategies/http_charset.c"
++    ]
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/http_charset.c
+@@ -0,0 +1,6 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/* Checked decomposition of the 32-bit mask equality; no added axioms. */
++/*@ \wp::strategy HttpCharsetBits:
++ \tactic("Wp.bitwised", \incontext(p: ((x & y)==0)), \select(p),
++  \param("Wp.bitwised.range",32), \children(Memory)), Memory;
++*/

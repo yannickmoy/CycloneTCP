@@ -1,0 +1,149 @@
+--- a/lldp/lldp_misc.c
++++ b/lldp/lldp_misc.c
+@@ -874,10 +874,49 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(msapId1);
++   requires \initialized(&msapId1->chassisIdLen);
++   requires \valid_read(msapId2);
++   requires \initialized(&msapId2->chassisIdLen);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(&msapId1->chassisId);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> msapId1->chassisId != \null;
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> valid_read_or_empty((void *)msapId1->chassisId,msapId1->chassisIdLen);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(((char *)msapId1->chassisId)+(0 .. msapId1->chassisIdLen-1));
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(&msapId2->chassisId);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> msapId2->chassisId != \null;
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> valid_read_or_empty((void *)msapId2->chassisId,msapId2->chassisIdLen);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(((char *)msapId2->chassisId)+(0 .. msapId2->chassisIdLen-1));
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(&msapId1->portId);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> msapId1->portId != \null;
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> valid_read_or_empty((void *)msapId1->portId,msapId1->portIdLen);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(((char *)msapId1->portId)+(0 .. msapId1->portIdLen-1));
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(&msapId2->portId);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> msapId2->portId != \null;
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> valid_read_or_empty((void *)msapId2->portId,msapId2->portIdLen);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(((char *)msapId2->portId)+(0 .. msapId2->portIdLen-1));
++   requires proofLldpChassisEqual(msapId1,msapId2) ==> \initialized(&msapId1->portIdLen);
++   requires proofLldpChassisEqual(msapId1,msapId2) ==> \initialized(&msapId2->portIdLen);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   ensures \result == FALSE || \result == TRUE;
++   behavior chassis_length:
++      assumes !(msapId1->chassisIdLen == msapId2->chassisIdLen);
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen;
++      ensures \result == FALSE;
++   behavior chassis_bytes:
++      assumes msapId1->chassisIdLen == msapId2->chassisIdLen && !proofLldpChassisEqual(msapId1,msapId2);
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1];
++      ensures \result == FALSE;
++   behavior port_length:
++      assumes proofLldpChassisEqual(msapId1,msapId2) && !(msapId1->portIdLen == msapId2->portIdLen);
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1],indirect:msapId1->portIdLen,indirect:msapId2->portIdLen;
++      ensures \result == FALSE;
++   behavior port_bytes:
++      assumes proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen;
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1],indirect:msapId1->portIdLen,indirect:msapId2->portIdLen,indirect:msapId1->portId,indirect:msapId2->portId,indirect:msapId1->portId[0 .. msapId1->portIdLen-1],indirect:msapId2->portId[0 .. msapId2->portIdLen-1];
++      ensures \result == (memcmp{Here,Here}((char *)msapId1->portId,(char *)msapId2->portId,msapId1->portIdLen)==0 ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t lldpCompareMsapId(const LldpMsapId *msapId1, const LldpMsapId *msapId2)
+ {
+--- a/lldp/lldp_misc.h
++++ b/lldp/lldp_misc.h
+@@ -34,6 +34,12 @@
+ //Dependencies
+ #include "core/net.h"
+ #include "lldp/lldp.h"
++
++/*@
++   predicate proofLldpChassisEqual{L}(LldpMsapId *a,LldpMsapId *b) =
++      a->chassisIdLen == b->chassisIdLen &&
++      memcmp{L,L}((char *)a->chassisId,(char *)b->chassisId,a->chassisIdLen) == 0;
++*/
+ 
+ //C++ guard
+ #ifdef __cplusplus
+@@ -166,10 +172,49 @@
+ */
+ error_t lldpGetMsapId(LldpDataUnit *lldpdu, LldpMsapId *msapId);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(msapId1);
++   requires \initialized(&msapId1->chassisIdLen);
++   requires \valid_read(msapId2);
++   requires \initialized(&msapId2->chassisIdLen);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(&msapId1->chassisId);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> msapId1->chassisId != \null;
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> valid_read_or_empty((void *)msapId1->chassisId,msapId1->chassisIdLen);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(((char *)msapId1->chassisId)+(0 .. msapId1->chassisIdLen-1));
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(&msapId2->chassisId);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> msapId2->chassisId != \null;
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> valid_read_or_empty((void *)msapId2->chassisId,msapId2->chassisIdLen);
++   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(((char *)msapId2->chassisId)+(0 .. msapId2->chassisIdLen-1));
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(&msapId1->portId);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> msapId1->portId != \null;
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> valid_read_or_empty((void *)msapId1->portId,msapId1->portIdLen);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(((char *)msapId1->portId)+(0 .. msapId1->portIdLen-1));
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(&msapId2->portId);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> msapId2->portId != \null;
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> valid_read_or_empty((void *)msapId2->portId,msapId2->portIdLen);
++   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(((char *)msapId2->portId)+(0 .. msapId2->portIdLen-1));
++   requires proofLldpChassisEqual(msapId1,msapId2) ==> \initialized(&msapId1->portIdLen);
++   requires proofLldpChassisEqual(msapId1,msapId2) ==> \initialized(&msapId2->portIdLen);
++   terminates \true;
++   exits \false;
++   ensures \result == FALSE || \result == TRUE;
++   behavior chassis_length:
++      assumes !(msapId1->chassisIdLen == msapId2->chassisIdLen);
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen;
++      ensures \result == FALSE;
++   behavior chassis_bytes:
++      assumes msapId1->chassisIdLen == msapId2->chassisIdLen && !proofLldpChassisEqual(msapId1,msapId2);
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1];
++      ensures \result == FALSE;
++   behavior port_length:
++      assumes proofLldpChassisEqual(msapId1,msapId2) && !(msapId1->portIdLen == msapId2->portIdLen);
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1],indirect:msapId1->portIdLen,indirect:msapId2->portIdLen;
++      ensures \result == FALSE;
++   behavior port_bytes:
++      assumes proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen;
++      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1],indirect:msapId1->portIdLen,indirect:msapId2->portIdLen,indirect:msapId1->portId,indirect:msapId2->portId,indirect:msapId1->portId[0 .. msapId1->portIdLen-1],indirect:msapId2->portId[0 .. msapId2->portIdLen-1];
++      ensures \result == (memcmp{Here,Here}((char *)msapId1->portId,(char *)msapId2->portId,msapId1->portIdLen)==0 ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t lldpCompareMsapId(const LldpMsapId *msapId1, const LldpMsapId *msapId2);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11441,5 +11441,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "lldp/lldp_misc.c",
++    "name": "lldpCompareMsapId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2787,3 +2787,5 @@
+ EVA_CONTEXTS[('ipv6/ndp_misc.c', 'ndpCheckOptions')] = {'path': 'proof/frama-c/codebase/contexts/ndp_check_options_ndpCheckOptions.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/one-past inputs on length 0/1; zero/nonzero option-length octets, accepted truncated first option, three-option and trailing-zero chains, arbitrary length octets. Type/payload bytes deliberately unwritten. Existing conservative SIZE_MAX-2048 termination bound retained; Typed diagnostic replaces prior Bytes selection.'}
+ 
+ EVA_CONTEXTS[('ipv6/ndp_misc.c', 'ndpGetOption')] = {'path': 'proof/frama-c/codebase/contexts/ndp_get_option_ndpGetOption.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/one-past short inputs; arbitrary initialized byte buffer and full uint8 selector; zero/oversized option lengths, first duplicate and wildcard, second entry, no match, truncated matching and zero tail, exact input frame and initialized returned eight-byte extent. Retained SIZE_MAX-2048 bound; Typed comparison to historical Bytes result.'}
++
++EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpCompareMsapId')] = {'path': 'proof/frama-c/codebase/contexts/lldp_msap_compare_lldpCompareMsapId.c', 'units': [], 'lib_entry': False, 'coverage': 'Full nonzero size_t length mismatches in both directions with unused pointer/port fields unwritten; one-past zero-length comparisons with all payload bytes unwritten; arbitrary octets, equal/self, port/chassis mismatch and complete metadata/data frame checks. Distinct-byte early exit with port fields unwritten. Non-NULL object pointers required on reached libc memcmp calls, including zero length.'}

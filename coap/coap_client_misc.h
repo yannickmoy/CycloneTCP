@@ -111,10 +111,18 @@ error_t coapClientSendAck(CoapClientContext *context, uint16_t mid);
 error_t coapClientSendReset(CoapClientContext *context, uint16_t mid);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(context);
+   requires \valid(&header->mid);
+   requires \initialized(&context->mid);
+   terminates \true;
+   exits \false;
+   assigns context->mid, header->mid \from context->mid, indirect:context, indirect:header;
+   ensures \initialized(&context->mid);
+   ensures \initialized(&header->mid);
+   ensures \separated(&context->mid, &header->mid) ==>
+      context->mid == (uint16_t)(\old(context->mid) + 1);
+   ensures \separated(&context->mid, &header->mid) ==>
+      header->mid == (uint16_t) HTONS(\old(context->mid));
 */
 void coapClientGenerateMessageId(CoapClientContext *context,
    CoapMessageHeader *header);

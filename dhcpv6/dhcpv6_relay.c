@@ -52,12 +52,28 @@
  * @param[out] settings Structure that contains DHCPv6 relay agent settings
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires writable_settings: \valid(settings);
+   requires representable_count: DHCPV6_RELAY_MAX_CLIENT_INTERFACES <= UINT_MAX;
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns settings->task \from OS_TASK_DEFAULT_PARAMS,indirect:settings;
+   assigns settings->serverInterface,settings->numClientInterfaces,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1] \from indirect:settings;
+   assigns settings->serverIpAddr \from DHCPV6_ALL_SERVERS_ADDR,indirect:settings;
+   ensures settings->task.stackSize==DHCPV6_RELAY_STACK_SIZE;
+   ensures settings->task.priority==DHCPV6_RELAY_PRIORITY;
+   ensures \initialized(&settings->task.stackSize) && \initialized(&settings->task.priority);
+   ensures settings->serverInterface==\null;
+   ensures \initialized(&settings->serverInterface);
+   ensures settings->numClientInterfaces==0;
+   ensures \initialized(&settings->numClientInterfaces);
+   ensures \forall integer k; 0 <= k < DHCPV6_RELAY_MAX_CLIENT_INTERFACES ==> settings->clientInterfaces[k]==\null;
+   ensures \initialized(&settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1]);
+   ensures settings->serverIpAddr==DHCPV6_ALL_SERVERS_ADDR;
+   ensures \initialized(&settings->serverIpAddr);
 */
+#endif
 void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
 {
    uint_t i;
@@ -74,6 +90,13 @@ void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
    settings->numClientInterfaces = 0;
 
    //Client-facing interfaces
+   /*@
+      loop invariant bounds: 0 <= i <= DHCPV6_RELAY_MAX_CLIENT_INTERFACES;
+      loop invariant null_prefix: \forall integer k; 0 <= k < i ==> settings->clientInterfaces[k]==\null;
+      loop invariant initialized_prefix: \initialized(&settings->clientInterfaces[0 .. i - 1]);
+      loop assigns i,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1];
+      loop variant DHCPV6_RELAY_MAX_CLIENT_INTERFACES-i;
+   */
    for(i = 0; i < DHCPV6_RELAY_MAX_CLIENT_INTERFACES; i++)
    {
       settings->clientInterfaces[i] = NULL;

@@ -1,0 +1,128 @@
+--- a/mqtt_sn/mqtt_sn_client_misc.c
++++ b/mqtt_sn/mqtt_sn_client_misc.c
+@@ -321,10 +321,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0)
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE <= 0xFFFFFFFF;
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> \valid_read(context);
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> valid_read_string(topicName);
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
++   requires \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> valid_read_string(&context->topicTable[j].topicName[0]);
++   requires \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> strlen(&context->topicTable[j].topicName[0]) <= MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN;
++   requires \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> \initialized(&context->topicTable[j].topicName[0]+(0 .. strlen(&context->topicTable[j].topicName[0])));
++   requires \forall integer j; proofMqttSnFirstTopicMatch(context,topicName,j) ==> \valid(&context->topicTable[j].topicName[0]);
++   terminates \true;
++   exits \false;
++   assigns context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0] \from context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0],indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0 .. MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN];
++   assigns \result \from indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0 .. MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN];
++   ensures \result == NO_ERROR || \result == ERROR_NOT_FOUND;
++   ensures (\result == NO_ERROR) <==> (\exists integer j; proofMqttSnFirstTopicMatch{Pre}(context,topicName,j));
++   ensures \forall integer j; proofMqttSnFirstTopicMatch{Pre}(context,topicName,j) ==> context->topicTable[j].topicName[0] == 0 && \initialized(&context->topicTable[j].topicName[0]);
++   ensures \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && !proofMqttSnFirstTopicMatch{Pre}(context,topicName,j) ==> context->topicTable[j].topicName[0] == \old(context->topicTable[j].topicName[0]);
++   ensures \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && !proofMqttSnFirstTopicMatch{Pre}(context,topicName,j) ==> (\initialized(&context->topicTable[j].topicName[0]) <==> \at(\initialized(&context->topicTable[j].topicName[0]),Pre));
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_FOUND;
++#endif
+ */
+ error_t mqttSnClientDeleteTopic(MqttSnClientContext *context,
+    const char_t *topicName)
+@@ -332,6 +352,12 @@
+    uint_t i;
+ 
+    //Loop through the list of topics that have been registered
++   /*@
++      loop invariant 0 <= i <= MQTT_SN_CLIENT_TOPIC_TABLE_SIZE;
++      loop invariant \forall integer j; 0 <= j < i ==> strcmp(&context->topicTable[j].topicName[0],topicName) != 0;
++      loop assigns i;
++      loop variant MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-i;
++   */
+    for(i = 0; i < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE; i++)
+    {
+       //Matching topic name?
+--- a/mqtt_sn/mqtt_sn_client_misc.h
++++ b/mqtt_sn/mqtt_sn_client_misc.h
+@@ -35,6 +35,12 @@
+ #include "core/net.h"
+ #include "mqtt_sn/mqtt_sn_client.h"
+ 
++/*@
++   predicate proofMqttSnFirstTopicMatch{L}(MqttSnClientContext *context, char *name, integer j) =
++      0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && strcmp(&context->topicTable[j].topicName[0],name) == 0 &&
++      (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],name) != 0);
++*/
++
+ //C++ guard
+ #ifdef __cplusplus
+ extern "C" {
+@@ -69,10 +75,30 @@
+    const char_t *topicName, uint16_t topicId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0)
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE <= 0xFFFFFFFF;
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> \valid_read(context);
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> valid_read_string(topicName);
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
++   requires \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> valid_read_string(&context->topicTable[j].topicName[0]);
++   requires \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> strlen(&context->topicTable[j].topicName[0]) <= MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN;
++   requires \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> \initialized(&context->topicTable[j].topicName[0]+(0 .. strlen(&context->topicTable[j].topicName[0])));
++   requires \forall integer j; proofMqttSnFirstTopicMatch(context,topicName,j) ==> \valid(&context->topicTable[j].topicName[0]);
++   terminates \true;
++   exits \false;
++   assigns context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0] \from context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0],indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0 .. MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN];
++   assigns \result \from indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0 .. MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN];
++   ensures \result == NO_ERROR || \result == ERROR_NOT_FOUND;
++   ensures (\result == NO_ERROR) <==> (\exists integer j; proofMqttSnFirstTopicMatch{Pre}(context,topicName,j));
++   ensures \forall integer j; proofMqttSnFirstTopicMatch{Pre}(context,topicName,j) ==> context->topicTable[j].topicName[0] == 0 && \initialized(&context->topicTable[j].topicName[0]);
++   ensures \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && !proofMqttSnFirstTopicMatch{Pre}(context,topicName,j) ==> context->topicTable[j].topicName[0] == \old(context->topicTable[j].topicName[0]);
++   ensures \forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && !proofMqttSnFirstTopicMatch{Pre}(context,topicName,j) ==> (\initialized(&context->topicTable[j].topicName[0]) <==> \at(\initialized(&context->topicTable[j].topicName[0]),Pre));
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_FOUND;
++#endif
+ */
+ error_t mqttSnClientDeleteTopic(MqttSnClientContext *context,
+    const char_t *topicName);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11397,5 +11397,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientDeleteTopic",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2773,3 +2773,7 @@
+ EVA_CONTEXTS[('dhcpv6/dhcpv6_client_misc.c', 'dhcpv6ClientComputeElapsedTime')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_elapsed_dhcpv6ClientComputeElapsedTime.c', 'units': ['../Common/os_port_none.c', '../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 timestamp/tick and v6 retransmission count; unrelated state unwritten; pure input frames; repeated fresh tick. V6 first transmission with timestamp unwritten returns zero. Actual clock and swapInt16 bodies; exact volatile-time relation checked only natively.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientIsShortTopicName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_short_topic_mqttSnClientIsShortTopicName.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty and one-octet strings, symbolic full 256x256 first-two-octet domain including early NUL, three-octet string, explicit #/+ first-byte rejection, readonly high-byte pair acceptance, exact result/frame and unread trailing-storage assertions. Existing strlen/strchr models; no UTF-8 restriction.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientDeleteTopic')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_delete_topic_mqttSnClientDeleteTopic.c', 'units': [], 'lib_entry': False, 'coverage': 'Default ten-entry, 32-byte-name profile. First empty-string match with remainder unwritten; all-miss; duplicate matches delete first only; external input frame; self-aliasing and repeat empty-alias input; symbolic selected index 0..9; trailing name bytes/topic IDs/state unwritten. Existing strcmp model.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c','mqttSnClientDeleteTopic')]['coverage'] += ' Independent scenario setup retains the original input heaps; symbolic selected index 0..9 is dispatched to constant-index call sites. Two checked initial-prefix hints.'

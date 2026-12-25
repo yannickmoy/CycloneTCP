@@ -803,10 +803,16 @@ void ipcpThisLayerDown(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   //The compiled callback is empty; context is never dereferenced.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipcpThisLayerStarted(PppContext *context)
 {
@@ -821,10 +827,16 @@ void ipcpThisLayerStarted(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   //The compiled callback is empty; context is never dereferenced.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipcpThisLayerFinished(PppContext *context)
 {
@@ -840,10 +852,17 @@ void ipcpThisLayerFinished(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   requires \valid(context);
+   terminates \true;
+   exits \false;
+   assigns context->ipcpFsm.restartCounter \from value, indirect:context;
+   ensures context->ipcpFsm.restartCounter == value;
+   ensures \initialized(&context->ipcpFsm.restartCounter);
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipcpInitRestartCount(PppContext *context, uint_t value)
 {
@@ -861,10 +880,20 @@ void ipcpInitRestartCount(PppContext *context, uint_t value)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H) && (PPP_TRACE_LEVEL < 4)
+   requires \valid(context);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns context->ipcpFsm.restartCounter \from indirect:context;
+   assigns context->ipcpFsm.timestamp \from systemTicks,indirect:context;
+   ensures context->ipcpFsm.restartCounter == 0;
+   ensures \initialized(&context->ipcpFsm.restartCounter);
+   ensures \initialized(&context->ipcpFsm.timestamp);
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipcpZeroRestartCount(PppContext *context)
 {

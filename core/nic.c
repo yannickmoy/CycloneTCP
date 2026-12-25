@@ -188,10 +188,38 @@ NetInterface *nicGetPhysicalInterface(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->port);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent) && \initialized(&interface->netContext->interfaces[k].port);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures interface->port!=0 ==> \result==interface->port;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==interface->port;
+   ensures \exists NetInterface *node;nicParentReachable(interface,node) && \valid_read(node) && \initialized(&node->port) && \result==node->port;
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from interface->port,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==interface->port;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].port,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].port,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+      ensures \exists integer k;0<=k<interface->netContext->numInterfaces && \result==interface->netContext->interfaces[k].port;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==0;
+#endif
 */
 uint8_t nicGetSwitchPort(NetInterface *interface)
 {
@@ -203,6 +231,20 @@ uint8_t nicGetSwitchPort(NetInterface *interface)
    context = interface->netContext;
 
    //A virtual interface can inherit from multiple parent interfaces
+   /*@
+      loop invariant 0<=i<=context->numInterfaces;
+      loop invariant \valid_read(interface);
+      loop invariant \initialized(&interface->port);
+      loop invariant nicParentReachable(\at(interface,Pre),interface);
+      loop invariant context->numInterfaces==0 ==> interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 ==> (\exists integer k;0<=k<context->numInterfaces && interface==context->interfaces+k);
+      loop invariant context->numInterfaces>0 ==> \initialized(&interface->parent);
+      loop invariant context->numInterfaces>0 ==> (interface->parent==\null || \object_pointer(interface->parent));
+      loop invariant \at(interface->port,Pre)!=0 ==> interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 && \at(interface->parent,Pre)==\null ==> interface==\at(interface,Pre);
+      loop assigns i,interface;
+      loop variant context->numInterfaces-i;
+   */
    for(i = 0; i < context->numInterfaces; i++)
    {
       //Valid switch port identifier?
@@ -212,6 +254,7 @@ uint8_t nicGetSwitchPort(NetInterface *interface)
       }
 
       //Point to the interface on top of which the virtual interface runs
+      //@ assert nicParentReachable(\at(interface,Pre),interface->parent);
       interface = interface->parent;
    }
 
@@ -231,10 +274,38 @@ uint8_t nicGetSwitchPort(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->vlanId);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent) && \initialized(&interface->netContext->interfaces[k].vlanId);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures interface->vlanId!=0 ==> \result==interface->vlanId;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==interface->vlanId;
+   ensures \exists NetInterface *node;nicParentReachable(interface,node) && \valid_read(node) && \initialized(&node->vlanId) && \result==node->vlanId;
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from interface->vlanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==interface->vlanId;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vlanId,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vlanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+      ensures \exists integer k;0<=k<interface->netContext->numInterfaces && \result==interface->netContext->interfaces[k].vlanId;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==0;
+#endif
 */
 uint16_t nicGetVlanId(NetInterface *interface)
 {
@@ -246,6 +317,20 @@ uint16_t nicGetVlanId(NetInterface *interface)
    context = interface->netContext;
 
    //A virtual interface can inherit from multiple parent interfaces
+   /*@
+      loop invariant 0<=i<=context->numInterfaces;
+      loop invariant \valid_read(interface);
+      loop invariant \initialized(&interface->vlanId);
+      loop invariant nicParentReachable(\at(interface,Pre),interface);
+      loop invariant context->numInterfaces==0 ==> interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 ==> (\exists integer k;0<=k<context->numInterfaces && interface==context->interfaces+k);
+      loop invariant context->numInterfaces>0 ==> \initialized(&interface->parent);
+      loop invariant context->numInterfaces>0 ==> (interface->parent==\null || \object_pointer(interface->parent));
+      loop invariant \at(interface->vlanId,Pre)!=0 ==> interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 && \at(interface->parent,Pre)==\null ==> interface==\at(interface,Pre);
+      loop assigns i,interface;
+      loop variant context->numInterfaces-i;
+   */
    for(i = 0; i < context->numInterfaces; i++)
    {
       //Valid VLAN identifier?
@@ -255,6 +340,7 @@ uint16_t nicGetVlanId(NetInterface *interface)
       }
 
       //Point to the interface on top of which the virtual interface runs
+      //@ assert nicParentReachable(\at(interface,Pre),interface->parent);
       interface = interface->parent;
    }
 
@@ -274,10 +360,38 @@ uint16_t nicGetVlanId(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+#if (ETH_VMAN_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->vmanId);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent) && \initialized(&interface->netContext->interfaces[k].vmanId);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures interface->vmanId!=0 ==> \result==interface->vmanId;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==interface->vmanId;
+   ensures \exists NetInterface *node;nicParentReachable(interface,node) && \valid_read(node) && \initialized(&node->vmanId) && \result==node->vmanId;
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from interface->vmanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==interface->vmanId;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vmanId,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vmanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+      ensures \exists integer k;0<=k<interface->netContext->numInterfaces && \result==interface->netContext->interfaces[k].vmanId;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==0;
+#endif
 */
 uint16_t nicGetVmanId(NetInterface *interface)
 {
@@ -289,6 +403,20 @@ uint16_t nicGetVmanId(NetInterface *interface)
    context = interface->netContext;
 
    //A virtual interface can inherit from multiple parent interfaces
+   /*@
+      loop invariant 0<=i<=context->numInterfaces;
+      loop invariant \valid_read(interface);
+      loop invariant \initialized(&interface->vmanId);
+      loop invariant nicParentReachable(\at(interface,Pre),interface);
+      loop invariant context->numInterfaces==0 ==> interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 ==> (\exists integer k;0<=k<context->numInterfaces && interface==context->interfaces+k);
+      loop invariant context->numInterfaces>0 ==> \initialized(&interface->parent);
+      loop invariant context->numInterfaces>0 ==> (interface->parent==\null || \object_pointer(interface->parent));
+      loop invariant \at(interface->vmanId,Pre)!=0 ==> interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 && \at(interface->parent,Pre)==\null ==> interface==\at(interface,Pre);
+      loop assigns i,interface;
+      loop variant context->numInterfaces-i;
+   */
    for(i = 0; i < context->numInterfaces; i++)
    {
       //Valid VMAN identifier?
@@ -298,6 +426,7 @@ uint16_t nicGetVmanId(NetInterface *interface)
       }
 
       //Point to the interface on top of which the virtual interface runs
+      //@ assert nicParentReachable(\at(interface,Pre),interface->parent);
       interface = interface->parent;
    }
 
@@ -318,10 +447,41 @@ uint16_t nicGetVmanId(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> (parent==\null || \object_pointer(parent));
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures \result==FALSE || \result==TRUE;
+   ensures \result==TRUE ==> nicParentReachable(interface,parent);
+   ensures parent==\null ==> \result==FALSE;
+   ensures interface->netContext->numInterfaces>0 && interface==parent ==> \result==TRUE;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==(interface==parent ? TRUE : FALSE);
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==FALSE;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from indirect:interface,indirect:parent,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   requires interface==\null || \object_pointer(interface);
+   requires parent==\null || \object_pointer(parent);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:parent;
+   ensures \result==(interface==parent ? TRUE : FALSE);
+#endif
 */
 bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent)
 {
@@ -335,6 +495,20 @@ bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent)
    context = interface->netContext;
 
    //Iterate through the parent interfaces
+   /*@
+      loop invariant 0<=i<=context->numInterfaces;
+      loop invariant flag==FALSE;
+      loop invariant \valid_read(interface);
+      loop invariant nicParentReachable(\at(interface,Pre),interface);
+      loop invariant context->numInterfaces==0 ==> interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 ==> (\exists integer k;0<=k<context->numInterfaces && interface==context->interfaces+k);
+      loop invariant context->numInterfaces>0 ==> \initialized(&interface->parent);
+      loop invariant context->numInterfaces>0 ==> (interface->parent==\null || \object_pointer(interface->parent));
+      loop invariant parent==\at(interface,Pre) ==> i==0 && interface==\at(interface,Pre);
+      loop invariant context->numInterfaces>0 && \at(interface->parent,Pre)==\null ==> i==0 && interface==\at(interface,Pre);
+      loop assigns i,interface,flag;
+      loop variant context->numInterfaces-i;
+   */
    for(flag = FALSE, i = 0; i < context->numInterfaces; i++)
    {
       //Any parent/child relationship?
@@ -351,6 +525,7 @@ bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent)
       }
 
       //Point to the interface on top of which the virtual interface runs
+      //@ assert nicParentReachable(\at(interface,Pre),interface->parent);
       interface = interface->parent;
    }
 

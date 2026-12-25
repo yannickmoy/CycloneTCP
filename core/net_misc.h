@@ -199,21 +199,13 @@ extern const NetTxAncillary NET_DEFAULT_TX_ANCILLARY;
 extern const NetRxAncillary NET_DEFAULT_RX_ANCILLARY;
 
 //TCP/IP stack related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: core/net_misc.c. Imported after complete structure
+ * definitions by --contract-interfaces. */
 error_t netAttachLinkChangeCallback(NetContext *context,
    NetInterface *interface, NetLinkChangeCallback callback, void *param);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: core/net_misc.c. Imported after complete structure
+ * definitions by --contract-interfaces. */
 error_t netDetachLinkChangeCallback(NetContext *context,
    NetInterface *interface, NetLinkChangeCallback callback, void *param);
 
@@ -225,21 +217,13 @@ error_t netDetachLinkChangeCallback(NetContext *context,
 */
 void netProcessLinkChange(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: core/net_misc.c. Imported after complete structure
+ * definitions by --contract-interfaces. */
 error_t netAttachTimerCallback(NetContext *context, systime_t period,
    NetTimerCallback callback, void *param);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: core/net_misc.c. Imported after complete structure
+ * definitions by --contract-interfaces. */
 error_t netDetachTimerCallback(NetContext *context, NetTimerCallback callback,
   void *param);
 
@@ -251,10 +235,61 @@ error_t netDetachTimerCallback(NetContext *context, NetTimerCallback callback,
 */
 void netTick(NetContext *context);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid(timer);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns timer->startTime \from systemTicks,indirect:timer;
+   assigns timer->interval \from interval,indirect:timer;
+   assigns timer->running \from indirect:timer;
+   ensures \initialized(&timer->startTime);
+   ensures timer->interval == interval;
+   ensures \initialized(&timer->interval);
+   ensures timer->running == TRUE;
+   ensures \initialized(&timer->running);
+*/
+#endif
 void netStartTimer(NetTimer *timer, systime_t interval);
+/*@
+   requires valid: \valid(timer);
+   terminates \true;
+   exits \false;
+   assigns timer->running \from indirect: timer;
+   ensures stopped: timer->running == FALSE;
+   ensures \initialized(&timer->running);
+*/
 void netStopTimer(NetTimer *timer);
 bool_t netTimerRunning(NetTimer *timer);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures \result == FALSE || \result == TRUE;
+   ensures timer->running == 0 ==> \result == FALSE;
+   ensures timer->running != 0 && timer->interval == 0 ==> \result == TRUE;
+*/
+#endif
 bool_t netTimerExpired(NetTimer *timer);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from timer->startTime,timer->interval,systemTicks,indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures timer->running == 0 ==> \result == 0;
+   ensures timer->running != 0 ==> 0 <= \result <= timer->interval;
+*/
+#endif
 systime_t netGetRemainingTime(NetTimer *timer);
 
 /*@
@@ -277,10 +312,9 @@ uint32_t netGenerateRand(NetContext *context);
 */
 uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
 */
 void netGenerateRandData(NetContext *context, uint8_t *data, size_t length);
 /*@

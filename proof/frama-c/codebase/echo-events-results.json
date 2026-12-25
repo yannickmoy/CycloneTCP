@@ -1,0 +1,3808 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "scope": "ECHO_SERVER_SUPPORT enabled. Exact socket/event selection when state is OPEN; no output writes for any other uint32 enum value. Full size_t positions/lengths and NULL/live/one-past socket pointers. No pointee or buffer reads; no blanket connection/output separation imposed. Caller/native objects are separate.",
+  "production_changes": false,
+  "counts": {
+    "independent": 34,
+    "context_goals": 7,
+    "context_valid": 104,
+    "caller_assertions": 12,
+    "caller_preconditions": 54,
+    "eva_caller_assertions": {
+      "Valid": 10,
+      "Unknown": 2
+    }
+  },
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-echo-events-registered/run-inputs.json",
+    "sha256": "670cc23e5c9d75fe2b0fd723c92c7ae94e53296dd6e28990123b86f677e6b340"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-echo-events-registered/summary.json",
+    "sha256": "f3b6e771f2c79056b478876f33666251709da258d4668b698387f5ecf2f1ea79"
+  },
+  "function": "echoServerRegisterTcpConnectionEvents",
+  "ordinary": {
+    "status": "proved",
+    "exit_code": 0,
+    "log": "echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/proof.log",
+    "command": "echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "echoServerRegisterTcpConnectionEvents": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/echo_events_echoServerRegisterTcpConnectionEvents.c",
+          "units": [],
+          "lib_entry": true,
+          "coverage": "Actual TCP echo event selection with full uint32 enum and size_t position/length domains; inactive NULL/one-past output and unwritten metadata; active NULL/live/one-past socket pointers. No pointee or buffer reads; separate caller objects."
+        },
+        "entry_context_sha256": "d475be7070e7c9dad0f089e8ad653681c94303a9a41e2e14878edd657b933a06",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 22,
+        "target_status_counts": {
+          "Valid": 21,
+          "Unknown": 1
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "echo",
+            "file": "echo_server_misc.c",
+            "line": "189",
+            "function": "echoServerRegisterTcpConnectionEvents",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(eventDesc)->eventMask \u2261 (\\old(connection->bufferPos) < \\old(connection->bufferLen) ? SOCKET_EVENT_TX_READY : SOCKET_EVENT_RX_READY)"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "echo",
+            "file": "echo_server_misc.c",
+            "line": "172",
+            "function": "echoServerRegisterTcpConnectionEvents",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "echo",
+            "file": "echo_server_misc.c",
+            "line": "173",
+            "function": "echoServerRegisterTcpConnectionEvents",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "echo",
+            "file": "echo_server_misc.c",
+            "line": "174",
+            "function": "echoServerRegisterTcpConnectionEvents",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "echo",
+            "file": "echo_server_misc.c",
+            "line": "175",
+            "function": "echoServerRegisterTcpConnectionEvents",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "echo",
+            "file": "echo_server_misc.c",
+            "line": "176",
+            "function": "echoServerRegisterTcpConnectionEvents",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 5
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\initialized(&connection->state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "\\valid_read(connection)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+            "status": "Valid",
+            "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 50
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/report.json",
+    "report_sha256": "546605b72b4d3bb35b845fd6fb374b6c6b40dc244c2848f8c0908342a982f6f9",
+    "warnings": [],
+    "goals": {
+      "echoServerRegisterTcpConnectionEvents": 34
+    },
+    "rte_subgoals": {
+      "echoServerRegisterTcpConnectionEvents": 15
+    },
+    "unproved_goals": [],
+    "context_proof": {
+      "status": "context_proved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 29,
+      "target_status_counts": {
+        "Valid": 29
+      },
+      "unproved_target_properties": [],
+      "entry_preconditions": [
+        {
+          "directory": "echo",
+          "file": "echo_server_misc.c",
+          "line": "172",
+          "function": "echoServerRegisterTcpConnectionEvents",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "echo",
+          "file": "echo_server_misc.c",
+          "line": "173",
+          "function": "echoServerRegisterTcpConnectionEvents",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "echo",
+          "file": "echo_server_misc.c",
+          "line": "174",
+          "function": "echoServerRegisterTcpConnectionEvents",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "echo",
+          "file": "echo_server_misc.c",
+          "line": "175",
+          "function": "echoServerRegisterTcpConnectionEvents",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "echo",
+          "file": "echo_server_misc.c",
+          "line": "176",
+          "function": "echoServerRegisterTcpConnectionEvents",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 5
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\initialized(&connection->state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "\\valid_read(connection)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+          "status": "Valid",
+          "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 50
+      },
+      "goals": {
+        "echoServerRegisterTcpConnectionEvents": 15
+      },
+      "unproved_goals": []
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_complete_active",
+      "property": "echoServerRegisterTcpConnectionEvents_complete_active_inactive",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 195,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_disjoint_active",
+      "property": "echoServerRegisterTcpConnectionEvents_disjoint_active_inactive",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 195,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 199,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 199,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00627,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0398,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_2",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 202,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_3",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 202,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_2",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 202,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00229,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0283,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_3",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 202,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00428,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0249,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_4",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_initialization_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 205,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_4",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 205,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00605,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0269,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_5",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 205,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00803,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0301,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_pointer",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 205,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_6",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 206,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00634,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0266,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_5",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_initialization_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 211,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_7",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 211,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0076,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.028,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_8",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_8",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 211,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00616,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0302,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_pointer_2",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_pointer_value_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 211,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_9",
+      "property": "echoServerRegisterTcpConnectionEvents_assert_rte_mem_access_9",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 212,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00276,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0348,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assigns_part1",
+      "property": "echoServerRegisterTcpConnectionEvents_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 179,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assigns_part2",
+      "property": "echoServerRegisterTcpConnectionEvents_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 179,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assigns_part3",
+      "property": "echoServerRegisterTcpConnectionEvents_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 179,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_assigns_part4",
+      "property": "echoServerRegisterTcpConnectionEvents_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 179,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_ensures",
+      "property": "echoServerRegisterTcpConnectionEvents_active_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 188,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_ensures_2",
+      "property": "echoServerRegisterTcpConnectionEvents_active_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 189,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_ensures_3",
+      "property": "echoServerRegisterTcpConnectionEvents_active_ensures_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 190,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_ensures_4",
+      "property": "echoServerRegisterTcpConnectionEvents_active_ensures_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 191,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_assigns_part1",
+      "property": "echoServerRegisterTcpConnectionEvents_active_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 186,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_assigns_part2",
+      "property": "echoServerRegisterTcpConnectionEvents_active_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 186,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_assigns_part3",
+      "property": "echoServerRegisterTcpConnectionEvents_active_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 186,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_active_assigns_part4",
+      "property": "echoServerRegisterTcpConnectionEvents_active_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 186,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "active",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_inactive_assigns_part1",
+      "property": "echoServerRegisterTcpConnectionEvents_inactive_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 195,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "inactive",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_inactive_assigns_part2",
+      "property": "echoServerRegisterTcpConnectionEvents_inactive_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 195,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "inactive",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_inactive_assigns_part3",
+      "property": "echoServerRegisterTcpConnectionEvents_inactive_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 195,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "inactive",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_echoServerRegisterTcpConnectionEvents_inactive_assigns_part4",
+      "property": "echoServerRegisterTcpConnectionEvents_inactive_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+      "line": 195,
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "behavior": "inactive",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "integrity": {
+    "wp_goals_valid": true,
+    "goals": {
+      "echoServerRegisterTcpConnectionEvents": 34
+    },
+    "rte_goals": {
+      "echoServerRegisterTcpConnectionEvents": 15
+    },
+    "unproved_goals": [],
+    "unproved_obligations": [],
+    "certificate": false,
+    "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+  },
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_echoServerRegisterTcpConnectionEvents_complete_active",
+        "property": "echoServerRegisterTcpConnectionEvents_complete_active_inactive",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+        "line": 195,
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_echoServerRegisterTcpConnectionEvents_disjoint_active",
+        "property": "echoServerRegisterTcpConnectionEvents_disjoint_active_inactive",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+        "line": 195,
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_echoServerRegisterTcpConnectionEvents_active_ensures",
+        "property": "echoServerRegisterTcpConnectionEvents_active_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/echo/echo_server_misc.c",
+        "line": 189,
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "behavior": "active",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_mask",
+        "property": "proofEvaGeneratedEntry_assert_mask",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents/entry.c",
+        "line": 24,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.376,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.403,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_connection",
+        "property": "proofEvaGeneratedEntry_assert_connection",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents/entry.c",
+        "line": 26,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.326,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.266,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "172",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "173",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "174",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "175",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "176",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "177",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "178",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "179",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns *(&eventDesc->socket + (0 .. connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1)), *(&eventDesc->eventMask + (0 .. connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1));"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "186",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns eventDesc->socket, eventDesc->eventMask;"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "186",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns eventDesc->socket \\from connection->socket, (indirect: connection->socket), (indirect: connection), (indirect: connection->state), (indirect: connection->bufferPos), (indirect: connection->bufferLen), (indirect: eventDesc);"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "187",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns eventDesc->eventMask \\from (indirect: connection), (indirect: connection->state), (indirect: connection->bufferPos), (indirect: connection->bufferLen), (indirect: eventDesc);"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "188",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(eventDesc)->socket \u2261 \\old(connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "189",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(eventDesc)->eventMask \u2261 (\\old(connection->bufferPos) < \\old(connection->bufferLen) ? SOCKET_EVENT_TX_READY : SOCKET_EVENT_RX_READY)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "190",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(&\\old(eventDesc)->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "191",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(&\\old(eventDesc)->eventMask)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "195",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "195",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "complete behaviors",
+        "status": "Valid",
+        "property": "complete"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "195",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "disjoint behaviors",
+        "status": "Valid",
+        "property": "disjoint"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "199",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "199",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&connection->state)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "202",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&connection->bufferLen)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "202",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&connection->bufferPos)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "202",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&connection->bufferLen)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "202",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&connection->bufferPos)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "205",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "205",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&eventDesc->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "205",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "205",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(connection->socket,alignof(struct _Socket))"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "205",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 connection->socket \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "206",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&eventDesc->eventMask)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "211",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "211",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&eventDesc->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "211",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "211",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(connection->socket,alignof(struct _Socket))"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "211",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 connection->socket \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "echo",
+        "file": "echo_server_misc.c",
+        "line": "212",
+        "function": "echoServerRegisterTcpConnectionEvents",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(&eventDesc->eventMask)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&event.socket) \u2227 \u00ac\\initialized(&event.eventMask)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&connection.socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&connection.bufferPos) \u2227 \u00ac\\initialized(&connection.bufferLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "event.socket \u2261 (state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN ? selected : &sockets[2])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "event.eventMask \u2261 (state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN ? (pos < len ? SOCKET_EVENT_TX_READY : SOCKET_EVENT_RX_READY) : 123)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "event.eventFlags \u2261 456"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "connection.state \u2261 state \u2227 connection.bufferPos \u2261 pos \u2227 connection.bufferLen \u2261 len \u2227 connection.socket \u2261 selected"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "event.socket \u2261 &sockets[2] \u2227 event.eventMask \u2261 SOCKET_EVENT_RX_READY"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "event.eventMask \u2261 SOCKET_EVENT_TX_READY"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\initialized(&connection->state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "\\valid_read(connection)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\initialized(&connection->bufferPos) \u2227 \\initialized(&connection->bufferLen) \u2227 \\initialized(&connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 \\valid(eventDesc)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of echoServerRegisterTcpConnectionEvents",
+        "status": "Valid",
+        "property": "connection->state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN \u21d2 connection->socket \u2261 \\null \u2228 \\object_pointer(connection->socket)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "event.eventMask \u2261 SOCKET_EVENT_RX_READY"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&connection.buffer[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-echo-events-registered/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+        "file": "entry.c",
+        "line": "35",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&sockets[0].timeout)"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "echo",
+      "file": "echo_server_misc.c",
+      "line": "186",
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns eventDesc->socket \\from connection->socket, (indirect: connection->socket), (indirect: connection), (indirect: connection->state), (indirect: connection->bufferPos), (indirect: connection->bufferLen), (indirect: eventDesc);"
+    },
+    {
+      "directory": "echo",
+      "file": "echo_server_misc.c",
+      "line": "187",
+      "function": "echoServerRegisterTcpConnectionEvents",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns eventDesc->eventMask \\from (indirect: connection), (indirect: connection->state), (indirect: connection->bufferPos), (indirect: connection->bufferLen), (indirect: eventDesc);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "11",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&event.socket) \u2227 \u00ac\\initialized(&event.eventMask)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "12",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&connection.socket)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "13",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&connection.bufferPos) \u2227 \u00ac\\initialized(&connection.bufferLen)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "23",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "event.socket \u2261 (state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN ? selected : &sockets[2])"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "24",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "event.eventMask \u2261 (state \u2261 ECHO_TCP_CONNECTION_STATE_OPEN ? (pos < len ? SOCKET_EVENT_TX_READY : SOCKET_EVENT_RX_READY) : 123)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "25",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "event.eventFlags \u2261 456"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "26",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "connection.state \u2261 state \u2227 connection.bufferPos \u2261 pos \u2227 connection.bufferLen \u2261 len \u2227 connection.socket \u2261 selected"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "29",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "event.socket \u2261 &sockets[2] \u2227 event.eventMask \u2261 SOCKET_EVENT_RX_READY"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "31",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "event.eventMask \u2261 SOCKET_EVENT_TX_READY"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "33",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "event.eventMask \u2261 SOCKET_EVENT_RX_READY"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "34",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&connection.buffer[0])"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-echo-events-third/echo__echo_server_misc.c/echoServerRegisterTcpConnectionEvents/eva/echoServerRegisterTcpConnectionEvents",
+      "file": "entry.c",
+      "line": "35",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&sockets[0].timeout)"
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 4784116,
+    "scope": "Actual enabled echo TCP event selection. Three 65536-value uint32 state partitions with three comparison outcomes and four socket identities; all pairs of eight size_t boundary values over 256 object patterns. Inactive NULL output, active NULL/live/one-past socket pointers. Complete connection/event/socket frames checked."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "echo/echo_server_misc.c",
+      "sha256": "0e3e4e4e4b6a0c75c149d4cd0e9462ff145c00f9c623253d50dea0dc3831f213"
+    },
+    {
+      "path": "echo/echo_server_misc.h",
+      "sha256": "0a97f10c1ece948e4723a60790e608ccd43f9f58e6f856182c538055d8ac6cc4"
+    },
+    {
+      "path": "echo/echo_server.h",
+      "sha256": "feb3e0250087120bc81c68d315559a998d7345c54043353167919a6226422691"
+    },
+    {
+      "path": "core/socket.h",
+      "sha256": "13613c9df4725626e66797b91e3ab9ae6bd3a8819422445d02a6431f8a0e7bff"
+    },
+    {
+      "path": "proof/frama-c/proof_policy.py",
+      "sha256": "5edc356f1dc404036c334459584a1c37d3161a6610d89a51a394526f92ec9f22"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_codebase.py",
+      "sha256": "14bd6e5e76ba026df9f45a6a280d2c4265db708313dc5e893145129de966487f"
+    },
+    {
+      "path": "proof/frama-c/test_proof_policy.py",
+      "sha256": "74af8ac2dd2a31d5b01b9472a030e2d3ced934e8f12ffd00b564d865bb4b6b93"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_echo_events_context.py",
+      "sha256": "ea78181536860e52209e7c5e4eb8068b8719909f9d3e666adbdacc02872858eb"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_echo_events_dependencies.py",
+      "sha256": "28d463c687bf8a99580c1f485bfe7b6d907124d2799d879973402e35e73c2b0a"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_echo_events_native_contexts.py",
+      "sha256": "861c6baa14ab569aa44f587ecdde023dca37cda79857f3f23fe6063977d380bb"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_echo_events_native.py",
+      "sha256": "6889721f4d6dbb3376c08b4f8382568b78750e8fadaa916bce0e2241a33e4686"
+    },
+    {
+      "path": "proof/frama-c/codebase/echo-events-contexts.json",
+      "sha256": "f66c72dcb75f9d2c8e9c5f673079fbe2f94221aa81eac69ca69f8b125081166b"
+    },
+    {
+      "path": "proof/frama-c/codebase/echo-events-targets.json",
+      "sha256": "23af81198b872eeaca5ef4f663c9177ff7443af31b7d5ebf3bf27175a8bd944a"
+    },
+    {
+      "path": "proof/frama-c/codebase/echo-events-selection.json",
+      "sha256": "5b8033fb342f663d3539412bb0e25f59a912bc4307ea095f1d7ba3698e1ce52d"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/echo-events-annotations.patch",
+    "sha256": "e4ae16c82b26a13fc8f70195a5e16e5636116aa428f31164c049e11e582c4298"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/normalized-third.log",
+      "sha256": "eb0c5bb6cd7e4064f22357edbaf1fe951ce5a7805a687824d2f8e67fcf9213e9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/normalized-third.c",
+      "sha256": "36ea6e4d5ae895b070af8b1e4443e33dc39fe3009f490ee32f6a6b43906a5884"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/report.json",
+      "sha256": "ee644aeb40254b2f96dbbb45c6f9a621aee187e899b430588ec667617183089d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/command.txt",
+      "sha256": "613b04417d5ecbfa6ab991c96ea768faf673da7ef1f3b0065806be0f95dbf57d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/properties.csv",
+      "sha256": "90b4b01174b8dfba40beaf6d6bab2bae7293aa35175de3e378e2a845422c689f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/eva-properties.csv",
+      "sha256": "dae13a680ab7d7984fcdc543efbd1d19fbfcb4d6e3295bae0837caa7e4239ded"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/result.json",
+      "sha256": "bc84f15a747a8864a47eca7c3d13faafa39e9598118692dd164a61b1ab8f86c2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/inputs-after.json",
+      "sha256": "6d0b99e970ce79dab8036629497458b22f80599f907d5378be99a885c2b67c3b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/command.json",
+      "sha256": "cbddc947ec0f67431ed006540c4cd58022829ddb90cc137a2471b664c5ab0285"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/inputs-before.json",
+      "sha256": "6d0b99e970ce79dab8036629497458b22f80599f907d5378be99a885c2b67c3b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/eva.sav",
+      "sha256": "b517886be57c0ae4fc1a4a2e18e8a68f47dc05b129a9bfd83b0e65b2da3a7817"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-third/echoServerRegisterTcpConnectionEvents/command.log",
+      "sha256": "22f24fe8caf421a1ce388eac1037082e4bb4dff5cbaa9fd750d1c181a9c7d8e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/run.txt",
+      "sha256": "7c9549d92082c44a6e68b75d96561b64f744846614b21a4d88cfa622185a428c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/compile.txt",
+      "sha256": "f6f36ee4b5664d2547bb764e2f9f84dbcf9539a98502b7f48a33a0900e3b5105"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/result.json",
+      "sha256": "a3b800d88f194ad2ab37b54bbe7a3400d5842cae3f8b12569e5b47af702d3b32"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/inputs-after.json",
+      "sha256": "a7756cdfaa394a1c1697337cbd924a015169f186bfc0027aa8412aefe47a4ee1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/control.c",
+      "sha256": "e3b6a7ef50f784a468f037ff6f6be968ba7cc977f5f6f5ed332ac238774f05f0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/compile.json",
+      "sha256": "8938521491cb754dd72470863fbbe8f86d3b281ff6a32861db8c3fa1a774987e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/run.log",
+      "sha256": "61af6026702e0b3a4a831af615775c21c6cad7974940f424507c3e54e1b437e0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/inputs-before.json",
+      "sha256": "a7756cdfaa394a1c1697337cbd924a015169f186bfc0027aa8412aefe47a4ee1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-second/run.json",
+      "sha256": "0aeedccc4c2102fc4b0ca416d9cd3af3ce9862bad3d86a0b1086af4e97a152cb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-second/status.json",
+      "sha256": "d11a40b125aca47bbb8913db04d892e6f03d6b027d0c8c4d3248cf734f286823"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-second/echoServerRegisterTcpConnectionEvents.txt",
+      "sha256": "9bfcb0b93df6f8d8ee4b921d19c3be798cead8ed505f639d53db6332a2134eeb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-second/echoServerRegisterTcpConnectionEvents.c",
+      "sha256": "6b8e3557714efb1246ae283628229594d5a0f70d0214ae5c89baf23399715d9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-second/echoServerRegisterTcpConnectionEvents.json",
+      "sha256": "54e939fa549d3da80331bda35050efb1150e46d02ed80bcccfed69cf5148c273"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-second/inputs-after.json",
+      "sha256": "4be55e3e7bcd1d82087d3adcb7695935afe5ba6670eaa3955b55f5dfc73c172e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-second/inputs-before.json",
+      "sha256": "4be55e3e7bcd1d82087d3adcb7695935afe5ba6670eaa3955b55f5dfc73c172e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-second/echoServerRegisterTcpConnectionEvents.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/report.json",
+      "sha256": "8ab7460dd619e3841147780b4e74ce8c8bc0f5873489761219b3d3c8f3553af1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/command.txt",
+      "sha256": "f48bacba8a0e43de808b1d224da8677277213cd3807aaa2b1af07fa8e8ea6c58"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/inputs-after.json",
+      "sha256": "fc14223f2a228a0c20c2fe4326ac89069f1f1b5f5b0d618f9478598436faedd6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/echo_server_misc.c",
+      "sha256": "987e06ea588849631b032f2ee1984a404ec96b77696325e16ac774c11bcbd9ef"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/command.json",
+      "sha256": "4c2cc4306cb5577bf7ddcffe3d46a2dcb6a947935ba4f8d960d7329cd4d8bb3d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/inputs-before.json",
+      "sha256": "fc14223f2a228a0c20c2fe4326ac89069f1f1b5f5b0d618f9478598436faedd6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/command.log",
+      "sha256": "fa344a32211ea26f8d5fa2000d15b3b4363b1faff763359f4ec5309a27812cb0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/post-label-probe/view/echo/echo_server_misc.h",
+      "sha256": "ef46d38f9d90a573c6a2cae622c60bff6dd104d2d8314855270ad94be17c577b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/qed-third/report.json",
+      "sha256": "50bbaf066b8229f987c70f13d970e3049d547b9b5034167da23509302e74f89d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/qed-third/proof.log",
+      "sha256": "2f448e48b2cbd8486745076c1d17dcee64d350c971f8b24fe449876f5b469f53"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/qed-third/command.json",
+      "sha256": "9541f969a32144a7a72302d044793007dac928e5491b54a5ff7b5cc478ef7b29"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/unfiltered-third/report.json",
+      "sha256": "4a46a9d0a781cb75f062fa8b180bbd17b9f2d8422d5e6eba50bfc34ab2dc0d5c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/unfiltered-third/proof.log",
+      "sha256": "3a6a2fbf10def86da4155334fea4a0833058dadd269b65328947341997ea7cc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/unfiltered-third/command.json",
+      "sha256": "44a54ae26f06dd23b0b22ec84ede61f978278af5a03b8a050d064412a57bdd3d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/run.txt",
+      "sha256": "99298de9921b762989ae783b86f7d238511f3d6852148be98913bc0ecc41d99a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/compile.txt",
+      "sha256": "1f060ded4c6e5d8c060c5d835567ece28e62792f7e8e7674ea8cd02c12deea34"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/result.json",
+      "sha256": "a3b800d88f194ad2ab37b54bbe7a3400d5842cae3f8b12569e5b47af702d3b32"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/inputs-after.json",
+      "sha256": "ce669e50a469851ab03a9146cef3f27e58872116832986b619a5202bfa92f814"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/control.c",
+      "sha256": "e3b6a7ef50f784a468f037ff6f6be968ba7cc977f5f6f5ed332ac238774f05f0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/compile.json",
+      "sha256": "08534aab3ea6032f1b8a8be39f794aec27e1ab59f7e62f801fbd899c74270189"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/run.log",
+      "sha256": "61af6026702e0b3a4a831af615775c21c6cad7974940f424507c3e54e1b437e0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/inputs-before.json",
+      "sha256": "ce669e50a469851ab03a9146cef3f27e58872116832986b619a5202bfa92f814"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-third/run.json",
+      "sha256": "9528ea688fd1b9986b9b030c33d3eaa6906caf6d3f75513fbbab826375bcee7c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-print/38.sav",
+      "sha256": "f7d4ca9437623b5c191d82be4227cef02d1106f4128aa1156e4e9ccbb84b1f8b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-print/36.csv",
+      "sha256": "5ea3bf51def55b28f001d60b462e0fe19c2de5184f90bf95753abb28dec0d2ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-print/58.json",
+      "sha256": "ee04608ee8bcfa0de8acd7ca665629e6a0429e22410be390b698fd82660a6ef0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-print/proof.log",
+      "sha256": "b502d7b3d68b1f602a19781551e3821a4272c529addd30a97070c3e23e772e61"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-print/command.json",
+      "sha256": "c978025a1c705ea7783deb50b9c78b8959d9c2c3fccdd32719801b09e3d459d2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-print/68.csv",
+      "sha256": "67c4a75110a75fe49d959de47065e349649394f81c73b67b29fce682af7fb07b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/report.json",
+      "sha256": "7c6787c6f9933d1729c04cba20ea099c7a2a105ae0d0c6a34077dc69fcc52cef"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/command.txt",
+      "sha256": "e8610681a4a8daebd170d9f8c533726011161e6f333c2148844916cf7dd7fc02"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/inputs-after.json",
+      "sha256": "30dbd695f0fa462974b035ccc381621bd1eaede15fea7b70bedd39e71e642c66"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/echo_server_misc.c",
+      "sha256": "c3bdbbc9036d1fa3b8283cbd718981261f41978ce4494fee54fe73a988045222"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/command.json",
+      "sha256": "83808e671f7669ae2b5fdc8709a47a2023700c7e5502fbf701a841a8567fef85"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/inputs-before.json",
+      "sha256": "30dbd695f0fa462974b035ccc381621bd1eaede15fea7b70bedd39e71e642c66"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/command.log",
+      "sha256": "ece2c5856ff09d12a8baadbcace264c3171815d6495526ea46861e50dedecfda"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/global-init-probe/view/echo/echo_server_misc.h",
+      "sha256": "4e72cd4cfde1b668a9c9630bd782362db3357bbbfb585114ba9380bd413a9206"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-first/status.json",
+      "sha256": "d11a40b125aca47bbb8913db04d892e6f03d6b027d0c8c4d3248cf734f286823"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-first/echoServerRegisterTcpConnectionEvents.txt",
+      "sha256": "e8849e6ee080354c03e607ae24bab407c05a0c1fc35bab0a72d6ddfd6d2faf54"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-first/echoServerRegisterTcpConnectionEvents.c",
+      "sha256": "6b8e3557714efb1246ae283628229594d5a0f70d0214ae5c89baf23399715d9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-first/echoServerRegisterTcpConnectionEvents.json",
+      "sha256": "612aa3f27fdaef5fd4193ef1b9f09878100226d90b97604219025825026d86c7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-first/inputs-after.json",
+      "sha256": "4ecd255cc4db3aca6b0d20cd0097e160230dc13efe30965e484c1dbfe090beb0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-first/inputs-before.json",
+      "sha256": "4ecd255cc4db3aca6b0d20cd0097e160230dc13efe30965e484c1dbfe090beb0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-first/echoServerRegisterTcpConnectionEvents.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-third/status.json",
+      "sha256": "d11a40b125aca47bbb8913db04d892e6f03d6b027d0c8c4d3248cf734f286823"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-third/echoServerRegisterTcpConnectionEvents.txt",
+      "sha256": "d349ea0d28d518a92f68f8ca89d73a90196348501e0fe1c1a027e8bb45f14dad"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-third/echoServerRegisterTcpConnectionEvents.c",
+      "sha256": "6b8e3557714efb1246ae283628229594d5a0f70d0214ae5c89baf23399715d9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-third/echoServerRegisterTcpConnectionEvents.json",
+      "sha256": "080c23e551d5ee157cfda17a73d9b662fec63dab46ea4f80f29f93cf40e55bb7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-third/inputs-after.json",
+      "sha256": "90d1e3b8b3b92a7f22e4dac9627554a80325cfeda8f0fc53b68ceb2242ebfbf8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-third/inputs-before.json",
+      "sha256": "90d1e3b8b3b92a7f22e4dac9627554a80325cfeda8f0fc53b68ceb2242ebfbf8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native_contexts-third/echoServerRegisterTcpConnectionEvents.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/qed-second/report.json",
+      "sha256": "7eeae115dfb3997f7d9a27dbb1a04cc9ed67fd275ebef16023d387d6d3d5444b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/qed-second/proof.log",
+      "sha256": "0f2b38823a89048aca6e74b6af595be820c2ddca9ddc7dd416034a3379032f49"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/qed-second/command.json",
+      "sha256": "74e4db7544b569ae5d0988886b5c616104b59f3a19a5f95cfb4df5c9ae154ce5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/native.json",
+      "sha256": "1a84667d3cd86883f2fe42309a595d4c3dca86d3962a09a2b1f52aa08da4adbd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/command.txt",
+      "sha256": "887769156fe31e3afc3b567e5fb95956fecc6ab072d5952c7f1f8125ad03eb92"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/properties.csv",
+      "sha256": "6130e67f641023b713d836e35a807227a666d1d4598cbe97a200f7577e208272"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/inputs-after.json",
+      "sha256": "fd104662b6d8ea51bd2c58edb444953a4a797f6f119452d6eb1c917d5ad456d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/command.json",
+      "sha256": "47b10f505c65062fdddde8118d71b297e4f47db3ac85e1db2bdc23aabd10c568"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/inputs-before.json",
+      "sha256": "fd104662b6d8ea51bd2c58edb444953a4a797f6f119452d6eb1c917d5ad456d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/eva.sav",
+      "sha256": "82881234d7451292ddf5443bc8a3e94e859cc04adbe8fcd7a4568ab8955ecae2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-second/echoServerRegisterTcpConnectionEvents/command.log",
+      "sha256": "69bca5f3fa5ba8aa7e4ef36c982be02df39d6355fcf1fcca85e4433ebe406641"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/report.json",
+      "sha256": "96bdabe0c3e5625ca728c376ca9a4f4dc9660f8800b942a499bf27579f68a3f0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/command.txt",
+      "sha256": "f7b669c85c9e7765ec09c03fe023f334407b034d7d00f79c0689d8157004e47d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/properties.csv",
+      "sha256": "ae92dbe38edebda6e3dc8ea57ab508548535e1dc7f0e86e8dc92ac769218eafc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/eva-properties.csv",
+      "sha256": "1d638c806f345cf6930a5af0de58dc93d16aaeb52ff2a1ff050c64681aefb4b2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/result.json",
+      "sha256": "eda768ccb4e7e9bfb156c9988c61949160ca20a01be63b8e95d5eb77be0ee7dc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/inputs-after.json",
+      "sha256": "a74790e902d0d0a3ff96d5059fa57ad2bcf1b008c499769c4e408d03f07811bc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/command.json",
+      "sha256": "189f9d9f99ddde419ffbe685fbddf631e8afcfdf7aa1626fa30da00e894e1ea5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/inputs-before.json",
+      "sha256": "a74790e902d0d0a3ff96d5059fa57ad2bcf1b008c499769c4e408d03f07811bc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/eva.sav",
+      "sha256": "05641ce355851b2756344ce8e294d87cc70d6e2c641ddb37d1fb05d43189b5f5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-registered/echoServerRegisterTcpConnectionEvents/command.log",
+      "sha256": "e4d8338b2aa89ffe1e5dab40d8c55ee7f1343c03f557fede4db0b2066499cdc5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/report.json",
+      "sha256": "e7fcc702c1033b0aaa2e7e7d8c558d86a64696cb9661dc3efc9412770c5e7a2c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/command.txt",
+      "sha256": "2091ee3ecfeaecfe5bea2421f949f11c6904b04c1c19f1d11a9ee0dbebd60c56"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/properties.csv",
+      "sha256": "a5131bae5bf8da05fa1b64bd4528fbe586e5d4bd4d4ca03fab420f304261876b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/eva-properties.csv",
+      "sha256": "6130e67f641023b713d836e35a807227a666d1d4598cbe97a200f7577e208272"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/result.json",
+      "sha256": "3630278ac06089f83084d3ece18aa37e8d075e496ab89dd88afd96008a5a246f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/inputs-after.json",
+      "sha256": "207bd7764d910d96d44ea6b7efafa9adffb815a2b067898b231e5a7da208cad7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/command.json",
+      "sha256": "6e6d3f2261d044d3e10b56427241d79fe115a914662be838bce72d27aad4a3f7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/inputs-before.json",
+      "sha256": "207bd7764d910d96d44ea6b7efafa9adffb815a2b067898b231e5a7da208cad7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/eva.sav",
+      "sha256": "8b299f6ce93853fdbdaf0fcc7f5e36f34e27ecfcc325af5770433ec6cc167ac5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-second/echoServerRegisterTcpConnectionEvents/command.log",
+      "sha256": "34505dee9ae96ba379dcccfaf7e9c907de2dff42b3674436c9886b1e3be2f8fc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/summary.json",
+      "sha256": "b92c5724f0699ec9a6cbfef496c32ec4036fc2aefe9da40e2f2847cc8af0a19d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/report.json",
+      "sha256": "afda6d962e69aeea402980ca3bb4f294e3b9317a9450c915055ed773a0f14c19"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/command.txt",
+      "sha256": "488d6050723c614c8b7fb5da404e270d852e4a56cb18e7a6465e6f4cc8c28cee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/properties.csv",
+      "sha256": "f3294dcbe89ee8b7738595ff660ae5d434a378c9bea41151a623d41188e07542"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/eva-properties.csv",
+      "sha256": "5ea3bf51def55b28f001d60b462e0fe19c2de5184f90bf95753abb28dec0d2ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/result.json",
+      "sha256": "ca7facc80a43edd8d1cf12f07de4ca0444bcad7a7247109be01f1541b1440c90"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/inputs-after.json",
+      "sha256": "f551231c30c5caade8e6ad0cd566ba1ea49a3d87a82e88c6210c54f68325c624"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/command.json",
+      "sha256": "cc15c39ee79b41853e9268259d97d762ac38cada009acdb969ee1fd18062f1c1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/inputs-before.json",
+      "sha256": "f551231c30c5caade8e6ad0cd566ba1ea49a3d87a82e88c6210c54f68325c624"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/eva.sav",
+      "sha256": "ad758f9f20bae53810d8bf3699663a8c45c594406473fa289d8add64611752c5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/command.log",
+      "sha256": "b55b32efce4997a33c427bdb2a5d2ac7fca3f4302b668246182c61178fc3b1fe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/context-first/echoServerRegisterTcpConnectionEvents/session/script/proofEvaGeneratedEntry_assert_mask.json",
+      "sha256": "de4eff8f0d6311c6e6c0fcfde502570cf302d4f3eb16f8cca22d6f2519bbe017"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/run.txt",
+      "sha256": "1c113f5a84c628086f0a80c3123f9b33e43e4d2bc9c22ae8f86d8de54acbdb90"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/compile.txt",
+      "sha256": "fd4228f3c4ff3c7d6e3a7f77965ce4aa07883c7a552f1c48d1b11a144a42dd01"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/result.json",
+      "sha256": "a3b800d88f194ad2ab37b54bbe7a3400d5842cae3f8b12569e5b47af702d3b32"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/inputs-after.json",
+      "sha256": "3080185c5a870d22cc071b720ec921be5552cd9e69b79a2cfbc1553bd2e1c12a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/control.c",
+      "sha256": "e3b6a7ef50f784a468f037ff6f6be968ba7cc977f5f6f5ed332ac238774f05f0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/compile.json",
+      "sha256": "024d49174e22f062ed2c3d8ae4d4f3031758cad4fee9eff5889352e483f261d2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/run.log",
+      "sha256": "61af6026702e0b3a4a831af615775c21c6cad7974940f424507c3e54e1b437e0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/inputs-before.json",
+      "sha256": "3080185c5a870d22cc071b720ec921be5552cd9e69b79a2cfbc1553bd2e1c12a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/native-first/run.json",
+      "sha256": "56b5c249f17e3114a0c34569ee32bd4c57b98b7ccf70638341237e16c7ff06ff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/native.json",
+      "sha256": "54c718f96ea46429f604e0a4994e1b4261d213c604d6a9f6f985246308f3bb63"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/command.txt",
+      "sha256": "6bce302c361f9a25163992439cdaba03e6f65eefa56a7c4abe1358ba1dae0c13"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/properties.csv",
+      "sha256": "dae13a680ab7d7984fcdc543efbd1d19fbfcb4d6e3295bae0837caa7e4239ded"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/inputs-after.json",
+      "sha256": "91ae0ba4dd6730eb2089e91d6ae81eba1c4513ec0bbc3cb75473fc9326d7dfce"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/command.json",
+      "sha256": "e3dd162e373bb8e36ef16c78fab1c78e9efbe9b7d719dcc4643a963a7b16d335"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/inputs-before.json",
+      "sha256": "91ae0ba4dd6730eb2089e91d6ae81eba1c4513ec0bbc3cb75473fc9326d7dfce"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/eva.sav",
+      "sha256": "dfcfbba9ab3de9c0d91e8a76274358e56a65f8511d1c84b6ac0d4400208e51b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-third/echoServerRegisterTcpConnectionEvents/command.log",
+      "sha256": "cbd7503364fc7d6de3afb33f7696fd54bc830bc3bca4d4e4d6800b4a8d75fbd7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/validation/runner.log",
+      "sha256": "316558a93ba028238bcd514bbec8a07c6b5122f2fa8e4ce8499b5d85bc6111f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/validation/verify.log",
+      "sha256": "ca3691546a64a4d2c903e70a78b53a9453c2785cda14a3ed2f0c3bde38f8d3dd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/validation/result.json",
+      "sha256": "2e5477085e9d6c53c4e1125cbb825243fca990bbc3ae689f29fdaa210813dddf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/validation/policy.log",
+      "sha256": "fcec0e9aee496c4b4ea265266f66a5be8649a2ca654b0565aab2dc5a1c4ed8de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/validation/inputs-after.json",
+      "sha256": "14ee84a1cb3a842f90b02b4ed9c2c9c8ff40d4ba9eafa14777b6189a635955f4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/validation/inputs-before.json",
+      "sha256": "14ee84a1cb3a842f90b02b4ed9c2c9c8ff40d4ba9eafa14777b6189a635955f4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/validation/features.log",
+      "sha256": "3dcfb9fc66f79ff607f275906b3e6a0df242d9f62b0ad93c12f239b2f57a7f3a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/native.json",
+      "sha256": "de95a1319af617440fade3edf30ebdc28c5ed9b9ef88195eea8921e186375cb2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/command.txt",
+      "sha256": "49bdd72be734d3bb15684c2170146edef66eec01d8b6688215053ee1e9c4c313"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/properties.csv",
+      "sha256": "5ea3bf51def55b28f001d60b462e0fe19c2de5184f90bf95753abb28dec0d2ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/inputs-after.json",
+      "sha256": "9c95ef261b6ba5367fd79d4e3aa6d0ef05276b8703bff209190da5234243e63b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/command.json",
+      "sha256": "5e81483c2d80aac9d2196ad1bec8889442a1eab60911c2c0cdf9d32b71759131"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/inputs-before.json",
+      "sha256": "9c95ef261b6ba5367fd79d4e3aa6d0ef05276b8703bff209190da5234243e63b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/eva.sav",
+      "sha256": "12eb998d40914025af59dd8c5642b0ac2d6b3849da857c4592d95bc07776c767"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-next/dependencies-first/echoServerRegisterTcpConnectionEvents/command.log",
+      "sha256": "6e2a275e5c4abadf1afe96ec094d253355226ccc80eb9d2b23272fe921b7d66c"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-first/run-inputs.json",
+      "sha256": "f0ed84a3b5afec1d015a2256420ab75a40451d0154da2b56a64467250c0cc816"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-second/run-inputs.json",
+      "sha256": "5b8db63e44b41cf12e7e237d9e474a0033a2c571770e8e59d1e49235f90d95ea"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-third/run-inputs.json",
+      "sha256": "de0c1a8589f985b705ab087d4f904d2068c6cc40a430a6b03d1ce08bafd1e97e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-echo-events-registered/run-inputs.json",
+      "sha256": "670cc23e5c9d75fe2b0fd723c92c7ae94e53296dd6e28990123b86f677e6b340"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 5,
+    "ensures": 4,
+    "from_locations": 2,
+    "additional_conditional_global_frames": 1,
+    "behaviors": 2,
+    "terminates": 1,
+    "exits": 1,
+    "body_hints": 0
+  }
+}

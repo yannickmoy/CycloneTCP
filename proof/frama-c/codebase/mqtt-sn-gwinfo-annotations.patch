@@ -1,0 +1,106 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1110,10 +1110,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
++   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
++   requires message->length != message->pos ==> \valid(gwId) && \valid(gwAdd) && \valid(gwAddLen);
++   requires message->length != message->pos ==> \separated(gwId,gwAdd,gwAddLen);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)gwId)[..], ((char *)gwAdd)[..], ((char *)gwAddLen)[..];
++   behavior empty:
++      assumes message->length == message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior available:
++      assumes message->length != message->pos;
++      assigns *gwId \from message->buffer[message->pos],indirect:message,indirect:message->length,indirect:message->pos,indirect:gwId;
++      assigns *gwAdd \from message,message->pos,indirect:message,indirect:message->length,indirect:message->pos,indirect:gwAdd;
++      assigns *gwAddLen \from message->length,message->pos,indirect:message,indirect:gwAddLen;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++      ensures *gwId == \old(message->buffer[message->pos]);
++      ensures *gwAdd == \old(&message->buffer[0]) + \old(message->pos) + 1;
++      ensures *gwAddLen == (size_t)(\old(message->length)-\old(message->pos)-1);
++      ensures \initialized(gwId);
++      ensures \initialized(gwAdd);
++      ensures \initialized(gwAddLen);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnParseGwInfo(const MqttSnMessage *message, uint8_t *gwId,
+    const uint8_t **gwAdd, size_t *gwAddLen)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -326,10 +326,34 @@
+ error_t mqttSnParseHeader(MqttSnMessage *message, MqttSnMsgType *type);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)gwId)[..], ((char *)gwAdd)[..], ((char *)gwAddLen)[..];
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
++   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
++   requires message->length != message->pos ==> \valid(gwId) && \valid(gwAdd) && \valid(gwAddLen);
++   requires message->length != message->pos ==> \separated(gwId,gwAdd,gwAddLen);
++   terminates \true;
++   exits \false;
++   behavior empty:
++      assumes message->length == message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior available:
++      assumes message->length != message->pos;
++      assigns *gwId \from message->buffer[message->pos],indirect:message,indirect:message->length,indirect:message->pos,indirect:gwId;
++      assigns *gwAdd \from message,message->pos,indirect:message,indirect:message->length,indirect:message->pos,indirect:gwAdd;
++      assigns *gwAddLen \from message->length,message->pos,indirect:message,indirect:gwAddLen;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++      ensures *gwId == \old(message->buffer[message->pos]);
++      ensures *gwAdd == \old(&message->buffer[0]) + \old(message->pos) + 1;
++      ensures *gwAddLen == (size_t)(\old(message->length)-\old(message->pos)-1);
++      ensures \initialized(gwId);
++      ensures \initialized(gwAdd);
++      ensures \initialized(gwAddLen);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnParseGwInfo(const MqttSnMessage *message, uint8_t *gwId,
+    const uint8_t **gwAdd, size_t *gwAddLen);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10755,5 +10755,15 @@
+     "units": [
+       "proof/frama-c/codebase/strategies/ipv4_broadcast.c"
+     ]
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_message.c",
++    "name": "mqttSnParseGwInfo",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2669,3 +2669,5 @@
+ EVA_CONTEXTS[('nts/nts_debug.c', 'ntsGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/nts_debug_name_ntsGetParamName.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint32 key partitions, duplicate-first selection, NULL/one-past returned names without dereferencing their payload, uninitialized skipped names, exact Unknown fallback, zero-length NULL/one-past/unwritten tables. Debug-enabled profile; termination only under the explicit count condition.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetBroadcastAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_broadcast_ipv4GetBroadcastAddr.c', 'units': ['proof/frama-c/codebase/strategies/ipv4_broadcast.c'], 'lib_entry': True, 'coverage': 'Actual broadcast getter: NULL errors without other pointer validity, no-address output one-past, unread address/mask in invalid slot, full uint32 enum/address/mask domains, separate output, address self-alias and mask self-alias including initially unwritten mask. Default one-slot profile.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParseGwInfo')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_gwinfo_mqttSnParseGwInfo.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual GWINFO header parser. Full uint8 ID and uint64 declared length, unsigned underflow, NULL/one-past empty outputs, uninitialized payload, returned one-past gateway address, ID self-alias and length output aliasing message.pos. Three distinct output regions required for simultaneous value guarantees; no blanket message/output separation.'}

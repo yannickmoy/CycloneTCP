@@ -1,0 +1,356 @@
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -165,16 +165,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->settings.version;
++      assumes context != \null;
++      assigns context->settings.version \from version, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->settings.version == version;
++      ensures \initialized(&context->settings.version);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -203,16 +207,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->settings.transportProtocol;
++      assumes context != \null;
++      assigns context->settings.transportProtocol \from transportProtocol, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->settings.transportProtocol == transportProtocol;
++      ensures \initialized(&context->settings.transportProtocol);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -322,16 +330,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->settings.timeout;
++      assumes context != \null;
++      assigns context->settings.timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->settings.timeout == timeout;
++      ensures \initialized(&context->settings.timeout);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -361,16 +373,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->settings.keepAlive;
++      assumes context != \null;
++      assigns context->settings.keepAlive \from keepAlive, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->settings.keepAlive == keepAlive;
++      ensures \initialized(&context->settings.keepAlive);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -624,16 +640,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->interface;
++      assumes context != \null;
++      assigns context->interface \from interface, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->interface == interface;
++      ensures \initialized(&context->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -381,8 +381,44 @@
+ error_t mqttClientRegisterCallbacks(MqttClientContext *context,
+    const MqttClientCallbacks *callbacks);
+ 
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->settings.version \from version, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->settings.version == version;
++      ensures \initialized(&context->settings.version);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetVersion(MqttClientContext *context, MqttVersion version);
+ 
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->settings.transportProtocol \from transportProtocol, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->settings.transportProtocol == transportProtocol;
++      ensures \initialized(&context->settings.transportProtocol);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetTransportProtocol(MqttClientContext *context,
+    MqttTransportProtocol transportProtocol);
+ 
+@@ -396,7 +432,43 @@
+ error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
+    MqttClientPublishCallback callback);
+ 
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->settings.timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->settings.timeout == timeout;
++      ensures \initialized(&context->settings.timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetTimeout(MqttClientContext *context, systime_t timeout);
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->settings.keepAlive \from keepAlive, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->settings.keepAlive == keepAlive;
++      ensures \initialized(&context->settings.keepAlive);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientSetKeepAlive(MqttClientContext *context, uint16_t keepAlive);
+ 
+ /*@
+@@ -441,6 +513,24 @@
+ error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic,
+    const void *message, size_t length, MqttQosLevel qos, bool_t retain);
+ 
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientBindToInterface(MqttClientContext *context,
+    NetInterface *interface);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2342,3 +2342,13 @@
+ EVA_CONTEXTS[('core/net.c', 'netSetSwitchDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_eth_driver_netSetSwitchDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'ETH-enabled actual setters, core locks and no-RTOS mutex bodies. NULL interface and NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
+ 
+ EVA_CONTEXTS[('core/net.c', 'netSetSmiDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_eth_driver_netSetSmiDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'ETH-enabled actual setters, core locks and no-RTOS mutex bodies. NULL interface and NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetVersion')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientSetVersion.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetTransportProtocol')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientSetTransportProtocol.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientSetTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetKeepAlive')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientSetKeepAlive.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientBindToInterface.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1459,11 +1459,6 @@
+   },
+   {
+     "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientBindToInterface",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+     "name": "mqttClientInitCallbacks",
+     "reviewed": true,
+     "model": "Bytes",
+@@ -1484,26 +1479,6 @@
+   {
+     "file": "mqtt/mqtt_client.c",
+     "name": "mqttClientRegisterTlsInitCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientSetKeepAlive",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientSetTimeout",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientSetTransportProtocol",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientSetVersion",
+     "reviewed": true
+   },
+   {
+@@ -9315,5 +9290,55 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientSetVersion",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientSetTransportProtocol",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientSetTimeout",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientSetKeepAlive",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientBindToInterface",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

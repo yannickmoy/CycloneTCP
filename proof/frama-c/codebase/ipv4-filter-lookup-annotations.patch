@@ -1,0 +1,107 @@
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -799,10 +799,23 @@
+ 
+ /*@
+    requires \valid_read(interface);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr));
+-   assigns \nothing;
+-   ensures \result == \null ||
+-      (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result == &interface->ipv4Context.multicastFilter[k]);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==>
++      \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++   terminates \true;
++   exits \false;
++   assigns \result \from interface, multicastAddr,
++      interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
++      indirect: interface, indirect: multicastAddr,
++      indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++   ensures \result == \null <==>
++      (\forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==>
++         interface->ipv4Context.multicastFilter[k].addr != multicastAddr);
++   ensures \result != \null ==> \valid_read(\result);
++   ensures \result != \null ==> \initialized(&\result->addr);
++   ensures \result != \null ==> (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE &&
++      \result == &interface->ipv4Context.multicastFilter[k] &&
++      interface->ipv4Context.multicastFilter[k].addr == multicastAddr &&
++      (\forall integer j; 0 <= j < k ==> interface->ipv4Context.multicastFilter[j].addr != multicastAddr));
+ */
+ Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
+    Ipv4Addr multicastAddr)
+@@ -814,11 +827,13 @@
+    entry = NULL;
+ 
+    //Go through the multicast filter table
+-   /*@ loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+-      loop invariant entry == \null ||
+-         (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && entry == &interface->ipv4Context.multicastFilter[k]);
+-       loop assigns i, entry;
+-       loop variant IPV4_MULTICAST_FILTER_SIZE - i;
++   /*@
++      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
++      loop invariant no_selection: entry == \null;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==>
++         interface->ipv4Context.multicastFilter[k].addr != multicastAddr;
++      loop assigns i, entry;
++      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+    */
+    for(i = 0; i < IPV4_MULTICAST_FILTER_SIZE; i++)
+    {
+--- a/ipv4/ipv4_multicast.h
++++ b/ipv4/ipv4_multicast.h
+@@ -73,6 +73,26 @@
+ Ipv4FilterEntry *ipv4CreateMulticastFilterEntry(NetInterface *interface,
+    Ipv4Addr multicastAddr);
+ 
++/*@
++   requires \valid_read(interface);
++   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==>
++      \initialized(&interface->ipv4Context.multicastFilter[k].addr);
++   terminates \true;
++   exits \false;
++   assigns \result \from interface, multicastAddr,
++      interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
++      indirect: interface, indirect: multicastAddr,
++      indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
++   ensures \result == \null <==>
++      (\forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==>
++         interface->ipv4Context.multicastFilter[k].addr != multicastAddr);
++   ensures \result != \null ==> \valid_read(\result);
++   ensures \result != \null ==> \initialized(&\result->addr);
++   ensures \result != \null ==> (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE &&
++      \result == &interface->ipv4Context.multicastFilter[k] &&
++      interface->ipv4Context.multicastFilter[k].addr == multicastAddr &&
++      (\forall integer j; 0 <= j < k ==> interface->ipv4Context.multicastFilter[j].addr != multicastAddr));
++*/
+ Ipv4FilterEntry *ipv4FindMulticastFilterEntry(NetInterface *interface,
+    Ipv4Addr multicastAddr);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2206,3 +2206,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4CompareSrcAddrLists')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_source_compare.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every pair of counts 0..4, arbitrary initialized equal-count prefixes, unwritten addresses when counts differ; UINT_MAX unequal count, empty, self-alias, reorder and duplicate asymmetry/cardinality controls. Actual verified lookup callee; exact implemented one-way inclusion, not general set equality.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4CompareSrcAddrLists')]['units'] = ['proof/frama-c/codebase/strategies/ipv4_source_membership.c']
++
++EVA_CONTEXTS[('ipv4/ipv4_multicast.c', 'ipv4FindMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_filter_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Four-entry table, arbitrary addresses/search values, absent/final/first duplicate and zero-address cases; only address fields initialized, count/source/context metadata untouched. Independent contract promises readable returned storage, no writes.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -522,11 +522,14 @@
+     "reviewed": true
+   },
+   {
++    "file": "ipv4/ipv4_multicast.c",
+     "name": "ipv4FindMulticastFilterEntry",
+-    "file": "ipv4/ipv4_multicast.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   },
+   {
+     "file": "ipv4/ipv4_multicast.c",

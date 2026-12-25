@@ -749,37 +749,74 @@ void mv88e6060SetUnknownMcastFwdPorts(NetInterface *interface,
    bool_t enable, uint32_t forwardPorts);
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires proofMvSmiWriteAccess(interface);
+   requires proofMvSmiWriteInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
    uint8_t regAddr, uint16_t data);
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires proofMvSmiReadAccess(interface);
+   requires proofMvSmiReadInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState, \result;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
    uint8_t regAddr);
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteAccess(interface);
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void mv88e6060WritePhyReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data);
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadAccess(interface);
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState, \result;
+   ensures (port < MV88E6060_PORT0 || port > MV88E6060_PORT4) ==> \result == 0;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t mv88e6060ReadPhyReg(NetInterface *interface, uint8_t port,
    uint8_t address);

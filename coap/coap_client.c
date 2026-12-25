@@ -186,16 +186,20 @@ error_t coapClientSetTransportProtocol(CoapClientContext *context,
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null && callback != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null || callback == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context, indirect:callback;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null || callback == \null);
-      assigns context->dtlsInitCallback;
+      assumes context != \null && callback != \null;
+      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
+      assigns \result \from indirect:context, indirect:callback;
       ensures \result == NO_ERROR;
       ensures context->dtlsInitCallback == callback;
+      ensures \initialized(&context->dtlsInitCallback);
    complete behaviors;
    disjoint behaviors;
 */

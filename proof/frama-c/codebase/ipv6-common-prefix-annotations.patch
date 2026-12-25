@@ -1,0 +1,116 @@
+--- a/ipv6/ipv6_misc.c
++++ b/ipv6/ipv6_misc.c
+@@ -1753,10 +1753,15 @@
+  **/
+ 
+ /*@
+-   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+-   requires \initialized(ipAddr1->b + (0 .. 15)) && \initialized(ipAddr2->b + (0 .. 15));
+-   assigns \nothing;
+-   ensures \result <= 128;
++   requires \valid_read(ipAddr1);
++   requires \valid_read(ipAddr2);
++   requires \forall integer k; 0 <= k < 16 && (\forall integer j; 0 <= j < k ==> ipAddr1->b[j] == ipAddr2->b[j]) ==> \initialized(&ipAddr1->b[k]) && \initialized(&ipAddr2->b[k]);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->b[0 .. 15],indirect:ipAddr2->b[0 .. 15];
++   ensures 0 <= \result <= 128;
++   ensures equal_prefix: \forall integer k; 0 <= k < \result ==> (ipAddr1->b[k/8] & (1 << (7-k%8))) == (ipAddr2->b[k/8] & (1 << (7-k%8)));
++   ensures first_difference: \result < 128 ==> (ipAddr1->b[\result/8] & (1 << (7-\result%8))) != (ipAddr2->b[\result/8] & (1 << (7-\result%8)));
+ */
+ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
+    const Ipv6Addr *ipAddr2)
+@@ -1769,9 +1774,11 @@
+    j = 0;
+ 
+    //Perform a byte-for-byte comparison
+-   /*@ loop invariant 0 <= i <= 16;
+-       loop assigns i;
+-       loop variant 16 - i;
++   /*@
++      loop invariant bounds: 0 <= i <= 16;
++      loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
++      loop assigns i;
++      loop variant 16-i;
+    */
+    for(i = 0; i < sizeof(Ipv6Addr); i++)
+    {
+@@ -1786,7 +1793,15 @@
+    if(i < sizeof(Ipv6Addr))
+    {
+       //Perform a bit-for-bit comparison
+-      /*@ loop invariant 0 <= j <= 8; loop assigns j, mask; loop variant 8 - j; */
++      /*@
++         loop invariant bit_bounds: 0 <= j <= 8;
++         loop invariant byte_index: 0 <= i < 16;
++         loop invariant different_byte: ipAddr1->b[i] != ipAddr2->b[i];
++         loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
++         loop invariant bit_prefix: \forall integer k; 0 <= k < j ==> (ipAddr1->b[i] & (1 << (7-k))) == (ipAddr2->b[i] & (1 << (7-k)));
++         loop assigns j,mask;
++         loop variant 8-j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          //Calculate the mask to be applied
+--- a/ipv6/ipv6_misc.h
++++ b/ipv6/ipv6_misc.h
+@@ -131,6 +131,17 @@
+ */
+ uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr);
+ 
++/*@
++   requires \valid_read(ipAddr1);
++   requires \valid_read(ipAddr2);
++   requires \forall integer k; 0 <= k < 16 && (\forall integer j; 0 <= j < k ==> ipAddr1->b[j] == ipAddr2->b[j]) ==> \initialized(&ipAddr1->b[k]) && \initialized(&ipAddr2->b[k]);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->b[0 .. 15],indirect:ipAddr2->b[0 .. 15];
++   ensures 0 <= \result <= 128;
++   ensures equal_prefix: \forall integer k; 0 <= k < \result ==> (ipAddr1->b[k/8] & (1 << (7-k%8))) == (ipAddr2->b[k/8] & (1 << (7-k%8)));
++   ensures first_difference: \result < 128 ==> (ipAddr1->b[\result/8] & (1 << (7-\result%8))) != (ipAddr2->b[\result/8] & (1 << (7-\result%8)));
++*/
+ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
+    const Ipv6Addr *ipAddr2);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -452,15 +452,6 @@
+     "units": [],
+     "reviewed": true,
+     "model": "Bytes"
+-  },
+-  {
+-    "name": "ipv6GetCommonPrefixLength",
+-    "file": "ipv6/ipv6_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "model": "Bytes",
+-    "strategy": "SMT"
+   },
+   {
+     "name": "ipv4DumpHeader",
+@@ -10811,5 +10802,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "ipv6/ipv6_misc.c",
++    "name": "ipv6GetCommonPrefixLength",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2697,3 +2697,5 @@
+ EVA_CONTEXTS[('core/net_misc.c', 'netDetachLinkChangeCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_detach_netDetachLinkChangeCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Six-slot complete removal scan. Fully initialized table with rotating per-slot matching/mismatch and NULL/A/B callbacks, NULL/live/one-past opaque pointers; separate deterministic partial-initialization table checks short-circuit unread fields and duplicate clearing. No callback invoked.'}
+ 
+ EVA_CONTEXTS[('core/net_misc.c', 'netDetachTimerCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_detach_netDetachTimerCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Six-slot complete removal scan. Fully initialized table with rotating per-slot matching/mismatch and NULL/A/B callbacks, NULL/live/one-past opaque pointers; separate deterministic partial-initialization table checks short-circuit unread fields and duplicate clearing. No callback invoked.'}
++
++EVA_CONTEXTS[('ipv6/ipv6_misc.c', 'ipv6GetCommonPrefixLength')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_common_prefix_ipv6GetCommonPrefixLength.c', 'units': [], 'lib_entry': True, 'coverage': 'Independent full uint8 values in all sixteen byte positions, exact common-prefix length, self alias, and first-byte mismatch with unwritten suffix. Actual byte-member accesses only, no libc helper.'}

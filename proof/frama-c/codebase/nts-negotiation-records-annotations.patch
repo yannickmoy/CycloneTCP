@@ -1,0 +1,202 @@
+--- a/nts/nts_client_misc.c
++++ b/nts/nts_client_misc.c
+@@ -608,10 +608,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires readable_flag: \valid_read(&context->ntsNextProtoNegoRecordReceived);
++   requires initialized_flag: \initialized(&context->ntsNextProtoNegoRecordReceived);
++   requires writable_new_flag: context->ntsNextProtoNegoRecordReceived==0 ==> \valid(&context->ntsNextProtoNegoRecordReceived);
++   requires readable_record: context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
++   requires initialized_record: context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
+    terminates \true;
+    exits \false;
+-   assigns context->ntsNextProtoNegoRecordReceived;
++   behavior duplicate:
++      assumes context->ntsNextProtoNegoRecordReceived!=0;
++      assigns \result \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
++      ensures \result==ERROR_INVALID_SYNTAX;
++      ensures context->ntsNextProtoNegoRecordReceived==\old(context->ntsNextProtoNegoRecordReceived);
++   behavior wrong_length:
++      assumes context->ntsNextProtoNegoRecordReceived==0 && length!=sizeof(uint16_t);
++      assigns context->ntsNextProtoNegoRecordReceived \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
++      assigns \result \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived,indirect:length;
++      ensures \result==ERROR_INVALID_PROTOCOL;
++      ensures context->ntsNextProtoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->ntsNextProtoNegoRecordReceived);
++   behavior record:
++      assumes context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t);
++      assigns context->ntsNextProtoNegoRecordReceived \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
++      assigns \result \from body[0 .. 1],indirect:body[0 .. 1],indirect:body,indirect:context,indirect:context->ntsNextProtoNegoRecordReceived,indirect:length;
++      //The C body reads payload bytes AFTER setting the flag. Post-state
++      //bytes intentionally preserve this behavior when payload aliases it.
++      ensures \result==((body[0]==MSB(NTS_PROTOCOL_ID_NTPV4) && body[1]==LSB(NTS_PROTOCOL_ID_NTPV4)) ? NO_ERROR : ERROR_INVALID_PROTOCOL);
++      ensures context->ntsNextProtoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->ntsNextProtoNegoRecordReceived);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ntsClientParseNtsNextProtoNegoRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length)
+@@ -701,10 +727,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires readable_flag: \valid_read(&context->aeadAlgoNegoRecordReceived);
++   requires initialized_flag: \initialized(&context->aeadAlgoNegoRecordReceived);
++   requires writable_new_flag: context->aeadAlgoNegoRecordReceived==0 ==> \valid(&context->aeadAlgoNegoRecordReceived);
++   requires readable_record: context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
++   requires initialized_record: context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
+    terminates \true;
+    exits \false;
+-   assigns context->aeadAlgoNegoRecordReceived;
++   behavior duplicate:
++      assumes context->aeadAlgoNegoRecordReceived!=0;
++      assigns \result \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
++      ensures \result==ERROR_INVALID_SYNTAX;
++      ensures context->aeadAlgoNegoRecordReceived==\old(context->aeadAlgoNegoRecordReceived);
++   behavior wrong_length:
++      assumes context->aeadAlgoNegoRecordReceived==0 && length!=sizeof(uint16_t);
++      assigns context->aeadAlgoNegoRecordReceived \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
++      assigns \result \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived,indirect:length;
++      ensures \result==ERROR_UNSUPPORTED_ALGO;
++      ensures context->aeadAlgoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->aeadAlgoNegoRecordReceived);
++   behavior record:
++      assumes context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t);
++      assigns context->aeadAlgoNegoRecordReceived \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
++      assigns \result \from body[0 .. 1],indirect:body[0 .. 1],indirect:body,indirect:context,indirect:context->aeadAlgoNegoRecordReceived,indirect:length;
++      //The C body reads payload bytes AFTER setting the flag. Post-state
++      //bytes intentionally preserve this behavior when payload aliases it.
++      ensures \result==((body[0]==MSB(AEAD_AES_SIV_CMAC_256) && body[1]==LSB(AEAD_AES_SIV_CMAC_256)) ? NO_ERROR : ERROR_UNSUPPORTED_ALGO);
++      ensures context->aeadAlgoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->aeadAlgoNegoRecordReceived);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ntsClientParseAeadAlgoNegoRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length)
+--- a/nts/nts_client_misc.h
++++ b/nts/nts_client_misc.h
+@@ -103,10 +103,36 @@
+    const uint8_t *body, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++   requires readable_flag: \valid_read(&context->ntsNextProtoNegoRecordReceived);
++   requires initialized_flag: \initialized(&context->ntsNextProtoNegoRecordReceived);
++   requires writable_new_flag: context->ntsNextProtoNegoRecordReceived==0 ==> \valid(&context->ntsNextProtoNegoRecordReceived);
++   requires readable_record: context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
++   requires initialized_record: context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
++   terminates \true;
++   exits \false;
++   behavior duplicate:
++      assumes context->ntsNextProtoNegoRecordReceived!=0;
++      assigns \result \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
++      ensures \result==ERROR_INVALID_SYNTAX;
++      ensures context->ntsNextProtoNegoRecordReceived==\old(context->ntsNextProtoNegoRecordReceived);
++   behavior wrong_length:
++      assumes context->ntsNextProtoNegoRecordReceived==0 && length!=sizeof(uint16_t);
++      assigns context->ntsNextProtoNegoRecordReceived \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
++      assigns \result \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived,indirect:length;
++      ensures \result==ERROR_INVALID_PROTOCOL;
++      ensures context->ntsNextProtoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->ntsNextProtoNegoRecordReceived);
++   behavior record:
++      assumes context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t);
++      assigns context->ntsNextProtoNegoRecordReceived \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
++      assigns \result \from body[0 .. 1],indirect:body[0 .. 1],indirect:body,indirect:context,indirect:context->ntsNextProtoNegoRecordReceived,indirect:length;
++      //The C body reads payload bytes AFTER setting the flag. Post-state
++      //bytes intentionally preserve this behavior when payload aliases it.
++      ensures \result==((body[0]==MSB(NTS_PROTOCOL_ID_NTPV4) && body[1]==LSB(NTS_PROTOCOL_ID_NTPV4)) ? NO_ERROR : ERROR_INVALID_PROTOCOL);
++      ensures context->ntsNextProtoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->ntsNextProtoNegoRecordReceived);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ntsClientParseNtsNextProtoNegoRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length);
+@@ -118,10 +144,36 @@
+    const uint8_t *body, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++   requires readable_flag: \valid_read(&context->aeadAlgoNegoRecordReceived);
++   requires initialized_flag: \initialized(&context->aeadAlgoNegoRecordReceived);
++   requires writable_new_flag: context->aeadAlgoNegoRecordReceived==0 ==> \valid(&context->aeadAlgoNegoRecordReceived);
++   requires readable_record: context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
++   requires initialized_record: context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
++   terminates \true;
++   exits \false;
++   behavior duplicate:
++      assumes context->aeadAlgoNegoRecordReceived!=0;
++      assigns \result \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
++      ensures \result==ERROR_INVALID_SYNTAX;
++      ensures context->aeadAlgoNegoRecordReceived==\old(context->aeadAlgoNegoRecordReceived);
++   behavior wrong_length:
++      assumes context->aeadAlgoNegoRecordReceived==0 && length!=sizeof(uint16_t);
++      assigns context->aeadAlgoNegoRecordReceived \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
++      assigns \result \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived,indirect:length;
++      ensures \result==ERROR_UNSUPPORTED_ALGO;
++      ensures context->aeadAlgoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->aeadAlgoNegoRecordReceived);
++   behavior record:
++      assumes context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t);
++      assigns context->aeadAlgoNegoRecordReceived \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
++      assigns \result \from body[0 .. 1],indirect:body[0 .. 1],indirect:body,indirect:context,indirect:context->aeadAlgoNegoRecordReceived,indirect:length;
++      //The C body reads payload bytes AFTER setting the flag. Post-state
++      //bytes intentionally preserve this behavior when payload aliases it.
++      ensures \result==((body[0]==MSB(AEAD_AES_SIV_CMAC_256) && body[1]==LSB(AEAD_AES_SIV_CMAC_256)) ? NO_ERROR : ERROR_UNSUPPORTED_ALGO);
++      ensures context->aeadAlgoNegoRecordReceived==TRUE;
++      ensures \initialized(&context->aeadAlgoNegoRecordReceived);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ntsClientParseAeadAlgoNegoRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11505,5 +11505,25 @@
+     "units": [
+       "proof/frama-c/codebase/strategies/nts_port_record.c"
+     ]
++  },
++  {
++    "file": "nts/nts_client_misc.c",
++    "name": "ntsClientParseNtsNextProtoNegoRecord",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "nts/nts_client_misc.c",
++    "name": "ntsClientParseAeadAlgoNegoRecord",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2801,3 +2801,7 @@
+ EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientParseNtpv4PortRecord')] = {'path': 'proof/frama-c/codebase/contexts/nts_port_record_ntsClientParseNtpv4PortRecord.c', 'units': [], 'lib_entry': True, 'coverage': 'Full size_t wrong lengths with NULL/unwritten/one-past arguments, arbitrary two-octet unaligned input, exact unsigned big-endian value including port zero, readonly input, maximum value, input/output alias and neighboring scalar frame. No separation requirement; no crypto operations selected.'}
+ 
+ EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientParseNtpv4PortRecord')]["coverage"] += " Wrong lengths are split into separate 0..1 and 3..SIZE_MAX call sites, retaining the entire domain without interval merging across length 2."
++
++EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientParseNtsNextProtoNegoRecord')] = {'path': 'proof/frama-c/codebase/contexts/nts_negotiation_records_ntsClientParseNtsNextProtoNegoRecord.c', 'units': [], 'lib_entry': True, 'coverage': 'Full signed nonzero duplicate flags with unused NULL/one-past body, all wrong lengths split into 0..1 and 3..SIZE_MAX, arbitrary two-octet identifiers, exact/repeated/mismatch records, flag consumption on invalid first record, source preservation and source aliasing the flag before its store. Post-state payload semantics; no separation requirement. Only parsing/control flow, no cryptographic operations.'}
++
++EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientParseAeadAlgoNegoRecord')] = {'path': 'proof/frama-c/codebase/contexts/nts_negotiation_records_ntsClientParseAeadAlgoNegoRecord.c', 'units': [], 'lib_entry': True, 'coverage': 'Full signed nonzero duplicate flags with unused NULL/one-past body, all wrong lengths split into 0..1 and 3..SIZE_MAX, arbitrary two-octet identifiers, exact/repeated/mismatch records, flag consumption on invalid first record, source preservation and source aliasing the flag before its store. Post-state payload semantics; no separation requirement. Only parsing/control flow, no cryptographic operations.'}

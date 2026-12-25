@@ -371,6 +371,30 @@ struct _Dhcpv6ClientContext
 
 
 //DHCPv6 client related functions
+/*@
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->rapidCommit, settings->manualDnsConfig, settings->timeout, settings->timeoutEvent, settings->linkChangeEvent, settings->stateChangeEvent, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->rapidCommit==FALSE;
+   ensures \initialized(&settings->rapidCommit);
+   ensures settings->manualDnsConfig==FALSE;
+   ensures \initialized(&settings->manualDnsConfig);
+   ensures settings->timeout==0;
+   ensures \initialized(&settings->timeout);
+   ensures settings->timeoutEvent==\null;
+   ensures \initialized(&settings->timeoutEvent);
+   ensures settings->linkChangeEvent==\null;
+   ensures \initialized(&settings->linkChangeEvent);
+   ensures settings->stateChangeEvent==\null;
+   ensures \initialized(&settings->stateChangeEvent);
+   ensures settings->addOptionsCallback==\null;
+   ensures \initialized(&settings->addOptionsCallback);
+   ensures settings->parseOptionsCallback==\null;
+   ensures \initialized(&settings->parseOptionsCallback);
+*/
 void dhcpv6ClientGetDefaultSettings(Dhcpv6ClientSettings *settings);
 
 error_t dhcpv6ClientInit(Dhcpv6ClientContext *context,

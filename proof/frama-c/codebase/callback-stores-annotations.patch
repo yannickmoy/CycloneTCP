@@ -1,0 +1,235 @@
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -109,16 +109,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->tlsInitCallback;
++      assumes context != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/modbus/modbus_client.h
++++ b/modbus/modbus_client.h
+@@ -156,6 +156,24 @@
+ 
+ #if (MODBUS_CLIENT_TLS_SUPPORT == ENABLED)
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
+    ModbusClientTlsInitCallback callback);
+ 
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -251,16 +251,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null || callback == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null || callback == \null);
+-      assigns context->callbacks.tlsInitCallback;
++      assumes context != \null && callback != \null;
++      assigns context->callbacks.tlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == NO_ERROR;
+       ensures context->callbacks.tlsInitCallback == callback;
++      ensures \initialized(&context->callbacks.tlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -292,16 +296,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->callbacks.publishCallback;
++      assumes context != \null;
++      assigns context->callbacks.publishCallback \from callback, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->callbacks.publishCallback == callback;
++      ensures \initialized(&context->callbacks.publishCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -424,11 +424,47 @@
+ 
+ #if (MQTT_CLIENT_TLS_SUPPORT == ENABLED)
+ 
++/*@
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && callback != \null;
++      assigns context->callbacks.tlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == NO_ERROR;
++      ensures context->callbacks.tlsInitCallback == callback;
++      ensures \initialized(&context->callbacks.tlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientRegisterTlsInitCallback(MqttClientContext *context,
+    MqttClientTlsInitCallback callback);
+ 
+ #endif
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->callbacks.publishCallback \from callback, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->callbacks.publishCallback == callback;
++      ensures \initialized(&context->callbacks.publishCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
+    MqttClientPublishCallback callback);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1406,11 +1406,6 @@
+   },
+   {
+     "file": "modbus/modbus_client.c",
+-    "name": "modbusClientRegisterTlsInitCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "modbus/modbus_client.c",
+     "name": "modbusClientSetTimeout",
+     "model": "Typed",
+     "strategy": "SMT",
+@@ -1462,16 +1457,6 @@
+   {
+     "file": "mqtt/mqtt_client.c",
+     "name": "mqttClientRegisterCallbacks",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientRegisterPublishCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt/mqtt_client.c",
+-    "name": "mqttClientRegisterTlsInitCallback",
+     "reviewed": true
+   },
+   {
+@@ -9353,5 +9338,35 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientRegisterTlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client.c",
++    "name": "mqttClientRegisterPublishCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "modbus/modbus_client.c",
++    "name": "modbusClientRegisterTlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2358,3 +2358,9 @@
+ EVA_CONTEXTS[('coap/coap_client_observe.c', 'coapClientCheckSequenceNumber')] = {'path': 'proof/frama-c/codebase/contexts/coap_sequence.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned 32-bit states, serials and timestamps. Non-observe states leave sequence/time fields unwritten; observe initializes only those two fields. Exact comparison and boolean result, 24-bit half-range boundaries, serial wrap, timestamp deadline and 32-bit wrap/half-range controls. Metadata and unwritten context/callback preserved; no callees.'}
+ 
+ EVA_CONTEXTS[('modbus/modbus_server_misc.c', 'modbusServerTranslateExceptionCode')] = {'path': 'proof/frama-c/codebase/contexts/modbus_exception.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned 32-bit error_t values, including unnamed values; four distinguished statuses, NO_ERROR, another named status and UINT32_MAX. Exact five-way exception mapping and result set. No pointers, arithmetic, memory effects or callees.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/callback_store_mqttClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context; exact target NULL-callback behavior; live callback choice and replacement. MQTT TLS additionally permits one-past context plus NULL callback as an early error. Destination may be unwritten; arbitrary ID metadata and unwritten buffer preserved. Callback symbols have matching declarations and are never called; no assumptions about callback effects or implementation.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientRegisterPublishCallback')] = {'path': 'proof/frama-c/codebase/contexts/callback_store_mqttClientRegisterPublishCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context; exact target NULL-callback behavior; live callback choice and replacement. MQTT TLS additionally permits one-past context plus NULL callback as an early error. Destination may be unwritten; arbitrary ID metadata and unwritten buffer preserved. Callback symbols have matching declarations and are never called; no assumptions about callback effects or implementation.'}
++
++EVA_CONTEXTS[('modbus/modbus_client.c', 'modbusClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/callback_store_modbusClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context; exact target NULL-callback behavior; live callback choice and replacement. MQTT TLS additionally permits one-past context plus NULL callback as an early error. Destination may be unwritten; arbitrary ID metadata and unwritten buffer preserved. Callback symbols have matching declarations and are never called; no assumptions about callback effects or implementation.'}

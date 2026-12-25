@@ -1,0 +1,97 @@
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -898,8 +898,12 @@
+  **/
+ 
+ /*@
+-   assigns \nothing;
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:mask;
+    ensures 0 <= \result <= 32;
++   ensures \forall integer k; 0 <= k < \result ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-k))) != 0;
++   ensures \result < 32 ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-\result))) == 0;
+ */
+ uint_t ipv4GetPrefixLength(Ipv4Addr mask)
+ {
+@@ -909,9 +913,12 @@
+    mask = ntohl(mask);
+ 
+    //Count of the number of leading 1 bits in the network mask
+-   /*@ loop invariant 0 <= i <= 32;
+-       loop assigns i;
+-       loop variant 32 - i;
++   /*@
++      loop invariant bounds: 0 <= i <= 32;
++      loop invariant endian_value: mask == (uint32_t)NTOHL(\at(mask,Pre));
++      loop invariant prefix: \forall integer k; 0 <= k < i ==> (mask & (1 << (31-k))) != 0;
++      loop assigns i;
++      loop variant 32-i;
+    */
+    for(i = 0; i < 32; i++)
+    {
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -75,6 +75,14 @@
+ /* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+  * the public structure definitions are complete (--contract-interfaces). */
+ uint_t ipv4GetAddrScope(Ipv4Addr ipAddr);
++/*@
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:mask;
++   ensures 0 <= \result <= 32;
++   ensures \forall integer k; 0 <= k < \result ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-k))) != 0;
++   ensures \result < 32 ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-\result))) == 0;
++*/
+ uint_t ipv4GetPrefixLength(Ipv4Addr mask);
+ 
+ /* Detailed contract: ipv4/ipv4_misc.c. Imported after complete interface
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -354,18 +354,6 @@
+     ],
+     "reviewed": true,
+     "coverage_note": "Known signed-shift defect retained; no input restriction excludes ordinary prefix lengths.",
+-    "strategy": "CoreShift"
+-  },
+-  {
+-    "name": "ipv4GetPrefixLength",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [
+-      "swapInt32"
+-    ],
+-    "units": [
+-      "../Common/cpu_endian.c"
+-    ],
+-    "reviewed": true,
+     "strategy": "CoreShift"
+   },
+   {
+@@ -10773,5 +10761,18 @@
+     "inline": [],
+     "allow_no_rte": true,
+     "reviewed_no_direct_rte_reason": "Only compares/copies a function-pointer parameter and stores to a declared global object; no dereference, arithmetic or indirect call. Conditional value, initialization and frame goals retained. Typed+raw avoids the default logic-variable separation hypothesis without an added precondition."
++  },
++  {
++    "file": "ipv4/ipv4_misc.c",
++    "name": "ipv4GetPrefixLength",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/cpu_endian.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2679,3 +2679,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsLocalHostAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_local_host_ipv4IsLocalHostAddr.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual local-host classification: loopback NULL/one-past context, empty count with uninitialized table pointer, early match with unwritten suffix, inactive uninitialized address fields, full uint32 keys and state; three interfaces/default one address each.'}
+ 
+ EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/websocket_global_callback_webSocketRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual global callback setter. NULL rejection from NULL and previously stored values; two compatible callback symbols, exact stores/replacements and initialization. Callback symbols are never invoked; no callback-effect assumptions.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetPrefixLength')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_prefix_length_ipv4GetPrefixLength.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 network mask, exact leading-one prefix and first-zero bit, constant boundary lengths, noncontiguous mask and first-bit-zero controls. Uses actual swapInt32 body; helper independently rechecked.'}

@@ -1,0 +1,140 @@
+--- a/mld/mld_node_misc.c
++++ b/mld/mld_node_misc.c
+@@ -1761,10 +1761,41 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   requires \valid_read(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==>
++      \initialized(list->sources[k].addr.b + (0 .. 15));
++   requires list->numSources > 0 ==> \valid_read(srcAddr);
++   requires list->numSources > 0 ==> \initialized(srcAddr->b + (0 .. 15));
++   terminates \true;
++   exits \false;
++   behavior empty:
++      assumes list->numSources == 0;
++      assigns \result \from indirect: list, indirect: list->numSources;
++      ensures \result == -1;
++   behavior scan:
++      assumes list->numSources > 0;
++      assigns \result \from list->numSources, list->sources[0 .. list->numSources-1].addr,
++         *srcAddr, indirect: list, indirect: list->numSources, indirect: srcAddr,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: *srcAddr;
++      ensures -1 <= \result < list->numSources;
++      ensures \result == -1 <==>
++         (\forall integer k; 0 <= k < list->numSources ==>
++            (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0));
++      ensures \result >= 0 ==>
++         (\forall integer t; 0 <= t < 16 ==> ((char *)&list->sources[\result].addr)[t] == ((char *)srcAddr)[t]) &&
++         (\forall integer k; 0 <= k < \result ==>
++            (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0));
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \result == -1;
++#endif
+ */
+ int_t mldNodeFindSrcAddr(const MldNodeSrcAddrList *list,
+    const Ipv6Addr *srcAddr)
+@@ -1777,8 +1808,21 @@
+    index = -1;
+ 
+    //Loop through the list of source addresses
++   /*@
++      loop invariant bounds: 0 <= i <= list->numSources;
++      loop invariant not_found: index == -1;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==>
++         (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0);
++      loop assigns i, index;
++      loop variant list->numSources-i;
++   */
+    for(i = 0; i < list->numSources; i++)
+    {
++      /*@ assert compare_bridge:
++         (memcmp{Here,Here}((char *)&list->sources[i].addr, (char *)srcAddr, 16) == 0) <==>
++         (\forall integer t; 0 <= t < 16 ==>
++            ((char *)&list->sources[i].addr)[t] == ((char *)srcAddr)[t]);
++      */
+       //Matching IP address?
+       if(ipv6CompAddr(&list->sources[i].addr, srcAddr))
+       {
+--- a/mld/mld_node_misc.h
++++ b/mld/mld_node_misc.h
+@@ -257,10 +257,41 @@
+ void mldNodeRemoveSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (IPV6_MAX_MULTICAST_SOURCES > 0)
++   requires \valid_read(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==>
++      \initialized(list->sources[k].addr.b + (0 .. 15));
++   requires list->numSources > 0 ==> \valid_read(srcAddr);
++   requires list->numSources > 0 ==> \initialized(srcAddr->b + (0 .. 15));
++   terminates \true;
++   exits \false;
++   behavior empty:
++      assumes list->numSources == 0;
++      assigns \result \from indirect: list, indirect: list->numSources;
++      ensures \result == -1;
++   behavior scan:
++      assumes list->numSources > 0;
++      assigns \result \from list->numSources, list->sources[0 .. list->numSources-1].addr,
++         *srcAddr, indirect: list, indirect: list->numSources, indirect: srcAddr,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: *srcAddr;
++      ensures -1 <= \result < list->numSources;
++      ensures \result == -1 <==>
++         (\forall integer k; 0 <= k < list->numSources ==>
++            (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0));
++      ensures \result >= 0 ==>
++         (\forall integer t; 0 <= t < 16 ==> ((char *)&list->sources[\result].addr)[t] == ((char *)srcAddr)[t]) &&
++         (\forall integer k; 0 <= k < \result ==>
++            (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0));
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \result == -1;
++#endif
+ */
+ int_t mldNodeFindSrcAddr(const MldNodeSrcAddrList *list,
+    const Ipv6Addr *srcAddr);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2250,3 +2250,5 @@
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostRemoveSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_remove.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every count and removal position on ascending address prefixes with distinct counters, all absent addresses via zero/high ranges, unwritten inactive tail, duplicate-first control with paired counters. Active records fully initialized. Arbitrary arrays remain covered by independent contract.'}
+ 
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostDecGroupRetransmitCounters')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_decrement.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary positive group counter with list metadata unwritten. Zero group counter, both lists at each count 0..4, fixed distinct addresses and counters 0,1,2,UINT_MAX; expected removals/decrements and untouched tail. Duplicate-address control follows actual first-match removal behavior. Independent contract covers arbitrary valid list values; no exact filtering claim for duplicate lists.'}
++
++EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeFindSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/mld_source_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, zero count with NULL/one-past search pointer and unwritten array; arbitrary initialized address bytes at full count; every count/position on distinct byte patterns, aliases to last row, all-255 duplicate and first-byte mismatch. Counters/inactive tail unwritten. Uses existing memcmp specification/builtin, not a separately verified libc implementation.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8961,5 +8961,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "mld/mld_node_misc.c",
++    "name": "mldNodeFindSrcAddr",
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]

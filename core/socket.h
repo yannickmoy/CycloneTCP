@@ -554,7 +554,85 @@ error_t socketSetKeepAliveParams(Socket *socket, systime_t idle,
 
 error_t socketSetMaxSegmentSize(Socket *socket, size_t mss);
 
+/*@
+#if TCP_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
+requires socket==\null || \valid(socket);
+ requires socket!=\null ==> \initialized(&socket->netContext) && \initialized(&socket->state) && \initialized(&socket->type);
+ requires socket!=\null ==> \valid(socket->netContext);
+ terminates \true; exits \false;
+ behavior null_socket:
+  assumes socket==\null;
+  assigns \result \from indirect:socket;
+  ensures \result==ERROR_INVALID_PARAMETER;
+ behavior rejected:
+  assumes socket!=\null;
+  assumes socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED || size<1 || size>TCP_MAX_TX_BUFFER_SIZE;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==(socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED ? ERROR_INVALID_SOCKET : ERROR_INVALID_PARAMETER);
+  ensures \initialized{Pre}(&socket->txBufferSize) ==> socket->txBufferSize==\old(socket->txBufferSize);
+ behavior accepted:
+  assumes socket!=\null;
+  assumes socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_CLOSED && 1<=size<=TCP_MAX_TX_BUFFER_SIZE;
+  assigns socket->txBufferSize \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==NO_ERROR;
+  ensures socket->txBufferSize==size;
+  ensures \initialized(&socket->txBufferSize);
+ complete behaviors; disjoint behaviors;
+#elif defined(_OS_PORT_NONE_H)
+requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->txBufferSize;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+#else
+ assigns \everything;
+#endif
+*/
 error_t socketSetTxBufferSize(Socket *socket, size_t size);
+/*@
+#if TCP_SUPPORT == ENABLED && TCP_WINDOW_SCALE_SUPPORT == ENABLED && TCP_MAX_RX_BUFFER_SIZE <= UINT16_MAX && defined(_OS_PORT_NONE_H)
+requires socket==\null || \valid(socket);
+ requires socket!=\null ==> \initialized(&socket->netContext) && \initialized(&socket->state) && \initialized(&socket->type);
+ requires socket!=\null ==> \valid(socket->netContext);
+ terminates \true; exits \false;
+ behavior null_socket:
+  assumes socket==\null;
+  assigns \result \from indirect:socket;
+  ensures \result==ERROR_INVALID_PARAMETER;
+ behavior rejected:
+  assumes socket!=\null;
+  assumes socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED || size<1 || size>TCP_MAX_RX_BUFFER_SIZE;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==(socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED ? ERROR_INVALID_SOCKET : ERROR_INVALID_PARAMETER);
+  ensures \initialized{Pre}(&socket->rxBufferSize) ==> socket->rxBufferSize==\old(socket->rxBufferSize);
+  ensures \initialized{Pre}(&socket->rcvWndShift) ==> socket->rcvWndShift==\old(socket->rcvWndShift);
+ behavior accepted:
+  assumes socket!=\null;
+  assumes socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_CLOSED && 1<=size<=TCP_MAX_RX_BUFFER_SIZE;
+  assigns socket->rxBufferSize \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
+  assigns socket->rcvWndShift \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==NO_ERROR;
+  ensures socket->rxBufferSize==size;
+  ensures \initialized(&socket->rxBufferSize);
+  ensures socket->rcvWndShift==0;
+  ensures \initialized(&socket->rcvWndShift);
+ complete behaviors; disjoint behaviors;
+#elif defined(_OS_PORT_NONE_H)
+requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->rcvWndShift, socket->rxBufferSize;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+#else
+ assigns \everything;
+#endif
+*/
 error_t socketSetRxBufferSize(Socket *socket, size_t size);
 
 error_t socketSetInterface(Socket *socket, NetInterface *interface);

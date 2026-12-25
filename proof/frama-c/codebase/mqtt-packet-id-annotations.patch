@@ -1,0 +1,68 @@
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -834,10 +834,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null && packetId != 0 ==> \valid(context);
++   requires context != \null && packetId != 0 ==> \initialized(&context->packetId);
+    terminates \true;
+    exits \false;
+-   assigns context->packetId;
++   behavior invalid:
++      assumes context == \null || packetId == 0;
++      assigns \result \from indirect:context, indirect:packetId;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && packetId != 0;
++      assigns context->packetId \from packetId, indirect:context,
++         indirect:packetId, indirect:context->packetId;
++      assigns \result \from indirect:context, indirect:packetId;
++      ensures \result == NO_ERROR;
++      ensures context->packetId == (\old(context->packetId) > 1 ? packetId - 1 : UINT16_MAX);
++      ensures \initialized(&context->packetId);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttClientSetPacketId(MqttClientContext *context, uint16_t packetId)
+ {
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -544,10 +544,24 @@
+    const IpAddr *serverIpAddr, uint16_t serverPort, bool_t cleanSession);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++   requires context != \null && packetId != 0 ==> \valid(context);
++   requires context != \null && packetId != 0 ==> \initialized(&context->packetId);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || packetId == 0;
++      assigns \result \from indirect:context, indirect:packetId;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && packetId != 0;
++      assigns context->packetId \from packetId, indirect:context,
++         indirect:packetId, indirect:context->packetId;
++      assigns \result \from indirect:context, indirect:packetId;
++      ensures \result == NO_ERROR;
++      ensures context->packetId == (\old(context->packetId) > 1 ? packetId - 1 : UINT16_MAX);
++      ensures \initialized(&context->packetId);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttClientSetPacketId(MqttClientContext *context, uint16_t packetId);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2352,3 +2352,5 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetKeepAlive')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientSetKeepAlive.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
+ 
+ EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientBindToInterface.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetPacketId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_packet_id.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual packet-ID update, not the desired next-ID guarantee. NULL context; one-past context with zero request; unwritten destination allowed on error; all old uint16 IDs and nonzero requested IDs. Old IDs 0/1 produce UINT16_MAX irrespective of request. Metadata and unwritten buffer/callback preserved. Native setter plus actual SUBSCRIBE formatter demonstrates next-ID mismatch separately.'}

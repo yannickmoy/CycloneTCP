@@ -1,0 +1,135 @@
+--- a/dhcpv6/dhcpv6_client.c
++++ b/dhcpv6/dhcpv6_client.c
+@@ -57,10 +57,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(settings);
+    terminates \true;
+    exits \false;
+-   assigns settings->addOptionsCallback, settings->interface, settings->linkChangeEvent, settings->manualDnsConfig, settings->parseOptionsCallback, settings->rapidCommit, settings->stateChangeEvent, settings->timeout, settings->timeoutEvent;
++   assigns settings->interface, settings->rapidCommit, settings->manualDnsConfig, settings->timeout, settings->timeoutEvent, settings->linkChangeEvent, settings->stateChangeEvent, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
++   ensures settings->interface==\null;
++   ensures \initialized(&settings->interface);
++   ensures settings->rapidCommit==FALSE;
++   ensures \initialized(&settings->rapidCommit);
++   ensures settings->manualDnsConfig==FALSE;
++   ensures \initialized(&settings->manualDnsConfig);
++   ensures settings->timeout==0;
++   ensures \initialized(&settings->timeout);
++   ensures settings->timeoutEvent==\null;
++   ensures \initialized(&settings->timeoutEvent);
++   ensures settings->linkChangeEvent==\null;
++   ensures \initialized(&settings->linkChangeEvent);
++   ensures settings->stateChangeEvent==\null;
++   ensures \initialized(&settings->stateChangeEvent);
++   ensures settings->addOptionsCallback==\null;
++   ensures \initialized(&settings->addOptionsCallback);
++   ensures settings->parseOptionsCallback==\null;
++   ensures \initialized(&settings->parseOptionsCallback);
+ */
+ void dhcpv6ClientGetDefaultSettings(Dhcpv6ClientSettings *settings)
+ {
+@@ -371,12 +389,18 @@
+  * @return Current DHCPv6 client state
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(context);
++   requires \initialized(&context->netContext);
++   requires \valid(context->netContext);
++   requires \initialized(&context->state);
++   terminates \true;
++   exits \false;
++   assigns \result \from context->state, indirect:context;
++   ensures \result==context->state;
++*/
++#endif
+ Dhcpv6State dhcpv6ClientGetState(Dhcpv6ClientContext *context)
+ {
+    Dhcpv6State state;
+--- a/dhcpv6/dhcpv6_client.h
++++ b/dhcpv6/dhcpv6_client.h
+@@ -371,6 +371,30 @@
+ 
+ 
+ //DHCPv6 client related functions
++/*@
++   requires \valid(settings);
++   terminates \true;
++   exits \false;
++   assigns settings->interface, settings->rapidCommit, settings->manualDnsConfig, settings->timeout, settings->timeoutEvent, settings->linkChangeEvent, settings->stateChangeEvent, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
++   ensures settings->interface==\null;
++   ensures \initialized(&settings->interface);
++   ensures settings->rapidCommit==FALSE;
++   ensures \initialized(&settings->rapidCommit);
++   ensures settings->manualDnsConfig==FALSE;
++   ensures \initialized(&settings->manualDnsConfig);
++   ensures settings->timeout==0;
++   ensures \initialized(&settings->timeout);
++   ensures settings->timeoutEvent==\null;
++   ensures \initialized(&settings->timeoutEvent);
++   ensures settings->linkChangeEvent==\null;
++   ensures \initialized(&settings->linkChangeEvent);
++   ensures settings->stateChangeEvent==\null;
++   ensures \initialized(&settings->stateChangeEvent);
++   ensures settings->addOptionsCallback==\null;
++   ensures \initialized(&settings->addOptionsCallback);
++   ensures settings->parseOptionsCallback==\null;
++   ensures \initialized(&settings->parseOptionsCallback);
++*/
+ void dhcpv6ClientGetDefaultSettings(Dhcpv6ClientSettings *settings);
+ 
+ error_t dhcpv6ClientInit(Dhcpv6ClientContext *context,
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2487,3 +2487,7 @@
+ EVA_CONTEXTS[('dns/dns_common.c', 'dnsParseName')] = {'path': 'proof/frama-c/codebase/contexts/dns_parse.c', 'units': [], 'lib_entry': False, 'coverage': 'Four arbitrary initialized post-header bytes, header unwritten, full size_t position and uint_t recursion level. Empty/null/one-past, root, one label, truncated pointer, self-compression cycle, compressed root and reserved tag. Recursive analysis and byte/packed-header casts require explicit review.'}
+ 
+ EVA_CONTEXTS[('dns/dns_common.c', 'dnsParseName')].update(unroll_recursive_calls=5)
++
++EVA_CONTEXTS[('dhcpv6/dhcpv6_client.c', 'dhcpv6ClientGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/dhcpv6_settings_dhcpv6ClientGetDefaultSettings.c', 'units': [], 'lib_entry': False, 'coverage': 'Default fields from unwritten settings and replacement of one-past interface/extreme scalar values. State getter covers the full uint32 enum representation, named states and unchanged unrelated fields with actual no-RTOS locks; mutex and other fields may be unwritten.'}
++
++EVA_CONTEXTS[('dhcpv6/dhcpv6_client.c', 'dhcpv6ClientGetState')] = {'path': 'proof/frama-c/codebase/contexts/dhcpv6_settings_dhcpv6ClientGetState.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Default fields from unwritten settings and replacement of one-past interface/extreme scalar values. State getter covers the full uint32 enum representation, named states and unchanged unrelated fields with actual no-RTOS locks; mutex and other fields may be unwritten.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9979,5 +9979,31 @@
+     ],
+     "variant_with_terminates": true,
+     "termination_scope": "Early guards terminate; active scans terminate when length <= SIZE_MAX-DNS_LABEL_MAX_SIZE. Larger lengths remain allowed without a total-termination claim."
++  },
++  {
++    "file": "dhcpv6/dhcpv6_client.c",
++    "name": "dhcpv6ClientGetDefaultSettings",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "dhcpv6/dhcpv6_client.c",
++    "name": "dhcpv6ClientGetState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

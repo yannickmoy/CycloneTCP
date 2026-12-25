@@ -578,9 +578,20 @@ error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
  **/
 
 /*@
-   requires interface == \null || \valid_read(interface);
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state));
-   assigns \nothing;
+   requires interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE ==> \valid_read(interface);
+   requires interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[(uint_t)(index+1)].state);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || (uint_t)(index+1) >= IPV6_ADDR_LIST_SIZE;
+      assigns \result \from indirect:interface,indirect:index;
+      ensures \result == IPV6_ADDR_STATE_INVALID;
+   behavior read:
+      assumes interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE;
+      assigns \result \from interface->ipv6Context.addrList[(uint_t)(index+1)].state,indirect:interface,indirect:index;
+      ensures \result == interface->ipv6Context.addrList[(uint_t)(index+1)].state;
+   complete behaviors;
+   disjoint behaviors;
 */
 Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index)
 {

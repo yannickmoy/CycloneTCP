@@ -1,0 +1,3724 @@
+{
+  "schema_version": 1,
+  "accepted_independent": false,
+  "accepted_context": false,
+  "scope": "Candidate exact GWINFO output contract, retaining unsigned length wrap and input/output aliases. Packed flexible-array header cast unsupported by Typed; one dependency clause remains unknown.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/run-inputs.json",
+    "sha256": "ba7a09bf92e5b32fff7c358ec39d096457bdf38a5ff57f01b7dc19ef46e88501"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/summary.json",
+    "sha256": "bb32f101496c274558317a2c96662d623c086a1d0d3fe0b62e5bb029c18891dd"
+  },
+  "function": "mqttSnParseGwInfo",
+  "ordinary": {
+    "status": "unproved",
+    "exit_code": 0,
+    "log": "mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/proof.log",
+    "command": "mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "mqttSnParseGwInfo": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/mqtt_sn_gwinfo_mqttSnParseGwInfo.c",
+          "units": [],
+          "lib_entry": true,
+          "coverage": "Actual GWINFO header parser. Full uint8 ID and uint64 declared length, unsigned underflow, NULL/one-past empty outputs, uninitialized payload, returned one-past gateway address, ID self-alias and length output aliasing message.pos. Three distinct output regions required for simultaneous value guarantees; no blanket message/output separation."
+        },
+        "entry_context_sha256": "3e037d27e29d5c533debe8cda3838c4fd3730e1fe3c7dcee510bdf89d93c9b60",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 26,
+        "target_status_counts": {
+          "Valid": 24,
+          "Unknown": 2
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1133",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "*\\old(gwId) \u2261 \\old(message->buffer[message->pos])"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1135",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "*\\old(gwAddLen) \u2261 (size_t)((\\old(message->length) - \\old(message->pos)) - 1)"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1113",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1114",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1115",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1116",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1117",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1118",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1119",
+            "function": "mqttSnParseGwInfo",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 7
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseGwInfo",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 49
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/report.json",
+    "report_sha256": "812a9ec7e806c80cdc4760aec84ce1de9cfccd94e0456d6a1c1268eb17d67c06",
+    "warnings": [],
+    "goals": {
+      "mqttSnParseGwInfo": 41
+    },
+    "rte_subgoals": {
+      "mqttSnParseGwInfo": 17
+    },
+    "unproved_goals": [
+      "typed_mqttSnParseGwInfo_assert_rte_initialization_6",
+      "typed_mqttSnParseGwInfo_assert_rte_mem_access_5",
+      "typed_mqttSnParseGwInfo_available_ensures_2",
+      "typed_mqttSnParseGwInfo_available_ensures_3"
+    ],
+    "context_proof": {
+      "status": "unproved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 32,
+      "target_status_counts": {
+        "Valid": 31,
+        "Unknown": 1
+      },
+      "unproved_target_properties": [
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1133",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "postcondition",
+          "status": "Unknown",
+          "property": "*\\old(gwId) \u2261 \\old(message->buffer[message->pos])"
+        }
+      ],
+      "entry_preconditions": [
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1113",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1114",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1115",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1116",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1117",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1118",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1119",
+          "function": "mqttSnParseGwInfo",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 7
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "\\valid_read(message)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of mqttSnParseGwInfo",
+          "status": "Valid",
+          "property": "message->pos \u2264 sizeof(message->buffer)"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 49
+      },
+      "goals": {
+        "mqttSnParseGwInfo": 18
+      },
+      "unproved_goals": [
+        "typed_mqttSnParseGwInfo_available_ensures"
+      ]
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_mqttSnParseGwInfo_complete_available_empty",
+      "property": "mqttSnParseGwInfo_complete_available_empty",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_disjoint_available_empty",
+      "property": "mqttSnParseGwInfo_disjoint_available_empty",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1149,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_mem_access",
+      "property": "mqttSnParseGwInfo_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1149,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00311,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0228,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_pointer_value",
+      "property": "mqttSnParseGwInfo_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1149,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00306,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0266,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization_2",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1151,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization_3",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1151,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_mem_access_2",
+      "property": "mqttSnParseGwInfo_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1151,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00896,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0256,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_mem_access_3",
+      "property": "mqttSnParseGwInfo_assert_rte_mem_access_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1151,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization_4",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1154,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization_5",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1160,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization_6",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1160,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00595,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_mem_access_4",
+      "property": "mqttSnParseGwInfo_assert_rte_mem_access_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1160,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00472,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0193,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_mem_access_5",
+      "property": "mqttSnParseGwInfo_assert_rte_mem_access_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1160,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0122,
+          "success": 0
+        }
+      ],
+      "tactics": 3
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization_7",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1162,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_mem_access_6",
+      "property": "mqttSnParseGwInfo_assert_rte_mem_access_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1162,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00777,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0215,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_pointer_value_2",
+      "property": "mqttSnParseGwInfo_assert_rte_pointer_value_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1162,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00544,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0369,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_initialization_8",
+      "property": "mqttSnParseGwInfo_assert_rte_initialization_8",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1165,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_assert_rte_mem_access_7",
+      "property": "mqttSnParseGwInfo_assert_rte_mem_access_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1165,
+      "function": "mqttSnParseGwInfo",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00589,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0216,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_ensures",
+      "property": "mqttSnParseGwInfo_available_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1132,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0245,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0547,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_ensures_2",
+      "property": "mqttSnParseGwInfo_available_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1133,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0438,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_ensures_3",
+      "property": "mqttSnParseGwInfo_available_ensures_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1134,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.039,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_ensures_4",
+      "property": "mqttSnParseGwInfo_available_ensures_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1135,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0354,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.139,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_ensures_5",
+      "property": "mqttSnParseGwInfo_available_ensures_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1136,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0356,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0763,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_ensures_6",
+      "property": "mqttSnParseGwInfo_available_ensures_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1137,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.032,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0726,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_ensures_7",
+      "property": "mqttSnParseGwInfo_available_ensures_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1138,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0248,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0581,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_assigns_part1",
+      "property": "mqttSnParseGwInfo_available_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1128,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_assigns_part2",
+      "property": "mqttSnParseGwInfo_available_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1128,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_assigns_part3",
+      "property": "mqttSnParseGwInfo_available_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1128,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_assigns_part4",
+      "property": "mqttSnParseGwInfo_available_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1128,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_assigns_part5",
+      "property": "mqttSnParseGwInfo_available_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1128,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_assigns_part6",
+      "property": "mqttSnParseGwInfo_available_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1128,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_available_assigns_part7",
+      "property": "mqttSnParseGwInfo_available_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1128,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "available",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_ensures",
+      "property": "mqttSnParseGwInfo_empty_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1125,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.013,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0197,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_assigns_part1",
+      "property": "mqttSnParseGwInfo_empty_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_assigns_part2",
+      "property": "mqttSnParseGwInfo_empty_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_assigns_part3",
+      "property": "mqttSnParseGwInfo_empty_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_assigns_part4",
+      "property": "mqttSnParseGwInfo_empty_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00619,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0241,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_assigns_part5",
+      "property": "mqttSnParseGwInfo_empty_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00648,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0218,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_assigns_part6",
+      "property": "mqttSnParseGwInfo_empty_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00679,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0246,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_mqttSnParseGwInfo_empty_assigns_part7",
+      "property": "mqttSnParseGwInfo_empty_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+      "line": 1142,
+      "function": "mqttSnParseGwInfo",
+      "behavior": "empty",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_mqttSnParseGwInfo_complete_available_empty",
+        "property": "mqttSnParseGwInfo_complete_available_empty",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+        "line": 1142,
+        "function": "mqttSnParseGwInfo",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_mqttSnParseGwInfo_disjoint_available_empty",
+        "property": "mqttSnParseGwInfo_disjoint_available_empty",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+        "line": 1142,
+        "function": "mqttSnParseGwInfo",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_mqttSnParseGwInfo_available_ensures",
+        "property": "mqttSnParseGwInfo_available_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+        "line": 1133,
+        "function": "mqttSnParseGwInfo",
+        "behavior": "available",
+        "smoke": false,
+        "passed": false,
+        "verdict": "unknown",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0393,
+            "success": 0
+          }
+        ],
+        "tactics": 2
+      },
+      {
+        "goal": "typed_mqttSnParseGwInfo_available_ensures_2",
+        "property": "mqttSnParseGwInfo_available_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+        "line": 1135,
+        "function": "mqttSnParseGwInfo",
+        "behavior": "available",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0234,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.113,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_id_value",
+        "property": "proofEvaGeneratedEntry_assert_id_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo/entry.c",
+        "line": 18,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_length_value",
+        "property": "proofEvaGeneratedEntry_assert_length_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo/entry.c",
+        "line": 20,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_metadata",
+        "property": "proofEvaGeneratedEntry_assert_metadata",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo/entry.c",
+        "line": 23,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_alias_result",
+        "property": "proofEvaGeneratedEntry_assert_alias_result",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo/entry.c",
+        "line": 26,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.19,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0491,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1113",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1114",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1115",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1116",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1117",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1118",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1119",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1120",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1121",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1124",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1125",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 ERROR_INVALID_LENGTH"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1128",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns *gwId, *gwAdd, *gwAddLen, \\result;"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1128",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns *gwId \\from message->buffer[message->pos], (indirect: message), (indirect: message->length), (indirect: message->pos), (indirect: gwId);"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1129",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns *gwAdd \\from message, message->pos, (indirect: message), (indirect: message->length), (indirect: message->pos), (indirect: gwAdd);"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1130",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "from clause",
+        "status": "Unknown",
+        "property": "assigns *gwAddLen \\from message->length, message->pos, (indirect: message), (indirect: gwAddLen);"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1131",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1132",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 NO_ERROR"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1133",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Unknown",
+        "property": "*\\old(gwId) \u2261 \\old(message->buffer[message->pos])"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1134",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "*\\old(gwAdd) \u2261 (\\old(&message->buffer[0]) + \\old(message->pos)) + 1"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1135",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "*\\old(gwAddLen) \u2261 (size_t)((\\old(message->length) - \\old(message->pos)) - 1)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1136",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(\\old(gwId))"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1137",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(\\old(gwAdd))"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1138",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\initialized(\\old(gwAddLen))"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1142",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1142",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "complete behaviors",
+        "status": "Valid",
+        "property": "complete"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1142",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "disjoint behaviors",
+        "status": "Valid",
+        "property": "disjoint"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1149",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1149",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&message->pos)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1149",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(&message->buffer[message->pos],alignof(MqttSnGwInfo const))"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1149",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 &message->buffer[message->pos] \u2228 \\object_pointer(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1151",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&message->length)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1151",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1151",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&message->length)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1151",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&message->pos)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1154",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&n)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1160",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&gwInfo)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1160",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&gwInfo->gwId)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1160",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(gwId)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1160",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&gwInfo->gwId)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1162",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&gwInfo)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1162",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(gwAdd)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1162",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 &(gwInfo->gwAdd[0]) \u2228 \\object_pointer(&(gwInfo->gwAdd[0]))"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1165",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&n)"
+      },
+      {
+        "directory": "mqtt_sn",
+        "file": "mqtt_sn_message.c",
+        "line": "1165",
+        "function": "mqttSnParseGwInfo",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 ERROR_INVALID_LENGTH"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 ERROR_INVALID_LENGTH"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&id) \u2227 \u00ac\\initialized(&address) \u2227 \u00ac\\initialized(&length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(unsigned int)result \u2261 (declared \u2261 1 ? ERROR_INVALID_LENGTH : NO_ERROR)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "declared \u2262 1 \u21d2 id \u2261 byte"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "declared \u2262 1 \u21d2 address \u2261 &message.buffer[2]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "declared \u2262 1 \u21d2 length \u2261 (size_t)(declared - 2)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "declared \u2262 1 \u21d2 \\initialized(&id) \u2227 \\initialized(&address) \u2227 \\initialized(&length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&message.buffer[2])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "message.pos \u2261 1 \u2227 message.length \u2261 declared"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 NO_ERROR \u2227 message.buffer[1] \u2261 byte \u2227 address \u2261 &message.buffer[2]"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "message.pos \u2261 18446744073709551615UL - 1 \u2227 message.length \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "\\valid_read(message)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\separated(gwId, gwAdd, gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 \\valid(gwId) \u2227 \\valid(gwAdd) \u2227 \\valid(gwAddLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of mqttSnParseGwInfo",
+        "status": "Valid",
+        "property": "message->pos \u2264 sizeof(message->buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 NO_ERROR \u2227 id \u2261 255"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "address \u2261 &message.buffer[0] + sizeof(message.buffer)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "length \u2261 18446744073709551615UL - sizeof(message.buffer)"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "mqtt_sn",
+      "file": "mqtt_sn_message.c",
+      "line": "1124",
+      "function": "mqttSnParseGwInfo",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+    },
+    {
+      "directory": "mqtt_sn",
+      "file": "mqtt_sn_message.c",
+      "line": "1128",
+      "function": "mqttSnParseGwInfo",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns *gwId \\from message->buffer[message->pos], (indirect: message), (indirect: message->length), (indirect: message->pos), (indirect: gwId);"
+    },
+    {
+      "directory": "mqtt_sn",
+      "file": "mqtt_sn_message.c",
+      "line": "1129",
+      "function": "mqttSnParseGwInfo",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns *gwAdd \\from message, message->pos, (indirect: message), (indirect: message->length), (indirect: message->pos), (indirect: gwAdd);"
+    },
+    {
+      "directory": "mqtt_sn",
+      "file": "mqtt_sn_message.c",
+      "line": "1130",
+      "function": "mqttSnParseGwInfo",
+      "property kind": "from clause",
+      "status": "Unknown",
+      "property": "assigns *gwAddLen \\from message->length, message->pos, (indirect: message), (indirect: gwAddLen);"
+    },
+    {
+      "directory": "mqtt_sn",
+      "file": "mqtt_sn_message.c",
+      "line": "1131",
+      "function": "mqttSnParseGwInfo",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "8",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 ERROR_INVALID_LENGTH"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "10",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 ERROR_INVALID_LENGTH"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "11",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&id) \u2227 \u00ac\\initialized(&address) \u2227 \u00ac\\initialized(&length)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "17",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "(unsigned int)result \u2261 (declared \u2261 1 ? ERROR_INVALID_LENGTH : NO_ERROR)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "18",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "declared \u2262 1 \u21d2 id \u2261 byte"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "19",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "declared \u2262 1 \u21d2 address \u2261 &message.buffer[2]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "20",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "declared \u2262 1 \u21d2 length \u2261 (size_t)(declared - 2)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "21",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "declared \u2262 1 \u21d2 \\initialized(&id) \u2227 \\initialized(&address) \u2227 \\initialized(&length)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "22",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&message.buffer[2])"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "23",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "message.pos \u2261 1 \u2227 message.length \u2261 declared"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "26",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "result \u2261 NO_ERROR \u2227 message.buffer[1] \u2261 byte \u2227 address \u2261 &message.buffer[2]"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "27",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "message.pos \u2261 18446744073709551615UL - 1 \u2227 message.length \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "30",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 NO_ERROR \u2227 id \u2261 255"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "31",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "address \u2261 &message.buffer[0] + sizeof(message.buffer)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/mqtt_sn__mqtt_sn_message.c/mqttSnParseGwInfo/eva/mqttSnParseGwInfo",
+      "file": "entry.c",
+      "line": "32",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "length \u2261 18446744073709551615UL - sizeof(message.buffer)"
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 2626052,
+    "alias_calls": 1312000,
+    "capacity": 1025,
+    "scope": "Actual one-byte header parser. Every readable position and byte, five declared lengths including unsigned wrap, separate outputs and ID/position aliases. Empty NULL/one-past outputs through final endpoint. Widened arithmetic oracle; exact address and complete object frames. Returned address length is metadata, not a readable-payload guarantee."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "mqtt_sn/mqtt_sn_message.c",
+      "sha256": "c99857e5994d35c569ef02b06bcb9acd34bf3fdae8288006204de5962100f3fe"
+    },
+    {
+      "path": "mqtt_sn/mqtt_sn_message.h",
+      "sha256": "f5b1f137dad159f3bc6afe015f87001a1a0259513ef976e9778eb85bbc75fe4d"
+    },
+    {
+      "path": "mqtt_sn/mqtt_sn_common.h",
+      "sha256": "1e80847ba16cedebe4421330ded21560af753f08db4c6ba8ce3742ce776a4309"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_gwinfo_context.py",
+      "sha256": "3af1b97324c466e584d350acba14e6fb1c7658271a8ddc275a35abb625a06095"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_gwinfo_dependencies.py",
+      "sha256": "c1a0b2e99efb0a802a547c6c5398f97172a6a82ff11db0a61dce2bbc610374c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_gwinfo_native.py",
+      "sha256": "c1442c042e5d7f2fc5c5251f0acdfd4ccf1254c932e18376ff50fb226b9c0af1"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_gwinfo_native_contexts.py",
+      "sha256": "bb5279dca486dd76c60b84a40fec5f85ee8569f996111185e21296f5a5077847"
+    },
+    {
+      "path": "proof/frama-c/codebase/mqtt-sn-gwinfo-selection.json",
+      "sha256": "25b9baad50d6b056ec68ce222bbba136e02d70131393ba05711eec06efcfb5a2"
+    },
+    {
+      "path": "proof/frama-c/codebase/mqtt-sn-gwinfo-contexts.json",
+      "sha256": "b08a0d7c2a19047187f06eac97d51f7a340d8a7387949be16b4c0952d6e1fda7"
+    },
+    {
+      "path": "proof/frama-c/codebase/mqtt-sn-gwinfo-targets.json",
+      "sha256": "4c4529c9557a66c8cc5a33cb9b83ed8f26bb6bcf7cbf9b51ac4c9b83981c8602"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/mqtt-sn-gwinfo-annotations.patch",
+    "sha256": "b35e86547460891df77d342ecaf2a2b79e55f55f28ad828851323d893087e6ff"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-second/mqttSnParseGwInfo.c",
+      "sha256": "6356fed179f37c0e207c18182226e2684985eb8e6c9234b00778e3f5938088c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-second/status.json",
+      "sha256": "59541bdd2a30109e3a2d2e04dcdc79f6389779aa8ca04ce0781f03d17ccbb23e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-second/mqttSnParseGwInfo.json",
+      "sha256": "b90bb56277d9145f36f729d02633d9a8ac7b4c50ae6a102a3846d505c0e3b5cf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-second/mqttSnParseGwInfo.txt",
+      "sha256": "320ba2ec7c4ac06dcabb1435d564e93bda07983265ac8bd1c522678f76aab0cb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-second/mqttSnParseGwInfo.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-second/inputs-after.json",
+      "sha256": "05afda583eb6fe89d81ab5d7a74da53a595dc83a677720f138df44311b641fc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-second/inputs-before.json",
+      "sha256": "05afda583eb6fe89d81ab5d7a74da53a595dc83a677720f138df44311b641fc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-first/mqttSnParseGwInfo.c",
+      "sha256": "c61e6b897c004aef95deda55a7bcad264991ed3de40709469870b9f22f95c35f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-first/status.json",
+      "sha256": "59541bdd2a30109e3a2d2e04dcdc79f6389779aa8ca04ce0781f03d17ccbb23e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-first/mqttSnParseGwInfo.json",
+      "sha256": "9493a66926d2b0a7796633bf9271c17e811e73aab8e8111543d18ae15901847e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-first/mqttSnParseGwInfo.txt",
+      "sha256": "86108ea6e9cf44348c3373986a02ae0573027437e3522d9428da801ba0779214"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-first/mqttSnParseGwInfo.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-first/inputs-after.json",
+      "sha256": "c8ea91de65cdd649e8c49234f07ea9062f4a9fae31e9145c16f8394c723dcccd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native_contexts-first/inputs-before.json",
+      "sha256": "c8ea91de65cdd649e8c49234f07ea9062f4a9fae31e9145c16f8394c723dcccd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/native.json",
+      "sha256": "20f4cd120623629f76c233605450df403925315d999849281365b0ab67cc698c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/command.txt",
+      "sha256": "4985574be1c0f2208e4805838c327b9bbd35119c934068b1612d626ce8f80e88"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/properties.csv",
+      "sha256": "4e458c850dd933a31bca85bc4f36a684edaeec9bbfece8df27e9741e7ff0a47e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/inputs-after.json",
+      "sha256": "44690f35cbfc2b6a39f82bbed7aea635eac4d74bbf4af206dc085f88797773ae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/command.json",
+      "sha256": "6efc1f7ad3e81cc65be2375a6873b64d7bc4e4d5a05efabaa3f736035ba446b1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/inputs-before.json",
+      "sha256": "44690f35cbfc2b6a39f82bbed7aea635eac4d74bbf4af206dc085f88797773ae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/eva.sav",
+      "sha256": "27c7ddfefbcca2961c325e6480d46c88d18b4fcbf1ab73d01df9d8ffe3173833"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-second/mqttSnParseGwInfo/command.log",
+      "sha256": "758aea527eb6f068663b9d14c58be97312537541165396a012302058c9eae753"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/summary.json",
+      "sha256": "7944e03a83222624bd41ea75e7fbae404d8df8eb12615bbbacda84c61c3b193a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/report.json",
+      "sha256": "94d2e6b8f6b4229d9c8d5b8bb5b1bdb58e3181a3ea3450bbb187d59971d31384"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/command.txt",
+      "sha256": "f14599b96a9c4b696384cf43b34bae4fe5a390d0745fc49379710bb701adbfba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/properties.csv",
+      "sha256": "dca21017d59dcff949f9b9489adea95cc400154e42ecc42259be4b33db831c7f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/eva-properties.csv",
+      "sha256": "4e458c850dd933a31bca85bc4f36a684edaeec9bbfece8df27e9741e7ff0a47e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/result.json",
+      "sha256": "f7cb1b8490e5c079c8528a1f88e487494dadd59862cc4e7cb765ff005725c57f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/inputs-after.json",
+      "sha256": "89cc1aef60683773d4bdd308c4398d4a47d4d2ce08979150ab92c6d03f4d5416"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/command.json",
+      "sha256": "56d7f9ef1f0fcd324acdc4bf79598df45388bc8a67802a4034e27910725648e4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/inputs-before.json",
+      "sha256": "89cc1aef60683773d4bdd308c4398d4a47d4d2ce08979150ab92c6d03f4d5416"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/eva.sav",
+      "sha256": "820fa612dcd57d1540504fcdeb7e5b14fa913a9895f600f980fb4a8a63ecb90f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/command.log",
+      "sha256": "769f7296270c3dd5cef8250c3234ec0da66281c4eab01ae241be20af6ba8b228"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-second/mqttSnParseGwInfo/session/script/mqttSnParseGwInfo_available_ensures.json",
+      "sha256": "1c89c0f5e21c6b3d6349c4b23afd6d1b430a92af888a3be9b55c260fd4860ac0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-first/summary.json",
+      "sha256": "7944e03a83222624bd41ea75e7fbae404d8df8eb12615bbbacda84c61c3b193a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-first/mqttSnParseGwInfo/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-first/mqttSnParseGwInfo/command.txt",
+      "sha256": "33878313943bc37b398998200c06b69dd867652dcd24f23f0e9e74997e30da74"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-first/mqttSnParseGwInfo/inputs-after.json",
+      "sha256": "03138ad78a6861c4c92dc1683894b33ccc81d4d18c3f7d4694c662b20c816fd2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-first/mqttSnParseGwInfo/command.json",
+      "sha256": "e55be04a643af04ef3c6ce7785c72e85d31e9ee1b25791ed76d6b99bda35a54e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-first/mqttSnParseGwInfo/inputs-before.json",
+      "sha256": "03138ad78a6861c4c92dc1683894b33ccc81d4d18c3f7d4694c662b20c816fd2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/context-first/mqttSnParseGwInfo/command.log",
+      "sha256": "7508d8bc50324f2a4db3c8c7c7ddeaac9e46b6f3bbabdec015b4ca4c42016896"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/run.txt",
+      "sha256": "6183beb84b9fd7d6469f19ee9ae4c6cf80f88a5e46b7843bd1be390390f7bc04"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/compile.txt",
+      "sha256": "3cc4e07f9b8bf2a0fbd6613c92ff2ab5a26c7de256fe7f9464ba83925389c05a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/result.json",
+      "sha256": "3578e1f850f0ad2250e611f838f84b68ae9292ff7c8bfcd9bc5064cd506fa8bb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/inputs-after.json",
+      "sha256": "468ff93846a6ed4b8f5465898625302ea6efff122206d956c218716da0fb0ee7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/control.c",
+      "sha256": "4e33b3614ef688d6ab922e3080b1a811deca9833acbfa32a68c43ec7606c4e06"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/compile.json",
+      "sha256": "ea552c2411cd0438bedb25d3a0f9ed4af6695cc7deca0badb9cffb5475b5cc9c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/run.log",
+      "sha256": "f4daf3c53d787ee46c4c84e1f7c1149011e7d39ecb1f32da2c8e0ea216f7bcf0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/inputs-before.json",
+      "sha256": "468ff93846a6ed4b8f5465898625302ea6efff122206d956c218716da0fb0ee7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/native-first/run.json",
+      "sha256": "3c12950d5d8d03c4bcd4d53b44d752c9c291fc4366142a50b9a821876270f8e9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/validation/policy.log",
+      "sha256": "305a24e1bd0b3e4221ac189920db70f7144dbd8c79ca1f37b0484d76067ae7d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/validation/inputs-after.json",
+      "sha256": "fdecd88b335706cfb9de8eaa70533884bee827a6a4c4dbcffbfdbd778fae6cf7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/validation/inputs-before.json",
+      "sha256": "fdecd88b335706cfb9de8eaa70533884bee827a6a4c4dbcffbfdbd778fae6cf7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/validation/features.log",
+      "sha256": "1ca2f98cf6ea6c15c83ecf35f8c51ec20e28ee5c5691c9487e540eb986612ba1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-first/mqttSnParseGwInfo/command.txt",
+      "sha256": "daccfec969847ab3e777abce9e4867636fa6281966b4fcafe4815cc8acdf9402"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-first/mqttSnParseGwInfo/command.json",
+      "sha256": "ac43046542b9e02ec23e5d7a2df218ed50e8bb6658887b0bbb8466d062c09135"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-first/mqttSnParseGwInfo/inputs-before.json",
+      "sha256": "28a677367e7dab26dc10601c614da87afcdbaf365605677a8354d5c1492c8d2e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-next/dependencies-first/mqttSnParseGwInfo/command.log",
+      "sha256": "7508d8bc50324f2a4db3c8c7c7ddeaac9e46b6f3bbabdec015b4ca4c42016896"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-first/run-inputs.json",
+      "sha256": "7b52276e30d2436fba014d1687e8677407f02b105ef2eb5b2fccc67ef7435697"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-gwinfo-second/run-inputs.json",
+      "sha256": "ba7a09bf92e5b32fff7c358ec39d096457bdf38a5ff57f01b7dc19ef46e88501"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 7,
+    "ensures": 8,
+    "from_locations": 5,
+    "behaviors": 2,
+    "terminates": 1,
+    "exits": 1,
+    "body_hints": 0,
+    "caller_assertions": 15
+  }
+}

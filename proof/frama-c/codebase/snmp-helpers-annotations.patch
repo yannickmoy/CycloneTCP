@@ -1,0 +1,566 @@
+--- a/snmp/snmp_agent_message.c
++++ b/snmp/snmp_agent_message.c
+@@ -50,10 +50,144 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(message);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)message)[..];
++   //Only metadata is written; buffer contents and bufferLen are preserved.
++   assigns
++      message->pos,
++      message->length,
++      message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->community,
++      message->communityLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgId,
++      message->msgMaxSize,
++      message->msgFlags,
++      message->msgSecurityModel,
++      message->msgAuthEngineId,
++      message->msgAuthEngineIdLen,
++      message->msgAuthEngineBoots,
++      message->msgAuthEngineTime,
++      message->msgUserName,
++      message->msgUserNameLen,
++      message->msgAuthParameters,
++      message->msgAuthParametersLen,
++      message->msgPrivParameters,
++      message->msgPrivParametersLen,
++      message->contextEngineId,
++      message->contextEngineIdLen,
++      message->contextName,
++      message->contextNameLen,
++#endif
++      message->pduType,
++      message->requestId,
++      message->errorStatus,
++      message->errorIndex,
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOid,
++      message->enterpriseOidLen,
++      message->agentAddr,
++      message->genericTrapType,
++      message->specificTrapCode,
++      message->timestamp,
++#endif
++#if (SNMP_V2C_SUPPORT == ENABLED || SNMP_V3_SUPPORT == ENABLED)
++      message->nonRepeaters,
++      message->maxRepetitions,
++#endif
++      message->varBindList,
++      message->varBindListLen,
++      message->varBindListMaxLen,
++      message->oidLen \from indirect:message;
++   ensures message->pos == \null;
++   ensures \initialized(&message->pos);
++   ensures message->length == 0;
++   ensures \initialized(&message->length);
++   ensures message->version == SNMP_VERSION_1;
++   ensures \initialized(&message->version);
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++   ensures message->community == \null;
++   ensures \initialized(&message->community);
++   ensures message->communityLen == 0;
++   ensures \initialized(&message->communityLen);
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++   ensures message->msgId == 0;
++   ensures \initialized(&message->msgId);
++   ensures message->msgMaxSize == 0;
++   ensures \initialized(&message->msgMaxSize);
++   ensures message->msgFlags == 0;
++   ensures \initialized(&message->msgFlags);
++   ensures message->msgSecurityModel == 0;
++   ensures \initialized(&message->msgSecurityModel);
++   ensures message->msgAuthEngineId == \null;
++   ensures \initialized(&message->msgAuthEngineId);
++   ensures message->msgAuthEngineIdLen == 0;
++   ensures \initialized(&message->msgAuthEngineIdLen);
++   ensures message->msgAuthEngineBoots == 0;
++   ensures \initialized(&message->msgAuthEngineBoots);
++   ensures message->msgAuthEngineTime == 0;
++   ensures \initialized(&message->msgAuthEngineTime);
++   ensures message->msgUserName == \null;
++   ensures \initialized(&message->msgUserName);
++   ensures message->msgUserNameLen == 0;
++   ensures \initialized(&message->msgUserNameLen);
++   ensures message->msgAuthParameters == \null;
++   ensures \initialized(&message->msgAuthParameters);
++   ensures message->msgAuthParametersLen == 0;
++   ensures \initialized(&message->msgAuthParametersLen);
++   ensures message->msgPrivParameters == \null;
++   ensures \initialized(&message->msgPrivParameters);
++   ensures message->msgPrivParametersLen == 0;
++   ensures \initialized(&message->msgPrivParametersLen);
++   ensures message->contextEngineId == \null;
++   ensures \initialized(&message->contextEngineId);
++   ensures message->contextEngineIdLen == 0;
++   ensures \initialized(&message->contextEngineIdLen);
++   ensures message->contextName == \null;
++   ensures \initialized(&message->contextName);
++   ensures message->contextNameLen == 0;
++   ensures \initialized(&message->contextNameLen);
++#endif
++   ensures message->pduType == SNMP_PDU_GET_REQUEST;
++   ensures \initialized(&message->pduType);
++   ensures message->requestId == 0;
++   ensures \initialized(&message->requestId);
++   ensures message->errorStatus == SNMP_ERROR_NONE;
++   ensures \initialized(&message->errorStatus);
++   ensures message->errorIndex == 0;
++   ensures \initialized(&message->errorIndex);
++#if (SNMP_V1_SUPPORT == ENABLED)
++   ensures message->enterpriseOid == \null;
++   ensures \initialized(&message->enterpriseOid);
++   ensures message->enterpriseOidLen == 0;
++   ensures \initialized(&message->enterpriseOidLen);
++   ensures message->agentAddr == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&message->agentAddr);
++   ensures message->genericTrapType == 0;
++   ensures \initialized(&message->genericTrapType);
++   ensures message->specificTrapCode == 0;
++   ensures \initialized(&message->specificTrapCode);
++   ensures message->timestamp == 0;
++   ensures \initialized(&message->timestamp);
++#endif
++#if (SNMP_V2C_SUPPORT == ENABLED || SNMP_V3_SUPPORT == ENABLED)
++   ensures message->nonRepeaters == 0;
++   ensures \initialized(&message->nonRepeaters);
++   ensures message->maxRepetitions == 0;
++   ensures \initialized(&message->maxRepetitions);
++#endif
++   ensures message->varBindList == \null;
++   ensures \initialized(&message->varBindList);
++   ensures message->varBindListLen == 0;
++   ensures \initialized(&message->varBindListLen);
++   ensures message->varBindListMaxLen == 0;
++   ensures \initialized(&message->varBindListMaxLen);
++   ensures message->oidLen == 0;
++   ensures \initialized(&message->oidLen);
+ */
+ void snmpInitMessage(SnmpMessage *message)
+ {
+@@ -211,10 +345,119 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(message);
++   requires \initialized(&message->version);
++#if (SNMP_V1_SUPPORT == ENABLED)
++   requires message->version == SNMP_VERSION_1 ==>
++      \initialized(&message->communityLen) &&
++      \initialized(&message->enterpriseOidLen);
++#endif
++#if (SNMP_V2C_SUPPORT == ENABLED)
++   requires message->version == SNMP_VERSION_2C ==>
++      \initialized(&message->communityLen);
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++   requires message->version == SNMP_VERSION_3 ==>
++      \initialized(&message->msgAuthEngineIdLen) &&
++      \initialized(&message->msgUserNameLen) &&
++      \initialized(&message->msgAuthParametersLen) &&
++      \initialized(&message->msgPrivParametersLen) &&
++      \initialized(&message->contextEngineIdLen) &&
++      \initialized(&message->contextNameLen);
++#endif
++   terminates \true;
++   exits \false;
++   //Error paths preserve the previous output fields.
++   assigns message->varBindList \from message->varBindList, message,
++      message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgAuthEngineIdLen, message->msgUserNameLen,
++      message->msgAuthParametersLen, message->msgPrivParametersLen,
++      message->contextEngineIdLen, message->contextNameLen,
++#endif
++      indirect:message,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:message->msgAuthEngineIdLen, indirect:message->msgUserNameLen,
++      indirect:message->msgAuthParametersLen, indirect:message->msgPrivParametersLen,
++      indirect:message->contextEngineIdLen, indirect:message->contextNameLen,
++#endif
++      indirect:message->version;
++   assigns message->varBindListMaxLen \from message->varBindListMaxLen,
++      message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgAuthEngineIdLen, message->msgUserNameLen,
++      message->msgAuthParametersLen, message->msgPrivParametersLen,
++      message->contextEngineIdLen, message->contextNameLen,
++#endif
++      indirect:message,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:message->msgAuthEngineIdLen, indirect:message->msgUserNameLen,
++      indirect:message->msgAuthParametersLen, indirect:message->msgPrivParametersLen,
++      indirect:message->contextEngineIdLen, indirect:message->contextNameLen,
++#endif
++      indirect:message->version;
++   assigns \result \from message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgAuthEngineIdLen, message->msgUserNameLen,
++      message->msgAuthParametersLen, message->msgPrivParametersLen,
++      message->contextEngineIdLen, message->contextNameLen,
++#endif
++      indirect:message,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:message->msgAuthEngineIdLen, indirect:message->msgUserNameLen,
++      indirect:message->msgAuthParametersLen, indirect:message->msgPrivParametersLen,
++      indirect:message->contextEngineIdLen, indirect:message->contextNameLen,
++#endif
++      indirect:message->version;
++   ensures \result == NO_ERROR || \result == ERROR_FAILURE ||
++      \result == ERROR_INVALID_VERSION;
++   ensures \result == NO_ERROR ==>
++      \initialized(&message->varBindList) &&
++      \initialized(&message->varBindListMaxLen);
++   ensures \result == NO_ERROR ==>
++      message->varBindListMaxLen <= SNMP_MAX_MSG_SIZE;
++   ensures \result == NO_ERROR ==>
++      (\exists integer offset;
++         0 <= offset <= SNMP_MAX_MSG_SIZE-message->varBindListMaxLen &&
++         message->varBindList == message->buffer+offset);
++   ensures \result == NO_ERROR ==>
++      \valid(message->varBindList + (0 .. message->varBindListMaxLen-1));
+ */
+ error_t snmpComputeMessageOverhead(SnmpMessage *message)
+ {
+--- a/snmp/snmp_agent_message.h
++++ b/snmp/snmp_agent_message.h
+@@ -123,10 +123,144 @@
+ 
+ //SNMP related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(message);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)message)[..];
++   //Only metadata is written; buffer contents and bufferLen are preserved.
++   assigns
++      message->pos,
++      message->length,
++      message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->community,
++      message->communityLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgId,
++      message->msgMaxSize,
++      message->msgFlags,
++      message->msgSecurityModel,
++      message->msgAuthEngineId,
++      message->msgAuthEngineIdLen,
++      message->msgAuthEngineBoots,
++      message->msgAuthEngineTime,
++      message->msgUserName,
++      message->msgUserNameLen,
++      message->msgAuthParameters,
++      message->msgAuthParametersLen,
++      message->msgPrivParameters,
++      message->msgPrivParametersLen,
++      message->contextEngineId,
++      message->contextEngineIdLen,
++      message->contextName,
++      message->contextNameLen,
++#endif
++      message->pduType,
++      message->requestId,
++      message->errorStatus,
++      message->errorIndex,
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOid,
++      message->enterpriseOidLen,
++      message->agentAddr,
++      message->genericTrapType,
++      message->specificTrapCode,
++      message->timestamp,
++#endif
++#if (SNMP_V2C_SUPPORT == ENABLED || SNMP_V3_SUPPORT == ENABLED)
++      message->nonRepeaters,
++      message->maxRepetitions,
++#endif
++      message->varBindList,
++      message->varBindListLen,
++      message->varBindListMaxLen,
++      message->oidLen \from indirect:message;
++   ensures message->pos == \null;
++   ensures \initialized(&message->pos);
++   ensures message->length == 0;
++   ensures \initialized(&message->length);
++   ensures message->version == SNMP_VERSION_1;
++   ensures \initialized(&message->version);
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++   ensures message->community == \null;
++   ensures \initialized(&message->community);
++   ensures message->communityLen == 0;
++   ensures \initialized(&message->communityLen);
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++   ensures message->msgId == 0;
++   ensures \initialized(&message->msgId);
++   ensures message->msgMaxSize == 0;
++   ensures \initialized(&message->msgMaxSize);
++   ensures message->msgFlags == 0;
++   ensures \initialized(&message->msgFlags);
++   ensures message->msgSecurityModel == 0;
++   ensures \initialized(&message->msgSecurityModel);
++   ensures message->msgAuthEngineId == \null;
++   ensures \initialized(&message->msgAuthEngineId);
++   ensures message->msgAuthEngineIdLen == 0;
++   ensures \initialized(&message->msgAuthEngineIdLen);
++   ensures message->msgAuthEngineBoots == 0;
++   ensures \initialized(&message->msgAuthEngineBoots);
++   ensures message->msgAuthEngineTime == 0;
++   ensures \initialized(&message->msgAuthEngineTime);
++   ensures message->msgUserName == \null;
++   ensures \initialized(&message->msgUserName);
++   ensures message->msgUserNameLen == 0;
++   ensures \initialized(&message->msgUserNameLen);
++   ensures message->msgAuthParameters == \null;
++   ensures \initialized(&message->msgAuthParameters);
++   ensures message->msgAuthParametersLen == 0;
++   ensures \initialized(&message->msgAuthParametersLen);
++   ensures message->msgPrivParameters == \null;
++   ensures \initialized(&message->msgPrivParameters);
++   ensures message->msgPrivParametersLen == 0;
++   ensures \initialized(&message->msgPrivParametersLen);
++   ensures message->contextEngineId == \null;
++   ensures \initialized(&message->contextEngineId);
++   ensures message->contextEngineIdLen == 0;
++   ensures \initialized(&message->contextEngineIdLen);
++   ensures message->contextName == \null;
++   ensures \initialized(&message->contextName);
++   ensures message->contextNameLen == 0;
++   ensures \initialized(&message->contextNameLen);
++#endif
++   ensures message->pduType == SNMP_PDU_GET_REQUEST;
++   ensures \initialized(&message->pduType);
++   ensures message->requestId == 0;
++   ensures \initialized(&message->requestId);
++   ensures message->errorStatus == SNMP_ERROR_NONE;
++   ensures \initialized(&message->errorStatus);
++   ensures message->errorIndex == 0;
++   ensures \initialized(&message->errorIndex);
++#if (SNMP_V1_SUPPORT == ENABLED)
++   ensures message->enterpriseOid == \null;
++   ensures \initialized(&message->enterpriseOid);
++   ensures message->enterpriseOidLen == 0;
++   ensures \initialized(&message->enterpriseOidLen);
++   ensures message->agentAddr == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&message->agentAddr);
++   ensures message->genericTrapType == 0;
++   ensures \initialized(&message->genericTrapType);
++   ensures message->specificTrapCode == 0;
++   ensures \initialized(&message->specificTrapCode);
++   ensures message->timestamp == 0;
++   ensures \initialized(&message->timestamp);
++#endif
++#if (SNMP_V2C_SUPPORT == ENABLED || SNMP_V3_SUPPORT == ENABLED)
++   ensures message->nonRepeaters == 0;
++   ensures \initialized(&message->nonRepeaters);
++   ensures message->maxRepetitions == 0;
++   ensures \initialized(&message->maxRepetitions);
++#endif
++   ensures message->varBindList == \null;
++   ensures \initialized(&message->varBindList);
++   ensures message->varBindListLen == 0;
++   ensures \initialized(&message->varBindListLen);
++   ensures message->varBindListMaxLen == 0;
++   ensures \initialized(&message->varBindListMaxLen);
++   ensures message->oidLen == 0;
++   ensures \initialized(&message->oidLen);
+ */
+ void snmpInitMessage(SnmpMessage *message);
+ /*@
+@@ -138,10 +272,119 @@
+ error_t snmpInitResponse(SnmpAgentContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(message);
++   requires \initialized(&message->version);
++#if (SNMP_V1_SUPPORT == ENABLED)
++   requires message->version == SNMP_VERSION_1 ==>
++      \initialized(&message->communityLen) &&
++      \initialized(&message->enterpriseOidLen);
++#endif
++#if (SNMP_V2C_SUPPORT == ENABLED)
++   requires message->version == SNMP_VERSION_2C ==>
++      \initialized(&message->communityLen);
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++   requires message->version == SNMP_VERSION_3 ==>
++      \initialized(&message->msgAuthEngineIdLen) &&
++      \initialized(&message->msgUserNameLen) &&
++      \initialized(&message->msgAuthParametersLen) &&
++      \initialized(&message->msgPrivParametersLen) &&
++      \initialized(&message->contextEngineIdLen) &&
++      \initialized(&message->contextNameLen);
++#endif
++   terminates \true;
++   exits \false;
++   //Error paths preserve the previous output fields.
++   assigns message->varBindList \from message->varBindList, message,
++      message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgAuthEngineIdLen, message->msgUserNameLen,
++      message->msgAuthParametersLen, message->msgPrivParametersLen,
++      message->contextEngineIdLen, message->contextNameLen,
++#endif
++      indirect:message,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:message->msgAuthEngineIdLen, indirect:message->msgUserNameLen,
++      indirect:message->msgAuthParametersLen, indirect:message->msgPrivParametersLen,
++      indirect:message->contextEngineIdLen, indirect:message->contextNameLen,
++#endif
++      indirect:message->version;
++   assigns message->varBindListMaxLen \from message->varBindListMaxLen,
++      message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgAuthEngineIdLen, message->msgUserNameLen,
++      message->msgAuthParametersLen, message->msgPrivParametersLen,
++      message->contextEngineIdLen, message->contextNameLen,
++#endif
++      indirect:message,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:message->msgAuthEngineIdLen, indirect:message->msgUserNameLen,
++      indirect:message->msgAuthParametersLen, indirect:message->msgPrivParametersLen,
++      indirect:message->contextEngineIdLen, indirect:message->contextNameLen,
++#endif
++      indirect:message->version;
++   assigns \result \from message->version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      message->msgAuthEngineIdLen, message->msgUserNameLen,
++      message->msgAuthParametersLen, message->msgPrivParametersLen,
++      message->contextEngineIdLen, message->contextNameLen,
++#endif
++      indirect:message,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:message->communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:message->enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:message->msgAuthEngineIdLen, indirect:message->msgUserNameLen,
++      indirect:message->msgAuthParametersLen, indirect:message->msgPrivParametersLen,
++      indirect:message->contextEngineIdLen, indirect:message->contextNameLen,
++#endif
++      indirect:message->version;
++   ensures \result == NO_ERROR || \result == ERROR_FAILURE ||
++      \result == ERROR_INVALID_VERSION;
++   ensures \result == NO_ERROR ==>
++      \initialized(&message->varBindList) &&
++      \initialized(&message->varBindListMaxLen);
++   ensures \result == NO_ERROR ==>
++      message->varBindListMaxLen <= SNMP_MAX_MSG_SIZE;
++   ensures \result == NO_ERROR ==>
++      (\exists integer offset;
++         0 <= offset <= SNMP_MAX_MSG_SIZE-message->varBindListMaxLen &&
++         message->varBindList == message->buffer+offset);
++   ensures \result == NO_ERROR ==>
++      \valid(message->varBindList + (0 .. message->varBindListMaxLen-1));
+ */
+ error_t snmpComputeMessageOverhead(SnmpMessage *message);
+ 
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -101,6 +101,7 @@
+         'web_socket/web_socket_auth.c': ['WEB_SOCKET_BASIC_AUTH_SUPPORT',
+                                          'WEB_SOCKET_DIGEST_AUTH_SUPPORT'],
+         'snmp/snmp_agent_pdu.c': ['SNMP_V3_SUPPORT'],
++        'snmp/snmp_agent_message.c': ['SNMP_V3_SUPPORT'],
+     }.get(file, []))
+     if file.startswith('coap/coap_server'):
+         # Exercise the observer fields and notification setter, whose internal
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2090,3 +2090,7 @@
+ EVA_CONTEXTS[('drivers/switch/mv88e6060_driver.c', 'mv88e6060ReadPhyReg')] = {'path': 'proof/frama-c/codebase/contexts/mv_smi_mv88e6060ReadPhyReg.c', 'units': ['proof/frama-c/models/switch_bus_eva.c'], 'lib_entry': False, 'coverage': 'Only SMI/NIC descriptor fields and PHY base address initialized; all byte-sized addresses/ports and all 16-bit write data. Both SMI and NIC fallback branches; PHY wrappers additionally get null-interface invalid-port calls. Read callback returns any 16-bit value. Device-only callback contracts are external assumptions; concrete hardware, ISR/DMA/concurrency and other callback targets excluded.'}
+ EVA_CONTEXTS[('drivers/switch/mv88e6060_driver.c', 'mv88e6060WriteSmiReg')] = {'path': 'proof/frama-c/codebase/contexts/mv_smi_mv88e6060WriteSmiReg.c', 'units': ['proof/frama-c/models/switch_bus_eva.c'], 'lib_entry': False, 'coverage': 'Only SMI/NIC descriptor fields and PHY base address initialized; all byte-sized addresses/ports and all 16-bit write data. Both SMI and NIC fallback branches; PHY wrappers additionally get null-interface invalid-port calls. Read callback returns any 16-bit value. Device-only callback contracts are external assumptions; concrete hardware, ISR/DMA/concurrency and other callback targets excluded.'}
+ EVA_CONTEXTS[('drivers/switch/mv88e6060_driver.c', 'mv88e6060WritePhyReg')] = {'path': 'proof/frama-c/codebase/contexts/mv_smi_mv88e6060WritePhyReg.c', 'units': ['proof/frama-c/models/switch_bus_eva.c'], 'lib_entry': False, 'coverage': 'Only SMI/NIC descriptor fields and PHY base address initialized; all byte-sized addresses/ports and all 16-bit write data. Both SMI and NIC fallback branches; PHY wrappers additionally get null-interface invalid-port calls. Read callback returns any 16-bit value. Device-only callback contracts are external assumptions; concrete hardware, ISR/DMA/concurrency and other callback targets excluded.'}
++
++# SNMPv1/v2c/v3 metadata helpers with unread payload storage left unwritten.
++EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpInitMessage')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpInitMessage.c', 'units': [], 'lib_entry': False, 'coverage': 'Entire automatic message initially uninitialized; only initializer-written metadata becomes initialized. SNMPv1/v2c/v3 enabled together; payload and bufferLen non-initialization assertions check preserved storage.'}
++EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpComputeMessageOverhead')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpComputeMessageOverhead.c', 'units': [], 'lib_entry': False, 'coverage': 'Only version and active-version length fields initialized; every int32 version and size_t length value retained, including capacity failures and unsigned wrap. All pointers, payloads and unrelated fields start unwritten. SNMPv1/v2c/v3 enabled together; payload and bufferLen non-initialization assertions check preserved storage.'}

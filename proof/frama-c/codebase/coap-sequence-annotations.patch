@@ -1,0 +1,102 @@
+--- a/coap/coap_client_observe.c
++++ b/coap/coap_client_observe.c
+@@ -136,10 +136,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (COAP_CLIENT_OBSERVE_SUPPORT == ENABLED)
++   requires \valid_read(request);
++   requires \initialized(&request->state);
++   requires request->state == COAP_REQ_STATE_OBSERVE ==>
++      \initialized(&request->observeSeqNum) && \initialized(&request->retransmitStartTime);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   ensures \result == FALSE || \result == TRUE;
++   behavior initial:
++      assumes request->state != COAP_REQ_STATE_OBSERVE;
++      assigns \result \from indirect:request, indirect:request->state;
++      ensures \result == TRUE;
++   behavior observing:
++      assumes request->state == COAP_REQ_STATE_OBSERVE;
++      assigns \result \from indirect:request, indirect:request->state,
++         indirect:request->observeSeqNum, indirect:request->retransmitStartTime,
++         indirect:v2, indirect:t2;
++      ensures \result ==
++         ((request->observeSeqNum < v2 && v2 - request->observeSeqNum < 0x00800000) ||
++          (request->observeSeqNum > v2 && request->observeSeqNum - v2 > 0x00800000) ||
++          (int32_t)(uint32_t)(t2 - (uint32_t)(request->retransmitStartTime + 128000)) > 0);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++#endif
+ */
+ bool_t coapClientCheckSequenceNumber(CoapClientRequest *request,
+    uint32_t v2, systime_t t2)
+--- a/coap/coap_client_observe.h
++++ b/coap/coap_client_observe.h
+@@ -51,10 +51,33 @@
+    const CoapMessage *response);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (COAP_CLIENT_OBSERVE_SUPPORT == ENABLED)
++   requires \valid_read(request);
++   requires \initialized(&request->state);
++   requires request->state == COAP_REQ_STATE_OBSERVE ==>
++      \initialized(&request->observeSeqNum) && \initialized(&request->retransmitStartTime);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   ensures \result == FALSE || \result == TRUE;
++   behavior initial:
++      assumes request->state != COAP_REQ_STATE_OBSERVE;
++      assigns \result \from indirect:request, indirect:request->state;
++      ensures \result == TRUE;
++   behavior observing:
++      assumes request->state == COAP_REQ_STATE_OBSERVE;
++      assigns \result \from indirect:request, indirect:request->state,
++         indirect:request->observeSeqNum, indirect:request->retransmitStartTime,
++         indirect:v2, indirect:t2;
++      ensures \result ==
++         ((request->observeSeqNum < v2 && v2 - request->observeSeqNum < 0x00800000) ||
++          (request->observeSeqNum > v2 && request->observeSeqNum - v2 > 0x00800000) ||
++          (int32_t)(uint32_t)(t2 - (uint32_t)(request->retransmitStartTime + 128000)) > 0);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++#endif
+ */
+ bool_t coapClientCheckSequenceNumber(CoapClientRequest *request,
+    uint32_t v2, systime_t t2);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2354,3 +2354,5 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_fields_mqttClientBindToInterface.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary full-width unsigned scalar/enum values (including unnamed enum values) and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary packet ID preserved, buffer and callback unwritten. No callees, pointee or separation requirements.'}
+ 
+ EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetPacketId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_packet_id.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual packet-ID update, not the desired next-ID guarantee. NULL context; one-past context with zero request; unwritten destination allowed on error; all old uint16 IDs and nonzero requested IDs. Old IDs 0/1 produce UINT16_MAX irrespective of request. Metadata and unwritten buffer/callback preserved. Native setter plus actual SUBSCRIBE formatter demonstrates next-ID mismatch separately.'}
++
++EVA_CONTEXTS[('coap/coap_client_observe.c', 'coapClientCheckSequenceNumber')] = {'path': 'proof/frama-c/codebase/contexts/coap_sequence.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned 32-bit states, serials and timestamps. Non-observe states leave sequence/time fields unwritten; observe initializes only those two fields. Exact comparison and boolean result, 24-bit half-range boundaries, serial wrap, timestamp deadline and 32-bit wrap/half-range controls. Metadata and unwritten context/callback preserved; no callees.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9340,5 +9340,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "coap/coap_client_observe.c",
++    "name": "coapClientCheckSequenceNumber",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

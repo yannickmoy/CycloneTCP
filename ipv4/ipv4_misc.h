@@ -58,17 +58,62 @@ error_t ipv4SelectSourceAddr(NetContext *context, NetInterface **interface,
 error_t ipv4SelectDefaultGateway(NetInterface *interface, Ipv4Addr srcAddr,
    Ipv4Addr *defaultGatewayAddr);
 
+/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 bool_t ipv4IsHostAddrValid(NetInterface *interface);
+/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr);
+/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr);
+/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr);
+/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr);
 
+/*@
+   terminates \true;
+   exits \false;
+   behavior zero:
+      assumes length == 0;
+      assigns \result \from indirect:length;
+      ensures \result == TRUE;
+   behavior partial:
+      assumes 0 < length < 32;
+      assigns \result \from ipAddr1,ipAddr2,length,indirect:length;
+      ensures \let n = (0 < length < 32) ? length : 1;
+         \result == (((ipAddr1 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n))) == (ipAddr2 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n)))) ? TRUE : FALSE);
+   behavior full:
+      assumes length == 32;
+      assigns \result \from ipAddr1,ipAddr2,indirect:length;
+      ensures prefix_full_exact: \result == ((ipAddr1 == ipAddr2) ? TRUE : FALSE);
+   behavior oversized:
+      assumes length > 32;
+      assigns \result \from indirect:length;
+      ensures \result == FALSE;
+   complete behaviors;
+   disjoint behaviors;
+*/
 bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length);
 
+/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 uint_t ipv4GetAddrScope(Ipv4Addr ipAddr);
+/*@
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:mask;
+   ensures 0 <= \result <= 32;
+   ensures \forall integer k; 0 <= k < \result ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-k))) != 0;
+   ensures \result < 32 ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-\result))) == 0;
+*/
 uint_t ipv4GetPrefixLength(Ipv4Addr mask);
 
+/* Detailed contract: ipv4/ipv4_misc.c. Imported after complete interface
+ * definitions by --contract-interfaces. */
 error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr);
 
 /*@

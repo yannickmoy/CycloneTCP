@@ -14,6 +14,23 @@ import proof_policy as policy
 
 
 class PolicyTests(unittest.TestCase):
+    def test_scoped_initialization_filter_preserves_default_and_validates_boolean(self):
+        for target in [None, {}, {'filter_init': True}]:
+            self.assertEqual(policy.initialization_filter_options(target), [])
+        self.assertEqual(policy.initialization_filter_options({'filter_init': False}),
+                         ['-wp-no-filter-init'])
+        for value in [None, 0, 1, 'false', []]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                policy.initialization_filter_options({'filter_init': value})
+
+    def test_scoped_recursive_unrolling_rejects_invalid_depths(self):
+        self.assertEqual(policy.eva_context_precision_options({'unroll_recursive_calls': 5}),
+                         ['-eva-unroll-recursive-calls', '5'])
+        self.assertEqual(policy.eva_context_precision_options({}), [])
+        for value in [-1, True, '5']:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                policy.eva_context_precision_options({'unroll_recursive_calls': value})
+
     def test_scoped_eva_partitions_validate_options_and_follow_precision_preset(self):
         self.assertEqual(policy.eva_context_precision_options(None), [])
         self.assertEqual(policy.eva_context_precision_options({'coverage': 'unchanged'}), [])

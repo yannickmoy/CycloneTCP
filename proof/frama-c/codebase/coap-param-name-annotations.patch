@@ -1,0 +1,88 @@
+--- a/coap/coap_debug.c
++++ b/coap/coap_debug.c
+@@ -437,10 +437,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *coapGetParamName(uint_t value, const CoapParamName *paramList,
+    size_t paramListLen)
+@@ -451,6 +459,12 @@
+    static const char_t defaultName[] = "Unknown";
+ 
+    //Loop through the list of acceptable parameters
++   /*@
++      loop invariant 0 <= i <= paramListLen;
++      loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
++      loop assigns i;
++      loop variant paramListLen-i;
++   */
+    for(i = 0; i < paramListLen; i++)
+    {
+       if(paramList[i].value == value)
+--- a/coap/coap_debug.h
++++ b/coap/coap_debug.h
+@@ -83,10 +83,18 @@
+ error_t coapDumpOption(const CoapOption *option);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *coapGetParamName(uint_t value, const CoapParamName *paramList,
+    size_t paramListLen);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2404,3 +2404,5 @@
+ EVA_CONTEXTS[('mdns/mdns_responder.c', 'mdnsResponderGetState')] = {'path': 'proof/frama-c/codebase/contexts/mdns_control_mdnsResponderGetState.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Default fields, adjacent guards and old settings overwrite, or full state/bool domains and selective initialization with actual no-RTOS locks. Start/stop use the existing profile below INFO trace level; no logging implementation is assumed.'}
+ 
+ EVA_CONTEXTS[('coap/coap_option.c', 'coapGetOptionParameters')] = {'path': 'proof/frama-c/codebase/contexts/coap_option_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint16 option numbers; exact first-match/absence specification, initialized returned number and readable storage. Nineteen separate known-entry calls plus zero/65535 misses. Actual immutable option table, source constant initialization enabled.'}
++
++EVA_CONTEXTS[('coap/coap_debug.c', 'coapGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/coap_param_name.c', 'units': [], 'lib_entry': False, 'coverage': 'Bounded actual callers only: full uint_t value domain, duplicate byte values with the skipped duplicate name unwritten, NULL/live/one-past returned name pointers, and empty NULL/one-past/unwritten tables. Global termination for large size_t counts remains explicitly open.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9558,5 +9558,16 @@
+     "reviewed": true,
+     "inline": [],
+     "init_const": true
++  },
++  {
++    "file": "coap/coap_debug.c",
++    "name": "coapGetParamName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true
+   }
+ ]

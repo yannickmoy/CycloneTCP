@@ -164,10 +164,15 @@ typedef struct
 
 //HTTP related functions
 /*@
-   requires readable: \valid_read(s + (0 .. length - 1));
-   requires initialized: \initialized(s + (0 .. length - 1));
-   assigns \nothing;
-   ensures status: \result == NO_ERROR || \result == ERROR_INVALID_SYNTAX;
+   requires \valid_read(s+(0 .. length-1));
+   requires \initialized(s+(0 .. length-1));
+   terminates \true;
+   exits \false;
+   assigns \result \from s[0 .. length-1], charset, indirect:s, indirect:length, indirect:charset, indirect:s[0 .. length-1];
+   ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
+   ensures length==0 ==> \result==NO_ERROR;
+   ensures (charset & HTTP_CHARSET_OCTET)!=0 ==> \result==NO_ERROR;
+   ensures length>0 && charset==0 ==> \result==ERROR_INVALID_SYNTAX;
 */
 error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset);
 
@@ -239,12 +244,22 @@ error_t httpCopyParamValue(const HttpParam *param, char_t *value,
    size_t maxLen);
 
 /*@
-   requires index_range: inputLen <= INT32_MAX / 2;
-   requires readable: \valid_read(input + (0 .. inputLen - 1));
-   requires initialized: \initialized(input + (0 .. inputLen - 1));
-   requires writable: \valid(output + (0 .. 2 * inputLen));
-   assigns output[0 .. 2 * inputLen];
-   ensures terminated: output[2 * inputLen] == '\0';
+   logic integer httpHexDigit(integer n) = n<10 ? '0'+n : 'a'+n-10;
+   predicate httpIsHexDigit(integer c) = ('0'<=c<='9') || ('a'<=c<='f');
+*/
+
+/*@
+   requires inputLen <= INT32_MAX/2+1;
+   requires \valid_read(input+(0 .. inputLen-1));
+   requires \initialized(input+(0 .. inputLen-1));
+   requires \valid(output+(0 .. 2*inputLen));
+   terminates \true;
+   exits \false;
+   assigns output[0 .. 2*inputLen] \from input[0 .. inputLen-1],indirect:input[0 .. inputLen-1],indirect:input,indirect:inputLen,indirect:output;
+   ensures output[2*inputLen]=='\0';
+   ensures \initialized(output+(0 .. 2*inputLen));
+   ensures \forall integer k;0<=k<2*inputLen ==> httpIsHexDigit(output[k]);
+   ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
 */
 void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output);
 

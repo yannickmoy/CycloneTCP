@@ -1550,10 +1550,19 @@ void mv88e6060SetUnknownMcastFwdPorts(NetInterface *interface,
  **/
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires proofMvSmiWriteAccess(interface);
+   requires proofMvSmiWriteInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
    uint8_t regAddr, uint16_t data)
@@ -1562,11 +1571,25 @@ void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
    //are used are selectable using the EE_CLK/ADDR4 configuration pin
    if(interface->smiDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+         calls proofSwitchWritePhy;
+#else
+         assert \true;
+#endif
+      */
       interface->smiDriver->writePhyReg(SMI_OPCODE_WRITE,
          interface->phyAddr + deviceAddr, regAddr, data);
    }
    else
    {
+      /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+         calls proofSwitchWritePhy;
+#else
+         assert \true;
+#endif
+      */
       interface->nicDriver->writePhyReg(SMI_OPCODE_WRITE,
          interface->phyAddr + deviceAddr, regAddr, data);
    }
@@ -1582,10 +1605,19 @@ void mv88e6060WriteSmiReg(NetInterface *interface, uint8_t deviceAddr,
  **/
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires proofMvSmiReadAccess(interface);
+   requires proofMvSmiReadInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState, \result;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
    uint8_t regAddr)
@@ -1596,11 +1628,25 @@ uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
    //are used are selectable using the EE_CLK/ADDR4 configuration pin
    if(interface->smiDriver != NULL)
    {
+      /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+         calls proofSwitchReadPhy;
+#else
+         assert \true;
+#endif
+      */
       data = interface->smiDriver->readPhyReg(SMI_OPCODE_READ,
          interface->phyAddr + deviceAddr, regAddr);
    }
    else
    {
+      /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+         calls proofSwitchReadPhy;
+#else
+         assert \true;
+#endif
+      */
       data = interface->nicDriver->readPhyReg(SMI_OPCODE_READ,
          interface->phyAddr + deviceAddr, regAddr);
    }
@@ -1619,10 +1665,19 @@ uint16_t mv88e6060ReadSmiReg(NetInterface *interface, uint8_t deviceAddr,
  **/
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteAccess(interface);
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiWriteInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void mv88e6060WritePhyReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data)
@@ -1650,10 +1705,20 @@ void mv88e6060WritePhyReg(NetInterface *interface, uint8_t port,
  **/
 
 /*@
+#if defined(FRAMAC_MV_SMI_MODEL)
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadAccess(interface);
+   requires (port >= MV88E6060_PORT0 && port <= MV88E6060_PORT4) ==> proofMvSmiReadInitialized(interface);
+   terminates \true;
+   exits \false;
+   assigns proofSwitchPhyDeviceState, \result;
+   ensures (port < MV88E6060_PORT0 || port > MV88E6060_PORT4) ==> \result == 0;
+#else
+
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint16_t mv88e6060ReadPhyReg(NetInterface *interface, uint8_t port,
    uint8_t address)

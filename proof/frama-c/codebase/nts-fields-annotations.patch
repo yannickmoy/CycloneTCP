@@ -1,0 +1,345 @@
+--- a/nts/nts_client.c
++++ b/nts/nts_client.c
+@@ -101,16 +101,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->timeout;
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -138,16 +142,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->tlsInitCallback;
++      assumes context != \null;
++      assigns context->tlsInitCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -176,16 +184,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->randCallback;
++      assumes context != \null;
++      assigns context->randCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->randCallback == callback;
++      ensures \initialized(&context->randCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -214,16 +226,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->interface;
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->interface == interface;
++      ensures \initialized(&context->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -517,10 +533,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid_read(context);
+-   requires initialized_value: context != \null ==> \initialized(&context->kissCode);
+-   assigns \nothing;
+-   ensures value: \result == (context == \null ? 0 : context->kissCode);
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->kissCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior read:
++      assumes context != \null;
++      assigns \result \from context->kissCode,indirect:context;
++      ensures \result == context->kissCode;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint32_t ntsClientGetKissCode(NtsClientContext *context)
+ {
+--- a/nts/nts_client.h
++++ b/nts/nts_client.h
+@@ -214,14 +214,86 @@
+ //NTS client related functions
+ error_t ntsClientInit(NtsClientContext *context);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->tlsInitCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
+    NtsClientTlsInitCallback callback);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->randCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->randCallback == callback;
++      ensures \initialized(&context->randCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientRegisterRandCallback(NtsClientContext *context,
+    NtsClientRandCallback callback);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ntsClientBindToInterface(NtsClientContext *context,
+    NetInterface *interface);
+ 
+@@ -231,6 +303,22 @@
+ error_t ntsClientGetTimestamp(NtsClientContext *context,
+    NtpTimestamp *timestamp);
+ 
++/*@
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->kissCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior read:
++      assumes context != \null;
++      assigns \result \from context->kissCode,indirect:context;
++      ensures \result == context->kissCode;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ uint32_t ntsClientGetKissCode(NtsClientContext *context);
+ 
+ void ntsClientDeinit(NtsClientContext *context);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1314,31 +1314,6 @@
+   {
+     "file": "mqtt/mqtt_client.c",
+     "name": "mqttClientRegisterCallbacks",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "nts/nts_client.c",
+-    "name": "ntsClientBindToInterface",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "nts/nts_client.c",
+-    "name": "ntsClientGetKissCode",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "nts/nts_client.c",
+-    "name": "ntsClientRegisterRandCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "nts/nts_client.c",
+-    "name": "ntsClientRegisterTlsInitCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "nts/nts_client.c",
+-    "name": "ntsClientSetTimeout",
+     "reviewed": true
+   },
+   {
+@@ -10682,5 +10657,55 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "nts/nts_client.c",
++    "name": "ntsClientSetTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "nts/nts_client.c",
++    "name": "ntsClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "nts/nts_client.c",
++    "name": "ntsClientGetKissCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "nts/nts_client.c",
++    "name": "ntsClientRegisterTlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "nts/nts_client.c",
++    "name": "ntsClientRegisterRandCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2643,3 +2643,13 @@
+ EVA_CONTEXTS[('smtp/smtp_client.c', 'smtpClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_smtpClientSetTimeout.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
+ 
+ EVA_CONTEXTS[('smtp/smtp_client.c', 'smtpClientGetReplyCode')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_smtpClientGetReplyCode.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
++
++EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientSetTimeout.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}
++
++EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}
++
++EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientGetKissCode')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientGetKissCode.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}
++
++EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}
++
++EVA_CONTEXTS[('nts/nts_client.c', 'ntsClientRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/nts_field_ntsClientRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NTS scalar/interface/callback field access. Full uint32 values, NULL contexts, unwritten destination/unrelated state, NULL/live/one-past interface pointers, and NULL/two matching callback pointers. Callback counter stays zero; no callbacks or other callees executed.'}

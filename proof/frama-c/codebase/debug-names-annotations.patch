@@ -1,0 +1,166 @@
+--- a/lldp/lldp_debug.c
++++ b/lldp/lldp_debug.c
+@@ -255,10 +255,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *lldpGetParamName(uint_t value, const LldpParamName *paramList,
+    size_t paramListLen)
+@@ -269,6 +277,12 @@
+    static const char_t defaultName[] = "Unknown";
+ 
+    //Loop through the list of acceptable parameters
++   /*@
++      loop invariant 0 <= i <= paramListLen;
++      loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
++      loop assigns i;
++      loop variant paramListLen-i;
++   */
+    for(i = 0; i < paramListLen; i++)
+    {
+       if(paramList[i].value == value)
+--- a/lldp/lldp_debug.h
++++ b/lldp/lldp_debug.h
+@@ -69,10 +69,18 @@
+ void lldpDumpTlv(const LldpTlv *tlv);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *lldpGetParamName(uint_t value, const LldpParamName *paramList,
+    size_t paramListLen);
+--- a/ntp/ntp_debug.c
++++ b/ntp/ntp_debug.c
+@@ -388,10 +388,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *ntpGetParamName(uint_t value, const NtpParamName *paramList,
+    size_t paramListLen)
+@@ -402,6 +410,12 @@
+    static const char_t defaultName[] = "Unknown";
+ 
+    //Loop through the list of acceptable parameters
++   /*@
++      loop invariant 0 <= i <= paramListLen;
++      loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
++      loop assigns i;
++      loop variant paramListLen-i;
++   */
+    for(i = 0; i < paramListLen; i++)
+    {
+       if(paramList[i].value == value)
+--- a/ntp/ntp_debug.h
++++ b/ntp/ntp_debug.h
+@@ -100,10 +100,18 @@
+ void ntpDumpTimestamp(const NtpTimestamp *timestamp);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *ntpGetParamName(uint_t value, const NtpParamName *paramList,
+    size_t paramListLen);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10260,5 +10260,31 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "lldp/lldp_debug.c",
++    "name": "lldpGetParamName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX. Larger counts remain allowed without a termination guarantee."
++  },
++  {
++    "file": "ntp/ntp_debug.c",
++    "name": "ntpGetParamName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX. Larger counts remain allowed without a termination guarantee."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2557,3 +2557,7 @@
+ EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4GetSubnetMask')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_first_getter_ipv4GetSubnetMask.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual index-zero wrapper, indexed getter, core locks and no-RTOS mutex bodies. NULL-error paths permit one-past unused pointers; arbitrary uint32 data and host state; only selected fields initialized, self and cross-field output aliases, preserved metadata and unwritten unrelated fields. No RTOS/concurrency claim.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4GetDefaultGateway')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_first_getter_ipv4GetDefaultGateway.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual index-zero wrapper, indexed getter, core locks and no-RTOS mutex bodies. NULL-error paths permit one-past unused pointers; arbitrary uint32 data and host state; only selected fields initialized, self and cross-field output aliases, preserved metadata and unwritten unrelated fields. No RTOS/concurrency claim.'}
++
++EVA_CONTEXTS[('lldp/lldp_debug.c', 'lldpGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/debug_name_lldpGetParamName.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint32 key partitions, duplicate-first selection, NULL/one-past returned names without dereferencing their payload, uninitialized skipped names, exact Unknown fallback, zero-length NULL/one-past/unwritten tables. Debug-enabled profile; termination only under the explicit count condition.'}
++
++EVA_CONTEXTS[('ntp/ntp_debug.c', 'ntpGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/debug_name_ntpGetParamName.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint32 key partitions, duplicate-first selection, NULL/one-past returned names without dereferencing their payload, uninitialized skipped names, exact Unknown fallback, zero-length NULL/one-past/unwritten tables. Debug-enabled profile; termination only under the explicit count condition.'}

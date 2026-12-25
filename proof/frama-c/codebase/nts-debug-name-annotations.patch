@@ -1,0 +1,104 @@
+--- a/nts/nts_debug.c
++++ b/nts/nts_debug.c
+@@ -426,12 +426,18 @@
+  **/
+ 
+ /*@
+-   requires bounded_length: paramListLen <= (uint_t)-1;
+-   requires readable_list: \valid_read(paramList + (0 .. paramListLen - 1));
+-   requires initialized_list: \initialized(paramList + (0 .. paramListLen - 1));
+-   requires valid_names: \forall integer k; 0 <= k < paramListLen ==>
+-      paramList[k].name == \null || \valid_read(paramList[k].name);
+-   assigns \nothing;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
++   exits \false;
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *ntsGetParamName(uint_t value, const NtsParamName *paramList,
+    size_t paramListLen)
+@@ -443,9 +449,10 @@
+ 
+    //Loop through the list of acceptable parameters
+    /*@
+-      loop invariant bounds: 0 <= i <= paramListLen;
++      loop invariant 0 <= i <= paramListLen;
++      loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
+       loop assigns i;
+-      loop variant paramListLen - i;
++      loop variant paramListLen-i;
+    */
+    for(i = 0; i < paramListLen; i++)
+    {
+--- a/nts/nts_debug.h
++++ b/nts/nts_debug.h
+@@ -117,6 +117,20 @@
+ */
+ void ntsDumpWarningRecord(const uint8_t *body, size_t length);
+ 
++/*@
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
++   exits \false;
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
++*/
+ const char_t *ntsGetParamName(uint_t value, const NtsParamName *paramList,
+    size_t paramListLen);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1321,11 +1321,6 @@
+     "reviewed": true,
+     "allow_no_rte": true,
+     "zero_rte_reason": "Reviewed constant-return function; functional postcondition supplies nonempty proof obligations."
+-  },
+-  {
+-    "file": "nts/nts_debug.c",
+-    "name": "ntsGetParamName",
+-    "reviewed": true
+   },
+   {
+     "file": "snmp/snmp_agent.c",
+@@ -10741,5 +10736,18 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "nts/nts_debug.c",
++    "name": "ntsGetParamName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "init_const": true,
++    "variant_with_terminates": true,
++    "termination_scope": "Terminates for paramListLen <= UINT_MAX. Larger counts remain allowed without a termination guarantee."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2665,3 +2665,5 @@
+ EVA_CONTEXTS[('core/net_misc.c', 'netAttachLinkChangeCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_attach_netAttachLinkChangeCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual callback-table insertion. NULL callback remains a free slot, first-free selection, full table, sparse free entries, uninitialized free payload and suffix, full uint32 period, NULL/live/one-past opaque pointers, no callback invocation. Default six-slot tables.'}
+ 
+ EVA_CONTEXTS[('core/net_misc.c', 'netAttachTimerCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_attach_netAttachTimerCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual callback-table insertion. NULL callback remains a free slot, first-free selection, full table, sparse free entries, uninitialized free payload and suffix, full uint32 period, NULL/live/one-past opaque pointers, no callback invocation. Default six-slot tables.'}
++
++EVA_CONTEXTS[('nts/nts_debug.c', 'ntsGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/nts_debug_name_ntsGetParamName.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint32 key partitions, duplicate-first selection, NULL/one-past returned names without dereferencing their payload, uninitialized skipped names, exact Unknown fallback, zero-length NULL/one-past/unwritten tables. Debug-enabled profile; termination only under the explicit count condition.'}

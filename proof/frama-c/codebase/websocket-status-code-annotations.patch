@@ -1,0 +1,75 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1278,13 +1278,6 @@
+     "alias_vars": [
+       "webSocketConvertArrayToHexString_hexDigit"
+     ]
+-  },
+-  {
+-    "file": "web_socket/web_socket_misc.c",
+-    "name": "webSocketCheckStatusCode",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required."
+   },
+   {
+     "file": "mibs/mib_common.c",
+@@ -10812,5 +10805,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "web_socket/web_socket_misc.c",
++    "name": "webSocketCheckStatusCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2699,3 +2699,5 @@
+ EVA_CONTEXTS[('core/net_misc.c', 'netDetachTimerCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_detach_netDetachTimerCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Six-slot complete removal scan. Fully initialized table with rotating per-slot matching/mismatch and NULL/A/B callbacks, NULL/live/one-past opaque pointers; separate deterministic partial-initialization table checks short-circuit unread fields and duplicate clearing. No callback invoked.'}
+ 
+ EVA_CONTEXTS[('ipv6/ipv6_misc.c', 'ipv6GetCommonPrefixLength')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_common_prefix_ipv6GetCommonPrefixLength.c', 'units': [], 'lib_entry': True, 'coverage': 'Independent full uint8 values in all sixteen byte positions, exact common-prefix length, self alias, and first-byte mismatch with unwritten suffix. Actual byte-member accesses only, no libc helper.'}
++
++EVA_CONTEXTS[('web_socket/web_socket_misc.c', 'webSocketCheckStatusCode')] = {'path': 'proof/frama-c/codebase/contexts/websocket_status_code_webSocketCheckStatusCode.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 status-code domain, exact accepted sets 1000..1003, 1007..1011 and 3000..65535. Boundary/gap controls explicitly retain 5000 and UINT16_MAX acceptance. Actual implementation predicate, not protocol compliance.'}
+--- a/web_socket/web_socket_misc.c
++++ b/web_socket/web_socket_misc.c
+@@ -1291,13 +1291,10 @@
+  **/
+ 
+ /*@
+-   assigns \nothing;
+-   ensures status: \result == (statusCode == WS_STATUS_CODE_NORMAL_CLOSURE ||
+-      statusCode == WS_STATUS_CODE_GOING_AWAY || statusCode == WS_STATUS_CODE_PROTOCOL_ERROR ||
+-      statusCode == WS_STATUS_CODE_UNSUPPORTED_DATA || statusCode == WS_STATUS_CODE_INVALID_PAYLOAD_DATA ||
+-      statusCode == WS_STATUS_CODE_POLICY_VIOLATION || statusCode == WS_STATUS_CODE_MESSAGE_TOO_BIG ||
+-      statusCode == WS_STATUS_CODE_MANDATORY_EXT || statusCode == WS_STATUS_CODE_INTERNAL_ERROR ||
+-      statusCode >= 3000);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:statusCode;
++   ensures \result == ((1000 <= statusCode <= 1003 || 1007 <= statusCode <= 1011 || statusCode >= 3000) ? TRUE : FALSE);
+ */
+ bool_t webSocketCheckStatusCode(uint16_t statusCode)
+ {
+--- a/web_socket/web_socket_misc.h
++++ b/web_socket/web_socket_misc.h
+@@ -167,6 +167,12 @@
+ */
+ error_t webSocketVerifyServerKey(WebSocket *webSocket);
+ 
++/*@
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:statusCode;
++   ensures \result == ((1000 <= statusCode <= 1003 || 1007 <= statusCode <= 1011 || statusCode >= 3000) ? TRUE : FALSE);
++*/
+ bool_t webSocketCheckStatusCode(uint16_t statusCode);
+ 
+ /*@

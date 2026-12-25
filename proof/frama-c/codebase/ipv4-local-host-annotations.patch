@@ -1,0 +1,119 @@
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -692,14 +692,30 @@
+  **/
+ 
+ /*@
+-   requires \valid_read(context);
+-   requires \initialized(&context->numInterfaces);
+-   requires \initialized(&context->interfaces);
+-   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
+-   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv4Context.addrList[j].state);
+-   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv4Context.addrList[j].addr);
++   requires !ipv4IsLoopbackAddr(ipAddr) ==> \valid_read(context);
++   requires !ipv4IsLoopbackAddr(ipAddr) ==> \initialized(&context->numInterfaces);
++   requires !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0 ==> \initialized(&context->interfaces);
++   requires !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0 ==> \valid_read(context->interfaces + (0 .. context->numInterfaces-1));
++   requires !ipv4IsLoopbackAddr(ipAddr) ==> (\forall integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && (\forall integer a,c; 0 <= a <= k && 0 <= c < IPV4_ADDR_LIST_SIZE && (a < k || c < l) ==> context->interfaces[a].ipv4Context.addrList[c].state != IPV4_ADDR_STATE_VALID || context->interfaces[a].ipv4Context.addrList[c].addr != ipAddr) ==> \initialized(&context->interfaces[k].ipv4Context.addrList[l].state));
++   requires !ipv4IsLoopbackAddr(ipAddr) ==> (\forall integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && (\forall integer a,c; 0 <= a <= k && 0 <= c < IPV4_ADDR_LIST_SIZE && (a < k || c < l) ==> context->interfaces[a].ipv4Context.addrList[c].state != IPV4_ADDR_STATE_VALID || context->interfaces[a].ipv4Context.addrList[c].addr != ipAddr) && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID ==> \initialized(&context->interfaces[k].ipv4Context.addrList[l].addr));
+    terminates \true;
+-   assigns \nothing;
++   exits \false;
++   behavior loopback:
++      assumes ipv4IsLoopbackAddr(ipAddr);
++      assigns \result \from indirect:ipAddr;
++      ensures \result == TRUE;
++   behavior empty:
++      assumes !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces == 0;
++      assigns \result \from indirect:ipAddr,indirect:context,indirect:context->numInterfaces;
++      ensures \result == FALSE;
++   behavior table:
++      assumes !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0;
++      assigns \result \from indirect:ipAddr,indirect:context,indirect:context->numInterfaces,indirect:context->interfaces,
++         indirect:context->interfaces[0 .. context->numInterfaces-1].ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,
++         indirect:context->interfaces[0 .. context->numInterfaces-1].ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
++      ensures \result == ((\exists integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && context->interfaces[k].ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
+ {
+@@ -724,9 +740,10 @@
+    {
+       //Loop through network interfaces
+       /*@
+-         loop invariant 0 <= i <= context->numInterfaces;
+-         loop assigns i, j, flag, interface, entry;
+-         loop variant context->numInterfaces - i;
++         loop invariant bounds: 0 <= i <= context->numInterfaces;
++         loop invariant prefix: flag == ((\exists integer k,l; 0 <= k < i && 0 <= l < IPV4_ADDR_LIST_SIZE && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && context->interfaces[k].ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
++         loop assigns i,j,flag,interface,entry;
++         loop variant context->numInterfaces-i;
+       */
+       for(i = 0; i < context->numInterfaces && !flag; i++)
+       {
+@@ -735,9 +752,10 @@
+ 
+          //Iterate through the list of addresses assigned to the interface
+          /*@
+-            loop invariant 0 <= j <= IPV4_ADDR_LIST_SIZE;
+-            loop assigns j, flag, entry;
+-            loop variant IPV4_ADDR_LIST_SIZE - j;
++            loop invariant bounds: 0 <= j <= IPV4_ADDR_LIST_SIZE;
++            loop invariant prefix: flag == ((\exists integer l; 0 <= l < j && interface->ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && interface->ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
++            loop assigns j,flag,entry;
++            loop variant IPV4_ADDR_LIST_SIZE-j;
+          */
+          for(j = 0; j < IPV4_ADDR_LIST_SIZE && !flag; j++)
+          {
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -66,6 +66,8 @@
+ /* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+  * the public structure definitions are complete (--contract-interfaces). */
+ bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr);
++/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr);
+ 
+ bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1464,13 +1464,6 @@
+     "units": [],
+     "reviewed": true,
+     "model": "Bytes"
+-  },
+-  {
+-    "name": "ipv4IsLocalHostAddr",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
+   },
+   {
+     "name": "ipv6IsLocalHostAddr",
+@@ -10769,5 +10762,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "ipv4/ipv4_misc.c",
++    "name": "ipv4IsLocalHostAddr",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2675,3 +2675,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsTentativeAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_classification_ipv4IsTentativeAddr.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual IPv4 tentative lookup and address-scope classification. Default one-slot table, full uint32 state/key/address, unused address unwritten on non-tentative state, metadata frames. Scope caller spans full uint32 plus each classification boundary. No helper bodies.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetAddrScope')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_classification_ipv4GetAddrScope.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual IPv4 tentative lookup and address-scope classification. Default one-slot table, full uint32 state/key/address, unused address unwritten on non-tentative state, metadata frames. Scope caller spans full uint32 plus each classification boundary. No helper bodies.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsLocalHostAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_local_host_ipv4IsLocalHostAddr.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual local-host classification: loopback NULL/one-past context, empty count with uninitialized table pointer, early match with unwritten suffix, inactive uninitialized address fields, full uint32 keys and state; three interfaces/default one address each.'}

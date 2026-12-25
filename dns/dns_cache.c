@@ -53,10 +53,14 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ((unsigned char *)context->dnsCache)[0 .. sizeof(context->dnsCache)-1] \from indirect:context;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized(((unsigned char *)context->dnsCache) + (0 .. sizeof(context->dnsCache)-1));
+   ensures \forall integer i; 0 <= i < sizeof(context->dnsCache) ==> ((unsigned char *)context->dnsCache)[i] == 0;
 */
 error_t dnsInit(NetContext *context)
 {

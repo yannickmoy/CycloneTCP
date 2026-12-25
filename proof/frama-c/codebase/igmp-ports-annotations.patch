@@ -1,0 +1,98 @@
+--- a/igmp/igmp_snooping_misc.c
++++ b/igmp/igmp_snooping_misc.c
+@@ -955,10 +955,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(context);
++   requires \initialized(&context->numPorts);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context->numPorts, port, indirect: context,
++      indirect: context->numPorts, indirect: port;
++   behavior small_keep:
++      assumes context->numPorts < 32;
++      assumes port < 1 || port > 32 || port > context->numPorts;
++      ensures \result == (uint32_t) ((uint32_t) (1U << context->numPorts) - 1U);
++   behavior large_keep:
++      assumes context->numPorts >= 32;
++      assumes port < 1 || port > 32 || port > context->numPorts;
++      ensures \result == 0xFFFFFFFFU;
++   behavior small_exclude:
++      assumes context->numPorts < 32;
++      assumes 1 <= port <= 32 && port <= context->numPorts;
++      ensures \result == ((uint32_t) ((uint32_t) (1U << context->numPorts) - 1U) &
++         (uint32_t) ~(1U << (port-1)));
++   behavior large_exclude:
++      assumes context->numPorts >= 32;
++      assumes 1 <= port <= 32 && port <= context->numPorts;
++      ensures \result == (0xFFFFFFFFU & (uint32_t) ~(1U << (port-1)));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint32_t igmpSnoopingGetFloodPorts(IgmpSnoopingContext *context, uint_t port)
+ {
+--- a/igmp/igmp_snooping_misc.h
++++ b/igmp/igmp_snooping_misc.h
+@@ -166,10 +166,31 @@
+    bool_t enable, uint32_t forwardPorts);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(context);
++   requires \initialized(&context->numPorts);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context->numPorts, port, indirect: context,
++      indirect: context->numPorts, indirect: port;
++   behavior small_keep:
++      assumes context->numPorts < 32;
++      assumes port < 1 || port > 32 || port > context->numPorts;
++      ensures \result == (uint32_t) ((uint32_t) (1U << context->numPorts) - 1U);
++   behavior large_keep:
++      assumes context->numPorts >= 32;
++      assumes port < 1 || port > 32 || port > context->numPorts;
++      ensures \result == 0xFFFFFFFFU;
++   behavior small_exclude:
++      assumes context->numPorts < 32;
++      assumes 1 <= port <= 32 && port <= context->numPorts;
++      ensures \result == ((uint32_t) ((uint32_t) (1U << context->numPorts) - 1U) &
++         (uint32_t) ~(1U << (port-1)));
++   behavior large_exclude:
++      assumes context->numPorts >= 32;
++      assumes 1 <= port <= 32 && port <= context->numPorts;
++      ensures \result == (0xFFFFFFFFU & (uint32_t) ~(1U << (port-1)));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint32_t igmpSnoopingGetFloodPorts(IgmpSnoopingContext *context, uint_t port);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2162,3 +2162,5 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetMsgTxInterval')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notify_lldpMgmtSetMsgTxInterval.c', 'units': ['lldp/lldp_misc.c'], 'lib_entry': False, 'coverage': 'Actual local-change callee. All unsigned inputs and bool_t representations, separated per range and commit sign. Three ports with unwritten flags; empty context with unwritten table pointer; null and one-past error/validation paths; valid endpoints and preservation controls. Explicit table/control/updated-field separation. Other counts and heaps covered by independent contracts.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetMsgTxHold')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notify_lldpMgmtSetMsgTxHold.c', 'units': ['lldp/lldp_misc.c'], 'lib_entry': False, 'coverage': 'Actual local-change callee. All unsigned inputs and bool_t representations, separated per range and commit sign. Three ports with unwritten flags; empty context with unwritten table pointer; null and one-past error/validation paths; valid endpoints and preservation controls. Explicit table/control/updated-field separation. Other counts and heaps covered by independent contracts.'}
++
++EVA_CONTEXTS[('igmp/igmp_snooping_misc.c', 'igmpSnoopingGetFloodPorts')] = {'path': 'proof/frama-c/codebase/contexts/igmp_flood_ports.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint count and ingress-port values; only numPorts initialized. Boundaries 0/31/32/UINT_MAX, ingress 0/1/32/33 and untouched table/group pointers. Other heaps covered by independent contract.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8656,5 +8656,15 @@
+     ],
+     "reviewed": true,
+     "review_reason": "Actual LLDP range-checked setter plus verified actual port-marking helper. All uint and bool_t representations retained; valid committed updates require initialized count/table pointer and writable table separated from control/updated fields. Null/error/validation paths preserved. Independent caller and callee WP, caller checks and bounded unfolded From/context closure pass; disabled combined unit excluded because of existing native parse failure."
++  },
++  {
++    "file": "igmp/igmp_snooping_misc.c",
++    "name": "igmpSnoopingGetFloodPorts",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual guarded flood-port mask computation; all uint port counts and ingress values retained, only count initialized. Exact clipped 32-bit mask in four exhaustive cases; no writes/callees. Independent 19-goal WP, From and context boundary controls close. Separate router-port helper has a reproduced out-of-range shift and is not certified by this entry."
+   }
+ ]

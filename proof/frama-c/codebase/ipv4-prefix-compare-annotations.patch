@@ -1,0 +1,126 @@
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -787,7 +787,27 @@
+  **/
+ 
+ /*@
+-   assigns \nothing;
++   terminates \true;
++   exits \false;
++   behavior zero:
++      assumes length == 0;
++      assigns \result \from indirect:length;
++      ensures \result == TRUE;
++   behavior partial:
++      assumes 0 < length < 32;
++      assigns \result \from ipAddr1,ipAddr2,length,indirect:length;
++      ensures \let n = (0 < length < 32) ? length : 1;
++         \result == (((ipAddr1 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n))) == (ipAddr2 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n)))) ? TRUE : FALSE);
++   behavior full:
++      assumes length == 32;
++      assigns \result \from ipAddr1,ipAddr2,indirect:length;
++      ensures prefix_full_exact: \result == ((ipAddr1 == ipAddr2) ? TRUE : FALSE);
++   behavior oversized:
++      assumes length > 32;
++      assigns \result \from indirect:length;
++      ensures \result == FALSE;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length)
+ {
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -70,6 +70,29 @@
+  * the public structure definitions are complete (--contract-interfaces). */
+ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr);
+ 
++/*@
++   terminates \true;
++   exits \false;
++   behavior zero:
++      assumes length == 0;
++      assigns \result \from indirect:length;
++      ensures \result == TRUE;
++   behavior partial:
++      assumes 0 < length < 32;
++      assigns \result \from ipAddr1,ipAddr2,length,indirect:length;
++      ensures \let n = (0 < length < 32) ? length : 1;
++         \result == (((ipAddr1 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n))) == (ipAddr2 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n)))) ? TRUE : FALSE);
++   behavior full:
++      assumes length == 32;
++      assigns \result \from ipAddr1,ipAddr2,indirect:length;
++      ensures prefix_full_exact: \result == ((ipAddr1 == ipAddr2) ? TRUE : FALSE);
++   behavior oversized:
++      assumes length > 32;
++      assigns \result \from indirect:length;
++      ensures \result == FALSE;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length);
+ 
+ /* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -342,19 +342,6 @@
+     "units": [],
+     "reviewed": true,
+     "coverage_note": "Address-state hook macro is undefined in this profile."
+-  },
+-  {
+-    "name": "ipv4CompPrefix",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [
+-      "swapInt32"
+-    ],
+-    "units": [
+-      "../Common/cpu_endian.c"
+-    ],
+-    "reviewed": true,
+-    "coverage_note": "Known signed-shift defect retained; no input restriction excludes ordinary prefix lengths.",
+-    "strategy": "CoreShift"
+   },
+   {
+     "file": "ipv4/ipv4_multicast.c",
+@@ -10774,5 +10761,19 @@
+     "units": [
+       "../Common/cpu_endian.c"
+     ]
++  },
++  {
++    "file": "ipv4/ipv4_misc.c",
++    "name": "ipv4CompPrefix",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": true,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/cpu_endian.c",
++      "proof/frama-c/codebase/strategies/ipv4_prefix_compare.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2681,3 +2681,7 @@
+ EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/websocket_global_callback_webSocketRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual global callback setter. NULL rejection from NULL and previously stored values; two compatible callback symbols, exact stores/replacements and initialization. Callback symbols are never invoked; no callback-effect assumptions.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetPrefixLength')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_prefix_length_ipv4GetPrefixLength.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 network mask, exact leading-one prefix and first-zero bit, constant boundary lengths, noncontiguous mask and first-bit-zero controls. Uses actual swapInt32 body; helper independently rechecked.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4CompPrefix')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_prefix_compare_ipv4CompPrefix.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 address pairs and full size_t lengths, branch-separated zero/partial/full/oversized calls, same-address and subnet controls. Actual swapInt32 body; helper separately rechecked.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4CompPrefix')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_prefix_compare_ipv4CompPrefix.c', 'units': ['../Common/cpu_endian.c', 'proof/frama-c/codebase/strategies/ipv4_prefix_compare.c'], 'lib_entry': True, 'coverage': 'Full uint32 address pairs and full size_t lengths, branch-separated zero/partial/full/oversized calls, same-address and subnet controls. Actual swapInt32 body; helper separately rechecked.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/ipv4_prefix_compare.c
+@@ -0,0 +1,8 @@
++/* Built-in checked mask-to-modulo rewrites, scoped to the exact full-prefix goal. */
++/*@ \wp::strategy PrefixCompareModOne:
++      \tactic("Wp.modmask", \ingoal(x: (_ & 4294967295)), \select(x), \children(Memory)), Memory;
++    \wp::strategy PrefixCompareMods:
++      \tactic("Wp.modmask", \ingoal(x: (_ & 4294967295)), \select(x), \children(PrefixCompareModOne)), PrefixCompareModOne;
++*/
++
++/*@ \wp::proof PrefixCompareMods: prefix_full_exact; */

@@ -1,0 +1,19 @@
+# IPv4 multicast-to-MAC conversion: open output proof
+
+Follow-up to [IPV4_FILTER_CREATE.md](IPV4_FILTER_CREATE.md). [Evidence index](ipv4-mac-results.json), [annotation patch](ipv4-mac-annotations.patch).
+
+`ipv4MapMulticastAddrToMac` remains **unproved: 54/59 independent goals**. The five unresolved goals are the mapped output's initialization, fixed three-byte prefix, and three exact suffix-byte values. Generated independent RTE checks pass; the five timeouts are not counted as success. The registered candidate is marked unreviewed for proof acceptance. No executable C, axioms, helper assumptions or RTE coverage changed.
+
+The revised candidate preserves null-output handling (`ERROR_INVALID_PARAMETER`) and invalid addresses (`ERROR_INVALID_ADDRESS`, no writes). Writable output is required only for a nonnull output and a multicast address. This admits one-past output pointers for invalid addresses; it introduces no separation requirement. On success it specifies the 01:00:5E prefix and low 23 address bits in network-byte order. Both endian formulations are written in the contract; only the configured little-endian x86_64 branch was analyzed.
+
+A 257-call context covers every uint32 address via 256 separate first-byte call sites and arbitrary upper 24 bits, plus an arbitrary-address null-output call. All 240 invalid first bytes use one-past output, and all 16 valid first bytes use writable storage. **All 257 caller requirements and four From clauses are Valid. Of 305 controls, 289 are Valid and 16 exact suffix assertions remain Unknown.** The combined target statuses are recorded verbatim below. No full context certificate is claimed.
+
+The original harness formed addresses with variable octets and repeated bit operations; Eva lost the multicast-class information. Its one-past calls consequently had Unknown requirements and spurious invalid-access branches. Enabling the bitwise domain or adding classification assertions did not resolve this. Explicit first-byte partitioning preserves all address values and removes those artifacts. The first run and both failed precision experiments remain available.
+
+The independent output obligations use the experimental Bytes memory model, with nested byte writes and scalar/byte representation relationships. The built-in Memory tactic retry proves only the three return-code postconditions (3/8). A temporary annotation-only view proves local/output separation but cannot establish its scalar-to-byte assertion; two downstream goals close only using that unresolved assertion, so this is not accepted closure (57/61, four unresolved). Those experimental assertions were not copied into production. An initial annotation syntax error is also retained. Region fails before completing a schedule on an unrelated string-model region error, and is not accepted as a proof attempt with complete coverage. Printed obligations preserve the remaining formulas for further investigation.
+
+Native preprocessing matches the saved pre-annotation source, and completed batches recorded unchanged input hashes. There are no callees. Generic unsupported WP guards, other machine/endian profiles and concurrent mutation are excluded. Existing source-list comparison and IGMP router-shift limitations remain open; historical proofs of other functions are not recertified.
+
+Replay from the CycloneTCP root with `python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/ipv4-mac-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp`. Exact supplementary commands and failed-goal identifiers are indexed above.
+
+Combined target status counts: `{"Unknown": 3, "Valid": 33}`.

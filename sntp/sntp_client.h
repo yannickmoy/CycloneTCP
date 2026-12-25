@@ -122,9 +122,67 @@ typedef struct
 //SNTP client related functions
 error_t sntpClientInit(SntpClientContext *context);
 
+/*@
+   requires context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4) ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior unsupported:
+      assumes context != \null && version != NTP_VERSION_3 && version != NTP_VERSION_4;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == ERROR_INVALID_VERSION;
+   behavior supported:
+      assumes context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4);
+      assigns context->version \from version, indirect:context, indirect:version;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == NO_ERROR;
+      ensures context->version == version;
+      ensures \initialized(&context->version);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t sntpClientSetVersion(SntpClientContext *context, NtpVersion version);
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t sntpClientSetTimeout(SntpClientContext *context, systime_t timeout);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t sntpClientBindToInterface(SntpClientContext *context,
    NetInterface *interface);
 
@@ -134,6 +192,22 @@ error_t sntpClientSetServerAddr(SntpClientContext *context,
 error_t sntpClientGetTimestamp(SntpClientContext *context,
    NtpTimestamp *timestamp);
 
+/*@
+   requires context != \null ==> \valid_read(context);
+   requires context != \null ==> \initialized(&context->kissCode);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == 0;
+   behavior read:
+      assumes context != \null;
+      assigns \result \from context->kissCode,indirect:context;
+      ensures \result == context->kissCode;
+   complete behaviors;
+   disjoint behaviors;
+*/
 uint32_t sntpClientGetKissCode(SntpClientContext *context);
 
 void sntpClientDeinit(SntpClientContext *context);

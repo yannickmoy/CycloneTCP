@@ -1,0 +1,229 @@
+--- a/core/bsd_socket_options.c
++++ b/core/bsd_socket_options.c
+@@ -738,10 +738,58 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++ requires \valid(socket);
++ requires \initialized(&socket->netContext) && \valid(socket->netContext);
++ requires optlen>=0 ==> \initialized(&socket->netContext->numInterfaces);
++ requires optlen>=0 && socket->netContext->numInterfaces>0 ==>
++  \initialized(&socket->netContext->interfaces) && \valid_read(socket->netContext->interfaces+(0..socket->netContext->numInterfaces-1));
++ requires optlen==0 && socket->netContext->numInterfaces>0 ==> optval!=\null && \object_pointer(optval);
++ requires optlen>0 && socket->netContext->numInterfaces>0 ==>
++  valid_read_nstring(optval,optlen) && (\initialized(optval+(0..optlen-1)) || (valid_read_string(optval) && \initialized(optval+(0..strlen(optval)))));
++ requires optlen>0 ==> \forall integer j; 0<=j<socket->netContext->numInterfaces ==>
++  valid_read_nstring(&socket->netContext->interfaces[j].name[0],optlen) &&
++  (\initialized(socket->netContext->interfaces[j].name+(0..optlen-1)) ||
++   (valid_read_string(&socket->netContext->interfaces[j].name[0]) && \initialized(socket->netContext->interfaces[j].name+(0..strlen(&socket->netContext->interfaces[j].name[0])))));
++ terminates \true; exits \false;
++ behavior unbind:
++  assumes optlen<0;
++  assigns socket->interface \from indirect:socket,indirect:optlen;
++  assigns \result \from indirect:optlen;
++  ensures \result==SOCKET_SUCCESS;
++  ensures socket->interface==\null;
++  ensures \initialized(&socket->interface);
++  ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++ behavior found:
++  assumes optlen>=0;
++  assumes \exists integer j; 0<=j<socket->netContext->numInterfaces && strncmp(&socket->netContext->interfaces[j].name[0],optval,optlen)==0;
++  assigns socket->interface \from socket->netContext->interfaces,indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  assigns \result \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:socket->netContext->interfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  ensures \result==SOCKET_SUCCESS;
++  ensures \initialized(&socket->interface);
++  ensures \exists integer j; 0<=j<\old(socket->netContext->numInterfaces) && socket->interface==\old(socket->netContext->interfaces)+j && strncmp{Pre}(&(\old(socket->netContext->interfaces)+j)->name[0],optval,optlen)==0 && (\forall integer k; 0<=k<j ==> strncmp{Pre}(&(\old(socket->netContext->interfaces)+k)->name[0],optval,optlen)!=0);
++  ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++ behavior empty_table:
++  assumes optlen>=0 && socket->netContext->numInterfaces==0;
++  assigns socket->errnoCode \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:optlen;
++  assigns \result \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:optlen;
++  ensures \result==SOCKET_ERROR;
++  ensures socket->errnoCode==EINVAL;
++  ensures \initialized(&socket->errnoCode);
++  ensures \initialized{Pre}(&socket->interface) ==> socket->interface==\old(socket->interface);
++ behavior missing:
++  assumes optlen>=0 && socket->netContext->numInterfaces>0;
++  assumes \forall integer j; 0<=j<socket->netContext->numInterfaces ==> strncmp(&socket->netContext->interfaces[j].name[0],optval,optlen)!=0;
++  assigns socket->errnoCode \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:socket->netContext->interfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  assigns \result \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:socket->netContext->interfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  ensures \result==SOCKET_ERROR;
++  ensures socket->errnoCode==EINVAL;
++  ensures \initialized(&socket->errnoCode);
++  ensures \initialized{Pre}(&socket->interface) ==> socket->interface==\old(socket->interface);
++ complete behaviors; disjoint behaviors;
++#else
++ assigns \everything;
++#endif
+ */
+ int_t socketSetSoBindToDeviceOption(Socket *socket, const char_t *optval,
+    socklen_t optlen)
+@@ -760,6 +808,14 @@
+       context = socket->netContext;
+ 
+       //Loop through network interfaces
++      /*@
++         loop invariant 0<=i<=context->numInterfaces;
++         loop invariant context==\at(socket->netContext,Pre);
++         loop invariant \initialized(&i) && \initialized(&context);
++         loop invariant \forall integer j; 0<=j<i ==> strncmp(&context->interfaces[j].name[0],optval,optlen)!=0;
++         loop assigns i;
++         loop variant context->numInterfaces-i;
++      */
+       for(i = 0; i < context->numInterfaces; i++)
+       {
+          //Compare interface names
+--- a/core/bsd_socket_options.h
++++ b/core/bsd_socket_options.h
+@@ -380,10 +380,58 @@
+    socklen_t optlen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++ requires \valid(socket);
++ requires \initialized(&socket->netContext) && \valid(socket->netContext);
++ requires optlen>=0 ==> \initialized(&socket->netContext->numInterfaces);
++ requires optlen>=0 && socket->netContext->numInterfaces>0 ==>
++  \initialized(&socket->netContext->interfaces) && \valid_read(socket->netContext->interfaces+(0..socket->netContext->numInterfaces-1));
++ requires optlen==0 && socket->netContext->numInterfaces>0 ==> optval!=\null && \object_pointer(optval);
++ requires optlen>0 && socket->netContext->numInterfaces>0 ==>
++  valid_read_nstring(optval,optlen) && (\initialized(optval+(0..optlen-1)) || (valid_read_string(optval) && \initialized(optval+(0..strlen(optval)))));
++ requires optlen>0 ==> \forall integer j; 0<=j<socket->netContext->numInterfaces ==>
++  valid_read_nstring(&socket->netContext->interfaces[j].name[0],optlen) &&
++  (\initialized(socket->netContext->interfaces[j].name+(0..optlen-1)) ||
++   (valid_read_string(&socket->netContext->interfaces[j].name[0]) && \initialized(socket->netContext->interfaces[j].name+(0..strlen(&socket->netContext->interfaces[j].name[0])))));
++ terminates \true; exits \false;
++ behavior unbind:
++  assumes optlen<0;
++  assigns socket->interface \from indirect:socket,indirect:optlen;
++  assigns \result \from indirect:optlen;
++  ensures \result==SOCKET_SUCCESS;
++  ensures socket->interface==\null;
++  ensures \initialized(&socket->interface);
++  ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++ behavior found:
++  assumes optlen>=0;
++  assumes \exists integer j; 0<=j<socket->netContext->numInterfaces && strncmp(&socket->netContext->interfaces[j].name[0],optval,optlen)==0;
++  assigns socket->interface \from socket->netContext->interfaces,indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  assigns \result \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:socket->netContext->interfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  ensures \result==SOCKET_SUCCESS;
++  ensures \initialized(&socket->interface);
++  ensures \exists integer j; 0<=j<\old(socket->netContext->numInterfaces) && socket->interface==\old(socket->netContext->interfaces)+j && strncmp{Pre}(&(\old(socket->netContext->interfaces)+j)->name[0],optval,optlen)==0 && (\forall integer k; 0<=k<j ==> strncmp{Pre}(&(\old(socket->netContext->interfaces)+k)->name[0],optval,optlen)!=0);
++  ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++ behavior empty_table:
++  assumes optlen>=0 && socket->netContext->numInterfaces==0;
++  assigns socket->errnoCode \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:optlen;
++  assigns \result \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:optlen;
++  ensures \result==SOCKET_ERROR;
++  ensures socket->errnoCode==EINVAL;
++  ensures \initialized(&socket->errnoCode);
++  ensures \initialized{Pre}(&socket->interface) ==> socket->interface==\old(socket->interface);
++ behavior missing:
++  assumes optlen>=0 && socket->netContext->numInterfaces>0;
++  assumes \forall integer j; 0<=j<socket->netContext->numInterfaces ==> strncmp(&socket->netContext->interfaces[j].name[0],optval,optlen)!=0;
++  assigns socket->errnoCode \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:socket->netContext->interfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  assigns \result \from indirect:socket,indirect:socket->netContext,indirect:socket->netContext->numInterfaces,indirect:socket->netContext->interfaces,indirect:optlen,indirect:optval,indirect:optval[0..optlen-1],indirect:socket->netContext->interfaces[0..socket->netContext->numInterfaces-1].name[0..optlen-1];
++  ensures \result==SOCKET_ERROR;
++  ensures socket->errnoCode==EINVAL;
++  ensures \initialized(&socket->errnoCode);
++  ensures \initialized{Pre}(&socket->interface) ==> socket->interface==\old(socket->interface);
++ complete behaviors; disjoint behaviors;
++#else
++ assigns \everything;
++#endif
+ */
+ int_t socketSetSoBindToDeviceOption(Socket *socket, const char_t *optval,
+    socklen_t optlen);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13004,5 +13004,25 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetSoBindToDeviceOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2997,3 +2997,5 @@
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoRcvBufOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_receive_buffer_setter_socketSetSoRcvBufOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Window scaling explicitly enabled. Full signed input/length/errno, uint32 type/state, size_t old buffer and uint8 old shift. Original rxBufferSize initialization retained; rejected calls preserve uninitialized shift. Containing NetContext; full branch partition without interval holes; actual socket/TCP/state/scale/lock/errno closure and NULL helper.'}
+ 
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoKeepAliveOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_keepalive_toggle_socketSetSoKeepAliveOption.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/short/disabled/enabled cases; containing NetContext.socketTable; unwritten fields preserved on errors/disable; full signed input/length/flag/errno and uint32 probe/time/clock fields; input can alias keepAliveEnabled. Actual keep-alive/no-RTOS clock bodies expanded, no clock contract assumed. Conditional clock initialization and existing socket/clock separation explicit.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoBindToDeviceOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_bind_device_socketSetSoBindToDeviceOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual negative-length unbind, zero-length first-interface binding with non-NULL input/unwritten names, empty table, prefix/duplicate/absent names; three-entry table context with full signed lengths and character input. Independent table-count domain is full uint32. Standard strncmp model remains an external assumption; no body replacement.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_bind_device_socketSetSoBindToDeviceOption.c
+@@ -0,0 +1,45 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0 && sizeof(uint_t)==4 && NET_MAX_IF_NAME_LEN>=3,"Reviewed device-binding profile");
++void proofEvaGeneratedEntry(void){
++ NetContext context;Socket *socket=&context.socketTable[0];socket->netContext=&context;
++ int_t result=socketSetSoBindToDeviceOption(socket,NULL,-1);
++ /*@ assert negative_unbind: result==SOCKET_SUCCESS && socket->interface==\null; */
++ /*@ assert negative_no_errno: !\initialized(&socket->errnoCode); */
++ context.numInterfaces=0;
++ result=socketSetSoBindToDeviceOption(socket,NULL,INT_MAX);
++ /*@ assert empty_table: result==SOCKET_ERROR && socket->errnoCode==EINVAL && socket->interface==\null; */
++ NetInterface interfaces[3];context.interfaces=interfaces;context.numInterfaces=3;
++ char unused;result=socketSetSoBindToDeviceOption(socket,&unused,0);
++ /*@ assert zero_binds_first: result==SOCKET_SUCCESS && socket->interface==interfaces; */
++ /*@ assert zero_names_unwritten: !\initialized(&interfaces[0].name[0]); */
++ interfaces[0].name[0]='a';interfaces[0].name[1]=0;
++ interfaces[1].name[0]='b';interfaces[1].name[1]=0;
++ interfaces[2].name[0]='b';interfaces[2].name[1]=0;
++ char name[2]={'b',0};
++ result=socketSetSoBindToDeviceOption(socket,name,1);
++ /*@ assert prefix_first_match: result==SOCKET_SUCCESS && socket->interface==interfaces+1; */
++ result=socketSetSoBindToDeviceOption(socket,name,INT_MAX);
++ /*@ assert full_first_match: result==SOCKET_SUCCESS && socket->interface==interfaces+1; */
++ name[0]='c';result=socketSetSoBindToDeviceOption(socket,name,1);
++ /*@ assert absent_name: result==SOCKET_ERROR && socket->errnoCode==EINVAL && socket->interface==interfaces+1; */
++ char byte=(char)Frama_C_interval(CHAR_MIN,CHAR_MAX);uint_t count=(uint_t)Frama_C_interval(0,3);int_t savedErrno=Frama_C_interval(INT_MIN,INT_MAX);socklen_t length=Frama_C_interval(INT_MIN,INT_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&byte) && \initialized(&count) && \initialized(&savedErrno) && \initialized(&length); */
++ name[0]=byte;context.numInterfaces=count;socket->errnoCode=savedErrno;socket->interface=interfaces+2;
++ if(length<0)result=socketSetSoBindToDeviceOption(socket,name,length);
++ else if(context.numInterfaces==0)result=socketSetSoBindToDeviceOption(socket,name,length);
++ else if(length==0)result=socketSetSoBindToDeviceOption(socket,name,length);
++ else if(length==1)result=socketSetSoBindToDeviceOption(socket,name,length);
++ else result=socketSetSoBindToDeviceOption(socket,name,length);
++ /*@ assert status_range: result==SOCKET_SUCCESS || result==SOCKET_ERROR; */
++ /*@ assert negative_case: length<0 ==> result==SOCKET_SUCCESS && socket->interface==\null; */
++ /*@ assert zero_case: length==0 && count>0 ==> result==SOCKET_SUCCESS && socket->interface==interfaces; */
++ /*@ assert error_code: result==SOCKET_ERROR ==> socket->errnoCode==EINVAL && socket->interface==interfaces+2; */
++ /*@ assert success_errno: result==SOCKET_SUCCESS ==> socket->errnoCode==savedErrno; */
++ /*@ assert input_frame: name[0]==byte && name[1]==0; */
++ /*@ assert context_frame: socket->netContext==&context && context.numInterfaces==count && context.interfaces==interfaces; */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket->type); */
++}

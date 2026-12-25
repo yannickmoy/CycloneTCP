@@ -1,0 +1,4069 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "accepted_context": true,
+  "scope": "BSD multicast-interface length-check stubs; feature-enabled profile, x86_64 int32/signed socklen_t, actual errno helper with compile-time empty BSD_SOCKET_SET_ERRNO hook guard. Existing input domain retained, full signed lengths, unused optval and success socket pointers; only short non-NULL socket requires writability; enabled feature guards.",
+  "production_changes": false,
+  "stub_behavior": true,
+  "implements_interface_selection": false,
+  "review_registration": {
+    "targets.json": {
+      "before": {
+        "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/registration-inputs/targets.json",
+        "sha256": "47c2c0b25b5fb97c309d16797f2f635666e149e0b8cb45907ef78801d00e741a"
+      },
+      "after": {
+        "path": "proof/frama-c/codebase/targets.json",
+        "sha256": "5bf9578cdc485765ba6897b5fc2d95a0dfec20d20078808ad94b0e2e9c0b51b5"
+      },
+      "only_selected_reviewed_false_to_true": true
+    },
+    "bsd-multicast-interface-stubs-targets.json": {
+      "before": {
+        "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/registration-inputs/bsd-multicast-interface-stubs-targets.json",
+        "sha256": "95279a76ba6a495794d2460a30c6cb37f2aab6bc83f2d9842707b6fc06e6a6bf"
+      },
+      "after": {
+        "path": "proof/frama-c/codebase/bsd-multicast-interface-stubs-targets.json",
+        "sha256": "cf166540144f1a5f8527e263649d93916f7652e2b27eacadbb7e5209a9d9ea3f"
+      },
+      "only_selected_reviewed_false_to_true": true
+    }
+  },
+  "proof_run_label": "second",
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/run-inputs.json",
+    "sha256": "afa1b316288599b72a2fdbbdfed92561a95146774fa3327228b840a032b5ee36"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/summary.json",
+    "sha256": "910d28dc480f6bb50f4fcd34f682b9e76656abc78812242659346f7bf10419e5"
+  },
+  "functions": [
+    {
+      "function": "socketSetIpMulticastIfOption",
+      "ordinary": {
+        "status": "unreviewed_target",
+        "exit_code": 0,
+        "log": "core__bsd_socket_options.c/socketSetIpMulticastIfOption/proof.log",
+        "command": "core__bsd_socket_options.c/socketSetIpMulticastIfOption/command.txt",
+        "attempt_scope": "function",
+        "string_model": {
+          "kind": "local-no-non-escaping",
+          "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+          "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+          "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+          "axiomatic": {
+            "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+            "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+            "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+            "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+          },
+          "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+        },
+        "eva": {
+          "socketSetIpMulticastIfOption": {
+            "status": "completed",
+            "scope": "generated-entry-context",
+            "full_contract_certificate": false,
+            "context_depth": 1,
+            "context_width": 1,
+            "entry_kind": "constructed-storage",
+            "entry_context": {
+              "path": "proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpMulticastIfOption.c",
+              "units": [],
+              "lib_entry": false,
+              "coverage": "Actual length-check stub, no interface-selection implementation. Full signed lengths, live and NULL sockets, NULL and uninitialized address input, unused one-past socket/address success controls. Only short-buffer non-NULL sockets require writability; exact status/errno and untouched address/context frames."
+            },
+            "entry_context_sha256": "f6e6acb39f56045c8663891dbee02fe6a09940d233e7c46ddcc3bfbd7539993b",
+            "extra_units": [],
+            "exit_code": 0,
+            "copied_entry_contract": false,
+            "target_properties": 9,
+            "target_status_counts": {
+              "Valid": 8,
+              "Unknown": 1
+            },
+            "unproved_target_properties": [
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "792",
+                "function": "socketSetIpMulticastIfOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\valid_read{Pre}(\\old(socket_0)) \u2227 \\initialized{Pre}(&\\old(socket_0)->errnoCode) \u21d2 \\old(socket_0)->errnoCode \u2261 \\old(socket_0->errnoCode)"
+              }
+            ],
+            "entry_preconditions": [
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "785",
+                "function": "socketSetIpMulticastIfOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              }
+            ],
+            "entry_precondition_status_counts": {
+              "Valid": 1
+            },
+            "wrapper_call_preconditions": [
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "31",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+                "file": "entry.c",
+                "line": "32",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpMulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              }
+            ],
+            "wrapper_call_precondition_status_counts": {
+              "Valid": 8
+            }
+          }
+        },
+        "proof_scope": "full-contract-WP-independent-of-Eva",
+        "assumed_generated_assigns": false,
+        "report": "core__bsd_socket_options.c/socketSetIpMulticastIfOption/report.json",
+        "report_sha256": "521075097c0809626bf3ed63c28074d6015832716ef8d1b74328e88774b5673e",
+        "warnings": [],
+        "goals": {
+          "socketSetIpMulticastIfOption": 25
+        },
+        "rte_subgoals": {
+          "socketSetIpMulticastIfOption": 1
+        },
+        "unproved_goals": [],
+        "context_proof": {
+          "status": "context_proved",
+          "scope": "generated-entry-context",
+          "full_contract_certificate": false,
+          "exit_code": 0,
+          "warnings": [],
+          "target_properties": 15,
+          "target_status_counts": {
+            "Valid": 15
+          },
+          "unproved_target_properties": [],
+          "entry_preconditions": [
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "785",
+              "function": "socketSetIpMulticastIfOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            }
+          ],
+          "entry_precondition_status_counts": {
+            "Valid": 1
+          },
+          "wrapper_call_preconditions": [
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "31",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+              "file": "entry.c",
+              "line": "32",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpMulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            }
+          ],
+          "wrapper_call_precondition_status_counts": {
+            "Valid": 8
+          },
+          "goals": {
+            "socketSetIpMulticastIfOption": 17
+          },
+          "unproved_goals": []
+        }
+      },
+      "goals": [
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_complete_fits_short_null_short",
+          "property": "socketSetIpMulticastIfOption_complete_fits_short_null_short_socket",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00109,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0108,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_disjoint_fits_short_null_short",
+          "property": "socketSetIpMulticastIfOption_disjoint_fits_short_null_short_socket",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_terminates",
+          "property": "socketSetIpMulticastIfOption_terminates",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 786,
+          "function": "socketSetIpMulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_exits",
+          "property": "socketSetIpMulticastIfOption_exits",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 787,
+          "function": "socketSetIpMulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_assert_rte_initialization",
+          "property": "socketSetIpMulticastIfOption_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 835,
+          "function": "socketSetIpMulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_call_socketSetErrnoCode_requires_socket",
+          "property": "socketSetErrnoCode_requires_socket",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 825,
+          "function": "socketSetIpMulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_call_socketSetErrnoCode_requires",
+          "property": "socketSetErrnoCode_requires",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 825,
+          "function": "socketSetIpMulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_fits_ensures",
+          "property": "socketSetIpMulticastIfOption_fits_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 791,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_fits_ensures_2",
+          "property": "socketSetIpMulticastIfOption_fits_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 792,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_fits_assigns_normal_part1",
+          "property": "socketSetIpMulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_fits_assigns_normal_part2",
+          "property": "socketSetIpMulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_fits_assigns_normal_part3",
+          "property": "socketSetIpMulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_fits_assigns_exit",
+          "property": "socketSetIpMulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_null_ensures",
+          "property": "socketSetIpMulticastIfOption_short_null_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 796,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_null_assigns_normal_part1",
+          "property": "socketSetIpMulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_null_assigns_normal_part2",
+          "property": "socketSetIpMulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_null_assigns_normal_part3",
+          "property": "socketSetIpMulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_null_assigns_exit",
+          "property": "socketSetIpMulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 810,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_socket_ensures",
+          "property": "socketSetIpMulticastIfOption_short_socket_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 801,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_socket_ensures_2",
+          "property": "socketSetIpMulticastIfOption_short_socket_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 802,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_socket_ensures_3",
+          "property": "socketSetIpMulticastIfOption_short_socket_ensures_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 803,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_socket_assigns_normal_part1",
+          "property": "socketSetIpMulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 799,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_socket_assigns_normal_part2",
+          "property": "socketSetIpMulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 799,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_socket_assigns_normal_part3",
+          "property": "socketSetIpMulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 799,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpMulticastIfOption_short_socket_assigns_exit",
+          "property": "socketSetIpMulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 799,
+          "function": "socketSetIpMulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        }
+      ],
+      "integrity": {
+        "wp_goals_valid": true,
+        "goals": {
+          "socketSetIpMulticastIfOption": 25
+        },
+        "rte_goals": {
+          "socketSetIpMulticastIfOption": 1
+        },
+        "unproved_goals": [],
+        "unproved_obligations": [],
+        "certificate": false,
+        "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+      },
+      "context": {
+        "goals": [
+          {
+            "goal": "typed_proofEvaGeneratedEntry_terminates",
+            "property": "proofEvaGeneratedEntry_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption/entry.c",
+            "line": 6,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_exits",
+            "property": "proofEvaGeneratedEntry_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption/entry.c",
+            "line": 6,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_errno_result",
+            "property": "proofEvaGeneratedEntry_assert_errno_result",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption/entry.c",
+            "line": 27,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0466,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.02,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpMulticastIfOption_complete_fits_short_null_short",
+            "property": "socketSetIpMulticastIfOption_complete_fits_short_null_short_socket",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 810,
+            "function": "socketSetIpMulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.00112,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.011,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpMulticastIfOption_disjoint_fits_short_null_short",
+            "property": "socketSetIpMulticastIfOption_disjoint_fits_short_null_short_socket",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 810,
+            "function": "socketSetIpMulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpMulticastIfOption_terminates",
+            "property": "socketSetIpMulticastIfOption_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 786,
+            "function": "socketSetIpMulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpMulticastIfOption_exits",
+            "property": "socketSetIpMulticastIfOption_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 787,
+            "function": "socketSetIpMulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpMulticastIfOption_fits_ensures",
+            "property": "socketSetIpMulticastIfOption_fits_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 792,
+            "function": "socketSetIpMulticastIfOption",
+            "behavior": "fits",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "checks": [
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "785",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "786",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "787",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "790",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "791",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 0"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "792",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\valid_read{Pre}(\\old(socket_0)) \u2227 \\initialized{Pre}(&\\old(socket_0)->errnoCode) \u21d2 \\old(socket_0)->errnoCode \u2261 \\old(socket_0->errnoCode)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "795",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "796",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 -1"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "799",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns socket_0->errnoCode, \\result;"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "799",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns socket_0->errnoCode \\from (indirect: socket_0), (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "800",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "801",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 -1"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "802",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\old(socket_0)->errnoCode \u2261 14"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "803",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized(&\\old(socket_0)->errnoCode)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "810",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns \\nothing;"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "810",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "complete behaviors",
+            "status": "Valid",
+            "property": "complete"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "810",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "disjoint behaviors",
+            "status": "Valid",
+            "property": "disjoint"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "825",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "precondition of socketSetErrnoCode",
+            "status": "Valid",
+            "property": "socket: socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "825",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "precondition of socketSetErrnoCode",
+            "status": "Valid",
+            "property": "socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "835",
+            "function": "socketSetIpMulticastIfOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&ret)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 -1"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 -1"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "socket_0.errnoCode \u2261 14"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0.errnoCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&socket_0.netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&address.s_addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&savedErrno) \u2227 \\initialized(&requested)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 (requested < 4 ? -1 : 0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "socket_0.errnoCode \u2261 (requested < 4 ? 14 : savedErrno)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0.errnoCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&address.s_addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&socket_0.netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpMulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 (requested < 4 ? -1 : 0)"
+          }
+        ]
+      },
+      "from_clauses": [
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "790",
+          "function": "socketSetIpMulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "795",
+          "function": "socketSetIpMulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "799",
+          "function": "socketSetIpMulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns socket_0->errnoCode \\from (indirect: socket_0), (indirect: optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "800",
+          "function": "socketSetIpMulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen);"
+        }
+      ],
+      "helper_from": [
+        {
+          "directory": "proof/frama-c/models",
+          "file": "bsd_errno_default.h",
+          "line": "16",
+          "function": "socketSetErrnoCode",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns socket_0->errnoCode \\from errnoCode, (indirect: socket_0);"
+        }
+      ],
+      "eva_controls": [
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 -1"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "13",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 -1"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "socket_0.errnoCode \u2261 14"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&socket_0.errnoCode)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&socket_0.netContext)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "18",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&address.s_addr)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&savedErrno) \u2227 \\initialized(&requested)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 (requested < 4 ? -1 : 0)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "socket_0.errnoCode \u2261 (requested < 4 ? 14 : savedErrno)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&socket_0.errnoCode)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&address.s_addr)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&socket_0.netContext)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpMulticastIfOption/eva/socketSetIpMulticastIfOption",
+          "file": "entry.c",
+          "line": "33",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 (requested < 4 ? -1 : 0)"
+        }
+      ],
+      "accepted_independent": true,
+      "accepted_context": true
+    },
+    {
+      "function": "socketSetIpv6MulticastIfOption",
+      "ordinary": {
+        "status": "unreviewed_target",
+        "exit_code": 0,
+        "log": "core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/proof.log",
+        "command": "core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/command.txt",
+        "attempt_scope": "function",
+        "string_model": {
+          "kind": "local-no-non-escaping",
+          "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+          "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+          "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+          "axiomatic": {
+            "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+            "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+            "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+            "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+          },
+          "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+        },
+        "eva": {
+          "socketSetIpv6MulticastIfOption": {
+            "status": "completed",
+            "scope": "generated-entry-context",
+            "full_contract_certificate": false,
+            "context_depth": 1,
+            "context_width": 1,
+            "entry_kind": "constructed-storage",
+            "entry_context": {
+              "path": "proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpv6MulticastIfOption.c",
+              "units": [],
+              "lib_entry": false,
+              "coverage": "Actual length-check stub, no interface-selection implementation. Full signed lengths, live and NULL sockets, NULL and uninitialized address input, unused one-past socket/address success controls. Only short-buffer non-NULL sockets require writability; exact status/errno and untouched address/context frames."
+            },
+            "entry_context_sha256": "b60b30229fccc6d4eed360ad23aa6e0e8a0c9a22e9b168c4103ebfc82301b86c",
+            "extra_units": [],
+            "exit_code": 0,
+            "copied_entry_contract": false,
+            "target_properties": 9,
+            "target_status_counts": {
+              "Valid": 8,
+              "Unknown": 1
+            },
+            "unproved_target_properties": [
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "2448",
+                "function": "socketSetIpv6MulticastIfOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\valid_read{Pre}(\\old(socket_0)) \u2227 \\initialized{Pre}(&\\old(socket_0)->errnoCode) \u21d2 \\old(socket_0)->errnoCode \u2261 \\old(socket_0->errnoCode)"
+              }
+            ],
+            "entry_preconditions": [
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "2441",
+                "function": "socketSetIpv6MulticastIfOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              }
+            ],
+            "entry_precondition_status_counts": {
+              "Valid": 1
+            },
+            "wrapper_call_preconditions": [
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "31",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+                "file": "entry.c",
+                "line": "32",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketSetIpv6MulticastIfOption",
+                "status": "Valid",
+                "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+              }
+            ],
+            "wrapper_call_precondition_status_counts": {
+              "Valid": 8
+            }
+          }
+        },
+        "proof_scope": "full-contract-WP-independent-of-Eva",
+        "assumed_generated_assigns": false,
+        "report": "core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/report.json",
+        "report_sha256": "06296bfc0027622ccf118d31cd130908570b5cb15c50ab2c2568cebbe00a64db",
+        "warnings": [],
+        "goals": {
+          "socketSetIpv6MulticastIfOption": 25
+        },
+        "rte_subgoals": {
+          "socketSetIpv6MulticastIfOption": 1
+        },
+        "unproved_goals": [],
+        "context_proof": {
+          "status": "context_proved",
+          "scope": "generated-entry-context",
+          "full_contract_certificate": false,
+          "exit_code": 0,
+          "warnings": [],
+          "target_properties": 15,
+          "target_status_counts": {
+            "Valid": 15
+          },
+          "unproved_target_properties": [],
+          "entry_preconditions": [
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "2441",
+              "function": "socketSetIpv6MulticastIfOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            }
+          ],
+          "entry_precondition_status_counts": {
+            "Valid": 1
+          },
+          "wrapper_call_preconditions": [
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "31",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+              "file": "entry.c",
+              "line": "32",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketSetIpv6MulticastIfOption",
+              "status": "Valid",
+              "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+            }
+          ],
+          "wrapper_call_precondition_status_counts": {
+            "Valid": 8
+          },
+          "goals": {
+            "socketSetIpv6MulticastIfOption": 17
+          },
+          "unproved_goals": []
+        }
+      },
+      "goals": [
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_complete_fits_short_null",
+          "property": "socketSetIpv6MulticastIfOption_complete_fits_short_null_short_socket",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00118,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0115,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_disjoint_fits_short_null",
+          "property": "socketSetIpv6MulticastIfOption_disjoint_fits_short_null_short_socket",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_terminates",
+          "property": "socketSetIpv6MulticastIfOption_terminates",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2442,
+          "function": "socketSetIpv6MulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_exits",
+          "property": "socketSetIpv6MulticastIfOption_exits",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2443,
+          "function": "socketSetIpv6MulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_assert_rte_initialization",
+          "property": "socketSetIpv6MulticastIfOption_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2491,
+          "function": "socketSetIpv6MulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_call_socketSetErrnoCode_requires_socket",
+          "property": "socketSetErrnoCode_requires_socket",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2481,
+          "function": "socketSetIpv6MulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_call_socketSetErrnoCode_requires",
+          "property": "socketSetErrnoCode_requires",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2481,
+          "function": "socketSetIpv6MulticastIfOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_fits_ensures",
+          "property": "socketSetIpv6MulticastIfOption_fits_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2447,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_fits_ensures_2",
+          "property": "socketSetIpv6MulticastIfOption_fits_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2448,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_fits_assigns_normal_part1",
+          "property": "socketSetIpv6MulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_fits_assigns_normal_part2",
+          "property": "socketSetIpv6MulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_fits_assigns_normal_part3",
+          "property": "socketSetIpv6MulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_fits_assigns_exit",
+          "property": "socketSetIpv6MulticastIfOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_null_ensures",
+          "property": "socketSetIpv6MulticastIfOption_short_null_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2452,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_null_assigns_normal_part1",
+          "property": "socketSetIpv6MulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_null_assigns_normal_part2",
+          "property": "socketSetIpv6MulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_null_assigns_normal_part3",
+          "property": "socketSetIpv6MulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_null_assigns_exit",
+          "property": "socketSetIpv6MulticastIfOption_short_null_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2466,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_null",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_socket_ensures",
+          "property": "socketSetIpv6MulticastIfOption_short_socket_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2457,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_socket_ensures_2",
+          "property": "socketSetIpv6MulticastIfOption_short_socket_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2458,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_socket_ensures_3",
+          "property": "socketSetIpv6MulticastIfOption_short_socket_ensures_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2459,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_socket_assigns_normal_part1",
+          "property": "socketSetIpv6MulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2455,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_socket_assigns_normal_part2",
+          "property": "socketSetIpv6MulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2455,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_socket_assigns_normal_part3",
+          "property": "socketSetIpv6MulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2455,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketSetIpv6MulticastIfOption_short_socket_assigns_exit",
+          "property": "socketSetIpv6MulticastIfOption_short_socket_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 2455,
+          "function": "socketSetIpv6MulticastIfOption",
+          "behavior": "short_socket",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        }
+      ],
+      "integrity": {
+        "wp_goals_valid": true,
+        "goals": {
+          "socketSetIpv6MulticastIfOption": 25
+        },
+        "rte_goals": {
+          "socketSetIpv6MulticastIfOption": 1
+        },
+        "unproved_goals": [],
+        "unproved_obligations": [],
+        "certificate": false,
+        "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+      },
+      "context": {
+        "goals": [
+          {
+            "goal": "typed_proofEvaGeneratedEntry_terminates",
+            "property": "proofEvaGeneratedEntry_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption/entry.c",
+            "line": 6,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_exits",
+            "property": "proofEvaGeneratedEntry_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption/entry.c",
+            "line": 6,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_errno_result",
+            "property": "proofEvaGeneratedEntry_assert_errno_result",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption/entry.c",
+            "line": 27,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0596,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0118,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpv6MulticastIfOption_complete_fits_short_null",
+            "property": "socketSetIpv6MulticastIfOption_complete_fits_short_null_short_socket",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 2466,
+            "function": "socketSetIpv6MulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.00145,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.015,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpv6MulticastIfOption_disjoint_fits_short_null",
+            "property": "socketSetIpv6MulticastIfOption_disjoint_fits_short_null_short_socket",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 2466,
+            "function": "socketSetIpv6MulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpv6MulticastIfOption_terminates",
+            "property": "socketSetIpv6MulticastIfOption_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 2442,
+            "function": "socketSetIpv6MulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpv6MulticastIfOption_exits",
+            "property": "socketSetIpv6MulticastIfOption_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 2443,
+            "function": "socketSetIpv6MulticastIfOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketSetIpv6MulticastIfOption_fits_ensures",
+            "property": "socketSetIpv6MulticastIfOption_fits_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 2448,
+            "function": "socketSetIpv6MulticastIfOption",
+            "behavior": "fits",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "checks": [
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2441",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2442",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2443",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2446",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2447",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 0"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2448",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\valid_read{Pre}(\\old(socket_0)) \u2227 \\initialized{Pre}(&\\old(socket_0)->errnoCode) \u21d2 \\old(socket_0)->errnoCode \u2261 \\old(socket_0->errnoCode)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2451",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2452",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 -1"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2455",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns socket_0->errnoCode, \\result;"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2455",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns socket_0->errnoCode \\from (indirect: socket_0), (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2456",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2457",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 -1"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2458",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\old(socket_0)->errnoCode \u2261 14"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2459",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized(&\\old(socket_0)->errnoCode)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2466",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns \\nothing;"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2466",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "complete behaviors",
+            "status": "Valid",
+            "property": "complete"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2466",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "disjoint behaviors",
+            "status": "Valid",
+            "property": "disjoint"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2481",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "precondition of socketSetErrnoCode",
+            "status": "Valid",
+            "property": "socket: socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2481",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "precondition of socketSetErrnoCode",
+            "status": "Valid",
+            "property": "socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "2491",
+            "function": "socketSetIpv6MulticastIfOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&ret)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 -1"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 -1"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "socket_0.errnoCode \u2261 14"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0.errnoCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&socket_0.netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&address.s_addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&savedErrno) \u2227 \\initialized(&requested)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 (requested < 4 ? -1 : 0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "socket_0.errnoCode \u2261 (requested < 4 ? 14 : savedErrno)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0.errnoCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&address.s_addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&socket_0.netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketSetIpv6MulticastIfOption",
+            "status": "Valid",
+            "property": "optlen \u2265 sizeof(IN_ADDR) \u2228 socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 (requested < 4 ? -1 : 0)"
+          }
+        ]
+      },
+      "from_clauses": [
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "2446",
+          "function": "socketSetIpv6MulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "2451",
+          "function": "socketSetIpv6MulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "2455",
+          "function": "socketSetIpv6MulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns socket_0->errnoCode \\from (indirect: socket_0), (indirect: optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "2456",
+          "function": "socketSetIpv6MulticastIfOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen);"
+        }
+      ],
+      "helper_from": [
+        {
+          "directory": "proof/frama-c/models",
+          "file": "bsd_errno_default.h",
+          "line": "16",
+          "function": "socketSetErrnoCode",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns socket_0->errnoCode \\from errnoCode, (indirect: socket_0);"
+        }
+      ],
+      "eva_controls": [
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 -1"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "13",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 -1"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "socket_0.errnoCode \u2261 14"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&socket_0.errnoCode)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&socket_0.netContext)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "18",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&address.s_addr)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&savedErrno) \u2227 \\initialized(&requested)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 (requested < 4 ? -1 : 0)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "socket_0.errnoCode \u2261 (requested < 4 ? 14 : savedErrno)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&socket_0.errnoCode)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&address.s_addr)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&socket_0.netContext)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/core__bsd_socket_options.c/socketSetIpv6MulticastIfOption/eva/socketSetIpv6MulticastIfOption",
+          "file": "entry.c",
+          "line": "33",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 (requested < 4 ? -1 : 0)"
+        }
+      ],
+      "accepted_independent": true,
+      "accepted_context": true
+    }
+  ],
+  "helper": {
+    "goals": [
+      {
+        "goal": "typed_socketSetErrnoCode_ensures",
+        "property": "socketSetErrnoCode_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/bsd_errno_default.h",
+        "line": 17,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketSetErrnoCode_ensures_2",
+        "property": "socketSetErrnoCode_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/bsd_errno_default.h",
+        "line": 18,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketSetErrnoCode_assert_rte_mem_access",
+        "property": "socketSetErrnoCode_assert_rte_mem_access",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+        "line": 312,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00111,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0146,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketSetErrnoCode_assigns",
+        "property": "socketSetErrnoCode_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/bsd_errno_default.h",
+        "line": 16,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "integrity": {
+      "wp_goals_valid": true,
+      "goals": {
+        "socketSetErrnoCode": 4
+      },
+      "rte_goals": {
+        "socketSetErrnoCode": 1
+      },
+      "unproved_goals": [],
+      "unproved_obligations": [],
+      "certificate": false,
+      "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+    },
+    "default_hook_guard_passes": true,
+    "nonempty_hook_guard_rejected": true,
+    "actual_custom_hook_calls": 10,
+    "scope": "Actual core/bsd_socket_misc.c body; new helper posts checked independently. Proof-local compile-time guard requires empty BSD_SOCKET_SET_ERRNO expansion. Nonempty hook changes state and is rejected by proof profile, not erased."
+  },
+  "native": {
+    "actual_calls": 26134,
+    "per_function": 13067,
+    "inputs_unchanged": true,
+    "scope": "Original length-check stubs and core/bsd_socket_misc.c; ASan/UBSan, assertions enabled.256 object patterns, NULL/live socket handles for all seven signed lengths, unused one-past handles on success only, NULL/live/one-past address pointers, three live socket positions, read-only socket/address success controls, complete Socket/address frames, two minimally initialized calls. No interface-selection behavior is implemented or claimed."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "core/bsd_socket_options.c",
+      "sha256": "9d71561eb100930feb9af45e141d8c87642887810ce56050627665042676c701"
+    },
+    {
+      "path": "core/bsd_socket_options.h",
+      "sha256": "ac1b1cfe20f28ba4d0c6a1ea5d92172fab8b0490d99373cf9338f31adc3a1b05"
+    },
+    {
+      "path": "core/bsd_socket_misc.c",
+      "sha256": "87b349f4c7bcf109c3d74eb707ce20042c4cdc18fb9fa1c4786e7bbe5d2f6564"
+    },
+    {
+      "path": "core/bsd_socket_misc.h",
+      "sha256": "2011e7e3967ea5ee337165d33cda75f4c50938886fd4a00610381d2cbbeb29be"
+    },
+    {
+      "path": "core/bsd_socket.h",
+      "sha256": "c6b24ad0c47d058e8af82a70061e1bd1f80de10a0d0676b7f34a29e422276912"
+    },
+    {
+      "path": "core/socket.h",
+      "sha256": "13613c9df4725626e66797b91e3ab9ae6bd3a8819422445d02a6431f8a0e7bff"
+    },
+    {
+      "path": "proof/frama-c/models/bsd_errno_default.h",
+      "sha256": "d1996d70bf27c871bc83e19c1cff3272d7f4305fc4308b048a41d406be4b33b4"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_multicast_interface_stubs_native.py",
+      "sha256": "0dbc8b97cdfcc56707cba0233f76bd72a8ccda92f2cd20ab1a56489326a1d1e9"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_multicast_interface_stubs_dependencies.py",
+      "sha256": "acbfb1f303272059cbafdfc4392b7a312d795b35e827307b11eaf93e0c536da4"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_multicast_interface_stubs_native_contexts.py",
+      "sha256": "66e4ff3fa0c4c1b37cdc925844124c9250e55368f72b21876ed2370db315218f"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_multicast_interface_stubs_context.py",
+      "sha256": "5f7c179b6009f6a031548185aad1e1788da6699e5912e0aa4bf08eb665781bb1"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_multicast_interface_stubs_helpers.py",
+      "sha256": "0126b3c70e54ccef4d4540b0be49a6d9a77005bda6f043bb87fd7ba1ccb9b79e"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpv6MulticastIfOption.c",
+      "sha256": "b60b30229fccc6d4eed360ad23aa6e0e8a0c9a22e9b168c4103ebfc82301b86c"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpMulticastIfOption.c",
+      "sha256": "f6e6acb39f56045c8663891dbee02fe6a09940d233e7c46ddcc3bfbd7539993b"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/bsd-multicast-interface-stubs-annotations.patch",
+    "sha256": "34bc32aea22f0fce0efe29a7326403f8de6a469461f212637192561d9fcd1d4d"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/run.txt",
+      "sha256": "0bf58d979da6b963da38e5dcc92dd55638d6250e75e75d81ad97295b7e7efeb7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/compile.txt",
+      "sha256": "9340f5022a63104206232b1fdbe4748fd478740f9f8bf4868d14f1cd69f2d3f1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/result.json",
+      "sha256": "cd9316ba62bf1cd2383317def09bd1b65bb37dbf3d6c0b1255d773f973272940"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/inputs-after.json",
+      "sha256": "7d4a39c2788bceabc3197ce02f626db26e932e54c51839c38f41cb78cc3fa369"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/control.c",
+      "sha256": "fdfe274fa22a44209f832ea23b9027abc48ca5bf7081ed97d74fce7dd6afae4c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/compile.json",
+      "sha256": "559654cd5a3b71ba115a48096b65c3d735030558d36fd9365931c65ef4edb5e0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/run.log",
+      "sha256": "f288f8d4ee938d45f8faaf978c71168faa94238a20e428a24e9266d9314001f6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/inputs-before.json",
+      "sha256": "7d4a39c2788bceabc3197ce02f626db26e932e54c51839c38f41cb78cc3fa369"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-second/run.json",
+      "sha256": "20ee803f41f028cb8877766005c0bfd23eb13ba5d0dacb0f323c31d4f9a5868d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/status.json",
+      "sha256": "045a40f858386e320f2f1418efd4b102555ab9145ac5b8ba42db63635b20f7a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpv6MulticastIfOption.txt",
+      "sha256": "b7682886118d88a9bb51ee888ca542c8a7ff367f13b9d42fb50aed2550848c92"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpMulticastIfOption.c",
+      "sha256": "d62a4f0ccf18229d30b1c0bb424ad94e68eab53e4d7d963dd093dfaef8a450c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpv6MulticastIfOption.json",
+      "sha256": "e8377de1e667db0e72cb8f0d815be6db03a0660c5b872cd01f5ef32f627686f4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpv6MulticastIfOption.c",
+      "sha256": "1c67512cdb241cd1bc2b7bdfb20f947503e77393df92d4457d8eac697480c162"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpMulticastIfOption.json",
+      "sha256": "6e28491835fd2bc43b9f9964e7bcafaa62717990fb28d1e4aa48ebaf9385a272"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpMulticastIfOption.txt",
+      "sha256": "38eb0f1a90d17d10575d809087cec287bf9506b4ab98d5395a0569f7dbae4c1d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpv6MulticastIfOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/inputs-after.json",
+      "sha256": "6ad2f02818311d8363dfa222c2d7446786668db3a00ea5ba040f97d0a70b8b14"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/socketSetIpMulticastIfOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-second/inputs-before.json",
+      "sha256": "6ad2f02818311d8363dfa222c2d7446786668db3a00ea5ba040f97d0a70b8b14"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/first-inputs/core/bsd_socket_options.c",
+      "sha256": "3df777e3fb51dcd9f26c9371e382f1b6ff54dcf31eedb89d8cd4f9bea72e8db5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/first-inputs/core/bsd_socket_options.h",
+      "sha256": "b6f4f69ad0816d3efe293fe1341573424b7268402fcf888d5f2416a56403123d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/status.json",
+      "sha256": "045a40f858386e320f2f1418efd4b102555ab9145ac5b8ba42db63635b20f7a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpv6MulticastIfOption.txt",
+      "sha256": "953e640c031a0965a1b1fef76bc70ef7a836d4bdce68cf2e8fc66c0ef9965bd3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpMulticastIfOption.c",
+      "sha256": "d62a4f0ccf18229d30b1c0bb424ad94e68eab53e4d7d963dd093dfaef8a450c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpv6MulticastIfOption.json",
+      "sha256": "1e216936f633589fc255796d4a0a5ee8b6b45e428412577251667d81c723e323"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpv6MulticastIfOption.c",
+      "sha256": "1c67512cdb241cd1bc2b7bdfb20f947503e77393df92d4457d8eac697480c162"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpMulticastIfOption.json",
+      "sha256": "dcbb743b0d82fba5511649b0e6ba82daffe2c904b6e3fe2679b5087cef0ee109"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpMulticastIfOption.txt",
+      "sha256": "8ba8800d71adce9bb5f1befffb328fb1bb362be1411f02d6e44424df50f30bfd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpv6MulticastIfOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/inputs-after.json",
+      "sha256": "467692993a0439ac9a6c50faa0d7961dad8102251533fcfd2938db604568703e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/socketSetIpMulticastIfOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native_contexts-first/inputs-before.json",
+      "sha256": "467692993a0439ac9a6c50faa0d7961dad8102251533fcfd2938db604568703e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/native.json",
+      "sha256": "ff13fdd8b8e06a0339055bd3c745dff95dcf6efb9711dc5fe29000e7ab2add04"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/command.txt",
+      "sha256": "b558cc2d76b08d5fc11a6ea01956df41ca9c14f8f9fea5b90a7c17fa4001f2a3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/properties.csv",
+      "sha256": "154cc762a982ca70ac9088ed836474e3c29e3782aae3d264f217f8981bba8ad1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/inputs-after.json",
+      "sha256": "da54353b54aa585f4799582267e7515f0a973d0484b01a1c280e73be273e24a1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/command.json",
+      "sha256": "868782625f491e44151aaad3c550afd4747c12deb58784e24077094dc0992ec8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/inputs-before.json",
+      "sha256": "da54353b54aa585f4799582267e7515f0a973d0484b01a1c280e73be273e24a1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/eva.sav",
+      "sha256": "aac47b087756f694bccfbfcdfccba2dd801c4c3e79063daf0c386959f64e8f95"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpMulticastIfOption/command.log",
+      "sha256": "908b3470340dc562fb58ac2aece0d688e6fcf019c7ff4881f22e80019036338a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/native.json",
+      "sha256": "ff13fdd8b8e06a0339055bd3c745dff95dcf6efb9711dc5fe29000e7ab2add04"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/command.txt",
+      "sha256": "3f47a3698e655d4933eae315cf0357f06d6714df255630bc26d13b2f6f7ad08b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/properties.csv",
+      "sha256": "66aa1fd463b712c06c5bd97eff2f62d29b444caf0f4b33391dca77ce58d3a4e7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/inputs-after.json",
+      "sha256": "7141b0ecd46bb28e2d0d7986a6912c4736d71216a8a2fbe2d773545e92188ec9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/command.json",
+      "sha256": "b90f132d2f6762f7914a5ba69eef7c66e49a4b5ceb9bd731aa8021f156fd04c7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/inputs-before.json",
+      "sha256": "7141b0ecd46bb28e2d0d7986a6912c4736d71216a8a2fbe2d773545e92188ec9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/eva.sav",
+      "sha256": "cc42df35d7ccb37afe8aeccb118a47b8f28d1a997ab6415e19a186c64ac964dc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-second/socketSetIpv6MulticastIfOption/command.log",
+      "sha256": "800e9d68a37492b7a30b136240ac8b34a7a696be254efa908c9bd35749851743"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/report.json",
+      "sha256": "39d88d74e5031d5983de42d9e387c56e2fcf61c76c90badde479c24fd963a888"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/command.txt",
+      "sha256": "81c0b3d918dbaa0db6647f8b6a091f87371d46658d1d8371ec691442a4a5ae66"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/properties.csv",
+      "sha256": "9f9da6fda0dfac47475ecb76a2ffed776f6da3e889ae2ae95e0cb27ee34e59e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/eva-properties.csv",
+      "sha256": "154cc762a982ca70ac9088ed836474e3c29e3782aae3d264f217f8981bba8ad1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/result.json",
+      "sha256": "b134317a919bc3ea7b06329956d31721e1b4004932c34c4eb658c0390c2ee10c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/inputs-after.json",
+      "sha256": "823b17cf78e3ebe0367075a0b23cf07fe8082370a83adbfeaedf94b8db19e88f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/command.json",
+      "sha256": "7cca4de7b89e45520d1230eb3404552a783a6b3ecdb83ac84cd50d45240eafcd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/inputs-before.json",
+      "sha256": "823b17cf78e3ebe0367075a0b23cf07fe8082370a83adbfeaedf94b8db19e88f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/eva.sav",
+      "sha256": "33efa9152467873e0c5c0451202d5ce77bd5c5d193ebdc702e31ba6f3a7f9f0d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpMulticastIfOption/command.log",
+      "sha256": "1f52e51ab74040c5bd50bbce707be79d628e6453be8e209213ed3d9a81b66616"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/report.json",
+      "sha256": "0fd55ff3404b1ad31684ae9091a7cd3bb50f609f00484496033f0e7bf1bd3cf1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/command.txt",
+      "sha256": "8e266bfb0ab3b77f1168338bd7ba2c06b8b8f4dddf5aed01a7419fdcc49fa7e9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/properties.csv",
+      "sha256": "f1b9a8dbd0b17c7ad497f79fd88e6a85f810caf0d4f6cf37af719517f5955eb0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/eva-properties.csv",
+      "sha256": "66aa1fd463b712c06c5bd97eff2f62d29b444caf0f4b33391dca77ce58d3a4e7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/result.json",
+      "sha256": "e89e25012745dafd25be96b1a9e41eb03d74cb17acf24b8d12fd05e917787e66"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/inputs-after.json",
+      "sha256": "9eb4024bf3b17afc1a23da9c9f9d6495a7b33a55bf151edfb2ced5110f39accb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/command.json",
+      "sha256": "171dec19aa820847e1e09a441c7eb934e6c1a80684e86d63ebe036cb98e3858e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/inputs-before.json",
+      "sha256": "9eb4024bf3b17afc1a23da9c9f9d6495a7b33a55bf151edfb2ced5110f39accb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/eva.sav",
+      "sha256": "733de510c0cbe0f3fb31f15df00b0c9cda02904ec0a3bd9abf49376f5654f9de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-second/socketSetIpv6MulticastIfOption/command.log",
+      "sha256": "8067c7a3fadc19ff263a6efaa867af2cd7e5ffd7abc6a312afe0b06c6f7e29d9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/summary.json",
+      "sha256": "07b6a8546b063ed0d59e43b0c0bd9544d3d90cd669794a2799646a8b5a26cbba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/report.json",
+      "sha256": "c3927fa58e4ca42c6f0d024a22a17b2500be6562052ee721fd8dc68c64569d1e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/command.txt",
+      "sha256": "4f43e8efed9783b8db41d6e143e55d9cb59b313cc5d3bc02b7a4b9be51d9fc80"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/properties.csv",
+      "sha256": "55fccce55fd81e75799777d1562baaa8d168d174019f7ac659e41bc140835726"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/eva-properties.csv",
+      "sha256": "9ffd77b7488908377c17724e2d41a3a9811bb25a8dc3b196886a6f0fffad0dff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/result.json",
+      "sha256": "531bac4e1a2cc4245f06718177a90f0a272a9073b27696aeb9649c379e93f538"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/inputs-after.json",
+      "sha256": "657c1a62cb2def9c015c635907f317fe7d462503629aca6ec8f3b12b24f361b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/command.json",
+      "sha256": "2363e50f84ce0945d5c7274b18b0630550f2514a8e0c5f0d9c4a39b8290f21cc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/inputs-before.json",
+      "sha256": "657c1a62cb2def9c015c635907f317fe7d462503629aca6ec8f3b12b24f361b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/eva.sav",
+      "sha256": "2e0f86ef443c6198a7193fdb1d025d021fb33d14f2fe92c28b0057e8c9df00c2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/command.log",
+      "sha256": "5c682a9da5dfffd4ac4375584bf5578d23099631255ee9e27c8f93bd83b2e0bd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpMulticastIfOption/session/script/proofEvaGeneratedEntry_assert_errno_result.json",
+      "sha256": "72d2c5cc87a95ad05019bbcdb77f439745fc19f3406414e2d46d116671b18c9e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/report.json",
+      "sha256": "723878ee7811f804a0d39b892719dea65b6c70d341de4639e73b7cef231ba555"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/command.txt",
+      "sha256": "087cf28130762f9c345d3a00815b44dfee132d909424053e69d0e1ab3185adc7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/properties.csv",
+      "sha256": "ea02a448740103e0c4754c768a8fd82bf15a2a67ceb623fcb54c737bfd91f5e0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/eva-properties.csv",
+      "sha256": "e92ac6557b9dee3c76b608e2043a1a7933dba08314e31d1c272655594c90f0e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/result.json",
+      "sha256": "27fbd4f909f66c97cc7a14cfc298cdf1686010fab7c74a825bc34b9922ed32c1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/inputs-after.json",
+      "sha256": "581d7b7c170eef74f17cf88e7537844f99805de1a78ed08f54db91d46659b8f7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/command.json",
+      "sha256": "61bf7984ff83703ee53fc1cd0afff5fd4f5d5a192b7a5f468b8025ab20f2f69f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/inputs-before.json",
+      "sha256": "581d7b7c170eef74f17cf88e7537844f99805de1a78ed08f54db91d46659b8f7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/eva.sav",
+      "sha256": "bfc70c4058da47087b020efce79b301e22eafac5ac4fe67e3079653a2d4e5069"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/command.log",
+      "sha256": "14f0f9c50ad952db2adee24cd6a93c5a372a0780a1cec05d05234b8defefc711"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/context-first/socketSetIpv6MulticastIfOption/session/script/proofEvaGeneratedEntry_assert_errno_result.json",
+      "sha256": "72d2c5cc87a95ad05019bbcdb77f439745fc19f3406414e2d46d116671b18c9e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/report.json",
+      "sha256": "40a07a744b18c496ba801aa150ea3f5ab86afd9ba1599e548b35821e0748c8f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/command.txt",
+      "sha256": "5966252be05e4d54a41f2f26ad77a5dc29b04deb806fc0614a18e69cd044d26d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/properties.csv",
+      "sha256": "a180b2499318768b5cb91f68521dfe336aa49e8477c73ee871598357eedd3fe7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/eva-properties.csv",
+      "sha256": "9ffd77b7488908377c17724e2d41a3a9811bb25a8dc3b196886a6f0fffad0dff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/driver.py",
+      "sha256": "7768d36e0db22c8ab7a1d66212192fdcb08cac97fe869e788c19290ec4082599"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/inputs-after.json",
+      "sha256": "d63f3d0b1a8ba7ff5bcd1225070e974be9381468b08d344fab1d0f50cab8a9ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/command.json",
+      "sha256": "1269dc51f2c51c63f36bc338451ae31c885edd7c497896ada5dcaeeb4e46e73e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/inputs-before.json",
+      "sha256": "d63f3d0b1a8ba7ff5bcd1225070e974be9381468b08d344fab1d0f50cab8a9ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/eva.sav",
+      "sha256": "7db7a1a809f6cadf7743a49802fc6a9f0796c7f9bd11546344842aacd311f9ac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/errno-qed-first/command.log",
+      "sha256": "ee5747340f6ec29263bb79a5f173913a018011ddfc3299bcecfdcfbd9a7a8053"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/custom-guard.argv.json",
+      "sha256": "d023e71cab923c75e26e00557180aff1ff4acdccf91ec3c58f51fd7405c9b428"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/hook-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/default-guard.txt",
+      "sha256": "93d8ef740d605099912977bb44e933c7a0db7ef0e149ddeb3b702ad002ec9b06"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/custom-guard.log",
+      "sha256": "d2a89f4412e7d4618b79ce149cb350c9ee978800a2fee537086a7e8d6472946c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/hook-compile.txt",
+      "sha256": "299b885df9fdc890c67fdaead8b6175faec48583817143b9666d25bca7a55f91"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/hook-run.json",
+      "sha256": "521b184b8478b504d86ef08795f9a86b618b9e98011c135e00d29c73143a70e1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/report.json",
+      "sha256": "5192aa0d1bdfb0841fbe4bb529f9ff65cea6534f98b0531f43f2e65e9d27a871"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/default-guard.json",
+      "sha256": "4f3f806cb3d5b8235e81a997ed7be30dde71c972dd132a2db5bf063d36a6f10c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/command.txt",
+      "sha256": "96d817a90b3bfcd96520f5c048aef399a0a073fad6a8dc5f1c42716e3f935a99"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/result.json",
+      "sha256": "5fca5cdd303d493ccc3759e8d0231176a42422a0352bfcbdbbb959521e3eb154"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/nonempty_hook.c",
+      "sha256": "e0aa69ea5ce4237796c13a729be4f87ab7bd28afa75b2d1c20a4b45020376fea"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/default.c",
+      "sha256": "700bfd34f5e11170972b53cb4ecebc73e52f4a0c75b196a742f887c35fbc8a1a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/inputs-after.json",
+      "sha256": "bba240a9d10164fa25b2e4eca2bd74bdc5da9f16051e9a6c18c95a87c06202db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/hook-run.txt",
+      "sha256": "4c3f23f8d584581e912370418bc6ba1b7c1a8242bd1a73a1a96f08736660d0fe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/hook-compile.json",
+      "sha256": "da11feed2d0cdfa558ca4def1c051da8531a587fc19e195f36efad5dc56e5b5f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/default-guard.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/command.json",
+      "sha256": "52339ef6fb9644ea50a88e5e1bed09611c4f19f44c88cb91acad72055a82eb3d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/hook-run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/inputs-before.json",
+      "sha256": "bba240a9d10164fa25b2e4eca2bd74bdc5da9f16051e9a6c18c95a87c06202db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/hook.c",
+      "sha256": "224c05d3a08299c42cdfe6c0d045a46622192fb0fbc09b63829b604387f215aa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-first/command.log",
+      "sha256": "b393da02fbdbfaefd747ee903d729bb93f0512384c0a3566b7d8de88c713d4e4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/run.txt",
+      "sha256": "fb0119782417131539345235dd680ddb1337fb968abe87e91ed0659e6e11e434"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/compile.txt",
+      "sha256": "b5ea8ae9deaf1b5d332ffab35c119fa7357817aa77835a6b2d907bf15fe65d80"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/result.json",
+      "sha256": "cd9316ba62bf1cd2383317def09bd1b65bb37dbf3d6c0b1255d773f973272940"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/inputs-after.json",
+      "sha256": "beba2d8b920c4733ad1f3c8630edf9586f49b9ea353f0e7a49b152464eed2c3d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/control.c",
+      "sha256": "fdfe274fa22a44209f832ea23b9027abc48ca5bf7081ed97d74fce7dd6afae4c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/compile.json",
+      "sha256": "4e5745f9e728312eb3ba356618f83d7a26822be951aef9f6ec0ef1e72ef2ae4e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/run.log",
+      "sha256": "f288f8d4ee938d45f8faaf978c71168faa94238a20e428a24e9266d9314001f6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/inputs-before.json",
+      "sha256": "beba2d8b920c4733ad1f3c8630edf9586f49b9ea353f0e7a49b152464eed2c3d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/native-first/run.json",
+      "sha256": "705ebf89ff187f61fd48792d4db0993444d34031a751423155537547bf099940"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/validation/policy.log",
+      "sha256": "92842b74bf0b694a9333377edb88a2597a6b62196e0dd3d194b39d9322485dfa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/validation/inputs-after.json",
+      "sha256": "0236c85f02fc5f93150beaf74e6b12dee87e354e472c33cdbd1c4134c2cfe23d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/validation/inputs-before.json",
+      "sha256": "0236c85f02fc5f93150beaf74e6b12dee87e354e472c33cdbd1c4134c2cfe23d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/validation/features.log",
+      "sha256": "c4b00bd173ff0b69ca102443a7eeab85e766f985ac12a87a709a1dd522ca84d5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/native.json",
+      "sha256": "1e88b00d839dd32d2a9b0f895885ffdf0349055884a0a2fd74149109d5a7489f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/command.txt",
+      "sha256": "1d45a0408811b48bf26f5fc434ca3771cdf36140791ee383e76b5ccd12bfba88"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/properties.csv",
+      "sha256": "9ffd77b7488908377c17724e2d41a3a9811bb25a8dc3b196886a6f0fffad0dff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/inputs-after.json",
+      "sha256": "859257fc61e7def4ea248abecf9c2b2a435e01e916bc05813acc0d4928af846b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/command.json",
+      "sha256": "c2a537b32de6c610d2625e30f6546c15221bdd5c51b8043716ad686fa4d307bf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/inputs-before.json",
+      "sha256": "859257fc61e7def4ea248abecf9c2b2a435e01e916bc05813acc0d4928af846b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/eva.sav",
+      "sha256": "658b62e0e86ac796981911df0b48df7c78817769d33b832ae7ae7db7db8d9c85"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpMulticastIfOption/command.log",
+      "sha256": "3aa1533215b1f3e78c9a72ed8d9b334fbae8a5a871c917f70b8721a9ad05f8e3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/native.json",
+      "sha256": "1e88b00d839dd32d2a9b0f895885ffdf0349055884a0a2fd74149109d5a7489f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/command.txt",
+      "sha256": "0c63dca99514dd22ac99b034b7c386736ea1b21b4550ab0ca3bc9be7c34ef755"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/properties.csv",
+      "sha256": "e92ac6557b9dee3c76b608e2043a1a7933dba08314e31d1c272655594c90f0e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/inputs-after.json",
+      "sha256": "20daf9bf9130f71cc931f0d0e6c48d8d55e124b23de651d8083bb04635172097"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/command.json",
+      "sha256": "a89f46e01a585fb897906565f2523c43811c46219473eeef5254dd493cb409eb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/inputs-before.json",
+      "sha256": "20daf9bf9130f71cc931f0d0e6c48d8d55e124b23de651d8083bb04635172097"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/eva.sav",
+      "sha256": "f22fa44a0c17a1b3b60761c1085aa06d4681ffb88da4a52b7166ae1486c2eedb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/dependencies-first/socketSetIpv6MulticastIfOption/command.log",
+      "sha256": "3785227eed216da442a4e27cc9d35787de203655d49a4353d6dc5702ea5fd5e2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/custom-guard.argv.json",
+      "sha256": "f8fff3b8ef05a6960f4bbaa6dfcc7088b652a9bf988be475e01ba2c77a82afb5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/hook-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/default-guard.txt",
+      "sha256": "ab3f83e02babffc172069beb54be4c7748c75510a96029043fa1fa260822dd08"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/custom-guard.log",
+      "sha256": "b81f7baa61579610fe2cb9bb5a2877938aa1865ccc57827e9b459d7244edc09f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/hook-compile.txt",
+      "sha256": "555daf9ce0e36b569cec11a0cdfef8e4b74ddbfeb3fb42a8210fda07324979d9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/hook-run.json",
+      "sha256": "d223e8b7d27977b7b0f2feeee2b381dfc65cfd82cb3caca056fc9a694df028c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/report.json",
+      "sha256": "a7ec49f304762cd105c0297b914a2c4230b9fe0273055281cfc0f8e5a5d8266e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/default-guard.json",
+      "sha256": "d63ee530409c905f78ba33b38774d28abe5780587d282af3366ab465f77be2e2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/command.txt",
+      "sha256": "41c67d332b91d87f8c4683df7af23d6cfa9c17608df148b0e966faa27bbdfaa7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/result.json",
+      "sha256": "6ee67dd130023f6925cdba9718d11f378762d7d51e6b9dc67e3e6dfc33987abb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/nonempty_hook.c",
+      "sha256": "e0aa69ea5ce4237796c13a729be4f87ab7bd28afa75b2d1c20a4b45020376fea"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/default.c",
+      "sha256": "700bfd34f5e11170972b53cb4ecebc73e52f4a0c75b196a742f887c35fbc8a1a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/inputs-after.json",
+      "sha256": "de02a95b5cca60b19b6034a34f86485435c67a3ff85989d8148fa495002410f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/hook-run.txt",
+      "sha256": "6e3eb10738b165fb6b0d389f7cfc01af4235ce38d9818daffa83946b73827d77"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/hook-compile.json",
+      "sha256": "351332d30b511012860d9df5abf6a60a62c8e1ef37c9e83f8c9a08419a93f417"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/default-guard.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/command.json",
+      "sha256": "1f0dcc550bb893c3e02f25cd84e44c1878e4cea9ecee0d2aaf3a8e95a49ba082"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/hook-run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/inputs-before.json",
+      "sha256": "de02a95b5cca60b19b6034a34f86485435c67a3ff85989d8148fa495002410f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/hook.c",
+      "sha256": "224c05d3a08299c42cdfe6c0d045a46622192fb0fbc09b63829b604387f215aa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-next/helpers-second/command.log",
+      "sha256": "1a37efc47028e74b734f2462f80ed1215e37c2d475088191a61d222b6212edde"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-first/run-inputs.json",
+      "sha256": "a0afcd929edf402ceaa19617c754d845fcf5641f563c947965dc9cfcddef6a7d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-multicast-interface-stubs-second/run-inputs.json",
+      "sha256": "afa1b316288599b72a2fdbbdfed92561a95146774fa3327228b840a032b5ee36"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 2,
+    "header_duplicates": 2,
+    "requires_per_function": 1,
+    "ensures_per_function": {
+      "socketSetIpMulticastIfOption": 6,
+      "socketSetIpv6MulticastIfOption": 6
+    },
+    "from_locations_per_function": {
+      "socketSetIpMulticastIfOption": 4,
+      "socketSetIpv6MulticastIfOption": 4
+    },
+    "behaviors_per_function": 3,
+    "body_hints": 0,
+    "caller_assertions": 30,
+    "new_axioms": 0,
+    "new_helper_contracts": 0,
+    "rechecked_helper_requires": 1,
+    "rechecked_helper_ensures": 2,
+    "rechecked_helper_from": 1
+  }
+}

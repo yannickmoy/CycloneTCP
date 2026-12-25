@@ -1,0 +1,3084 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "scope": "Actual one-byte response parsers with exact result, byte value and output frame; all size_t declared lengths including unsigned subtraction wrap. Safety requires only the byte actually accessed. No packet-validity theorem.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/run-inputs.json",
+    "sha256": "6dde8d0f4d96d10a37c99c6143700b7da208ced9adbc7d226f03468b5a3f91c0"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/summary.json",
+    "sha256": "efac979475f5fe21cd9521824d0251c94daab0b12bf82e0e9ad306b7f120d937"
+  },
+  "functions": [
+    {
+      "function": "mqttSnParseConnAck",
+      "ordinary": {
+        "status": "proved",
+        "exit_code": 0,
+        "log": "mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/proof.log",
+        "command": "mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/command.txt",
+        "attempt_scope": "function",
+        "string_model": {
+          "kind": "local-no-non-escaping",
+          "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+          "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+          "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+          "axiomatic": {
+            "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+            "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+            "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+            "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+          },
+          "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+        },
+        "eva": {
+          "mqttSnParseConnAck": {
+            "status": "completed",
+            "scope": "generated-entry-context",
+            "full_contract_certificate": false,
+            "context_depth": 1,
+            "context_width": 1,
+            "entry_kind": "constructed-storage",
+            "entry_context": {
+              "path": "proof/frama-c/codebase/contexts/mqtt_sn_connack_mqttSnParseConnAck.c",
+              "units": [],
+              "lib_entry": true,
+              "coverage": "Actual byte response parser. Empty data permits NULL/one-past output, one-past input pointer formation; only accessed byte initialized. Full uint8 payload and size_t declared length including length<pos wrapping subtraction; separate and uninitialized outputs, final buffer byte and error preservation. No claim that length metadata validates an entire packet."
+            },
+            "entry_context_sha256": "a3f1cef4ec8aea78320b3a07c078daa1a45774e74db9711cf342a35d3635f0ad",
+            "extra_units": [],
+            "exit_code": 0,
+            "copied_entry_contract": false,
+            "target_properties": 17,
+            "target_status_counts": {
+              "Valid": 16,
+              "Unknown": 1
+            },
+            "unproved_target_properties": [
+              {
+                "directory": "mqtt_sn",
+                "file": "mqtt_sn_message.c",
+                "line": "1173",
+                "function": "mqttSnParseConnAck",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "(unsigned int)*\\old(returnCode) \u2261 (unsigned int)\\old(message->buffer[message->pos])"
+              }
+            ],
+            "entry_preconditions": [
+              {
+                "directory": "mqtt_sn",
+                "file": "mqtt_sn_message.c",
+                "line": "1156",
+                "function": "mqttSnParseConnAck",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "mqtt_sn",
+                "file": "mqtt_sn_message.c",
+                "line": "1157",
+                "function": "mqttSnParseConnAck",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "mqtt_sn",
+                "file": "mqtt_sn_message.c",
+                "line": "1158",
+                "function": "mqttSnParseConnAck",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "mqtt_sn",
+                "file": "mqtt_sn_message.c",
+                "line": "1159",
+                "function": "mqttSnParseConnAck",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "mqtt_sn",
+                "file": "mqtt_sn_message.c",
+                "line": "1160",
+                "function": "mqttSnParseConnAck",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "mqtt_sn",
+                "file": "mqtt_sn_message.c",
+                "line": "1161",
+                "function": "mqttSnParseConnAck",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              }
+            ],
+            "entry_precondition_status_counts": {
+              "Valid": 6
+            },
+            "wrapper_call_preconditions": [
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "10",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "16",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "16",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "16",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "16",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "16",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "16",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "18",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "18",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "18",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "18",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "18",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "18",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "24",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "27",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "27",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "27",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "27",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "27",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "27",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "29",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "29",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "\\valid_read(message)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "29",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "29",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "29",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+                "file": "entry.c",
+                "line": "29",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of mqttSnParseConnAck",
+                "status": "Valid",
+                "property": "message->pos \u2264 sizeof(message->buffer)"
+              }
+            ],
+            "wrapper_call_precondition_status_counts": {
+              "Valid": 48
+            }
+          }
+        },
+        "proof_scope": "full-contract-WP-independent-of-Eva",
+        "assumed_generated_assigns": false,
+        "report": "mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/report.json",
+        "report_sha256": "e2fe412d558f394f5c8b7b03225acc898e697e4d48e091b9dc9b77f1bbf16aae",
+        "warnings": [],
+        "goals": {
+          "mqttSnParseConnAck": 28
+        },
+        "rte_subgoals": {
+          "mqttSnParseConnAck": 12
+        },
+        "unproved_goals": [],
+        "context_proof": {
+          "status": "context_proved",
+          "scope": "generated-entry-context",
+          "full_contract_certificate": false,
+          "exit_code": 0,
+          "warnings": [],
+          "target_properties": 23,
+          "target_status_counts": {
+            "Valid": 23
+          },
+          "unproved_target_properties": [],
+          "entry_preconditions": [
+            {
+              "directory": "mqtt_sn",
+              "file": "mqtt_sn_message.c",
+              "line": "1156",
+              "function": "mqttSnParseConnAck",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "mqtt_sn",
+              "file": "mqtt_sn_message.c",
+              "line": "1157",
+              "function": "mqttSnParseConnAck",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "mqtt_sn",
+              "file": "mqtt_sn_message.c",
+              "line": "1158",
+              "function": "mqttSnParseConnAck",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "mqtt_sn",
+              "file": "mqtt_sn_message.c",
+              "line": "1159",
+              "function": "mqttSnParseConnAck",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "mqtt_sn",
+              "file": "mqtt_sn_message.c",
+              "line": "1160",
+              "function": "mqttSnParseConnAck",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "mqtt_sn",
+              "file": "mqtt_sn_message.c",
+              "line": "1161",
+              "function": "mqttSnParseConnAck",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            }
+          ],
+          "entry_precondition_status_counts": {
+            "Valid": 6
+          },
+          "wrapper_call_preconditions": [
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "10",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "16",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "16",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "16",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "16",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "16",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "16",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "18",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "18",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "18",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "18",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "18",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "18",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "24",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "27",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "27",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "27",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "27",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "27",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "27",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "29",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "29",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "\\valid_read(message)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "29",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "29",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "29",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+              "file": "entry.c",
+              "line": "29",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of mqttSnParseConnAck",
+              "status": "Valid",
+              "property": "message->pos \u2264 sizeof(message->buffer)"
+            }
+          ],
+          "wrapper_call_precondition_status_counts": {
+            "Valid": 48
+          },
+          "goals": {
+            "mqttSnParseConnAck": 13
+          },
+          "unproved_goals": []
+        }
+      },
+      "goals": [
+        {
+          "goal": "typed_mqttSnParseConnAck_complete_byte_available_empty",
+          "property": "mqttSnParseConnAck_complete_byte_available_empty",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1178,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_disjoint_byte_available_empty",
+          "property": "mqttSnParseConnAck_disjoint_byte_available_empty",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1178,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_initialization",
+          "property": "mqttSnParseConnAck_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1185,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_mem_access",
+          "property": "mqttSnParseConnAck_assert_rte_mem_access",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1185,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00542,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0194,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_pointer_value",
+          "property": "mqttSnParseConnAck_assert_rte_pointer_value",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1185,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00554,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0322,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_initialization_2",
+          "property": "mqttSnParseConnAck_assert_rte_initialization_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1187,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_initialization_3",
+          "property": "mqttSnParseConnAck_assert_rte_initialization_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1187,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_mem_access_2",
+          "property": "mqttSnParseConnAck_assert_rte_mem_access_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1187,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00504,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0327,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_mem_access_3",
+          "property": "mqttSnParseConnAck_assert_rte_mem_access_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1187,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_initialization_4",
+          "property": "mqttSnParseConnAck_assert_rte_initialization_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1190,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_initialization_5",
+          "property": "mqttSnParseConnAck_assert_rte_initialization_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1196,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_initialization_6",
+          "property": "mqttSnParseConnAck_assert_rte_initialization_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1196,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00996,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0279,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_mem_access_4",
+          "property": "mqttSnParseConnAck_assert_rte_mem_access_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1196,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00727,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0199,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_assert_rte_mem_access_5",
+          "property": "mqttSnParseConnAck_assert_rte_mem_access_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1196,
+          "function": "mqttSnParseConnAck",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00814,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.032,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_ensures",
+          "property": "mqttSnParseConnAck_byte_available_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1172,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0366,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0442,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_ensures_2",
+          "property": "mqttSnParseConnAck_byte_available_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1173,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.039,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0506,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_ensures_3",
+          "property": "mqttSnParseConnAck_byte_available_ensures_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1174,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0272,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0512,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_assigns_part1",
+          "property": "mqttSnParseConnAck_byte_available_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1170,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_assigns_part2",
+          "property": "mqttSnParseConnAck_byte_available_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1170,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_assigns_part3",
+          "property": "mqttSnParseConnAck_byte_available_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1170,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_assigns_part4",
+          "property": "mqttSnParseConnAck_byte_available_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1170,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_byte_available_assigns_part5",
+          "property": "mqttSnParseConnAck_byte_available_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1170,
+          "function": "mqttSnParseConnAck",
+          "behavior": "byte_available",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_empty_ensures",
+          "property": "mqttSnParseConnAck_empty_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1167,
+          "function": "mqttSnParseConnAck",
+          "behavior": "empty",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0159,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0233,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_empty_assigns_part1",
+          "property": "mqttSnParseConnAck_empty_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1178,
+          "function": "mqttSnParseConnAck",
+          "behavior": "empty",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_empty_assigns_part2",
+          "property": "mqttSnParseConnAck_empty_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1178,
+          "function": "mqttSnParseConnAck",
+          "behavior": "empty",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_empty_assigns_part3",
+          "property": "mqttSnParseConnAck_empty_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1178,
+          "function": "mqttSnParseConnAck",
+          "behavior": "empty",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_empty_assigns_part4",
+          "property": "mqttSnParseConnAck_empty_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1178,
+          "function": "mqttSnParseConnAck",
+          "behavior": "empty",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00971,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.018,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_mqttSnParseConnAck_empty_assigns_part5",
+          "property": "mqttSnParseConnAck_empty_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+          "line": 1178,
+          "function": "mqttSnParseConnAck",
+          "behavior": "empty",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        }
+      ],
+      "integrity": {
+        "wp_goals_valid": true,
+        "goals": {
+          "mqttSnParseConnAck": 28
+        },
+        "rte_goals": {
+          "mqttSnParseConnAck": 12
+        },
+        "unproved_goals": [],
+        "unproved_obligations": [],
+        "certificate": false,
+        "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+      },
+      "context": {
+        "goals": [
+          {
+            "goal": "typed_mqttSnParseConnAck_complete_byte_available_empty",
+            "property": "mqttSnParseConnAck_complete_byte_available_empty",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+            "line": 1178,
+            "function": "mqttSnParseConnAck",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_mqttSnParseConnAck_disjoint_byte_available_empty",
+            "property": "mqttSnParseConnAck_disjoint_byte_available_empty",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+            "line": 1178,
+            "function": "mqttSnParseConnAck",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_mqttSnParseConnAck_byte_available_ensures",
+            "property": "mqttSnParseConnAck_byte_available_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/mqtt_sn/mqtt_sn_message.c",
+            "line": 1173,
+            "function": "mqttSnParseConnAck",
+            "behavior": "byte_available",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0175,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0481,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_terminates",
+            "property": "proofEvaGeneratedEntry_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck/entry.c",
+            "line": 6,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_exits",
+            "property": "proofEvaGeneratedEntry_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck/entry.c",
+            "line": 6,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_exact_value",
+            "property": "proofEvaGeneratedEntry_assert_exact_value",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck/entry.c",
+            "line": 20,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_metadata",
+            "property": "proofEvaGeneratedEntry_assert_metadata",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck/entry.c",
+            "line": 23,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_wrapped_length",
+            "property": "proofEvaGeneratedEntry_assert_wrapped_length",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck/entry.c",
+            "line": 25,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "checks": [
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1156",
+            "function": "mqttSnParseConnAck",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1157",
+            "function": "mqttSnParseConnAck",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1158",
+            "function": "mqttSnParseConnAck",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1159",
+            "function": "mqttSnParseConnAck",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1160",
+            "function": "mqttSnParseConnAck",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1161",
+            "function": "mqttSnParseConnAck",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1162",
+            "function": "mqttSnParseConnAck",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1163",
+            "function": "mqttSnParseConnAck",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1166",
+            "function": "mqttSnParseConnAck",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1167",
+            "function": "mqttSnParseConnAck",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 ERROR_INVALID_LENGTH"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1170",
+            "function": "mqttSnParseConnAck",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns *returnCode, \\result;"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1170",
+            "function": "mqttSnParseConnAck",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns *returnCode \\from message->buffer[message->pos], (indirect: message), (indirect: message->length), (indirect: message->pos), (indirect: returnCode);"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1171",
+            "function": "mqttSnParseConnAck",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1172",
+            "function": "mqttSnParseConnAck",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 NO_ERROR"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1173",
+            "function": "mqttSnParseConnAck",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "(unsigned int)*\\old(returnCode) \u2261 (unsigned int)\\old(message->buffer[message->pos])"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1174",
+            "function": "mqttSnParseConnAck",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized(\\old(returnCode))"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1178",
+            "function": "mqttSnParseConnAck",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns \\nothing;"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1178",
+            "function": "mqttSnParseConnAck",
+            "property kind": "complete behaviors",
+            "status": "Valid",
+            "property": "complete"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1178",
+            "function": "mqttSnParseConnAck",
+            "property kind": "disjoint behaviors",
+            "status": "Valid",
+            "property": "disjoint"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1185",
+            "function": "mqttSnParseConnAck",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1185",
+            "function": "mqttSnParseConnAck",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&message->pos)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1185",
+            "function": "mqttSnParseConnAck",
+            "property kind": "pointer_alignment",
+            "status": "Valid",
+            "property": "\\aligned(&message->buffer[message->pos],alignof(MqttSnConnAck const))"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1185",
+            "function": "mqttSnParseConnAck",
+            "property kind": "pointer_value",
+            "status": "Valid",
+            "property": "\\null \u2261 &message->buffer[message->pos] \u2228 \\object_pointer(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1187",
+            "function": "mqttSnParseConnAck",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&message->length)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1187",
+            "function": "mqttSnParseConnAck",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1187",
+            "function": "mqttSnParseConnAck",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&message->length)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1187",
+            "function": "mqttSnParseConnAck",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&message->pos)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1190",
+            "function": "mqttSnParseConnAck",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&n)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1196",
+            "function": "mqttSnParseConnAck",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&connAck)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1196",
+            "function": "mqttSnParseConnAck",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&connAck->returnCode)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1196",
+            "function": "mqttSnParseConnAck",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid(returnCode)"
+          },
+          {
+            "directory": "mqtt_sn",
+            "file": "mqtt_sn_message.c",
+            "line": "1196",
+            "function": "mqttSnParseConnAck",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&connAck->returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 ERROR_INVALID_LENGTH"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 ERROR_INVALID_LENGTH"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&code)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "(unsigned int)result \u2261 (length \u2261 1 ? ERROR_INVALID_LENGTH : NO_ERROR)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "length \u2262 1 \u21d2 (unsigned int)code \u2261 (unsigned int)byte \u2227 \\initialized(&code)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&message.buffer[0])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&message.buffer[2])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "message.pos \u2261 1 \u2227 message.length \u2261 length"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 NO_ERROR \u2227 (unsigned int)code \u2261 (unsigned int)byte"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 NO_ERROR \u2227 code \u2261 255"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\initialized(&message->pos) \u2227 \\initialized(&message->length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "\\valid_read(message)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\initialized(&message->buffer[message->pos])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 \\valid(returnCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->length \u2262 message->pos \u21d2 message->pos < sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of mqttSnParseConnAck",
+            "status": "Valid",
+            "property": "message->pos \u2264 sizeof(message->buffer)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 ERROR_INVALID_LENGTH \u2227 code \u2261 255"
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1166",
+          "function": "mqttSnParseConnAck",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1170",
+          "function": "mqttSnParseConnAck",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns *returnCode \\from message->buffer[message->pos], (indirect: message), (indirect: message->length), (indirect: message->pos), (indirect: returnCode);"
+        },
+        {
+          "directory": "mqtt_sn",
+          "file": "mqtt_sn_message.c",
+          "line": "1171",
+          "function": "mqttSnParseConnAck",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: message), (indirect: message->length), (indirect: message->pos);"
+        }
+      ],
+      "eva_controls": [
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 ERROR_INVALID_LENGTH"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 ERROR_INVALID_LENGTH"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "12",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&code)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "(unsigned int)result \u2261 (length \u2261 1 ? ERROR_INVALID_LENGTH : NO_ERROR)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "length \u2262 1 \u21d2 (unsigned int)code \u2261 (unsigned int)byte \u2227 \\initialized(&code)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&message.buffer[0])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&message.buffer[2])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "message.pos \u2261 1 \u2227 message.length \u2261 length"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "result \u2261 NO_ERROR \u2227 (unsigned int)code \u2261 (unsigned int)byte"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 NO_ERROR \u2227 code \u2261 255"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-mqtt-sn-connack-first/mqtt_sn__mqtt_sn_message.c/mqttSnParseConnAck/eva/mqttSnParseConnAck",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 ERROR_INVALID_LENGTH \u2227 code \u2261 255"
+        }
+      ]
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 1314052,
+    "capacity": 1025,
+    "scope": "Actual byte parsers; every byte and buffer position, five declared lengths including underflow and SIZE_MAX; NULL and one-past outputs on every empty position; full message/output frames."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "mqtt_sn/mqtt_sn_message.c",
+      "sha256": "3cbe25fe59bc290395e7bd73672c968008c9e401714c65de9952449879c98390"
+    },
+    {
+      "path": "mqtt_sn/mqtt_sn_message.h",
+      "sha256": "7b41a757c27be26819099fed9f1ea939342ced20aff62fdf111a6e22bf2bcd03"
+    },
+    {
+      "path": "mqtt_sn/mqtt_sn_common.h",
+      "sha256": "1e80847ba16cedebe4421330ded21560af753f08db4c6ba8ce3742ce776a4309"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_connack_native_contexts.py",
+      "sha256": "57f0f0e3632c87774e82e6541fbd95dc7d716aa32635efd6b64bd7dc0ef4b239"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_connack_dependencies.py",
+      "sha256": "3ba1e43cc0b860637234bba58974a419f802c97d1f8811ad205898c443689e4d"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_connack_native.py",
+      "sha256": "b9df14816e863d1c39c10c9a68965d78abb4f3f46bd2e666468c063f1aeb55e4"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_mqtt_sn_connack_context.py",
+      "sha256": "8d779a5a15e4aa9d6bcff21b339b4d3111995ea039771eaea99be14808fcb4d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/mqtt-sn-connack-contexts.json",
+      "sha256": "4b40d7aa232ba3b4d3e09ab73681acea7a6cff81cd626d3708b686f6719bae48"
+    },
+    {
+      "path": "proof/frama-c/codebase/mqtt-sn-connack-selection.json",
+      "sha256": "96251f2065129afe9f6a44825b2b346b6a789a9895264aa2545971a3c3277753"
+    },
+    {
+      "path": "proof/frama-c/codebase/mqtt-sn-connack-targets.json",
+      "sha256": "5a8b9d1f7d41793b7688f7feea3717adb096530aa6ead804a70fd31579ef0f76"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/mqtt-sn-connack-annotations.patch",
+    "sha256": "163f11df2dc5854558a145fb61a30f162750784869b4bc1c1f8345e53384ab5e"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native_contexts-first/mqttSnParseConnAck.json",
+      "sha256": "65d7dfc2f017866b6f5fd19d36af66de75fa218a586fada6c652c053397ba259"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native_contexts-first/status.json",
+      "sha256": "59541bdd2a30109e3a2d2e04dcdc79f6389779aa8ca04ce0781f03d17ccbb23e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native_contexts-first/mqttSnParseConnAck.c",
+      "sha256": "e82084b567ff30a3dcff0276304f796073c2ff468d69c6f32a77e15a97ea8e05"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native_contexts-first/mqttSnParseConnAck.txt",
+      "sha256": "534d66fce9aad2a6ba69d529884328b3461e38dec8ae9fa0ca3c6fff6aea9bd3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native_contexts-first/mqttSnParseConnAck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native_contexts-first/inputs-after.json",
+      "sha256": "0db1fba7ef705cd48e325e2ce54b267f10a90d1d135578708bbd1742157c3446"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native_contexts-first/inputs-before.json",
+      "sha256": "0db1fba7ef705cd48e325e2ce54b267f10a90d1d135578708bbd1742157c3446"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/report.json",
+      "sha256": "e3b5bda1d4c54e4a23b6b27a8a102fb1cb39eb41d2270e8961b02b7d2ece3ad1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/command.txt",
+      "sha256": "7858f7eedb4b0da03f27b18b87cecceb8e3785d5dcbfb5d4d9e9556fcb390056"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/properties.csv",
+      "sha256": "053d34b5334cd268ae1056a4bf8475230abf84d7aab67c5ffc683f1b539a9cba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/eva-properties.csv",
+      "sha256": "e38c13aa17dc1d5deb9cfa5c377d781b3fdfdb50ddc023d1f95c9d760cefc682"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/result.json",
+      "sha256": "d57a8e23564bc6520ead9c09aa3441324b81c7e6d2fb33795ecf24afca953be0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/inputs-after.json",
+      "sha256": "19fafe2b348b1bf38b8c43f0e84c238ad8c6c16101c79b7cc2595abeac981ecc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/command.json",
+      "sha256": "5d0cb5798ca071b5f9b6287880f7082f2a0ca22909cccf753d6fb8bc31cf40ad"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/inputs-before.json",
+      "sha256": "19fafe2b348b1bf38b8c43f0e84c238ad8c6c16101c79b7cc2595abeac981ecc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/eva.sav",
+      "sha256": "ed4f3443d6facf3fe67e8bc88ec4b21045d3decc0b7c1c8e64946fa442bc02ca"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/context-first/mqttSnParseConnAck/command.log",
+      "sha256": "5c2204f5bce6870c2d30bf70a26c6580ece1bac3d70dc8a784df4b5a4962a5b3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/run.txt",
+      "sha256": "ae1b2b8b7e1b0cc3349159525aacb8332391f916072099de2b480f64afa157d1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/compile.txt",
+      "sha256": "e444bf32c33c03c15c02db02d7ac8354d107b511c6fadcafa0fb9134b693e86c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/result.json",
+      "sha256": "e2b15bd230a846fef41f21dc3bee41b986fbba2c2654c6c2575a9af7f03de0b3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/inputs-after.json",
+      "sha256": "c299d299d046476e542c9ba6f81ecd24dfc16d09ee25c1ef8e232b7c9287560a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/control.c",
+      "sha256": "7ae304ae0fff331e43256f4b19419eba4b0c2bbaae5293364e81eb0c69187f2d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/compile.json",
+      "sha256": "12b0184d4fe21a86fc1f1e0b806fdd23cf087597d508540b52fa4ca17995e5db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/run.log",
+      "sha256": "91c70f8db35b0e8e775da2e416b6adc5023b74ce26037690526f0afbb752b6d2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/inputs-before.json",
+      "sha256": "c299d299d046476e542c9ba6f81ecd24dfc16d09ee25c1ef8e232b7c9287560a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/native-first/run.json",
+      "sha256": "1d4dba8d3193b8828ec83e928ea77e1a7e601b8e6d2001c42f14b1d7899c50c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/validation/policy.log",
+      "sha256": "77602a90282dc32fb9829cb868e7adfe5936de7257e5be4f75f00a4fe5ab525d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/validation/inputs-after.json",
+      "sha256": "7e49493fe492368ac6245863986d745f7359761cbd09f76d9b34e90005d47506"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/validation/inputs-before.json",
+      "sha256": "7e49493fe492368ac6245863986d745f7359761cbd09f76d9b34e90005d47506"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/validation/features.log",
+      "sha256": "b7732693096164ab8f6ea4dd9ae8c5833d32ac76459b570066af840490804c34"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/native.json",
+      "sha256": "33ff9dc2101fb79a05a648560dc8a40898f5065c14b6e8dc2f9e8fad07e32db9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/command.txt",
+      "sha256": "0906dfa87a1401f5cad74b62dd27db6347442633f5f57b4a88d76470a9140cf4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/properties.csv",
+      "sha256": "e38c13aa17dc1d5deb9cfa5c377d781b3fdfdb50ddc023d1f95c9d760cefc682"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/inputs-after.json",
+      "sha256": "f1388b411177fea3b8104ca799191d0c822c7c3b6dc4851fff40663bdec52dfb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/command.json",
+      "sha256": "0cf0d9f85cbae13a0c4b19f5e291cc5605720283b3855467b979203f473ba79e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/inputs-before.json",
+      "sha256": "f1388b411177fea3b8104ca799191d0c822c7c3b6dc4851fff40663bdec52dfb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/eva.sav",
+      "sha256": "bbcc39e28ac8404cac0b7d46138eb8dba5c16c8bca3f4cbea3678408c62e3e22"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-next/dependencies-first/mqttSnParseConnAck/command.log",
+      "sha256": "a31ed4134dc8ab1b06e7e6beb11ea0c7e82e76742320490fe5bb77c26377e15f"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-first/run-inputs.json",
+      "sha256": "786affcb0f53392fdcf4e7a55913ba5df3c8e2297688f143b19dde64711e12ff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-mqtt-sn-connack-registered/run-inputs.json",
+      "sha256": "6dde8d0f4d96d10a37c99c6143700b7da208ced9adbc7d226f03468b5a3f91c0"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 6,
+    "ensures": 4,
+    "from_locations": 3,
+    "behaviors": 2,
+    "terminates": 1,
+    "exits": 1,
+    "production_body_hints": 0,
+    "caller_assertions": 11
+  }
+}

@@ -175,11 +175,15 @@ ArpCacheEntry *arpCreateEntry(NetInterface *interface)
 
 /*@
    requires \valid_read(interface);
-   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state));
-   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].ipAddr));
-   assigns \nothing;
-   ensures \result == \null ||
-      (\exists integer k; 0 <= k < ARP_CACHE_SIZE && \result == &interface->arpCache[k]);
+   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) ==> \initialized(&interface->arpCache[k].state);
+   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state != ARP_STATE_NONE ==> \initialized(&interface->arpCache[k].ipAddr);
+   terminates \true;
+   exits \false;
+   assigns \result \from interface,indirect:interface,indirect:ipAddr,
+      indirect:interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
+      indirect:interface->arpCache[0 .. ARP_CACHE_SIZE-1].ipAddr;
+   ensures (\result == \null) <==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> interface->arpCache[k].state == ARP_STATE_NONE || interface->arpCache[k].ipAddr != ipAddr);
+   ensures \result == \null || (\exists integer k; 0 <= k < ARP_CACHE_SIZE && \result == &interface->arpCache[k] && interface->arpCache[k].state != ARP_STATE_NONE && interface->arpCache[k].ipAddr == ipAddr && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr));
 */
 ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
 {
@@ -187,9 +191,11 @@ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr)
    ArpCacheEntry *entry;
 
    //Loop through ARP cache entries
-   /*@ loop invariant 0 <= i <= ARP_CACHE_SIZE;
-       loop assigns i, entry;
-       loop variant ARP_CACHE_SIZE - i;
+   /*@
+      loop invariant bounds: 0 <= i <= ARP_CACHE_SIZE;
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> interface->arpCache[k].state == ARP_STATE_NONE || interface->arpCache[k].ipAddr != ipAddr;
+      loop assigns i,entry;
+      loop variant ARP_CACHE_SIZE-i;
    */
    for(i = 0; i < ARP_CACHE_SIZE; i++)
    {

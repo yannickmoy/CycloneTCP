@@ -183,6 +183,25 @@ typedef struct
 
 
 //Echo server related functions
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
+   assigns settings->netContext, settings->interface, settings->port \from indirect:settings;
+   ensures settings->task.stackSize==ECHO_SERVER_STACK_SIZE;
+   ensures \initialized(&settings->task.stackSize);
+   ensures settings->task.priority==ECHO_SERVER_PRIORITY;
+   ensures \initialized(&settings->task.priority);
+   ensures settings->netContext==\null;
+   ensures \initialized(&settings->netContext);
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->port==ECHO_PORT;
+   ensures \initialized(&settings->port);
+*/
+#endif
 void echoServerGetDefaultSettings(EchoServerSettings *settings);
 
 error_t echoServerInit(EchoServerContext *context,

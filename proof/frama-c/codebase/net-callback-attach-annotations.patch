@@ -1,0 +1,153 @@
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -132,10 +132,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) ==> \initialized(&context->linkChangeCallbacks[k].callback);
++   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) ==> \valid(&context->linkChangeCallbacks[k]);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns { context->linkChangeCallbacks[k].interface | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,interface;
++   assigns { context->linkChangeCallbacks[k].callback | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,callback;
++   assigns { context->linkChangeCallbacks[k].param | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,param;
++   assigns \result \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback;
++   ensures \result == (\old((\exists integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null)) ? NO_ERROR : ERROR_OUT_OF_RESOURCES);
++   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].interface == interface;
++   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].interface);
++   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].callback == callback;
++   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].callback);
++   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].param == param;
++   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].param);
+ */
+ error_t netAttachLinkChangeCallback(NetContext *context,
+    NetInterface *interface, NetLinkChangeCallback callback, void *param)
+@@ -144,6 +156,12 @@
+    NetLinkChangeCallbackEntry *entry;
+ 
+    //Loop through the table
++   /*@
++      loop invariant bounds: 0 <= i <= NET_MAX_LINK_CHANGE_CALLBACKS;
++      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->linkChangeCallbacks[k].callback != \null;
++      loop assigns i,entry;
++      loop variant NET_MAX_LINK_CHANGE_CALLBACKS-i;
++   */
+    for(i = 0; i < NET_MAX_LINK_CHANGE_CALLBACKS; i++)
+    {
+       //Point to the current entry
+@@ -370,10 +388,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) ==> \initialized(&context->timerCallbacks[k].callback);
++   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) ==> \valid(&context->timerCallbacks[k]);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns { context->timerCallbacks[k].timerValue | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback;
++   assigns { context->timerCallbacks[k].timerPeriod | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,period;
++   assigns { context->timerCallbacks[k].callback | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,callback;
++   assigns { context->timerCallbacks[k].param | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,param;
++   assigns \result \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback;
++   ensures \result == (\old((\exists integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null)) ? NO_ERROR : ERROR_OUT_OF_RESOURCES);
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].timerValue == 0;
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].timerValue);
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].timerPeriod == period;
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].timerPeriod);
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].callback == callback;
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].callback);
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].param == param;
++   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].param);
+ */
+ error_t netAttachTimerCallback(NetContext *context, systime_t period,
+    NetTimerCallback callback, void *param)
+@@ -382,6 +415,12 @@
+    NetTimerCallbackEntry *entry;
+ 
+    //Loop through the table
++   /*@
++      loop invariant bounds: 0 <= i <= NET_MAX_TIMER_CALLBACKS;
++      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->timerCallbacks[k].callback != \null;
++      loop assigns i,entry;
++      loop variant NET_MAX_TIMER_CALLBACKS-i;
++   */
+    for(i = 0; i < NET_MAX_TIMER_CALLBACKS; i++)
+    {
+       //Point to the current entry
+--- a/core/net_misc.h
++++ b/core/net_misc.h
+@@ -199,12 +199,8 @@
+ extern const NetRxAncillary NET_DEFAULT_RX_ANCILLARY;
+ 
+ //TCP/IP stack related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: core/net_misc.c. Imported after complete structure
++ * definitions by --contract-interfaces. */
+ error_t netAttachLinkChangeCallback(NetContext *context,
+    NetInterface *interface, NetLinkChangeCallback callback, void *param);
+ 
+@@ -225,12 +221,8 @@
+ */
+ void netProcessLinkChange(NetInterface *interface);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: core/net_misc.c. Imported after complete structure
++ * definitions by --contract-interfaces. */
+ error_t netAttachTimerCallback(NetContext *context, systime_t period,
+    NetTimerCallback callback, void *param);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10721,5 +10721,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netAttachLinkChangeCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netAttachTimerCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2661,3 +2661,7 @@
+ EVA_CONTEXTS[('ipv4/arp_cache.c', 'arpFindEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_table_query_arpFindEntry.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual fixed-table IPv4 query. Host validity uses default one-slot list and full uint32 enum. ARP uses default eight entries, full uint32 key/owner states, free uninitialized keys, unread suffix after an early match, duplicate keys and first-match removal controls. No table writes by either target.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParseConnAck')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_connack_mqttSnParseConnAck.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual byte response parser. Empty data permits NULL/one-past output, one-past input pointer formation; only accessed byte initialized. Full uint8 payload and size_t declared length including length<pos wrapping subtraction; separate and uninitialized outputs, final buffer byte and error preservation. No claim that length metadata validates an entire packet.'}
++
++EVA_CONTEXTS[('core/net_misc.c', 'netAttachLinkChangeCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_attach_netAttachLinkChangeCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual callback-table insertion. NULL callback remains a free slot, first-free selection, full table, sparse free entries, uninitialized free payload and suffix, full uint32 period, NULL/live/one-past opaque pointers, no callback invocation. Default six-slot tables.'}
++
++EVA_CONTEXTS[('core/net_misc.c', 'netAttachTimerCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_attach_netAttachTimerCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual callback-table insertion. NULL callback remains a free slot, first-free selection, full table, sparse free entries, uninitialized free payload and suffix, full uint32 period, NULL/live/one-past opaque pointers, no callback invocation. Default six-slot tables.'}

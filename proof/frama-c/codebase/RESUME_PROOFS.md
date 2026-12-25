@@ -1,5 +1,7 @@
 # Base checksum initialization and switch getters
 
+Follow-up: [BUFFER_CONCAT.md](BUFFER_CONCAT.md) records the still-unresolved concatenation proof.
+
 This continues [CHECKSUM_TWO.md](CHECKSUM_TWO.md). The [evidence index](resume-proof-results.json) records separate frozen runs, exact source/model hashes, tool versions, unresolved properties and replay commands. Production executable C is unchanged.
 
 ## Results

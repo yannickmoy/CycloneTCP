@@ -1,0 +1,3549 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "accepted_context": false,
+  "reviewed": false,
+  "scope": "First active matching CoAP resource, exact no-match result, read-only frames and termination; full uint32 count; conditional pointer/string initialization; NULL/unwritten queries allowed with no active entries; query/table aliases allowed.",
+  "production_changes": false,
+  "ordinary": {
+    "status": "unreviewed_target",
+    "exit_code": 0,
+    "log": "coap__coap_server_observe.c/coapServerFindResource/proof.log",
+    "command": "coap__coap_server_observe.c/coapServerFindResource/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "coapServerFindResource": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/coap_resource_lookup_coapServerFindResource.c",
+          "units": [],
+          "lib_entry": false,
+          "coverage": "Zero count with unwritten resources pointer and NULL query; five inactive entries with unwritten suffixes and NULL query; arbitrary one-byte keys/count0..5; first-match oracle; query alias into table; unrelated state unwritten."
+        },
+        "entry_context_sha256": "a016a5360187ac36ded4a3843b37cf978b1c6ac89f6628534187c8f7b5b20b0e",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 35,
+        "target_status_counts": {
+          "Unknown": 3,
+          "Valid": 32
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "742",
+            "function": "coapServerFindResource",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\result \u2261 \\null \u21d4 (\u2200 \u2124 k; 0 \u2264 k < \\old(context)->numResources \u21d2 (\\old(context)->resources + k)->uri[0] \u2261 0 \u2228 strcmp(&(\\old(context)->resources + k)->uri[0], \\old(uri)) \u2262 0)"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "745",
+            "function": "coapServerFindResource",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\result \u2262 \\null \u21d2 (\u2203 \u2124 k; 0 \u2264 k < \\old(context)->numResources \u2227 \\result \u2261 \\old(context)->resources + k \u2227 (\\old(context)->resources + k)->uri[0] \u2262 0 \u2227 strcmp(&(\\old(context)->resources + k)->uri[0], \\old(uri)) \u2261 0 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 (\\old(context)->resources + j)->uri[0] \u2261 0 \u2228 strcmp(&(\\old(context)->resources + j)->uri[0], \\old(uri)) \u2262 0))"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "763",
+            "function": "coapServerFindResource",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "\u2200 \u2124 j; 0 \u2264 j < i \u21d2 (context->resources + j)->uri[0] \u2261 0 \u2228 strcmp(&(context->resources + j)->uri[0], uri) \u2262 0"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "723",
+            "function": "coapServerFindResource",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(context)"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "724",
+            "function": "coapServerFindResource",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&context->numResources)"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "725",
+            "function": "coapServerFindResource",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "726",
+            "function": "coapServerFindResource",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "728",
+            "function": "coapServerFindResource",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "730",
+            "function": "coapServerFindResource",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+          },
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "733",
+            "function": "coapServerFindResource",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 7
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\initialized(&context->numResources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\valid_read(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\initialized(&context->numResources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\valid_read(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\initialized(&context->numResources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\valid_read(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\initialized(&context->numResources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\\valid_read(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of coapServerFindResource",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 28
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "coap__coap_server_observe.c/coapServerFindResource/report.json",
+    "report_sha256": "46617d2608461422c222c157064a7f318c2bd8caf70161884c46b97d679a5600",
+    "warnings": [],
+    "goals": {
+      "coapServerFindResource": 49
+    },
+    "rte_subgoals": {
+      "coapServerFindResource": 23
+    },
+    "unproved_goals": [],
+    "context_proof": {
+      "status": "context_proved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 39,
+      "target_status_counts": {
+        "Valid": 39
+      },
+      "unproved_target_properties": [],
+      "entry_preconditions": [
+        {
+          "directory": "coap",
+          "file": "coap_server_observe.c",
+          "line": "723",
+          "function": "coapServerFindResource",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read(context)"
+        },
+        {
+          "directory": "coap",
+          "file": "coap_server_observe.c",
+          "line": "724",
+          "function": "coapServerFindResource",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(&context->numResources)"
+        },
+        {
+          "directory": "coap",
+          "file": "coap_server_observe.c",
+          "line": "725",
+          "function": "coapServerFindResource",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+        },
+        {
+          "directory": "coap",
+          "file": "coap_server_observe.c",
+          "line": "726",
+          "function": "coapServerFindResource",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+        },
+        {
+          "directory": "coap",
+          "file": "coap_server_observe.c",
+          "line": "728",
+          "function": "coapServerFindResource",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+        },
+        {
+          "directory": "coap",
+          "file": "coap_server_observe.c",
+          "line": "730",
+          "function": "coapServerFindResource",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+        },
+        {
+          "directory": "coap",
+          "file": "coap_server_observe.c",
+          "line": "733",
+          "function": "coapServerFindResource",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 7
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "6",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "6",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\initialized(&context->numResources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "6",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\valid_read(context)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "6",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "6",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "6",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "6",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\initialized(&context->numResources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\valid_read(context)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\initialized(&context->numResources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\valid_read(context)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\initialized(&context->numResources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\\valid_read(context)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of coapServerFindResource",
+          "status": "Valid",
+          "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 28
+      },
+      "goals": {
+        "coapServerFindResource": 20
+      },
+      "unproved_goals": []
+    }
+  },
+  "independent": {
+    "goals": [
+      {
+        "goal": "typed_coapServerFindResource_terminates",
+        "property": "coapServerFindResource_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 735,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_ensures",
+        "property": "coapServerFindResource_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 742,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0385,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0667,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_ensures_2",
+        "property": "coapServerFindResource_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 745,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_exits",
+        "property": "coapServerFindResource_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 736,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_established",
+        "property": "coapServerFindResource_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 761,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_preserved",
+        "property": "coapServerFindResource_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 761,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0407,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0649,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_2_established",
+        "property": "coapServerFindResource_loop_invariant_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 762,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_2_preserved",
+        "property": "coapServerFindResource_loop_invariant_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 762,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_3_established",
+        "property": "coapServerFindResource_loop_invariant_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 763,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_3_preserved",
+        "property": "coapServerFindResource_loop_invariant_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 763,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.043,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.177,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization",
+        "property": "coapServerFindResource_assert_rte_initialization",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 768,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_2",
+        "property": "coapServerFindResource_assert_rte_initialization_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 768,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_mem_access",
+        "property": "coapServerFindResource_assert_rte_mem_access",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 768,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0114,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0331,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_3",
+        "property": "coapServerFindResource_assert_rte_initialization_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 771,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0116,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0373,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_4",
+        "property": "coapServerFindResource_assert_rte_initialization_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 771,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_5",
+        "property": "coapServerFindResource_assert_rte_initialization_5",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 771,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0112,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0612,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_mem_access_2",
+        "property": "coapServerFindResource_assert_rte_mem_access_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 771,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0116,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0502,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_mem_access_3",
+        "property": "coapServerFindResource_assert_rte_mem_access_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 771,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0123,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.301,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_pointer_value",
+        "property": "coapServerFindResource_assert_rte_pointer_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 771,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00942,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.349,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_pointer_value_2",
+        "property": "coapServerFindResource_assert_rte_pointer_value_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 771,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0114,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.29,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_6",
+        "property": "coapServerFindResource_assert_rte_initialization_6",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_7",
+        "property": "coapServerFindResource_assert_rte_initialization_7",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_mem_access_4",
+        "property": "coapServerFindResource_assert_rte_mem_access_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_pointer_value_3",
+        "property": "coapServerFindResource_assert_rte_pointer_value_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_pointer_value_4",
+        "property": "coapServerFindResource_assert_rte_pointer_value_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_pointer_value_5",
+        "property": "coapServerFindResource_assert_rte_pointer_value_5",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0138,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0582,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_8",
+        "property": "coapServerFindResource_assert_rte_initialization_8",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 776,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_9",
+        "property": "coapServerFindResource_assert_rte_initialization_9",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 776,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_mem_access_5",
+        "property": "coapServerFindResource_assert_rte_mem_access_5",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 776,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_pointer_value_6",
+        "property": "coapServerFindResource_assert_rte_pointer_value_6",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 776,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_pointer_value_7",
+        "property": "coapServerFindResource_assert_rte_pointer_value_7",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 776,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_10",
+        "property": "coapServerFindResource_assert_rte_initialization_10",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 768,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assert_rte_initialization_11",
+        "property": "coapServerFindResource_assert_rte_initialization_11",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 783,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_assigns_part1",
+        "property": "coapServerFindResource_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 765,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_assigns_part2",
+        "property": "coapServerFindResource_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 765,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_normal_part1",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_normal_part2",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_normal_part3",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_normal_part4",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_normal_part5",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_normal_part6",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_exit_part1",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_exit_part2",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_exit_part3",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_assigns_exit_part4",
+        "property": "coapServerFindResource_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 750,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_variant_positive",
+        "property": "coapServerFindResource_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 766,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_variant_decrease",
+        "property": "coapServerFindResource_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 766,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0586,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0517,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_call_strcmp_requires_valid_string_s1",
+        "property": "strcmp_requires_valid_string_s1",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0107,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0624,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_call_strcmp_requires_valid_string_s2",
+        "property": "strcmp_requires_valid_string_s2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 774,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00891,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0333,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "report": {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/report.json",
+      "sha256": "46617d2608461422c222c157064a7f318c2bd8caf70161884c46b97d679a5600"
+    },
+    "open": [],
+    "integrity": {
+      "wp_goals_valid": true,
+      "goals": {
+        "coapServerFindResource": 49
+      },
+      "rte_goals": {
+        "coapServerFindResource": 23
+      },
+      "unproved_goals": [],
+      "unproved_obligations": [],
+      "certificate": false,
+      "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+    }
+  },
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_coapServerFindResource_terminates",
+        "property": "coapServerFindResource_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 735,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_ensures",
+        "property": "coapServerFindResource_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 742,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.04,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.078,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_ensures_2",
+        "property": "coapServerFindResource_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 745,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_exits",
+        "property": "coapServerFindResource_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 736,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_established",
+        "property": "coapServerFindResource_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 763,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_invariant_preserved",
+        "property": "coapServerFindResource_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 763,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0415,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0994,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_assigns_part1",
+        "property": "coapServerFindResource_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 765,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_assigns_part2",
+        "property": "coapServerFindResource_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 765,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_variant_positive",
+        "property": "coapServerFindResource_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 766,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_loop_variant_decrease",
+        "property": "coapServerFindResource_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.c",
+        "line": 766,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0381,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0486,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource/entry.c",
+        "line": 3,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource/entry.c",
+        "line": 3,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_exact_first",
+        "property": "proofEvaGeneratedEntry_assert_exact_first",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource/entry.c",
+        "line": 26,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": false,
+        "verdict": "unknown",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 6.1,
+            "success": 0
+          }
+        ],
+        "tactics": 2
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_count_frame",
+        "property": "proofEvaGeneratedEntry_assert_count_frame",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource/entry.c",
+        "line": 27,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_alias_first",
+        "property": "proofEvaGeneratedEntry_assert_alias_first",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource/entry.c",
+        "line": 33,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": false,
+        "verdict": "unknown",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 12.1,
+            "success": 0
+          }
+        ],
+        "tactics": 2
+      }
+    ],
+    "checks": [
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "723",
+        "function": "coapServerFindResource",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid_read(context)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "724",
+        "function": "coapServerFindResource",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(&context->numResources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "725",
+        "function": "coapServerFindResource",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "726",
+        "function": "coapServerFindResource",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "728",
+        "function": "coapServerFindResource",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "730",
+        "function": "coapServerFindResource",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "733",
+        "function": "coapServerFindResource",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "735",
+        "function": "coapServerFindResource",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "736",
+        "function": "coapServerFindResource",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "737",
+        "function": "coapServerFindResource",
+        "property kind": "from clause",
+        "status": "Unknown",
+        "property": "assigns \\result \\from context->resources, (indirect: context), (indirect: context->resources), (indirect: context->numResources), (indirect: (context->resources + (0 .. context->numResources - 1))->uri[0 .. 128]), (indirect: uri), (indirect: *(uri + (0 .. (\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) ? strlen{Old}(uri) : -1)));"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "742",
+        "function": "coapServerFindResource",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 \\null \u21d4 (\u2200 \u2124 k; 0 \u2264 k < \\old(context)->numResources \u21d2 (\\old(context)->resources + k)->uri[0] \u2261 0 \u2228 strcmp(&(\\old(context)->resources + k)->uri[0], \\old(uri)) \u2262 0)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "745",
+        "function": "coapServerFindResource",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2262 \\null \u21d2 (\u2203 \u2124 k; 0 \u2264 k < \\old(context)->numResources \u2227 \\result \u2261 \\old(context)->resources + k \u2227 (\\old(context)->resources + k)->uri[0] \u2262 0 \u2227 strcmp(&(\\old(context)->resources + k)->uri[0], \\old(uri)) \u2261 0 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 (\\old(context)->resources + j)->uri[0] \u2261 0 \u2228 strcmp(&(\\old(context)->resources + j)->uri[0], \\old(uri)) \u2262 0))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "750",
+        "function": "coapServerFindResource",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "761",
+        "function": "coapServerFindResource",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "0 \u2264 i \u2264 context->numResources"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "762",
+        "function": "coapServerFindResource",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "resource \u2261 \\null"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "763",
+        "function": "coapServerFindResource",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "\u2200 \u2124 j; 0 \u2264 j < i \u21d2 (context->resources + j)->uri[0] \u2261 0 \u2228 strcmp(&(context->resources + j)->uri[0], uri) \u2262 0"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "765",
+        "function": "coapServerFindResource",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns i, resource;"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "768",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context->numResources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "768",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "768",
+        "function": "coapServerFindResource",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&context->numResources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "768",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&(context->resources + i)->uri[0])"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&(context->resources + i)->uri[0])"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(context->resources + i,alignof(struct _CoapResource))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(context->resources,alignof(struct _CoapResource))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->resources + i \u2228 \\object_pointer(context->resources + i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "771",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->resources \u2228 \\object_pointer(context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "precondition of strcmp",
+        "status": "Valid",
+        "property": "valid_string_s1: valid_read_string(s1)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "precondition of strcmp",
+        "status": "Valid",
+        "property": "valid_string_s2: valid_read_string(s2)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(&((context->resources + i)->uri[0]),alignof(char const))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(context->resources,alignof(struct _CoapResource))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 &((context->resources + i)->uri[0]) \u2228 \\object_pointer(&((context->resources + i)->uri[0]))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->resources + i \u2228 \\object_pointer(context->resources + i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "774",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->resources \u2228 \\object_pointer(context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "776",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "776",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "776",
+        "function": "coapServerFindResource",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "776",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(context->resources,alignof(struct _CoapResource))"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "776",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->resources + i \u2228 \\object_pointer(context->resources + i)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "776",
+        "function": "coapServerFindResource",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 context->resources \u2228 \\object_pointer(context->resources)"
+      },
+      {
+        "directory": "coap",
+        "file": "coap_server_observe.c",
+        "line": "783",
+        "function": "coapServerFindResource",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&resource)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "3",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Partially proven",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "3",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Partially proven",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\initialized(&context->numResources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\valid_read(context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&context.resources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\initialized(&context->numResources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\valid_read(context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&entries[4].uri[1])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&entries[0].dataLen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\initialized(&context->numResources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\valid_read(context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Unknown",
+        "property": "result \u2261 expected"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Partially proven",
+        "property": "context.numResources \u2261 count"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "context.resources \u2261 &(entries[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&context.interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&entries[3].seqNum)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "(\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) \u21d2 valid_read_string(uri) \u2227 \\initialized(uri + (0 .. strlen(uri)))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\initialized(&context->numResources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\\valid_read(context)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\initialized(&context->resources)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "context->numResources > 0 \u21d2 \\valid_read(context->resources + (0 .. context->numResources - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u21d2 \\initialized(&(context->resources + k)->uri[0])"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of coapServerFindResource",
+        "status": "Valid",
+        "property": "\u2200 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0 \u21d2 valid_read_string(&(context->resources + k)->uri[0]) \u2227 \\initialized(&(context->resources + k)->uri[0] + (0 .. strlen(&(context->resources + k)->uri[0])))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Unknown",
+        "property": "result \u2261 expected"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-coap-resource-lookup-second/coap__coap_server_observe.c/coapServerFindResource/eva/coapServerFindResource",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&entries[3].seqNum)"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "coap",
+      "file": "coap_server_observe.c",
+      "line": "737",
+      "function": "coapServerFindResource",
+      "property kind": "from clause",
+      "status": "Unknown",
+      "property": "assigns \\result \\from context->resources, (indirect: context), (indirect: context->resources), (indirect: context->numResources), (indirect: (context->resources + (0 .. context->numResources - 1))->uri[0 .. 128]), (indirect: uri), (indirect: *(uri + (0 .. (\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) ? strlen{Old}(uri) : -1)));"
+    }
+  ],
+  "native": {
+    "actual_calls": 44292,
+    "scope": "Independent byte-comparison/reverse-walk first-active-match oracle; all256 four-entry layouts over four strings on three old-state seeds; all256 old byte patterns in another layout; counts0..4, eight queries including empty/prefix/full-capacity/non-ASCII/missing keys; queries alias table; full context/table frames; four minimally initialized zero/inactive controls including NULL and one-past queries."
+  },
+  "diagnostics": [
+    {
+      "name": "dependency-diagnostics-second/nonempty-query",
+      "result": {
+        "mode": "nonempty-query",
+        "dependencies": [
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "737",
+            "function": "coapServerFindResource",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from context->resources, (indirect: context), (indirect: context->resources), (indirect: context->numResources), (indirect: (context->resources + (0 .. context->numResources - 1))->uri[0 .. 128]), (indirect: uri), (indirect: *(uri + (0 .. (\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) ? strlen{Old}(uri) : -1)));"
+          }
+        ],
+        "adopted": false
+      },
+      "artifact": {
+        "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/result.json",
+        "sha256": "4d8b19c72b3de34d43a44831965879cbcdb0849b6f0b2cf783d1aab61594be99"
+      }
+    },
+    {
+      "name": "dependency-diagnostics-second/isolated-strcmp-dependency-correction",
+      "result": {
+        "mode": "isolated-strcmp-dependency-correction",
+        "dependencies": [
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "737",
+            "function": "coapServerFindResource",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from context->resources, (indirect: context), (indirect: context->resources), (indirect: context->numResources), (indirect: (context->resources + (0 .. context->numResources - 1))->uri[0 .. 128]), (indirect: uri), (indirect: *(uri + (0 .. (\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) ? strlen{Old}(uri) : -1)));"
+          }
+        ],
+        "adopted": false
+      },
+      "artifact": {
+        "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/result.json",
+        "sha256": "ff635e0b97c50ac62970e60f77601a78f7fa3a4d30d991feaf10545967d2978d"
+      }
+    },
+    {
+      "name": "dependency-known-active-second",
+      "result": {
+        "dependencies": [
+          {
+            "directory": "coap",
+            "file": "coap_server_observe.c",
+            "line": "737",
+            "function": "coapServerFindResource",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from context->resources, (indirect: context), (indirect: context->resources), (indirect: context->numResources), (indirect: (context->resources + (0 .. context->numResources - 1))->uri[0 .. 128]), (indirect: uri), (indirect: *(uri + (0 .. (\u2203 \u2124 k; 0 \u2264 k < context->numResources \u2227 (context->resources + k)->uri[0] \u2262 0) ? strlen{Old}(uri) : -1)));"
+          }
+        ],
+        "scope": "Diagnostic fixed five-entry count, known active first entry and nonempty external query. Original zero/inactive calls retained. Not universal dependency validation."
+      },
+      "artifact": {
+        "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/result.json",
+        "sha256": "19beaecf246a1ae0ea8cf856f1ad60445ce551701335065922c877568d6540d4"
+      }
+    },
+    {
+      "name": "dependency-behaviors-second",
+      "result": {
+        "dependencies": [
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second",
+            "file": "coap_server_observe.h",
+            "line": "126",
+            "function": "coapServerFindResource",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from \\nothing;"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second",
+            "file": "coap_server_observe.h",
+            "line": "129",
+            "function": "coapServerFindResource",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from context->resources, (indirect: context), (indirect: context->resources), (indirect: context->numResources), (indirect: (context->resources + (0 .. context->numResources - 1))->uri[0 .. 128]), (indirect: uri), (indirect: *(uri + (0 .. strlen{Old}(uri))));"
+          }
+        ],
+        "adopted": false
+      },
+      "artifact": {
+        "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/result.json",
+        "sha256": "a15e278714546cd8741d710d0db91830e6e271311ed709556d410ff28a28423c"
+      }
+    }
+  ],
+  "negative_control": {
+    "goals": [
+      {
+        "goal": "typed_coapServerFindResource_ensures",
+        "property": "coapServerFindResource_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.h",
+        "line": 121,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0377,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0832,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_ensures_2",
+        "property": "coapServerFindResource_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/coap/coap_server_observe.h",
+        "line": 124,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_coapServerFindResource_ensures_negative_always_null",
+        "property": "coapServerFindResource_ensures_negative_always_null",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/coap_server_observe.c",
+        "line": 749,
+        "function": "coapServerFindResource",
+        "smoke": false,
+        "passed": false,
+        "verdict": "unknown",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0408,
+            "success": 0
+          }
+        ],
+        "tactics": 2
+      }
+    ],
+    "false_always_null_rejected": true
+  },
+  "library_assumptions": "Existing local strcmp specification, logic-string axioms and generated termination/exit clauses; no actual libc implementation verified. No installed or maintained library model changed.",
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-coap-resource-lookup-second/run-inputs.json",
+    "sha256": "817e54c6399c1bc641267c27f4629e91ece710164f2f326021c3ced06d1b958f"
+  },
+  "profiles": {
+    "coap/coap_server_observe.c": {
+      "file": "coap/coap_server_observe.c",
+      "feature_overrides": {
+        "COAP_SERVER_OBSERVE_SUPPORT": "ENABLED",
+        "COAP_SERVER_SUPPORT": "ENABLED"
+      },
+      "config_sha256": "8d4c14fe1abfc227e0642d64c792b6842bf3adbf5dc1f1b4214333b9f20f573a",
+      "string_model": {
+        "kind": "local-no-non-escaping",
+        "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+        "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+        "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+        "axiomatic": {
+          "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+          "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+          "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+          "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+        },
+        "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+      },
+      "dependency_include_dirs": [
+        "/home/moy/framac_by_llm_project/CycloneTCP/config",
+        "/home/moy/framac_by_llm_project/CycloneCRYPTO",
+        "/home/moy/framac_by_llm_project/CycloneCRYPTO/config",
+        "/home/moy/framac_by_llm_project/CycloneSSL",
+        "/home/moy/framac_by_llm_project/CycloneSSL/config"
+      ],
+      "status": "parsed",
+      "present": [
+        "coapServerFindResource"
+      ],
+      "native_byte_identical": true,
+      "native_preprocessed_sha256": "d2259b2d41c76a92d1ea2a9dcc1426463888cde95202efdb6ce13e30f3d392e5"
+    }
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "coap/coap_server_observe.c",
+      "sha256": "ab7aba70dcc4afac7b034c4ea0e53e0ffc96ec79c0b5d408ab70b2560a5d1920"
+    },
+    {
+      "path": "coap/coap_server_observe.h",
+      "sha256": "24a31ea4268dbe5ff7f2e555a3c65c21fdcdfbb17e42d5b761510f31d44fef4c"
+    },
+    {
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706"
+    },
+    {
+      "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+      "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/coap_resource_lookup_coapServerFindResource.c",
+      "sha256": "a016a5360187ac36ded4a3843b37cf978b1c6ac89f6628534187c8f7b5b20b0e"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_coap_resource_lookup_native_contexts.py",
+      "sha256": "8c627f5da978ed043d8b1aed0d027bceaf0e31cb33c57d7b6befb0e217f452e4"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_coap_resource_lookup_context.py",
+      "sha256": "5d468d1c758f5b335c2f6f731c1c9237098652f2b8307eec151e59ee4ddf8594"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_coap_resource_lookup_native.py",
+      "sha256": "63f288e486ab8c80351cc301c594409736fa1b4a39843af2e9d277feb1912e30"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_coap_resource_lookup_dependencies.py",
+      "sha256": "589f34bce9889b33efaba7db90c7e47ab2254a5b779b7934b7253cf8ab347c9a"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/coap-resource-lookup-annotations.patch",
+    "sha256": "f85b8b49de37b46eefea27af6c2ad838f8bdde95e9728c005c0d90d47f4c23fb"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/run.txt",
+      "sha256": "16baac6e08192291ddfdd99e1cfceffee8215af8234457f4a56d6c2a50cdd7c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/compile.txt",
+      "sha256": "1a3859b6edc063adcdc2996304f72596ddb63bcb0c57d505bef4afc89803fa3c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/result.json",
+      "sha256": "b9cf6d9c4c33819ab901d5a2b63726e61240a1315bdc48ef3ba616aeedfe4516"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/inputs-after.json",
+      "sha256": "e3d9eb601c3584b7db8b02c5fb583440ad38f313cc3d255d2ef47090d43799b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/control.c",
+      "sha256": "87a02fe55a0ad33d22670bb380b245121897b453e10799b6de72c176e334935d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/compile.json",
+      "sha256": "0ba754d0651f98f9fcf4aaeb0d775499d68e57a84f26941e836c273dbda621b8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/run.log",
+      "sha256": "e8346d0331e9a997feea77fe68ce4e0120b8a9b5ec342e6d547089c751686364"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/inputs-before.json",
+      "sha256": "e3d9eb601c3584b7db8b02c5fb583440ad38f313cc3d255d2ef47090d43799b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native-second/run.json",
+      "sha256": "fbc0d0b50ab60e3104a4c1b04338d3c6201d0bc6111f0d369586b740814252fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native_contexts-second/status.json",
+      "sha256": "c844ad014e7bd22620260dd3130a5ef196fe06a907e852188991a1e9d6bf897a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native_contexts-second/coapServerFindResource.json",
+      "sha256": "4b2f731a875b45fbe47a6141dd437df42c0159a866103814b9308163d4dbbfac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native_contexts-second/coapServerFindResource.txt",
+      "sha256": "fa153f7dfe6e047937244e02a805f8d8c157f56fec8ef82802a2cab2079898b9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native_contexts-second/coapServerFindResource.c",
+      "sha256": "e09d337b411e3fcb9424477dc63ee3e3d95466fdc12dbb87dd2d5ff30dc729e6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native_contexts-second/inputs-after.json",
+      "sha256": "6b57b7c525ec5a3f5f2cb30479bf2c3ea936f5789cc4a75c8c96743d53cc92b3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native_contexts-second/coapServerFindResource.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/native_contexts-second/inputs-before.json",
+      "sha256": "6b57b7c525ec5a3f5f2cb30479bf2c3ea936f5789cc4a75c8c96743d53cc92b3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/command.txt",
+      "sha256": "917bada84151b043b50edb360f18b031396af71f20b2a1ed16bd8c5f2b586cc7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/properties.csv",
+      "sha256": "a746e7ad88a5d5ed33217b7f8206ed589620cdc41499c40f5e9ebd5faccc5821"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/coap_server_observe.c",
+      "sha256": "590ba8bcdc08aa36f2be0c50b30185447ea3ffd9b5e9ad2ed7c86842cea93936"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/result.json",
+      "sha256": "a15e278714546cd8741d710d0db91830e6e271311ed709556d410ff28a28423c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/entry.c",
+      "sha256": "cd7d6685bfb8967da89ac05b285e617e0a2b45704777112e4d6c2e9b87798730"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/inputs-after.json",
+      "sha256": "d1b0f05e8cc6d9b78f8bef4102ed25e08ad8207dee061add2c1c988d894d7454"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/command.json",
+      "sha256": "8e6b6e6c1f06f59454ecbc8b62e93ea304834fc95bb5aad7040ea1d8b1fce77f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/inputs-before.json",
+      "sha256": "d1b0f05e8cc6d9b78f8bef4102ed25e08ad8207dee061add2c1c988d894d7454"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/parsed.c",
+      "sha256": "ae6cf17e0c06250c077279f82d4c86b30758e9bc004b28a75a9e19a43ffdc0b7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-behaviors-second/command.log",
+      "sha256": "ff6723326b7f1477c7a722b810eea19b7543b1c41791f0904486e010def7f7a0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/first-inputs/status.json",
+      "sha256": "0ac68d3f89226eb1139e3001f5a5fab22616c76d20215b25264e5efbd0c1c851"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/first-inputs/coap_server_observe.c",
+      "sha256": "8fa5d2f11f5d32ff698e33505d0663a35e4253f7070302f54d821ea5d744444b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/command.txt",
+      "sha256": "2f742dc4ae9cedf4f4135c1a75bd4c7dcab4db63e0f41c36f4e99d5e8245ad58"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/properties.csv",
+      "sha256": "8505231a1ff112cb7d5757a9e518a54551cb1d976a9f9de72e41d6dc68090109"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/result.json",
+      "sha256": "19beaecf246a1ae0ea8cf856f1ad60445ce551701335065922c877568d6540d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/entry.c",
+      "sha256": "b26c5811daab00e63c7c4a66523cbeabec3aebac92476411459a3e1c270b1502"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/inputs-after.json",
+      "sha256": "5c2a5e26005ef27f614f9278b5576c9e933427ee21e6263437d8d5150fa53eb8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/command.json",
+      "sha256": "4e6e1d0853b8df61af91f4d5b5cf3c5431aa3237266e1eae83087aa989a62971"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/inputs-before.json",
+      "sha256": "5c2a5e26005ef27f614f9278b5576c9e933427ee21e6263437d8d5150fa53eb8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-known-active-second/command.log",
+      "sha256": "925891c8ca946001cc519ba5126acea61a2d8db2929fe71c41b8135d03134498"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/command.txt",
+      "sha256": "51e419664d905f695af7750d21f41da39813d08652d86a7d123f0c099a4cdb96"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/properties.csv",
+      "sha256": "436d3d8d484fccd3380617697befb3919721dd7f9c32e281997a5abdc6f4346e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/result.json",
+      "sha256": "4d8b19c72b3de34d43a44831965879cbcdb0849b6f0b2cf783d1aab61594be99"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/entry.c",
+      "sha256": "a6039abb8bc0c4c9fa02b56c1e72538efad6cd570f51ee96266ae13dd44b2068"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/inputs-after.json",
+      "sha256": "6d6f119f8f6307381d9d3b769475904566eb8c44eaffac30ea7b81532fb345cc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/command.json",
+      "sha256": "d294f495793cb1eefbdb415b95f0ea929692302777d285a30d1c2e9da3fb5030"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/inputs-before.json",
+      "sha256": "6d6f119f8f6307381d9d3b769475904566eb8c44eaffac30ea7b81532fb345cc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/parsed.c",
+      "sha256": "af602141aac8b7d6ca4f48ccfd3a1287df4975e923d0e199de5afbdaaec8e5fe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/nonempty-query/command.log",
+      "sha256": "5fcac37aa4891d5ae859dfefea16ab2f42a0cd64a5a4994963e3ee74b327e9f9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/command.txt",
+      "sha256": "43737a7249e94462c22ba93cec7f3962683b67683ecaf8d55f33def4aa55e978"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/properties.csv",
+      "sha256": "8bbede40f8deccb3a56efcef4b69abad6560c315f24859f16a4fa19c4d1a3d78"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/result.json",
+      "sha256": "ff635e0b97c50ac62970e60f77601a78f7fa3a4d30d991feaf10545967d2978d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/inputs-after.json",
+      "sha256": "609c69e8e91d9628ac132defdf095fbce9322328dac96fe86ad31cd4cdf23a99"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/command.json",
+      "sha256": "17641ee1875e6e65ee10582c46623aed13fcd163e67eef8b0f982293ec0b5645"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/inputs-before.json",
+      "sha256": "609c69e8e91d9628ac132defdf095fbce9322328dac96fe86ad31cd4cdf23a99"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/parsed.c",
+      "sha256": "c830ef7c1af8679bb8406da5eec2752922868734c4f776ba207aab6a883adde7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependency-diagnostics-second/isolated-strcmp-dependency-correction/command.log",
+      "sha256": "59a0027953c1134fb6a6dc14477e1f575192db274c2eca403ea7949251ffdff7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/native.json",
+      "sha256": "c264a8be512756e4ecdc23d6d89dded853d07a13583c850cf079a49cc8a60072"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/command.txt",
+      "sha256": "147a08b42ae8ee541cec86edf01c53bcef603f1a330a58c8437043d9542f010e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/properties.csv",
+      "sha256": "b6ea588ba3d8d3fba128ab77330c83f3ae1e797fc127aea1f2f44de7ca0d0747"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/inputs-after.json",
+      "sha256": "e11fbf577b2c5ab2619d2d99149876cccfba4377d86e3f3b3eb0570514dec13b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/command.json",
+      "sha256": "98ce47b65777a18bccad8d1d973c2781eb176159c40b9fef2fdae2988f7d7360"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/inputs-before.json",
+      "sha256": "e11fbf577b2c5ab2619d2d99149876cccfba4377d86e3f3b3eb0570514dec13b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/dependencies-second/coapServerFindResource/command.log",
+      "sha256": "045e49189f60d8c987d8928ec0732b27cde614f2d0f9932d885697f073dc9df8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/summary.json",
+      "sha256": "1bc871442cc513f7acabdea6a5cc9d5bc5fcd3631cc8acbcb2abeabc08862430"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/report.json",
+      "sha256": "f8322df28be5d56abc2e03b5da491a3fff35c3ca3cf5aa17a4ea3c42844ebf63"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/command.txt",
+      "sha256": "1c76059fc0f5694f360a2182d80ea307a72f22ea977f87ddb3f0c29c6327aaf5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/properties.csv",
+      "sha256": "cb523b098765210308c40353e09aa7bc1c5dc67981dac3565c140316979cfb05"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/eva-properties.csv",
+      "sha256": "b6ea588ba3d8d3fba128ab77330c83f3ae1e797fc127aea1f2f44de7ca0d0747"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/result.json",
+      "sha256": "bf5ca622114c9aa75fa6593eca94086e6d5a10c36bd2f59ac3f2b19dfe9a3c56"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/inputs-after.json",
+      "sha256": "ad6570b3b9132009480397d78c3f6bea94a282a4ad2ca961a18eff0b9c84d6a9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/command.json",
+      "sha256": "50a18b6bea6010504d24d314425a655d63738e27c19a3565289e22943f4ef7b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/inputs-before.json",
+      "sha256": "ad6570b3b9132009480397d78c3f6bea94a282a4ad2ca961a18eff0b9c84d6a9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/command.log",
+      "sha256": "5b7c41d7e985df89cb7fe7f2b14dd716867e09475c55aee07618468e046dbd72"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/session/script/proofEvaGeneratedEntry_assert_exact_first.json",
+      "sha256": "e620b4b13136cecf829c8df69a8a29fb80c7904e805cab9172ddca726dbddf18"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/context-second/coapServerFindResource/session/script/proofEvaGeneratedEntry_assert_alias_first.json",
+      "sha256": "e8e7a4c05d2e3b9e03af5852686790e1a87aa5e7eedb663c0674c662afbfe599"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/report.json",
+      "sha256": "3935010af6ce4d4d7b07a2963d89bd6ec7b68d38d7441bbfadd91ede9da106d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/command.txt",
+      "sha256": "09439ce81084d97a12880a731b76a46d6e827426f0d8731437f46a9bbb446ee0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/coap_server_observe.c",
+      "sha256": "ef3f6e92772194e07ad2174610678756cbe691f3b1d9911c805e1a747433e4f5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/result.json",
+      "sha256": "4ba5529c152da058bf48ed5d9340833279669db00c0673574a49eb4e60727023"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/inputs-after.json",
+      "sha256": "70957cc2c2f3abe268bb593e36e7a077172fb64aec02380fb0ce7c3bc94348be"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/command.json",
+      "sha256": "b0e0af927cb61f3f5e1c57891eaed834097566ae7632d084589c0a10e3eff05c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/inputs-before.json",
+      "sha256": "70957cc2c2f3abe268bb593e36e7a077172fb64aec02380fb0ce7c3bc94348be"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/negative-result-second/command.log",
+      "sha256": "b920bc6d9e6ca5006bbc7d9590907fb567cada7e2bfec95207972a379babdc67"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/validation/result.json",
+      "sha256": "7953e0514f442f823cb8549ad33d3c1ffd5077dd4eb411a9f6cb25e01aaaf8f4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/validation/policy.log",
+      "sha256": "92842b74bf0b694a9333377edb88a2597a6b62196e0dd3d194b39d9322485dfa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/validation/inputs-after.json",
+      "sha256": "ba87d8bbd0fbaf931ffa54b6b6ed167897f12d2b6fd5e444372a5a52e24d11de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/validation/inputs-before.json",
+      "sha256": "ba87d8bbd0fbaf931ffa54b6b6ed167897f12d2b6fd5e444372a5a52e24d11de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/validation/features.log",
+      "sha256": "00455513f7d693bf81899b8291399ebe227db5b0f0c3bc30bc3b4e43d64957dd"
+    }
+  ],
+  "annotation_counts": {
+    "full_contract_copies": 2,
+    "requires_per_copy": 7,
+    "ensures_per_copy": 2,
+    "loop_invariants": 3,
+    "loop_frames": 1,
+    "loop_variants": 1,
+    "caller_assertions": 12,
+    "new_axioms": 0,
+    "adopted_model_changes": 0
+  },
+  "validation": {
+    "path": "proof/frama-c/codebase/out-coap-resource-lookup-next/validation/result.json",
+    "sha256": "7953e0514f442f823cb8549ad33d3c1ffd5077dd4eb411a9f6cb25e01aaaf8f4"
+  }
+}

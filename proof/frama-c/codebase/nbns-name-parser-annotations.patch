@@ -1,0 +1,264 @@
+--- a/netbios/nbns_common.c
++++ b/netbios/nbns_common.c
+@@ -264,10 +264,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
++   //Only a wrapped guard that admits the scan is excluded; early errors are retained.
++   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
++   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
++   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
++   requires (size_t)(pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   ensures \result == 0 || \result == \old(pos) + 34;
++   ensures \result != 0 ==> \result < length;
++   ensures \result != 0 && dest != \null ==> (\exists integer k; 0 <= k <= 15 && \initialized(dest + (0 .. k)) && dest[k] == 0);
++   behavior skipped:
++      assumes (size_t)(pos + 34) >= length;
++      assigns \result \from indirect:length, indirect:pos;
++      ensures \result == 0;
++   behavior scan_only:
++      assumes (size_t)(pos + 34) < length && dest == \null;
++      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
++   behavior decode:
++      assumes (size_t)(pos + 34) < length && dest != \null;
++      assigns dest[0 .. 15] \from dest[0 .. 15], ((const uint8_t *)message)[pos .. pos+33], indirect:message, indirect:pos, indirect:length, indirect:dest, indirect:((const uint8_t *)message)[pos .. pos+33];
++      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
++   complete behaviors;
++   disjoint behaviors;
+ */
+ size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
+    char_t *dest)
+@@ -296,6 +316,19 @@
+ 
+    //The 16 byte NetBIOS name is mapped into a 32 byte wide field using a
+    //reversible, half-ASCII, biased encoding (refer to RFC 1001, section 14.1)
++   /*@
++      loop invariant 0 <= i <= 15;
++      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
++      loop invariant \initialized(&i) && \initialized(&pos) && \initialized(&dest) && \initialized(&src);
++      loop invariant \at(pos,Pre) <= SIZE_MAX - 34;
++      loop invariant \initialized(src + (\at(pos,Pre) .. \at(pos,Pre)+33));
++      loop invariant \at(dest,Pre) == \null ==> dest == \null;
++      loop invariant \at(dest,Pre) != \null ==> dest == \at(dest,Pre)+i;
++      loop invariant \at(dest,Pre) != \null ==> \initialized(\at(dest,Pre) + (0 .. i-1));
++      for skipped, scan_only: loop assigns i, pos, c, dest;
++      for decode: loop assigns i, pos, c, dest, \at(dest,Pre)[0 .. 15];
++      loop variant 15-i;
++   */
+    for(i = 0; i < 15; i++)
+    {
+       //The NetBIOS name is represented as a sequence of 32 ASCII, upper-case
+@@ -328,6 +361,13 @@
+    }
+ 
+    //Skip padding characters
++   /*@
++      loop invariant 0 <= i <= 16;
++      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
++      loop invariant \initialized(&i) && \initialized(&pos);
++      loop assigns i, pos;
++      loop variant 16-i;
++   */
+    for(; i < 16; i++)
+    {
+       //Make sure the nibbles are valid
+--- a/netbios/nbns_common.h
++++ b/netbios/nbns_common.h
+@@ -242,10 +242,30 @@
+ size_t nbnsEncodeName(const char_t *src, uint8_t *dest);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
++   //Only a wrapped guard that admits the scan is excluded; early errors are retained.
++   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
++   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
++   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
++   requires (size_t)(pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
++   terminates \true;
++   exits \false;
++   ensures \result == 0 || \result == \old(pos) + 34;
++   ensures \result != 0 ==> \result < length;
++   ensures \result != 0 && dest != \null ==> (\exists integer k; 0 <= k <= 15 && \initialized(dest + (0 .. k)) && dest[k] == 0);
++   behavior skipped:
++      assumes (size_t)(pos + 34) >= length;
++      assigns \result \from indirect:length, indirect:pos;
++      ensures \result == 0;
++   behavior scan_only:
++      assumes (size_t)(pos + 34) < length && dest == \null;
++      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
++   behavior decode:
++      assumes (size_t)(pos + 34) < length && dest != \null;
++      assigns dest[0 .. 15] \from dest[0 .. 15], ((const uint8_t *)message)[pos .. pos+33], indirect:message, indirect:pos, indirect:length, indirect:dest, indirect:((const uint8_t *)message)[pos .. pos+33];
++      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
++   complete behaviors;
++   disjoint behaviors;
+ */
+ size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
+    char_t *dest);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3051,3 +3051,7 @@
+ EVA_CONTEXTS[('snmp/snmp_agent_usm.c', 'snmpCloneSecurityParameters')] = {'path': 'proof/frama-c/codebase/contexts/snmp_parameter_clone_snmpCloneSecurityParameters.c', 'units': [], 'lib_entry': True, 'coverage': 'Four arbitrary initialized SnmpKey globals under -lib-entry supply all256 unconstrained key bytes; scalar enums retain full uint32 nondeterminism. Only copied source fields initialized in local source; disjoint unwritten destination then exact self-copy. Source/destination status, names and public data remain unwritten. Other globals are not read by this leaf helper.'}
+ 
+ EVA_CONTEXTS[('web_socket/web_socket_misc.c', 'webSocketCheckUtf8Stream')] = {'path': 'proof/frama-c/codebase/contexts/websocket_utf8_webSocketCheckUtf8Stream.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL and unwritten empty calls; invalid leading/continuation bytes with unwritten code point; six arbitrary bytes, separate constant lengths1..6, arbitrary decoder index0..3, full uint32 size/code point and full size_t remaining. Disjoint caller storage. Contract is safety/termination plus successful decoder-state preservation, not complete UTF-8 correctness; arbitrary input/context aliasing not covered by this caller.'}
++
++EVA_CONTEXTS[('netbios/nbns_common.c', 'nbnsParseName')] = {'path': 'proof/frama-c/codebase/contexts/nbns_name_parser_nbnsParseName.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL early errors including wrapped rejected offset; 64 arbitrary input bytes at offsets0,12,30, optional output, unwritten output and neighbor guards; concrete all-A valid encoding. Input/output disjoint in formal caller. Contract retains source/output overlap; successful byte-string guarantee and wrapped admitting guards require independent review.'}
++
++EVA_CONTEXTS[('netbios/nbns_common.c','nbnsParseName')]['coverage'] += ' Caller now uses a byte array cast to the actual packed-header pointer, preserving every input and assertion. Prefix initialization uses (output+1)+(0..k), equivalent to output+(1..k+1). Supplemental context/From drivers retain loop unroll16 and function slevel1000. Active scanning requires the starting byte pointer to designate an object as well as a readable offset range.'
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nbns_name_parser_nbnsParseName.c
+@@ -0,0 +1,135 @@
++#include "netbios/nbns_common.c"
++#include <__fc_builtin.h>
++#include <limits.h>
++#include <stdint.h>
++_Static_assert(NBNS_CLIENT_SUPPORT==ENABLED && NBNS_RESPONDER_SUPPORT==ENABLED && IPV4_SUPPORT==ENABLED,"Reviewed active profile");
++_Static_assert(_Alignof(NbnsHeader)==1 && sizeof(NbnsHeader)==12,"Packed header representation");
++void proofEvaGeneratedEntry(void) {
++ size_t result=nbnsParseName(NULL,0,0,NULL);
++ /*@ assert empty: result==0; */
++ char_t unused[16];result=nbnsParseName(NULL,0,SIZE_MAX,unused);
++ /*@ assert wrapped_rejected: result==0; */
++ /*@ assert untouched_empty: !\initialized(&unused[0]); */
++ uint8_t message[64];
++ message[0]=(uint8_t)Frama_C_interval(0,255);
++ message[1]=(uint8_t)Frama_C_interval(0,255);
++ message[2]=(uint8_t)Frama_C_interval(0,255);
++ message[3]=(uint8_t)Frama_C_interval(0,255);
++ message[4]=(uint8_t)Frama_C_interval(0,255);
++ message[5]=(uint8_t)Frama_C_interval(0,255);
++ message[6]=(uint8_t)Frama_C_interval(0,255);
++ message[7]=(uint8_t)Frama_C_interval(0,255);
++ message[8]=(uint8_t)Frama_C_interval(0,255);
++ message[9]=(uint8_t)Frama_C_interval(0,255);
++ message[10]=(uint8_t)Frama_C_interval(0,255);
++ message[11]=(uint8_t)Frama_C_interval(0,255);
++ message[12]=(uint8_t)Frama_C_interval(0,255);
++ message[13]=(uint8_t)Frama_C_interval(0,255);
++ message[14]=(uint8_t)Frama_C_interval(0,255);
++ message[15]=(uint8_t)Frama_C_interval(0,255);
++ message[16]=(uint8_t)Frama_C_interval(0,255);
++ message[17]=(uint8_t)Frama_C_interval(0,255);
++ message[18]=(uint8_t)Frama_C_interval(0,255);
++ message[19]=(uint8_t)Frama_C_interval(0,255);
++ message[20]=(uint8_t)Frama_C_interval(0,255);
++ message[21]=(uint8_t)Frama_C_interval(0,255);
++ message[22]=(uint8_t)Frama_C_interval(0,255);
++ message[23]=(uint8_t)Frama_C_interval(0,255);
++ message[24]=(uint8_t)Frama_C_interval(0,255);
++ message[25]=(uint8_t)Frama_C_interval(0,255);
++ message[26]=(uint8_t)Frama_C_interval(0,255);
++ message[27]=(uint8_t)Frama_C_interval(0,255);
++ message[28]=(uint8_t)Frama_C_interval(0,255);
++ message[29]=(uint8_t)Frama_C_interval(0,255);
++ message[30]=(uint8_t)Frama_C_interval(0,255);
++ message[31]=(uint8_t)Frama_C_interval(0,255);
++ message[32]=(uint8_t)Frama_C_interval(0,255);
++ message[33]=(uint8_t)Frama_C_interval(0,255);
++ message[34]=(uint8_t)Frama_C_interval(0,255);
++ message[35]=(uint8_t)Frama_C_interval(0,255);
++ message[36]=(uint8_t)Frama_C_interval(0,255);
++ message[37]=(uint8_t)Frama_C_interval(0,255);
++ message[38]=(uint8_t)Frama_C_interval(0,255);
++ message[39]=(uint8_t)Frama_C_interval(0,255);
++ message[40]=(uint8_t)Frama_C_interval(0,255);
++ message[41]=(uint8_t)Frama_C_interval(0,255);
++ message[42]=(uint8_t)Frama_C_interval(0,255);
++ message[43]=(uint8_t)Frama_C_interval(0,255);
++ message[44]=(uint8_t)Frama_C_interval(0,255);
++ message[45]=(uint8_t)Frama_C_interval(0,255);
++ message[46]=(uint8_t)Frama_C_interval(0,255);
++ message[47]=(uint8_t)Frama_C_interval(0,255);
++ message[48]=(uint8_t)Frama_C_interval(0,255);
++ message[49]=(uint8_t)Frama_C_interval(0,255);
++ message[50]=(uint8_t)Frama_C_interval(0,255);
++ message[51]=(uint8_t)Frama_C_interval(0,255);
++ message[52]=(uint8_t)Frama_C_interval(0,255);
++ message[53]=(uint8_t)Frama_C_interval(0,255);
++ message[54]=(uint8_t)Frama_C_interval(0,255);
++ message[55]=(uint8_t)Frama_C_interval(0,255);
++ message[56]=(uint8_t)Frama_C_interval(0,255);
++ message[57]=(uint8_t)Frama_C_interval(0,255);
++ message[58]=(uint8_t)Frama_C_interval(0,255);
++ message[59]=(uint8_t)Frama_C_interval(0,255);
++ message[60]=(uint8_t)Frama_C_interval(0,255);
++ message[61]=(uint8_t)Frama_C_interval(0,255);
++ message[62]=(uint8_t)Frama_C_interval(0,255);
++ message[63]=(uint8_t)Frama_C_interval(0,255);
++ char_t output[18];output[0]=17;output[17]=29;
++ result=nbnsParseName((const NbnsHeader *)message,64,0,NULL);
++ /*@ assert scan_0: result==0 || result==34; */
++ result=nbnsParseName((const NbnsHeader *)message,64,0,output+1);
++ /*@ assert decode_0: result==0 || result==34; */
++ /*@ assert frame_0: output[0]==17 && output[17]==29; */
++ /*@ assert initialized_0: result!=0 ==> (\exists integer k; 0<=k<=15 && \initialized((output+1)+(0..k)) && (output+1)[k]==0); */
++ result=nbnsParseName((const NbnsHeader *)message,64,12,NULL);
++ /*@ assert scan_12: result==0 || result==46; */
++ result=nbnsParseName((const NbnsHeader *)message,64,12,output+1);
++ /*@ assert decode_12: result==0 || result==46; */
++ /*@ assert frame_12: output[0]==17 && output[17]==29; */
++ /*@ assert initialized_12: result!=0 ==> (\exists integer k; 0<=k<=15 && \initialized((output+1)+(0..k)) && (output+1)[k]==0); */
++ result=nbnsParseName((const NbnsHeader *)message,64,30,NULL);
++ /*@ assert scan_30: result==0 || result==64; */
++ result=nbnsParseName((const NbnsHeader *)message,64,30,output+1);
++ /*@ assert decode_30: result==0 || result==64; */
++ /*@ assert frame_30: output[0]==17 && output[17]==29; */
++ /*@ assert initialized_30: result!=0 ==> (\exists integer k; 0<=k<=15 && \initialized((output+1)+(0..k)) && (output+1)[k]==0); */
++ message[12]=32;
++ message[13]='A';
++ message[14]='A';
++ message[15]='A';
++ message[16]='A';
++ message[17]='A';
++ message[18]='A';
++ message[19]='A';
++ message[20]='A';
++ message[21]='A';
++ message[22]='A';
++ message[23]='A';
++ message[24]='A';
++ message[25]='A';
++ message[26]='A';
++ message[27]='A';
++ message[28]='A';
++ message[29]='A';
++ message[30]='A';
++ message[31]='A';
++ message[32]='A';
++ message[33]='A';
++ message[34]='A';
++ message[35]='A';
++ message[36]='A';
++ message[37]='A';
++ message[38]='A';
++ message[39]='A';
++ message[40]='A';
++ message[41]='A';
++ message[42]='A';
++ message[43]='A';
++ message[44]='A';
++ message[45]=0;
++ result=nbnsParseName((const NbnsHeader *)message,47,12,unused);
++ /*@ assert exact_success: result==46; */
++ /*@ assert success_initialization: \initialized(unused+(0..15)); */
++ /*@ assert terminator: unused[15]==0; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/nbns_name_parser.c
+@@ -0,0 +1,6 @@
++/* Self-contained strategies: this unit is parsed before the shared strategy units. */
++/*@ \wp::strategy NbnsParserSMT: \prover("alt-ergo", "z3", "cvc5", 3);
++    \wp::strategy NbnsParserShift:
++      \tactic("Wp.shift", \ingoal(x: (_ << _)), \select(x), \children(NbnsParserSMT)), NbnsParserSMT;
++*/
++/*@ \wp::proof NbnsParserShift: signed_overflow; */

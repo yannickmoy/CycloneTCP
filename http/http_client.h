@@ -305,23 +305,168 @@ error_t httpClientInit(HttpClientContext *context);
 
 #if (HTTP_CLIENT_TLS_SUPPORT == ENABLED)
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->tlsInitCallback \from callback, indirect:context;
+      assigns context->tlsInitParam \from param, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+      ensures \initialized(&context->tlsInitCallback);
+      ensures context->tlsInitParam == param;
+      ensures \initialized(&context->tlsInitParam);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientRegisterTlsInitCallback(HttpClientContext *context,
    HttpClientTlsInitCallback callback, void *param);
 
 #endif
 
+/*@
+#if (HTTP_CLIENT_DIGEST_AUTH_SUPPORT == ENABLED)
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior store:
+      assumes context != \null;
+      assigns context->randCallback \from callback,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->randCallback == callback;
+      ensures \initialized(&context->randCallback);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
 error_t httpClientRegisterRandCallback(HttpClientContext *context,
    HttpClientRandCallback callback);
 
+/*@
+   requires context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1) ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior unsupported:
+      assumes context != \null && version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == ERROR_INVALID_VERSION;
+   behavior supported:
+      assumes context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1);
+      assigns context->version \from version, indirect:context, indirect:version;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == NO_ERROR;
+      ensures context->version == version;
+      ensures \initialized(&context->version);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version);
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout);
 
+/*@
+#if (HTTP_CLIENT_AUTH_SUPPORT == ENABLED)
+   requires context != \null ==> \valid(context);
+   requires context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC ==>
+      \initialized(&context->authParams.username[0]);
+   terminates \true;
+   exits \false;
+   assigns \result,
+      (&context->authParams.allowedModes)[0 .. (context == \null ? -1 : 0)],
+      (&context->authParams.selectedMode)[0 ..
+         (context == \null || allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0 ? -1 : 0)];
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior select_basic:
+      assumes context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC && context->authParams.username[0] != 0;
+      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
+      assigns context->authParams.selectedMode \from indirect:context,indirect:allowedAuthModes,indirect:context->authParams.username[0];
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->authParams.allowedModes == allowedAuthModes;
+      ensures \initialized(&context->authParams.allowedModes);
+      ensures context->authParams.selectedMode == HTTP_AUTH_MODE_BASIC;
+      ensures \initialized(&context->authParams.selectedMode);
+   behavior preserve_selection:
+      assumes context != \null && (allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0);
+      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->authParams.allowedModes == allowedAuthModes;
+      ensures \initialized(&context->authParams.allowedModes);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
 error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
    uint_t allowedAuthModes);
 
 error_t httpClientSetAuthInfo(HttpClientContext *context,
    const char_t *username, const char_t *password);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t httpClientBindToInterface(HttpClientContext *context,
    NetInterface *interface);
 
@@ -356,6 +501,22 @@ error_t httpClientWriteBody(HttpClientContext *context, const void *data,
 error_t httpClientWriteTrailer(HttpClientContext *context);
 
 error_t httpClientReadHeader(HttpClientContext *context);
+/*@
+   requires context == \null || \valid_read(context);
+   requires context != \null ==> \initialized(&context->statusCode);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == 0;
+   behavior present:
+      assumes context != \null;
+      assigns \result \from context->statusCode, indirect:context;
+      ensures \result == context->statusCode;
+   complete behaviors;
+   disjoint behaviors;
+*/
 uint_t httpClientGetStatus(HttpClientContext *context);
 
 const char_t *httpClientGetHeaderField(HttpClientContext *context,

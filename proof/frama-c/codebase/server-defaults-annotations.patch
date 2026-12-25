@@ -1,0 +1,338 @@
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -46,12 +46,77 @@
+  * @param[out] settings Structure that contains Modbus/TCP server settings
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires writable_settings: \valid(settings);
+-   assigns *settings;
+-   ensures default_port: settings->port == MODBUS_TCP_PORT;
+-   ensures unbound: settings->interface == \null;
++   requires \valid(settings);
++   terminates \true;
++   exits \false;
++   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
++   ensures settings->task.stackSize==MODBUS_SERVER_STACK_SIZE;
++   ensures \initialized(&settings->task.stackSize);
++   ensures settings->task.priority==MODBUS_SERVER_PRIORITY;
++   ensures \initialized(&settings->task.priority);
++   assigns settings->netContext \from indirect:settings;
++   ensures settings->netContext==\null;
++   ensures \initialized(&settings->netContext);
++   assigns settings->interface \from indirect:settings;
++   ensures settings->interface==\null;
++   ensures \initialized(&settings->interface);
++   assigns settings->port \from indirect:settings;
++   ensures settings->port==MODBUS_TCP_PORT;
++   ensures \initialized(&settings->port);
++   assigns settings->unitId \from indirect:settings;
++   ensures settings->unitId==MODBUS_DEFAULT_UNIT_ID;
++   ensures \initialized(&settings->unitId);
++   assigns settings->timeout \from indirect:settings;
++   ensures settings->timeout==MODBUS_SERVER_TIMEOUT;
++   ensures \initialized(&settings->timeout);
++   assigns settings->openCallback \from indirect:settings;
++   ensures settings->openCallback==\null;
++   ensures \initialized(&settings->openCallback);
++   assigns settings->closeCallback \from indirect:settings;
++   ensures settings->closeCallback==\null;
++   ensures \initialized(&settings->closeCallback);
++#if (MODBUS_SERVER_TLS_SUPPORT == ENABLED)
++   assigns settings->tlsInitCallback \from indirect:settings;
++   ensures settings->tlsInitCallback==\null;
++   ensures \initialized(&settings->tlsInitCallback);
++#endif
++   assigns settings->lockCallback \from indirect:settings;
++   ensures settings->lockCallback==\null;
++   ensures \initialized(&settings->lockCallback);
++   assigns settings->unlockCallback \from indirect:settings;
++   ensures settings->unlockCallback==\null;
++   ensures \initialized(&settings->unlockCallback);
++   assigns settings->readCoilCallback \from indirect:settings;
++   ensures settings->readCoilCallback==\null;
++   ensures \initialized(&settings->readCoilCallback);
++   assigns settings->readDiscreteInputCallback \from indirect:settings;
++   ensures settings->readDiscreteInputCallback==\null;
++   ensures \initialized(&settings->readDiscreteInputCallback);
++   assigns settings->writeCoilCallback \from indirect:settings;
++   ensures settings->writeCoilCallback==\null;
++   ensures \initialized(&settings->writeCoilCallback);
++   assigns settings->readRegCallback \from indirect:settings;
++   ensures settings->readRegCallback==\null;
++   ensures \initialized(&settings->readRegCallback);
++   assigns settings->readHoldingRegCallback \from indirect:settings;
++   ensures settings->readHoldingRegCallback==\null;
++   ensures \initialized(&settings->readHoldingRegCallback);
++   assigns settings->readInputRegCallback \from indirect:settings;
++   ensures settings->readInputRegCallback==\null;
++   ensures \initialized(&settings->readInputRegCallback);
++   assigns settings->writeRegCallback \from indirect:settings;
++   ensures settings->writeRegCallback==\null;
++   ensures \initialized(&settings->writeRegCallback);
++   assigns settings->processPduCallback \from indirect:settings;
++   ensures settings->processPduCallback==\null;
++   ensures \initialized(&settings->processPduCallback);
++   assigns settings->tickCallback \from indirect:settings;
++   ensures settings->tickCallback==\null;
++   ensures \initialized(&settings->tickCallback);
+ */
++#endif
+ void modbusServerGetDefaultSettings(ModbusServerSettings *settings)
+ {
+    //Default task parameters
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -345,6 +345,77 @@
+ 
+ 
+ //Modbus/TCP server related functions
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid(settings);
++   terminates \true;
++   exits \false;
++   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
++   ensures settings->task.stackSize==MODBUS_SERVER_STACK_SIZE;
++   ensures \initialized(&settings->task.stackSize);
++   ensures settings->task.priority==MODBUS_SERVER_PRIORITY;
++   ensures \initialized(&settings->task.priority);
++   assigns settings->netContext \from indirect:settings;
++   ensures settings->netContext==\null;
++   ensures \initialized(&settings->netContext);
++   assigns settings->interface \from indirect:settings;
++   ensures settings->interface==\null;
++   ensures \initialized(&settings->interface);
++   assigns settings->port \from indirect:settings;
++   ensures settings->port==MODBUS_TCP_PORT;
++   ensures \initialized(&settings->port);
++   assigns settings->unitId \from indirect:settings;
++   ensures settings->unitId==MODBUS_DEFAULT_UNIT_ID;
++   ensures \initialized(&settings->unitId);
++   assigns settings->timeout \from indirect:settings;
++   ensures settings->timeout==MODBUS_SERVER_TIMEOUT;
++   ensures \initialized(&settings->timeout);
++   assigns settings->openCallback \from indirect:settings;
++   ensures settings->openCallback==\null;
++   ensures \initialized(&settings->openCallback);
++   assigns settings->closeCallback \from indirect:settings;
++   ensures settings->closeCallback==\null;
++   ensures \initialized(&settings->closeCallback);
++#if (MODBUS_SERVER_TLS_SUPPORT == ENABLED)
++   assigns settings->tlsInitCallback \from indirect:settings;
++   ensures settings->tlsInitCallback==\null;
++   ensures \initialized(&settings->tlsInitCallback);
++#endif
++   assigns settings->lockCallback \from indirect:settings;
++   ensures settings->lockCallback==\null;
++   ensures \initialized(&settings->lockCallback);
++   assigns settings->unlockCallback \from indirect:settings;
++   ensures settings->unlockCallback==\null;
++   ensures \initialized(&settings->unlockCallback);
++   assigns settings->readCoilCallback \from indirect:settings;
++   ensures settings->readCoilCallback==\null;
++   ensures \initialized(&settings->readCoilCallback);
++   assigns settings->readDiscreteInputCallback \from indirect:settings;
++   ensures settings->readDiscreteInputCallback==\null;
++   ensures \initialized(&settings->readDiscreteInputCallback);
++   assigns settings->writeCoilCallback \from indirect:settings;
++   ensures settings->writeCoilCallback==\null;
++   ensures \initialized(&settings->writeCoilCallback);
++   assigns settings->readRegCallback \from indirect:settings;
++   ensures settings->readRegCallback==\null;
++   ensures \initialized(&settings->readRegCallback);
++   assigns settings->readHoldingRegCallback \from indirect:settings;
++   ensures settings->readHoldingRegCallback==\null;
++   ensures \initialized(&settings->readHoldingRegCallback);
++   assigns settings->readInputRegCallback \from indirect:settings;
++   ensures settings->readInputRegCallback==\null;
++   ensures \initialized(&settings->readInputRegCallback);
++   assigns settings->writeRegCallback \from indirect:settings;
++   ensures settings->writeRegCallback==\null;
++   ensures \initialized(&settings->writeRegCallback);
++   assigns settings->processPduCallback \from indirect:settings;
++   ensures settings->processPduCallback==\null;
++   ensures \initialized(&settings->processPduCallback);
++   assigns settings->tickCallback \from indirect:settings;
++   ensures settings->tickCallback==\null;
++   ensures \initialized(&settings->tickCallback);
++*/
++#endif
+ void modbusServerGetDefaultSettings(ModbusServerSettings *settings);
+ 
+ error_t modbusServerInit(ModbusServerContext *context,
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1364,15 +1364,6 @@
+     "inline": []
+   },
+   {
+-    "file": "modbus/modbus_server.c",
+-    "name": "modbusServerGetDefaultSettings",
+-    "reviewed": true,
+-    "alias_vars": [
+-      "OS_TASK_DEFAULT_PARAMS"
+-    ],
+-    "model": "Typed"
+-  },
+-  {
+     "file": "modbus/modbus_server_misc.c",
+     "name": "modbusServerGetRequestPdu",
+     "reviewed": true,
+@@ -1504,15 +1495,6 @@
+     "file": "smtp/smtp_client.c",
+     "name": "smtpClientSetTimeout",
+     "reviewed": true
+-  },
+-  {
+-    "file": "snmp/snmp_agent.c",
+-    "name": "snmpAgentGetDefaultSettings",
+-    "reviewed": true,
+-    "alias_vars": [
+-      "OS_TASK_DEFAULT_PARAMS"
+-    ],
+-    "model": "Typed"
+   },
+   {
+     "file": "snmp/snmp_agent.c",
+@@ -10152,5 +10134,39 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "modbus/modbus_server.c",
++    "name": "modbusServerGetDefaultSettings",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "init_const": true,
++    "alias_vars": [
++      "OS_TASK_DEFAULT_PARAMS"
++    ]
++  },
++  {
++    "file": "snmp/snmp_agent.c",
++    "name": "snmpAgentGetDefaultSettings",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "init_const": true,
++    "alias_vars": [
++      "OS_TASK_DEFAULT_PARAMS"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2519,3 +2519,7 @@
+ EVA_CONTEXTS[('core/ethernet.c', 'ethDetachLlcRxCallback')] = {'path': 'proof/frama-c/codebase/contexts/llc_callback_ethDetachLlcRxCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Library entry, with no global startup-state assumption; selected functions do not read globals. Enabled LLC branch; NULL-interface rejection, initially unwritten callback/opaque parameter fields, compatible callbacks and one-past opaque data pointer, NULL callback/parameter allowed on attach, repeated clearing on detach, arbitrary sentinels and interface ID preserved, driver and opaque pointee unwritten. No callback invoked.'}
+ 
+ EVA_CONTEXTS[('core/net_mem.c', 'netBufferAppend')] = {'path': 'proof/frama-c/codebase/contexts/buffer_append.c', 'units': [], 'lib_entry': True, 'coverage': 'Full/inverted/zero capacity needs no descriptors; two genuine malloc-backed descriptors, initially unwritten, full size_t length, 65536 truncation, NULL and one-past source, unchanged earlier descriptor and capacity, no opaque data read. Allocator model warnings remain subject to review.'}
++
++EVA_CONTEXTS[('modbus/modbus_server.c', 'modbusServerGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/server_defaults_modbusServerGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent.c', 'snmpAgentGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/server_defaults_snmpAgentGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
+--- a/snmp/snmp_agent.c
++++ b/snmp/snmp_agent.c
+@@ -70,12 +70,39 @@
+  * @param[out] settings Structure that contains SNMP agent settings
+  **/
+ 
+-/*@
+-   requires writable_settings: \valid(settings);
+-   assigns *settings;
+-   ensures default_port: settings->port == SNMP_PORT;
+-   ensures unbound: settings->interface == \null;
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid(settings);
++   terminates \true;
++   exits \false;
++   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
++   ensures settings->task.stackSize==SNMP_AGENT_STACK_SIZE;
++   ensures \initialized(&settings->task.stackSize);
++   ensures settings->task.priority==SNMP_AGENT_PRIORITY;
++   ensures \initialized(&settings->task.priority);
++   assigns settings->netContext \from indirect:settings;
++   ensures settings->netContext==\null;
++   ensures \initialized(&settings->netContext);
++   assigns settings->interface \from indirect:settings;
++   ensures settings->interface==\null;
++   ensures \initialized(&settings->interface);
++   assigns settings->versionMin \from indirect:settings;
++   ensures settings->versionMin==SNMP_VERSION_1;
++   ensures \initialized(&settings->versionMin);
++   assigns settings->versionMax \from indirect:settings;
++   ensures settings->versionMax==SNMP_VERSION_3;
++   ensures \initialized(&settings->versionMax);
++   assigns settings->port \from indirect:settings;
++   ensures settings->port==SNMP_PORT;
++   ensures \initialized(&settings->port);
++   assigns settings->trapPort \from indirect:settings;
++   ensures settings->trapPort==SNMP_TRAP_PORT;
++   ensures \initialized(&settings->trapPort);
++   assigns settings->randCallback \from indirect:settings;
++   ensures settings->randCallback==\null;
++   ensures \initialized(&settings->randCallback);
++*/
++#endif
+ void snmpAgentGetDefaultSettings(SnmpAgentSettings *settings)
+ {
+    //Default task parameters
+--- a/snmp/snmp_agent.h
++++ b/snmp/snmp_agent.h
+@@ -213,6 +213,39 @@
+ 
+ 
+ //SNMP agent related functions
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid(settings);
++   terminates \true;
++   exits \false;
++   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
++   ensures settings->task.stackSize==SNMP_AGENT_STACK_SIZE;
++   ensures \initialized(&settings->task.stackSize);
++   ensures settings->task.priority==SNMP_AGENT_PRIORITY;
++   ensures \initialized(&settings->task.priority);
++   assigns settings->netContext \from indirect:settings;
++   ensures settings->netContext==\null;
++   ensures \initialized(&settings->netContext);
++   assigns settings->interface \from indirect:settings;
++   ensures settings->interface==\null;
++   ensures \initialized(&settings->interface);
++   assigns settings->versionMin \from indirect:settings;
++   ensures settings->versionMin==SNMP_VERSION_1;
++   ensures \initialized(&settings->versionMin);
++   assigns settings->versionMax \from indirect:settings;
++   ensures settings->versionMax==SNMP_VERSION_3;
++   ensures \initialized(&settings->versionMax);
++   assigns settings->port \from indirect:settings;
++   ensures settings->port==SNMP_PORT;
++   ensures \initialized(&settings->port);
++   assigns settings->trapPort \from indirect:settings;
++   ensures settings->trapPort==SNMP_TRAP_PORT;
++   ensures \initialized(&settings->trapPort);
++   assigns settings->randCallback \from indirect:settings;
++   ensures settings->randCallback==\null;
++   ensures \initialized(&settings->randCallback);
++*/
++#endif
+ void snmpAgentGetDefaultSettings(SnmpAgentSettings *settings);
+ 
+ error_t snmpAgentInit(SnmpAgentContext *context,

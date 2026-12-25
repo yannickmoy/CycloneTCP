@@ -51,10 +51,33 @@ error_t coapClientProcessNotification(CoapClientRequest *request,
    const CoapMessage *response);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (COAP_CLIENT_OBSERVE_SUPPORT == ENABLED)
+   requires \valid_read(request);
+   requires \initialized(&request->state);
+   requires request->state == COAP_REQ_STATE_OBSERVE ==>
+      \initialized(&request->observeSeqNum) && \initialized(&request->retransmitStartTime);
    terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures \result == FALSE || \result == TRUE;
+   behavior initial:
+      assumes request->state != COAP_REQ_STATE_OBSERVE;
+      assigns \result \from indirect:request, indirect:request->state;
+      ensures \result == TRUE;
+   behavior observing:
+      assumes request->state == COAP_REQ_STATE_OBSERVE;
+      assigns \result \from indirect:request, indirect:request->state,
+         indirect:request->observeSeqNum, indirect:request->retransmitStartTime,
+         indirect:v2, indirect:t2;
+      ensures \result ==
+         ((request->observeSeqNum < v2 && v2 - request->observeSeqNum < 0x00800000) ||
+          (request->observeSeqNum > v2 && request->observeSeqNum - v2 > 0x00800000) ||
+          (int32_t)(uint32_t)(t2 - (uint32_t)(request->retransmitStartTime + 128000)) > 0);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+#endif
 */
 bool_t coapClientCheckSequenceNumber(CoapClientRequest *request,
    uint32_t v2, systime_t t2);

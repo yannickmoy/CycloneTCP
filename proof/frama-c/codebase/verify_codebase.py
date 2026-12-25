@@ -71,6 +71,11 @@ def complete_scope(ids,results):
     return bool(ids) and set(ids)==set(results) and all(r['status']=='proved' for r in results.values())
 
 def entry_overrides(file,text,first_definition=None):
+    # Exercise the LLC registration bodies instead of their disabled stubs.
+    if file == 'core/ethernet.c':
+        return {'ETH_LLC_SUPPORT': 'ENABLED'}
+    if file in ('core/tcp_misc.c', 'core/bsd_socket_options.c', 'core/socket.c'):
+        return {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'}
     if file.startswith(('ipv4/','ipv6/','core/')):return {}
     if first_definition is None:
         # Function selection must not turn earlier function-internal branches
@@ -91,6 +96,26 @@ def entry_overrides(file,text,first_definition=None):
     if file=='http/http_client_auth.c':
         switches.discard('HTTP_CLIENT_AUTH_SUPPORT')
         switches.update(['HTTP_CLIENT_BASIC_AUTH_SUPPORT','HTTP_CLIENT_DIGEST_AUTH_SUPPORT'])
+    # Exercise substantive bodies hidden by these optional unit features.
+    # HTTP's secure upgrade also needs the WebSocket TLS declaration/layout.
+    switches.update({
+        'http/http_client.c': ['HTTP_CLIENT_BASIC_AUTH_SUPPORT',
+                               'HTTP_CLIENT_DIGEST_AUTH_SUPPORT'],
+        'http/http_server.c': ['HTTP_SERVER_WEB_SOCKET_SUPPORT',
+                               'WEB_SOCKET_SUPPORT', 'WEB_SOCKET_TLS_SUPPORT'],
+        'http/http_server_auth.c': ['HTTP_SERVER_BASIC_AUTH_SUPPORT',
+                                    'HTTP_SERVER_DIGEST_AUTH_SUPPORT'],
+        'web_socket/web_socket_auth.c': ['WEB_SOCKET_BASIC_AUTH_SUPPORT',
+                                         'WEB_SOCKET_DIGEST_AUTH_SUPPORT'],
+        'snmp/snmp_agent_pdu.c': ['SNMP_V3_SUPPORT'],
+        'snmp/snmp_agent_message.c': ['SNMP_V3_SUPPORT'],
+        'snmp/snmp_agent.c': ['SNMP_V3_SUPPORT'],
+        'lldp/lldp_mgmt.c': ['LLDP_TX_MODE_SUPPORT', 'LLDP_RX_MODE_SUPPORT'],
+        'lldp/lldp_misc.c': ['LLDP_TX_MODE_SUPPORT', 'LLDP_RX_MODE_SUPPORT'],
+        'snmp/snmp_agent_misc.c': ['SNMP_V1_SUPPORT', 'SNMP_V2C_SUPPORT',
+                                 'SNMP_V3_SUPPORT', 'MIB2_SUPPORT',
+                                 'MIB2_SNMP_GROUP_SUPPORT'],
+    }.get(file, []))
     if file.startswith('coap/coap_server'):
         # Exercise the observer fields and notification setter, whose internal
         # feature guard otherwise leaves only ERROR_NOT_IMPLEMENTED in scope.
@@ -365,8 +390,11 @@ def main():
                               '-wp-report-json',str(report),'-wp-session',str(bdir/'session'),'-wp-script','dry',
                               '-wp-prover','qed' if args.diagnostic_qed else verify.WP_PROVERS,
                               '-wp-strategy',item.get('strategy','Memory') if item else 'Memory']
+                        cmd+=policy.initialization_filter_options(item)
                         if item and item.get('model'):cmd+=['-wp-model',item['model']]
                         if item and item.get('alias_vars'):cmd+=['-wp-alias-vars',','.join(item['alias_vars'])]
+                        if item and item.get('variant_with_terminates') is True:
+                            cmd+=['-wp-variant-with-terminates']
                         if item and item.get('init_const') is True:
                             cmd[cmd.index('-wp-no-init-const')]='-wp-init-const'
                         if item and item.get('split') is False:cmd.remove('-wp-split')

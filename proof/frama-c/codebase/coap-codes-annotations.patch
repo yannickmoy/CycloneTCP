@@ -1,0 +1,331 @@
+--- a/coap/coap_client_request.c
++++ b/coap/coap_client_request.c
+@@ -642,10 +642,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires (message != \null && code != \null) ==> \valid_read(message);
++   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)code)[..];
++   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior absent:
++      assumes message == \null || code == \null;
++      assigns \result \from indirect:message, indirect:code;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior malformed:
++      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
++      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientGetMethodCode(const CoapMessage *message, CoapCode *code)
+ {
+@@ -668,10 +688,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires (message != \null && code != \null) ==> \valid_read(message);
++   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)code)[..];
++   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior absent:
++      assumes message == \null || code == \null;
++      assigns \result \from indirect:message, indirect:code;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior malformed:
++      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
++      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientGetResponseCode(const CoapMessage *message, CoapCode *code)
+ {
+--- a/coap/coap_client_request.h
++++ b/coap/coap_client_request.h
+@@ -171,18 +171,58 @@
+ */
+ error_t coapClientSetMethodCode(CoapMessage *message, CoapCode code);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires (message != \null && code != \null) ==> \valid_read(message);
++   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)code)[..];
++   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior absent:
++      assumes message == \null || code == \null;
++      assigns \result \from indirect:message, indirect:code;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior malformed:
++      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
++      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientGetMethodCode(const CoapMessage *message, CoapCode *code);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires (message != \null && code != \null) ==> \valid_read(message);
++   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)code)[..];
++   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior absent:
++      assumes message == \null || code == \null;
++      assigns \result \from indirect:message, indirect:code;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior malformed:
++      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
++      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
++      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientGetResponseCode(const CoapMessage *message, CoapCode *code);
+ 
+--- a/coap/coap_message.c
++++ b/coap/coap_message.c
+@@ -293,10 +293,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires (\true) ==> \valid_read(message);
++   requires (\true) ==> \initialized(&(*message).length);
++   requires (\true) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (\true) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)code)[..];
++   assigns \result, code[0 .. (((\true) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior malformed:
++      assumes (\true) && (*message).length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message, indirect:(*message).length;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (\true) && (*message).length >= sizeof(CoapMessageHeader);
++      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
++      assigns \result \from indirect:message, indirect:(*message).length;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapGetCode(const CoapMessage *message, CoapCode *code)
+ {
+--- a/coap/coap_message.h
++++ b/coap/coap_message.h
+@@ -117,10 +117,26 @@
+ */
+ error_t coapSetCode(CoapMessage *message, CoapCode code);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)code)[..];
++   requires (\true) ==> \valid_read(message);
++   requires (\true) ==> \initialized(&(*message).length);
++   requires (\true) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (\true) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
++   terminates \true;
++   exits \false;
++   assigns \result, code[0 .. (((\true) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior malformed:
++      assumes (\true) && (*message).length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message, indirect:(*message).length;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (\true) && (*message).length >= sizeof(CoapMessageHeader);
++      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
++      assigns \result \from indirect:message, indirect:(*message).length;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapGetCode(const CoapMessage *message, CoapCode *code);
+ 
+--- a/coap/coap_server_request.c
++++ b/coap/coap_server_request.c
+@@ -48,10 +48,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires (context != \null && code != \null) ==> \valid_read(context);
++   requires (context != \null && code != \null) ==> \initialized(&context->request.length);
++   requires (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader) ==> \initialized(&context->request.buffer[1]);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)code)[..];
++   assigns \result, code[0 .. (((context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior absent:
++      assumes context == \null || code == \null;
++      assigns \result \from indirect:context, indirect:code;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior malformed:
++      assumes (context != \null && code != \null) && context->request.length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:context, indirect:context->request.length, indirect:code;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader);
++      assigns *code \from context->request.buffer[1], indirect:context, indirect:context->request.length, indirect:code;
++      assigns \result \from indirect:context, indirect:context->request.length, indirect:code;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at(context->request.buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapServerGetMethodCode(CoapServerContext *context, CoapCode *code)
+ {
+--- a/coap/coap_server_request.h
++++ b/coap/coap_server_request.h
+@@ -42,10 +42,30 @@
+ #endif
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)code)[..];
++   requires (context != \null && code != \null) ==> \valid_read(context);
++   requires (context != \null && code != \null) ==> \initialized(&context->request.length);
++   requires (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader) ==> \valid(code);
++   requires (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader) ==> \initialized(&context->request.buffer[1]);
++   terminates \true;
++   exits \false;
++   assigns \result, code[0 .. (((context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
++   behavior absent:
++      assumes context == \null || code == \null;
++      assigns \result \from indirect:context, indirect:code;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior malformed:
++      assumes (context != \null && code != \null) && context->request.length < sizeof(CoapMessageHeader);
++      assigns \result \from indirect:context, indirect:context->request.length, indirect:code;
++      ensures \result == ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader);
++      assigns *code \from context->request.buffer[1], indirect:context, indirect:context->request.length, indirect:code;
++      assigns \result \from indirect:context, indirect:context->request.length, indirect:code;
++      ensures \result == NO_ERROR;
++      ensures *code == (CoapCode)\at(context->request.buffer[1],Pre);
++      ensures \initialized(code);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapServerGetMethodCode(CoapServerContext *context, CoapCode *code);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9829,5 +9829,45 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "coap/coap_message.c",
++    "name": "coapGetCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
++  },
++  {
++    "file": "coap/coap_client_request.c",
++    "name": "coapClientGetMethodCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
++  },
++  {
++    "file": "coap/coap_client_request.c",
++    "name": "coapClientGetResponseCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
++  },
++  {
++    "file": "coap/coap_server_request.c",
++    "name": "coapServerGetMethodCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2452,3 +2452,11 @@
+ EVA_CONTEXTS[('ppp/ppp.c', 'pppCalcFcsEx')] = {'path': 'proof/frama-c/codebase/contexts/ppp_fcs_chunks.c', 'units': [], 'lib_entry': False, 'coverage': 'Allocated genuine flexible-array buffer under the standard malloc/free model; empty length with maximum count and unwritten metadata, empty count with maximum offset/length, empty chunks, selected initialized slices with unwritten prefixes, and oversized tail/beyond-end requests. No descriptor-layout cast.'}
+ 
+ EVA_CONTEXTS[('core/net_mem.c', 'netBufferGetLength')] = {'path': 'proof/frama-c/codebase/contexts/buffer_length.c', 'units': [], 'lib_entry': False, 'coverage': 'Genuine allocated flexible-array metadata under standard malloc/free model; counts zero through four, arbitrary full uint16 lengths, exact sums and frame checks, all payload addresses/sizes and maxChunkCount unwritten, repeated maximum lengths. x86_64 size_t/uint_t widths checked.'}
++
++EVA_CONTEXTS[('coap/coap_message.c', 'coapGetCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_code_coapGetCode.c', 'units': [], 'lib_entry': False, 'coverage': 'All code bytes and full size_t lengths, NULL guards and one-past ignored pointers where supported, malformed lengths 0..3 with unwritten code byte/output, exact success and output initialization, untouched header bytes/position and guards. Actual coapGetCode body included for wrappers.'}
++
++EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientGetMethodCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_code_coapClientGetMethodCode.c', 'units': ['coap/coap_message.c'], 'lib_entry': False, 'coverage': 'All code bytes and full size_t lengths, NULL guards and one-past ignored pointers where supported, malformed lengths 0..3 with unwritten code byte/output, exact success and output initialization, untouched header bytes/position and guards. Actual coapGetCode body included for wrappers.'}
++
++EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientGetResponseCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_code_coapClientGetResponseCode.c', 'units': ['coap/coap_message.c'], 'lib_entry': False, 'coverage': 'All code bytes and full size_t lengths, NULL guards and one-past ignored pointers where supported, malformed lengths 0..3 with unwritten code byte/output, exact success and output initialization, untouched header bytes/position and guards. Actual coapGetCode body included for wrappers.'}
++
++EVA_CONTEXTS[('coap/coap_server_request.c', 'coapServerGetMethodCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_code_coapServerGetMethodCode.c', 'units': ['coap/coap_message.c'], 'lib_entry': False, 'coverage': 'All code bytes and full size_t lengths, NULL guards and one-past ignored pointers where supported, malformed lengths 0..3 with unwritten code byte/output, exact success and output initialization, untouched header bytes/position and guards. Actual coapGetCode body included for wrappers.'}

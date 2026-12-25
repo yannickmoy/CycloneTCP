@@ -109,16 +109,20 @@ error_t modbusClientInit(ModbusClientContext *context)
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->tlsInitCallback;
+      assumes context != \null;
+      assigns context->tlsInitCallback \from callback, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->tlsInitCallback == callback;
+      ensures \initialized(&context->tlsInitCallback);
    complete behaviors;
    disjoint behaviors;
 */
@@ -149,16 +153,20 @@ error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->timeout;
+      assumes context != \null;
+      assigns context->timeout \from timeout, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
    complete behaviors;
    disjoint behaviors;
 */
@@ -186,16 +194,20 @@ error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout)
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->unitId;
+      assumes context != \null;
+      assigns context->unitId \from unitId, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->unitId == unitId;
+      ensures \initialized(&context->unitId);
    complete behaviors;
    disjoint behaviors;
 */
@@ -223,16 +235,20 @@ error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId)
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->interface;
+      assumes context != \null;
+      assigns context->interface \from interface, indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->interface == interface;
+      ensures \initialized(&context->interface);
    complete behaviors;
    disjoint behaviors;
 */
@@ -1122,12 +1138,24 @@ error_t modbusClientReadWriteMultipleRegs(ModbusClientContext *context,
  **/
 
 /*@
-   requires readable_context: context != \null && exceptionCode != \null ==> \valid_read(context);
-   requires initialized_value: context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
-   requires writable_value: context != \null && exceptionCode != \null ==> \valid(exceptionCode);
-   assigns *exceptionCode;
-   ensures result: \result == (context == \null || exceptionCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
-   ensures copied: \result == NO_ERROR ==> *exceptionCode == \old(context->exceptionCode);
+   requires context != \null && exceptionCode != \null ==> \valid_read(context);
+   requires context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
+   requires context != \null && exceptionCode != \null ==> \valid(exceptionCode);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || exceptionCode == \null;
+      assigns \result \from indirect:context,indirect:exceptionCode;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && exceptionCode != \null;
+      assigns *exceptionCode \from context->exceptionCode,indirect:context,indirect:exceptionCode;
+      assigns \result \from indirect:context,indirect:exceptionCode;
+      ensures \result == NO_ERROR;
+      ensures *exceptionCode == \old(context->exceptionCode);
+      ensures \initialized(exceptionCode);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t modbusClientGetExceptionCode(ModbusClientContext *context,
    ModbusExceptionCode *exceptionCode)

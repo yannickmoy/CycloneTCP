@@ -1,0 +1,211 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -1528,10 +1528,22 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
+    requires interface != \null ==> \initialized(&interface->linkState);
+-   assigns \nothing;
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == FALSE;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->linkState, indirect:interface;
++      ensures \result == \old(interface->linkState);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ bool_t netGetLinkState(NetInterface *interface)
+@@ -1567,10 +1579,22 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
+    requires interface != \null ==> \initialized(&interface->linkSpeed);
+-   assigns \nothing;
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == NIC_LINK_SPEED_UNKNOWN;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->linkSpeed, indirect:interface;
++      ensures \result == \old(interface->linkSpeed);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ uint_t netGetLinkSpeed(NetInterface *interface)
+@@ -1606,10 +1630,22 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
+    requires interface != \null ==> \initialized(&interface->duplexMode);
+-   assigns \nothing;
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == NIC_UNKNOWN_DUPLEX_MODE;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->duplexMode, indirect:interface;
++      ensures \result == \old(interface->duplexMode);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ NicDuplexMode netGetDuplexMode(NetInterface *interface)
+--- a/core/net.h
++++ b/core/net.h
+@@ -756,9 +756,69 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t netSetLinkState(NetInterface *interface, bool_t linkState);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   requires interface != \null ==> \initialized(&interface->linkState);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == FALSE;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->linkState, indirect:interface;
++      ensures \result == \old(interface->linkState);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ bool_t netGetLinkState(NetInterface *interface);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   requires interface != \null ==> \initialized(&interface->linkSpeed);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == NIC_LINK_SPEED_UNKNOWN;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->linkSpeed, indirect:interface;
++      ensures \result == \old(interface->linkSpeed);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ uint_t netGetLinkSpeed(NetInterface *interface);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   requires interface != \null ==> \initialized(&interface->duplexMode);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == NIC_UNKNOWN_DUPLEX_MODE;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->duplexMode, indirect:interface;
++      ensures \result == \old(interface->duplexMode);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ NicDuplexMode netGetDuplexMode(NetInterface *interface);
+ 
+ error_t netEnablePromiscuousMode(NetInterface *interface, bool_t enable);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2318,3 +2318,9 @@
+ EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4GetDefaultGatewayEx')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_getter_ipv4GetDefaultGatewayEx.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL interface with one-past output, one-past interface with NULL output or invalid index; arbitrary indices and values; selected slot only initialized, host address read only in VALID state over full unsigned state range. Separate, self-alias and cross-field output, arbitrary identification preserved. Output separated only from network-context pointer on successful path.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4GetDnsServer')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_getter_ipv4GetDnsServer.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL interface with one-past output, one-past interface with NULL output or invalid index; arbitrary indices and values; selected slot only initialized, host address read only in VALID state over full unsigned state range. Separate, self-alias and cross-field output, arbitrary identification preserved. Output separated only from network-context pointer on successful path.'}
++
++EVA_CONTEXTS[('core/net.c', 'netGetLinkState')] = {'path': 'proof/frama-c/codebase/contexts/net_status_getter_netGetLinkState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL returns documented default. Full int bool_t values or full unsigned 32-bit speed/duplex state, endpoints and arbitrary interface-ID preservation. Only selected field, network pointer and ID initialized; name and mutex may be unwritten. No separation requirement.'}
++
++EVA_CONTEXTS[('core/net.c', 'netGetLinkSpeed')] = {'path': 'proof/frama-c/codebase/contexts/net_status_getter_netGetLinkSpeed.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL returns documented default. Full int bool_t values or full unsigned 32-bit speed/duplex state, endpoints and arbitrary interface-ID preservation. Only selected field, network pointer and ID initialized; name and mutex may be unwritten. No separation requirement.'}
++
++EVA_CONTEXTS[('core/net.c', 'netGetDuplexMode')] = {'path': 'proof/frama-c/codebase/contexts/net_status_getter_netGetDuplexMode.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL returns documented default. Full int bool_t values or full unsigned 32-bit speed/duplex state, endpoints and arbitrary interface-ID preservation. Only selected field, network pointer and ID initialized; name and mutex may be unwritten. No separation requirement.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9159,5 +9159,44 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netGetLinkState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netGetLinkSpeed",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netGetDuplexMode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

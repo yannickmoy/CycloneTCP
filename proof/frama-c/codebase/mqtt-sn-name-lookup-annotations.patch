@@ -1,0 +1,239 @@
+--- a/mqtt_sn/mqtt_sn_client_misc.c
++++ b/mqtt_sn/mqtt_sn_client_misc.c
+@@ -445,10 +445,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++#if (MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0)
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE <= 0xFFFFFFFF;
++   requires topicName != \null ==> \valid_read(context);
++   requires topicName != \null && MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> valid_read_string(topicName);
++   requires topicName != \null && MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
++   requires \forall integer j; topicName != \null && 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> valid_read_string(&context->topicTable[j].topicName[0]);
++   requires \forall integer j; topicName != \null && 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> \initialized((&context->topicTable[j].topicName[0])+(0 .. strlen(&context->topicTable[j].topicName[0])));
++   requires \forall integer j; topicName != \null && 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> strlen(&context->topicTable[j].topicName[0]) <= MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN;
++   requires topicName != \null ==> (\forall integer j; proofMqttSnFirstTopicMatch(context,topicName,j) ==> \initialized(&context->topicTable[j].topicId));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes topicName == \null;
++      assigns \result \from indirect:topicName;
++      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++   behavior search:
++      assumes topicName != \null;
++      assigns \result \from context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicId,indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0 .. MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN];
++      ensures (\forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> strcmp(&context->topicTable[j].topicName[0],topicName) != 0) ==> \result == MQTT_SN_INVALID_TOPIC_ID;
++      ensures \forall integer j; proofMqttSnFirstTopicMatch(context,topicName,j) ==> \result == context->topicTable[j].topicId;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++#endif
+ */
+ uint16_t mqttSnClientFindTopicName(MqttSnClientContext *context,
+    const char_t *topicName)
+@@ -463,6 +487,13 @@
+    if(topicName != NULL)
+    {
+       //Loop through the list of registered topics that have been registered
++      /*@
++         loop invariant 0 <= i <= MQTT_SN_CLIENT_TOPIC_TABLE_SIZE;
++         loop invariant topicId == MQTT_SN_INVALID_TOPIC_ID;
++         loop invariant \forall integer j; 0 <= j < i ==> strcmp(&context->topicTable[j].topicName[0],topicName) != 0;
++         loop assigns i,topicId;
++         loop variant MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-i;
++      */
+       for(i = 0; i < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE; i++)
+       {
+          //Matching topic name?
+@@ -558,10 +589,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires topicName != \null ==> \valid_read(context);
++   requires topicName != \null ==> \initialized(&context->predefinedTopicTableSize);
++   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(&context->predefinedTopicTable);
++   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> valid_read_string(topicName);
++   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \valid_read(context->predefinedTopicTable+j);
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized(&context->predefinedTopicTable[j].topicName);
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> valid_read_string(context->predefinedTopicTable[j].topicName);
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized((context->predefinedTopicTable[j].topicName)+(0 .. strlen(context->predefinedTopicTable[j].topicName)));
++   requires topicName != \null ==> (\forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \initialized(&context->predefinedTopicTable[j].topicId));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes topicName == \null;
++      assigns \result \from indirect:topicName;
++      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++   behavior empty:
++      assumes topicName != \null && context->predefinedTopicTableSize == 0;
++      assigns \result \from indirect:topicName,indirect:context,indirect:context->predefinedTopicTableSize;
++      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++   behavior search:
++      assumes topicName != \null && context->predefinedTopicTableSize > 0;
++      assigns \result \from context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName[0 .. ],indirect:context->predefinedTopicTableSize,indirect:context->predefinedTopicTable,indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName;
++      ensures (\forall integer j; 0 <= j < context->predefinedTopicTableSize ==> strcmp(context->predefinedTopicTable[j].topicName,topicName) != 0) ==> \result == MQTT_SN_INVALID_TOPIC_ID;
++      ensures \forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \result == context->predefinedTopicTable[j].topicId;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint16_t mqttSnClientFindPredefTopicName(MqttSnClientContext *context,
+    const char_t *topicName)
+@@ -575,7 +629,15 @@
+    //Valid topic name?
+    if(topicName != NULL)
+    {
++      /*@ assert first_entry: context->predefinedTopicTableSize == 0 || \valid_read(context->predefinedTopicTable); */
+       //Loop through the list of predefined topics
++      /*@
++         loop invariant 0 <= i <= context->predefinedTopicTableSize;
++         loop invariant topicId == MQTT_SN_INVALID_TOPIC_ID;
++         loop invariant \forall integer j; 0 <= j < i ==> strcmp(context->predefinedTopicTable[j].topicName,topicName) != 0;
++         loop assigns i,topicId;
++         loop variant context->predefinedTopicTableSize-i;
++      */
+       for(i = 0; i < context->predefinedTopicTableSize; i++)
+       {
+          //Matching topic name?
+--- a/mqtt_sn/mqtt_sn_client_misc.h
++++ b/mqtt_sn/mqtt_sn_client_misc.h
+@@ -39,6 +39,12 @@
+    predicate proofMqttSnFirstTopicMatch{L}(MqttSnClientContext *context, char *name, integer j) =
+       0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && strcmp(&context->topicTable[j].topicName[0],name) == 0 &&
+       (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],name) != 0);
++*/
++
++/*@
++   predicate proofMqttSnFirstPredefName{L}(MqttSnClientContext *context, char *name, integer j) =
++      0 <= j < context->predefinedTopicTableSize && strcmp(context->predefinedTopicTable[j].topicName,name) == 0 &&
++      (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,name) != 0);
+ */
+ 
+ //C++ guard
+@@ -124,10 +130,34 @@
+    uint16_t topicId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++#if (MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0)
++   requires MQTT_SN_CLIENT_TOPIC_TABLE_SIZE <= 0xFFFFFFFF;
++   requires topicName != \null ==> \valid_read(context);
++   requires topicName != \null && MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> valid_read_string(topicName);
++   requires topicName != \null && MQTT_SN_CLIENT_TOPIC_TABLE_SIZE > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
++   requires \forall integer j; topicName != \null && 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> valid_read_string(&context->topicTable[j].topicName[0]);
++   requires \forall integer j; topicName != \null && 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> \initialized((&context->topicTable[j].topicName[0])+(0 .. strlen(&context->topicTable[j].topicName[0])));
++   requires \forall integer j; topicName != \null && 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],topicName) != 0) ==> strlen(&context->topicTable[j].topicName[0]) <= MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN;
++   requires topicName != \null ==> (\forall integer j; proofMqttSnFirstTopicMatch(context,topicName,j) ==> \initialized(&context->topicTable[j].topicId));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes topicName == \null;
++      assigns \result \from indirect:topicName;
++      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++   behavior search:
++      assumes topicName != \null;
++      assigns \result \from context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicId,indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->topicTable[0 .. MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-1].topicName[0 .. MQTT_SN_CLIENT_MAX_TOPIC_NAME_LEN];
++      ensures (\forall integer j; 0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE ==> strcmp(&context->topicTable[j].topicName[0],topicName) != 0) ==> \result == MQTT_SN_INVALID_TOPIC_ID;
++      ensures \forall integer j; proofMqttSnFirstTopicMatch(context,topicName,j) ==> \result == context->topicTable[j].topicId;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++#endif
+ */
+ uint16_t mqttSnClientFindTopicName(MqttSnClientContext *context,
+    const char_t *topicName);
+@@ -162,10 +192,33 @@
+    uint16_t topicId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires topicName != \null ==> \valid_read(context);
++   requires topicName != \null ==> \initialized(&context->predefinedTopicTableSize);
++   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(&context->predefinedTopicTable);
++   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> valid_read_string(topicName);
++   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \valid_read(context->predefinedTopicTable+j);
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized(&context->predefinedTopicTable[j].topicName);
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> valid_read_string(context->predefinedTopicTable[j].topicName);
++   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized((context->predefinedTopicTable[j].topicName)+(0 .. strlen(context->predefinedTopicTable[j].topicName)));
++   requires topicName != \null ==> (\forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \initialized(&context->predefinedTopicTable[j].topicId));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes topicName == \null;
++      assigns \result \from indirect:topicName;
++      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++   behavior empty:
++      assumes topicName != \null && context->predefinedTopicTableSize == 0;
++      assigns \result \from indirect:topicName,indirect:context,indirect:context->predefinedTopicTableSize;
++      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
++   behavior search:
++      assumes topicName != \null && context->predefinedTopicTableSize > 0;
++      assigns \result \from context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName[0 .. ],indirect:context->predefinedTopicTableSize,indirect:context->predefinedTopicTable,indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName;
++      ensures (\forall integer j; 0 <= j < context->predefinedTopicTableSize ==> strcmp(context->predefinedTopicTable[j].topicName,topicName) != 0) ==> \result == MQTT_SN_INVALID_TOPIC_ID;
++      ensures \forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \result == context->predefinedTopicTable[j].topicId;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint16_t mqttSnClientFindPredefTopicName(MqttSnClientContext *context,
+    const char_t *topicName);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11417,5 +11417,25 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientFindTopicName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientFindPredefTopicName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2779,3 +2779,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c','mqttSnClientDeleteTopic')]['coverage'] += ' Independent scenario setup retains the original input heaps; symbolic selected index 0..9 is dispatched to constant-index call sites. Two checked initial-prefix hints.'
+ 
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttSerializeData')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_serialize_data_mqttSerializeData.c', 'units': [], 'lib_entry': False, 'coverage': 'Read-only error metadata; full nonzero size_t positions and lengths independently on early error with NULL unused buffers; arbitrary octets copied to unwritten output, disjoint slices within one buffer, one-past zero-copy pointers, selected offsets and full declared capacity. Target contract permits metadata aliases; native controls exercise them. Existing memcpy model.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindTopicName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_name_lookup_mqttSnClientFindTopicName.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL-query NULL/one-past contexts; full uint16 selected IDs including zero; empty-string and no-match cases; duplicate and self/suffix-alias names; reached-prefix initialization with unread unused IDs/context fields; predefined UINT32_MAX count with match at first entry and empty count with unread table pointer/one-past query. Existing strcmp model.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindPredefTopicName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_name_lookup_mqttSnClientFindPredefTopicName.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL-query NULL/one-past contexts; full uint16 selected IDs including zero; empty-string and no-match cases; duplicate and self/suffix-alias names; reached-prefix initialization with unread unused IDs/context fields; predefined UINT32_MAX count with match at first entry and empty count with unread table pointer/one-past query. Existing strcmp model.'}

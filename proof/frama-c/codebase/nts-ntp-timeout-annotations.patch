@@ -1,0 +1,126 @@
+--- a/nts/nts_client_misc.c
++++ b/nts/nts_client_misc.c
+@@ -1644,10 +1644,37 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid(context);
++   requires \initialized(&context->startTime);
++   requires \initialized(&context->timeout);
++   requires \initialized(&context->retransmitStartTime);
++   requires \initialized(&context->retransmitTimeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->retransmitTimeout \from context->retransmitTimeout,
++      indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   assigns context->state \from context->state, indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   assigns context->timestamp \from context->timestamp, systemTicks, indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   assigns \result \from indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK || \result == NO_ERROR;
++   ensures \initialized(&context->retransmitTimeout);
++   ensures \result == NO_ERROR ==> context->state == NTS_CLIENT_STATE_NTP_SENDING &&
++      \initialized(&context->state) && \initialized(&context->timestamp);
++   ensures \result == NO_ERROR ==> context->retransmitTimeout ==
++      ((uint32_t)(2*\old(context->retransmitTimeout)) < NTS_CLIENT_MAX_NTP_RETRANSMIT_TIMEOUT ?
++         (uint32_t)(2*\old(context->retransmitTimeout)) : NTS_CLIENT_MAX_NTP_RETRANSMIT_TIMEOUT);
++   ensures \result != NO_ERROR ==> context->retransmitTimeout == \old(context->retransmitTimeout);
++   ensures \result != NO_ERROR ==> (\initialized(&context->state) <==> \initialized{Pre}(&context->state));
++   ensures \result != NO_ERROR ==> (\initialized(&context->timestamp) <==> \initialized{Pre}(&context->timestamp));
++   ensures \result != NO_ERROR && \initialized{Pre}(&context->state) ==> context->state == \old(context->state);
++   ensures \result != NO_ERROR && \initialized{Pre}(&context->timestamp) ==> context->timestamp == \old(context->timestamp);
++#endif
+ */
+ error_t ntsClientCheckNtpTimeout(NtsClientContext *context)
+ {
+--- a/nts/nts_client_misc.h
++++ b/nts/nts_client_misc.h
+@@ -292,10 +292,37 @@
+ */
+ void ntsClientCloseNtpConnection(NtsClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && (NET_RTOS_SUPPORT == DISABLED)
++   requires \valid(context);
++   requires \initialized(&context->startTime);
++   requires \initialized(&context->timeout);
++   requires \initialized(&context->retransmitStartTime);
++   requires \initialized(&context->retransmitTimeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->retransmitTimeout \from context->retransmitTimeout,
++      indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   assigns context->state \from context->state, indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   assigns context->timestamp \from context->timestamp, systemTicks, indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   assigns \result \from indirect:context, indirect:context->startTime, indirect:context->timeout,
++      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK || \result == NO_ERROR;
++   ensures \initialized(&context->retransmitTimeout);
++   ensures \result == NO_ERROR ==> context->state == NTS_CLIENT_STATE_NTP_SENDING &&
++      \initialized(&context->state) && \initialized(&context->timestamp);
++   ensures \result == NO_ERROR ==> context->retransmitTimeout ==
++      ((uint32_t)(2*\old(context->retransmitTimeout)) < NTS_CLIENT_MAX_NTP_RETRANSMIT_TIMEOUT ?
++         (uint32_t)(2*\old(context->retransmitTimeout)) : NTS_CLIENT_MAX_NTP_RETRANSMIT_TIMEOUT);
++   ensures \result != NO_ERROR ==> context->retransmitTimeout == \old(context->retransmitTimeout);
++   ensures \result != NO_ERROR ==> (\initialized(&context->state) <==> \initialized{Pre}(&context->state));
++   ensures \result != NO_ERROR ==> (\initialized(&context->timestamp) <==> \initialized{Pre}(&context->timestamp));
++   ensures \result != NO_ERROR && \initialized{Pre}(&context->state) ==> context->state == \old(context->state);
++   ensures \result != NO_ERROR && \initialized{Pre}(&context->timestamp) ==> context->timestamp == \old(context->timestamp);
++#endif
+ */
+ error_t ntsClientCheckNtpTimeout(NtsClientContext *context);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3033,3 +3033,5 @@
+ EVA_CONTEXTS[('coap/coap_server_observe.c', 'coapServerFindResource')] = {'path': 'proof/frama-c/codebase/contexts/coap_resource_lookup_coapServerFindResource.c', 'units': [], 'lib_entry': False, 'coverage': 'Zero count with unwritten resources pointer and NULL query; five inactive entries with unwritten suffixes and NULL query; arbitrary one-byte keys/count0..5; first-match oracle; query alias into table; unrelated state unwritten.'}
+ 
+ EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientCheckNtsKeTimeout')] = {'path': 'proof/frama-c/codebase/contexts/nts_ke_timeout_ntsClientCheckNtsKeTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 timestamp, timeout and sampled clock; only required context fields initialized; repeated call with fresh clock; unused state/socket/TLS pointer fields unwritten. Actual no-RTOS clock body inlined; no clock model contract.'}
++
++EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientCheckNtpTimeout')] = {'path': 'proof/frama-c/codebase/contexts/nts_ntp_timeout_ntsClientCheckNtpTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 primary/retransmission timer fields and clock; old state/timestamp and unrelated fields unwritten; two calls; exact wrapped doubling contract and initialization/frame assertions. Actual clock/state-change bodies inlined.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nts_ntp_timeout_ntsClientCheckNtpTimeout.c
+@@ -0,0 +1,27 @@
++#include "nts/nts_client_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#if !defined(_OS_PORT_NONE_H) || NET_RTOS_SUPPORT != DISABLED
++#error Requires actual no-RTOS timeout branch and clock
++#endif
++void proofEvaGeneratedEntry(void) {
++ NtsClientContext context;
++ systime_t start=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);context.startTime=start;
++ systime_t limit=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);context.timeout=limit;
++ systime_t retryStart=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);context.retransmitStartTime=retryStart;
++ systime_t retryLimit=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);context.retransmitTimeout=retryLimit;
++ systemTicks=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ error_t error=ntsClientCheckNtpTimeout(&context);
++ /*@ assert status_domain: error==ERROR_TIMEOUT || error==ERROR_WOULD_BLOCK || error==NO_ERROR; */
++ /*@ assert retransmit_initialized: \initialized(&context.retransmitTimeout); */
++ /*@ assert retry_state: error==NO_ERROR ==> context.state==NTS_CLIENT_STATE_NTP_SENDING && \initialized(&context.state) && \initialized(&context.timestamp); */
++ /*@ assert retry_bound: error==NO_ERROR ==> context.retransmitTimeout <= NTS_CLIENT_MAX_NTP_RETRANSMIT_TIMEOUT; */
++ /*@ assert no_retry_unwritten: error!=NO_ERROR ==> !\initialized(&context.state) && !\initialized(&context.timestamp); */
++ /*@ assert no_retry_interval: error!=NO_ERROR ==> context.retransmitTimeout==retryLimit; */
++ /*@ assert read_only_inputs: context.startTime==start && context.timeout==limit && context.retransmitStartTime==retryStart; */
++ /*@ assert unused_unwritten: !\initialized(&context.tlsContext) && !\initialized(&context.ntsKeSocket); */
++ systemTicks=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ error=ntsClientCheckNtpTimeout(&context);
++ /*@ assert repeat_domain: error==ERROR_TIMEOUT || error==ERROR_WOULD_BLOCK || error==NO_ERROR; */
++ /*@ assert repeat_initialized: \initialized(&context.retransmitTimeout); */
++}

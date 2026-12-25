@@ -1,0 +1,186 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -528,10 +528,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwIpAddr);
++   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwPort);
++   requires context!=\null && gwIpAddr!=\null ==> \valid_read(gwIpAddr);
++   requires context!=\null && gwIpAddr!=\null ==> \initialized(gwIpAddr);
++   requires context!=\null && gwIpAddr!=\null ==> (gwIpAddr==&context->gwIpAddr || \separated(gwIpAddr,&context->gwIpAddr));
+    terminates \true;
+    exits \false;
+-   assigns context->gwIpAddr, context->gwPort;
++   behavior invalid:
++      assumes context==\null || gwIpAddr==\null;
++      assigns \result \from indirect:context,indirect:gwIpAddr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context!=\null && gwIpAddr!=\null;
++      assigns context->gwIpAddr \from *gwIpAddr,indirect:context,indirect:gwIpAddr;
++      assigns context->gwPort \from gwPort,indirect:context,indirect:gwIpAddr;
++      assigns \result \from indirect:context,indirect:gwIpAddr;
++      ensures \result==NO_ERROR;
++      ensures context->gwIpAddr==\old(*gwIpAddr);
++      ensures context->gwPort==gwPort;
++      ensures \initialized(&context->gwIpAddr);
++      ensures \initialized(&context->gwPort);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientSetGateway(MqttSnClientContext *context,
+    const IpAddr *gwIpAddr, uint16_t gwPort)
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -448,6 +448,31 @@
+ error_t mqttSnClientBindToInterface(MqttSnClientContext *context,
+    NetInterface *interface);
+ 
++/*@
++   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwIpAddr);
++   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwPort);
++   requires context!=\null && gwIpAddr!=\null ==> \valid_read(gwIpAddr);
++   requires context!=\null && gwIpAddr!=\null ==> \initialized(gwIpAddr);
++   requires context!=\null && gwIpAddr!=\null ==> (gwIpAddr==&context->gwIpAddr || \separated(gwIpAddr,&context->gwIpAddr));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context==\null || gwIpAddr==\null;
++      assigns \result \from indirect:context,indirect:gwIpAddr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context!=\null && gwIpAddr!=\null;
++      assigns context->gwIpAddr \from *gwIpAddr,indirect:context,indirect:gwIpAddr;
++      assigns context->gwPort \from gwPort,indirect:context,indirect:gwIpAddr;
++      assigns \result \from indirect:context,indirect:gwIpAddr;
++      ensures \result==NO_ERROR;
++      ensures context->gwIpAddr==\old(*gwIpAddr);
++      ensures context->gwPort==gwPort;
++      ensures \initialized(&context->gwIpAddr);
++      ensures \initialized(&context->gwPort);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientSetGateway(MqttSnClientContext *context,
+    const IpAddr *gwIpAddr, uint16_t gwPort);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11535,5 +11535,25 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientSetGateway",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
++  },
++  {
++    "file": "tftp/tftp_client.c",
++    "name": "tftpClientConnect",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2807,3 +2807,7 @@
+ EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientParseAeadAlgoNegoRecord')] = {'path': 'proof/frama-c/codebase/contexts/nts_negotiation_records_ntsClientParseAeadAlgoNegoRecord.c', 'units': [], 'lib_entry': True, 'coverage': 'Full signed nonzero duplicate flags with unused NULL/one-past body, all wrong lengths split into 0..1 and 3..SIZE_MAX, arbitrary two-octet identifiers, exact/repeated/mismatch records, flag consumption on invalid first record, source preservation and source aliasing the flag before its store. Post-state payload semantics; no separation requirement. Only parsing/control flow, no cryptographic operations.'}
+ 
+ EVA_CONTEXTS[('dhcp/dhcp_common.c', 'dhcpGetOption')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_get_option_dhcpGetOption.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/one-past short and header-only inputs, unwritten fixed header with initialized options, arbitrary selector and one-byte option, padding/end not returned, zero-length options, duplicate earliest match, later match, absent/truncated options and frame/initialized header. Packed flexible-array casts retained as model diagnostics. Long-input addition bound excludes the top fifteen size_t lengths.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientSetGateway')] = {'path': 'proof/frama-c/codebase/contexts/peer_addresses_mqttSnClientSetGateway.c', 'units': [], 'lib_entry': False, 'coverage': 'Dual-stack aggregate address copy: null/one-past/unwritten unused arguments, full size_t address length and uint16 port, arbitrary 16 union bytes, initially unwritten destination, exact copy and initialized output, exact self-copy, 0/65535 port and SIZE_MAX length. TFTP additionally retains full uint32 nonzero state with unread one-past source. No address-length validation invented; partial aggregate overlap excluded according to C copy semantics.'}
++
++EVA_CONTEXTS[('tftp/tftp_client.c', 'tftpClientConnect')] = {'path': 'proof/frama-c/codebase/contexts/peer_addresses_tftpClientConnect.c', 'units': [], 'lib_entry': False, 'coverage': 'Dual-stack aggregate address copy: null/one-past/unwritten unused arguments, full size_t address length and uint16 port, arbitrary 16 union bytes, initially unwritten destination, exact copy and initialized output, exact self-copy, 0/65535 port and SIZE_MAX length. TFTP additionally retains full uint32 nonzero state with unread one-past source. No address-length validation invented; partial aggregate overlap excluded according to C copy semantics.'}
+--- a/tftp/tftp_client.c
++++ b/tftp/tftp_client.c
+@@ -136,10 +136,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context!=\null && serverIpAddr!=\null ==> \valid_read(&context->state);
++   requires context!=\null && serverIpAddr!=\null ==> \initialized(&context->state);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverIpAddr);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverPort);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid_read(serverIpAddr);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \initialized(serverIpAddr);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> (serverIpAddr==&context->serverIpAddr || \separated(serverIpAddr,&context->serverIpAddr));
+    terminates \true;
+    exits \false;
+-   assigns context->serverIpAddr, context->serverPort;
++   behavior invalid:
++      assumes context==\null || serverIpAddr==\null;
++      assigns \result \from indirect:context,indirect:serverIpAddr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior wrong_state:
++      assumes context!=\null && serverIpAddr!=\null && context->state!=TFTP_CLIENT_STATE_CLOSED;
++      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++      ensures \result==ERROR_WRONG_STATE;
++   behavior success:
++      assumes context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED;
++      assigns context->serverIpAddr \from *serverIpAddr,indirect:context,indirect:serverIpAddr,indirect:context->state;
++      assigns context->serverPort \from serverPort,indirect:context,indirect:serverIpAddr,indirect:context->state;
++      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++      ensures \result==NO_ERROR;
++      ensures context->serverIpAddr==\old(*serverIpAddr);
++      ensures context->serverPort==serverPort;
++      ensures \initialized(&context->serverIpAddr);
++      ensures \initialized(&context->serverPort);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t tftpClientConnect(TftpClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort)
+--- a/tftp/tftp_client.h
++++ b/tftp/tftp_client.h
+@@ -167,6 +167,37 @@
+ error_t tftpClientBindToInterface(TftpClientContext *context,
+    NetInterface *interface);
+ 
++/*@
++   requires context!=\null && serverIpAddr!=\null ==> \valid_read(&context->state);
++   requires context!=\null && serverIpAddr!=\null ==> \initialized(&context->state);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverIpAddr);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverPort);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid_read(serverIpAddr);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \initialized(serverIpAddr);
++   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> (serverIpAddr==&context->serverIpAddr || \separated(serverIpAddr,&context->serverIpAddr));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context==\null || serverIpAddr==\null;
++      assigns \result \from indirect:context,indirect:serverIpAddr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior wrong_state:
++      assumes context!=\null && serverIpAddr!=\null && context->state!=TFTP_CLIENT_STATE_CLOSED;
++      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++      ensures \result==ERROR_WRONG_STATE;
++   behavior success:
++      assumes context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED;
++      assigns context->serverIpAddr \from *serverIpAddr,indirect:context,indirect:serverIpAddr,indirect:context->state;
++      assigns context->serverPort \from serverPort,indirect:context,indirect:serverIpAddr,indirect:context->state;
++      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++      ensures \result==NO_ERROR;
++      ensures context->serverIpAddr==\old(*serverIpAddr);
++      ensures context->serverPort==serverPort;
++      ensures \initialized(&context->serverIpAddr);
++      ensures \initialized(&context->serverPort);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t tftpClientConnect(TftpClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort);
+ 

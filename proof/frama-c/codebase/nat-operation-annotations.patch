@@ -1,0 +1,234 @@
+--- a/nat/nat.c
++++ b/nat/nat.c
+@@ -390,10 +390,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && (NAT_TRACE_LEVEL < 4)
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->netContext);
++   requires context != \null ==> \valid(context->netContext);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && !context->running ==> \valid(&context->running);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior starting:
++      assumes context != \null && !context->running;
++      assigns context->running \from indirect:context,indirect:context->running;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == NO_ERROR;
++      ensures context->running == TRUE;
++      ensures \initialized(&context->running);
++   behavior already:
++      assumes context != \null && context->running;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == ERROR_ALREADY_RUNNING;
++      ensures context->running == \old(context->running);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natStart(NatContext *context)
+ {
+@@ -441,10 +464,42 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && (NAT_TRACE_LEVEL < 4)
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->netContext);
++   requires context != \null ==> \valid(context->netContext);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && context->running ==> \valid(&context->running);
++   requires context != \null && context->running ==> \initialized(&context->numSessions);
++   requires context != \null && context->running && context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires context != \null && context->running && context->numSessions > 0 ==> \valid(context->sessions + (0 .. context->numSessions-1));
++   requires context != \null && context->running && context->numSessions > 0 ==>
++      \separated(&context->netContext, &context->running, &context->numSessions, &context->sessions,
++         &context->sessions[0 .. context->numSessions-1].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior stopped:
++      assumes context != \null && !context->running;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->running == FALSE;
++   behavior stopping:
++      assumes context != \null && context->running;
++      assigns context->running \from indirect:context,indirect:context->running;
++      assigns context->sessions[0 .. context->numSessions-1].protocol \from indirect:context,indirect:context->running,indirect:context->numSessions,indirect:context->sessions;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->running == FALSE;
++      ensures \initialized(&context->running);
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natStop(NatContext *context)
+ {
+@@ -466,6 +521,19 @@
+    if(context->running)
+    {
+       //Loop through the NAT sessions
++      /*@
++         loop invariant 0 <= i <= \at(context->numSessions,Pre);
++         loop invariant context->numSessions == \at(context->numSessions,Pre);
++         loop invariant \initialized(&context->numSessions);
++         loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
++         loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
++         loop invariant context->running == \at(context->running,Pre);
++         loop invariant context->netContext == \at(context->netContext,Pre);
++         loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
++         loop invariant \forall integer j; 0 <= j < i ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
++         loop assigns i, \at(context->sessions,Pre)[0 .. i-1].protocol;
++         loop variant \at(context->numSessions,Pre) - i;
++      */
+       for(i = 0; i < context->numSessions; i++)
+       {
+          //Terminate session
+--- a/nat/nat.h
++++ b/nat/nat.h
+@@ -272,17 +272,72 @@
+ error_t natClearPortForwardingRule(NatContext *context, uint_t index);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && (NAT_TRACE_LEVEL < 4)
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->netContext);
++   requires context != \null ==> \valid(context->netContext);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && !context->running ==> \valid(&context->running);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior starting:
++      assumes context != \null && !context->running;
++      assigns context->running \from indirect:context,indirect:context->running;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == NO_ERROR;
++      ensures context->running == TRUE;
++      ensures \initialized(&context->running);
++   behavior already:
++      assumes context != \null && context->running;
++      assigns \result \from indirect:context,indirect:context->running;
++      ensures \result == ERROR_ALREADY_RUNNING;
++      ensures context->running == \old(context->running);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natStart(NatContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && (NAT_TRACE_LEVEL < 4)
++   requires context == \null || \valid_read(context);
++   requires context != \null ==> \initialized(&context->netContext);
++   requires context != \null ==> \valid(context->netContext);
++   requires context != \null ==> \initialized(&context->running);
++   requires context != \null && context->running ==> \valid(&context->running);
++   requires context != \null && context->running ==> \initialized(&context->numSessions);
++   requires context != \null && context->running && context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires context != \null && context->running && context->numSessions > 0 ==> \valid(context->sessions + (0 .. context->numSessions-1));
++   requires context != \null && context->running && context->numSessions > 0 ==>
++      \separated(&context->netContext, &context->running, &context->numSessions, &context->sessions,
++         &context->sessions[0 .. context->numSessions-1].protocol);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior stopped:
++      assumes context != \null && !context->running;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->running == FALSE;
++   behavior stopping:
++      assumes context != \null && context->running;
++      assigns context->running \from indirect:context,indirect:context->running;
++      assigns context->sessions[0 .. context->numSessions-1].protocol \from indirect:context,indirect:context->running,indirect:context->numSessions,indirect:context->sessions;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->running == FALSE;
++      ensures \initialized(&context->running);
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
++      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ error_t natStop(NatContext *context);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10978,5 +10978,31 @@
+       "systemTicks"
+     ],
+     "coverage_note": "Pinned no-RTOS clock. Addressable systemTicks follows existing checked clock integration; exact full-width state and timestamp initialization, no exact-time/concurrency claim."
++  },
++  {
++    "file": "nat/nat.c",
++    "name": "natStart",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "nat/nat.c",
++    "name": "natStop",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2719,3 +2719,7 @@
+ EVA_CONTEXTS[('ftp/ftp_client_misc.c', 'ftpClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/more_state_clock_ftpClientChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and clock, unwritten destination fields, exact state, initialized timestamp, untouched replyCode/timeout, repeated call. Actual pinned no-RTOS clock and independently checked existing declaration. No exact-time/asynchronous-update claim.'}
+ 
+ EVA_CONTEXTS[('smtp/smtp_client_misc.c', 'smtpClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/more_state_clock_smtpClientChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and clock, unwritten destination fields, exact state, initialized timestamp, untouched replyCode/timeout, repeated call. Actual pinned no-RTOS clock and independently checked existing declaration. No exact-time/asynchronous-update claim.'}
++
++EVA_CONTEXTS[('nat/nat.c', 'natStart')] = {'path': 'proof/frama-c/codebase/contexts/nat_operation_natStart.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL; separate zero, full negative and full positive running-flag call sites retain all signed flags while avoiding a merged From SELF dependency. Untouched unwritten metadata. Stop additionally zero count with unwritten pointer, separate constant-count 0..4 call sites and unwritten session protocols/remaining fields. Repeated calls. Actual no-RTOS locks; INFO trace disabled.'}
++
++EVA_CONTEXTS[('nat/nat.c', 'natStop')] = {'path': 'proof/frama-c/codebase/contexts/nat_operation_natStop.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL; separate zero, full negative and full positive running-flag call sites retain all signed flags while avoiding a merged From SELF dependency. Untouched unwritten metadata. Stop additionally zero count with unwritten pointer, separate constant-count 0..4 call sites and unwritten session protocols/remaining fields. Repeated calls. Actual no-RTOS locks; INFO trace disabled.'}

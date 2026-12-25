@@ -58,10 +58,24 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(settings);
    terminates \true;
    exits \false;
-   assigns settings->numPortForwardingRules, settings->numPrivateInterfaces, settings->numSessions, settings->portForwardingRules, settings->publicInterface, settings->publicIpAddrIndex, settings->sessions;
+   assigns settings->publicInterface, settings->publicIpAddrIndex, settings->numPrivateInterfaces, settings->numPortForwardingRules, settings->portForwardingRules, settings->numSessions, settings->sessions \from indirect:settings;
+   ensures settings->publicInterface==\null;
+   ensures \initialized(&settings->publicInterface);
+   ensures settings->publicIpAddrIndex==0;
+   ensures \initialized(&settings->publicIpAddrIndex);
+   ensures settings->numPrivateInterfaces==0;
+   ensures \initialized(&settings->numPrivateInterfaces);
+   ensures settings->numPortForwardingRules==0;
+   ensures \initialized(&settings->numPortForwardingRules);
+   ensures settings->portForwardingRules==\null;
+   ensures \initialized(&settings->portForwardingRules);
+   ensures settings->numSessions==0;
+   ensures \initialized(&settings->numSessions);
+   ensures settings->sessions==\null;
+   ensures \initialized(&settings->sessions);
 */
 void natGetDefaultSettings(NatSettings *settings)
 {
@@ -193,10 +207,35 @@ error_t natInit(NatContext *context, const NatSettings *settings)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires context != \null && publicInterface != \null ==> \valid(context);
+   requires context != \null && publicInterface != \null ==> \initialized(&context->netContext);
+   requires context != \null && publicInterface != \null ==> \valid(context->netContext);
+   requires context != \null && publicInterface != \null ==> \initialized(&context->numSessions);
+   requires context != \null && publicInterface != \null && context->numSessions > 0 ==> \initialized(&context->sessions);
+   requires context != \null && publicInterface != \null && context->numSessions > 0 ==> \valid(context->sessions + (0 .. context->numSessions-1));
+   requires context != \null && publicInterface != \null && context->numSessions > 0 ==>
+      \separated(&context->netContext, &context->publicInterface, &context->numSessions, &context->sessions,
+         &context->sessions[0 .. context->numSessions-1].protocol);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null || publicInterface == \null;
+      assigns \result \from indirect:context,indirect:publicInterface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior present:
+      assumes context != \null && publicInterface != \null;
+      assigns context->publicInterface \from publicInterface,indirect:publicInterface,indirect:context;
+      assigns context->sessions[0 .. context->numSessions-1].protocol \from indirect:context,indirect:publicInterface,indirect:context->numSessions,indirect:context->sessions;
+      assigns \result \from indirect:context,indirect:publicInterface;
+      ensures \result == NO_ERROR;
+      ensures context->publicInterface == publicInterface;
+      ensures \initialized(&context->publicInterface);
+      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
+      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
+   complete behaviors;
+   disjoint behaviors;
+#endif
 */
 error_t natSetPublicInterface(NatContext *context,
    NetInterface *publicInterface)
@@ -216,6 +255,20 @@ error_t natSetPublicInterface(NatContext *context,
    context->publicInterface = publicInterface;
 
    //Loop through the NAT sessions
+   /*@
+      loop invariant 0 <= i <= \at(context->numSessions,Pre);
+      loop invariant context->numSessions == \at(context->numSessions,Pre);
+      loop invariant \initialized(&context->numSessions);
+      loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
+      loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
+      loop invariant context->publicInterface == publicInterface;
+      loop invariant \initialized(&context->publicInterface);
+      loop invariant context->netContext == \at(context->netContext,Pre);
+      loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
+      loop invariant \forall integer j; 0 <= j < i ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
+      loop assigns i, \at(context->sessions,Pre)[0 .. i-1].protocol;
+      loop variant \at(context->numSessions,Pre) - i;
+   */
    for(i = 0; i < context->numSessions; i++)
    {
       //Terminate session
@@ -243,10 +296,57 @@ error_t natSetPublicInterface(NatContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires context != \null && privateInterface != \null ==> \valid_read(context);
+   requires context != \null && privateInterface != \null ==> \initialized(&context->numPortForwardingRules);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->netContext);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \valid(context->netContext);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->portForwardingRules);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \object_pointer(context->portForwardingRules);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \valid(context->portForwardingRules + index);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \separated(&context->netContext, &context->portForwardingRules[index].protocol, &context->portForwardingRules[index].publicPortMin, &context->portForwardingRules[index].publicPortMax, &context->portForwardingRules[index].privateInterface, &context->portForwardingRules[index].privateIpAddr, &context->portForwardingRules[index].privatePortMin, &context->portForwardingRules[index].privatePortMax);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null || privateInterface == \null;
+      assigns \result \from indirect:context,indirect:privateInterface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior outside:
+      assumes context != \null && privateInterface != \null && index >= context->numPortForwardingRules;
+      assigns \result \from indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior unsupported:
+      assumes context != \null && privateInterface != \null && index < context->numPortForwardingRules && protocol != IPV4_PROTOCOL_TCP && protocol != IPV4_PROTOCOL_UDP;
+      assigns \result \from indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:protocol;
+      ensures \result == ERROR_INVALID_PROTOCOL;
+   behavior selected:
+      assumes context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP);
+      assigns context->portForwardingRules[index].protocol \from protocol,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].publicPortMin \from publicPort,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].publicPortMax \from publicPort,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privateInterface \from privateInterface,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privateIpAddr \from privateIpAddr,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privatePortMin \from privatePort,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privatePortMax \from privatePort,publicPort,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns \result \from indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:protocol;
+      ensures \result == NO_ERROR;
+      ensures \old(context->portForwardingRules)[index].protocol == protocol;
+      ensures \initialized(&\old(context->portForwardingRules)[index].protocol);
+      ensures \old(context->portForwardingRules)[index].publicPortMin == publicPort;
+      ensures \initialized(&\old(context->portForwardingRules)[index].publicPortMin);
+      ensures \old(context->portForwardingRules)[index].publicPortMax == publicPort;
+      ensures \initialized(&\old(context->portForwardingRules)[index].publicPortMax);
+      ensures \old(context->portForwardingRules)[index].privateInterface == privateInterface;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privateInterface);
+      ensures \old(context->portForwardingRules)[index].privateIpAddr == privateIpAddr;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privateIpAddr);
+      ensures \old(context->portForwardingRules)[index].privatePortMin == privatePort;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privatePortMin);
+      ensures \old(context->portForwardingRules)[index].privatePortMax == privatePort;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privatePortMax);
+   complete behaviors;
+   disjoint behaviors;
+#endif
 */
 error_t natSetPortForwardingRule(NatContext *context, uint_t index,
    Ipv4Protocol protocol, uint16_t publicPort, NetInterface *privateInterface,
@@ -277,10 +377,57 @@ error_t natSetPortForwardingRule(NatContext *context, uint_t index,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires context != \null && privateInterface != \null ==> \valid_read(context);
+   requires context != \null && privateInterface != \null ==> \initialized(&context->numPortForwardingRules);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->netContext);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \valid(context->netContext);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->portForwardingRules);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \object_pointer(context->portForwardingRules);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \valid(context->portForwardingRules + index);
+   requires context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP) ==> \separated(&context->netContext, &context->portForwardingRules[index].protocol, &context->portForwardingRules[index].publicPortMin, &context->portForwardingRules[index].publicPortMax, &context->portForwardingRules[index].privateInterface, &context->portForwardingRules[index].privateIpAddr, &context->portForwardingRules[index].privatePortMin, &context->portForwardingRules[index].privatePortMax);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null || privateInterface == \null;
+      assigns \result \from indirect:context,indirect:privateInterface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior outside:
+      assumes context != \null && privateInterface != \null && index >= context->numPortForwardingRules;
+      assigns \result \from indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior unsupported:
+      assumes context != \null && privateInterface != \null && index < context->numPortForwardingRules && protocol != IPV4_PROTOCOL_TCP && protocol != IPV4_PROTOCOL_UDP;
+      assigns \result \from indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:protocol;
+      ensures \result == ERROR_INVALID_PROTOCOL;
+   behavior selected:
+      assumes context != \null && privateInterface != \null && index < context->numPortForwardingRules && (protocol == IPV4_PROTOCOL_TCP || protocol == IPV4_PROTOCOL_UDP);
+      assigns context->portForwardingRules[index].protocol \from protocol,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].publicPortMin \from publicPortMin,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].publicPortMax \from publicPortMax,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privateInterface \from privateInterface,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privateIpAddr \from privateIpAddr,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privatePortMin \from privatePortMin,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns context->portForwardingRules[index].privatePortMax \from privatePortMin,publicPortMax,publicPortMin,indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules,indirect:protocol;
+      assigns \result \from indirect:context,indirect:privateInterface,indirect:index,indirect:context->numPortForwardingRules,indirect:protocol;
+      ensures \result == NO_ERROR;
+      ensures \old(context->portForwardingRules)[index].protocol == protocol;
+      ensures \initialized(&\old(context->portForwardingRules)[index].protocol);
+      ensures \old(context->portForwardingRules)[index].publicPortMin == publicPortMin;
+      ensures \initialized(&\old(context->portForwardingRules)[index].publicPortMin);
+      ensures \old(context->portForwardingRules)[index].publicPortMax == publicPortMax;
+      ensures \initialized(&\old(context->portForwardingRules)[index].publicPortMax);
+      ensures \old(context->portForwardingRules)[index].privateInterface == privateInterface;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privateInterface);
+      ensures \old(context->portForwardingRules)[index].privateIpAddr == privateIpAddr;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privateIpAddr);
+      ensures \old(context->portForwardingRules)[index].privatePortMin == privatePortMin;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privatePortMin);
+      ensures \old(context->portForwardingRules)[index].privatePortMax == (privatePortMin + publicPortMax + 65536 - publicPortMin) % 65536;
+      ensures \initialized(&\old(context->portForwardingRules)[index].privatePortMax);
+   complete behaviors;
+   disjoint behaviors;
+#endif
 */
 error_t natSetPortRangeForwardingRule(NatContext *context, uint_t index,
    Ipv4Protocol protocol, uint16_t publicPortMin, uint16_t publicPortMax,
@@ -338,10 +485,36 @@ error_t natSetPortRangeForwardingRule(NatContext *context, uint_t index,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires context == \null || \valid_read(context);
+   requires context != \null ==> \initialized(&context->numPortForwardingRules);
+   requires context != \null && index < context->numPortForwardingRules ==> \initialized(&context->netContext);
+   requires context != \null && index < context->numPortForwardingRules ==> \valid(context->netContext);
+   requires context != \null && index < context->numPortForwardingRules ==> \initialized(&context->portForwardingRules);
+   requires context != \null && index < context->numPortForwardingRules ==> \object_pointer(context->portForwardingRules);
+   requires context != \null && index < context->numPortForwardingRules ==> \valid(context->portForwardingRules + index);
+   requires context != \null && index < context->numPortForwardingRules ==>
+      \separated(&context->netContext, &context->portForwardingRules[index].protocol);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior outside:
+      assumes context != \null && index >= context->numPortForwardingRules;
+      assigns \result \from indirect:context,indirect:index,indirect:context->numPortForwardingRules;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior selected:
+      assumes context != \null && index < context->numPortForwardingRules;
+      assigns context->portForwardingRules[index].protocol \from indirect:context,indirect:index,indirect:context->numPortForwardingRules,indirect:context->portForwardingRules;
+      assigns \result \from indirect:context,indirect:index,indirect:context->numPortForwardingRules;
+      ensures \result == NO_ERROR;
+      ensures \old(context->portForwardingRules)[index].protocol == IPV4_PROTOCOL_NONE;
+      ensures \initialized(&\old(context->portForwardingRules)[index].protocol);
+   complete behaviors;
+   disjoint behaviors;
+#endif
 */
 error_t natClearPortForwardingRule(NatContext *context, uint_t index)
 {
@@ -376,10 +549,33 @@ error_t natClearPortForwardingRule(NatContext *context, uint_t index)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H) && (NAT_TRACE_LEVEL < 4)
+   requires context == \null || \valid_read(context);
+   requires context != \null ==> \initialized(&context->netContext);
+   requires context != \null ==> \valid(context->netContext);
+   requires context != \null ==> \initialized(&context->running);
+   requires context != \null && !context->running ==> \valid(&context->running);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior starting:
+      assumes context != \null && !context->running;
+      assigns context->running \from indirect:context,indirect:context->running;
+      assigns \result \from indirect:context,indirect:context->running;
+      ensures \result == NO_ERROR;
+      ensures context->running == TRUE;
+      ensures \initialized(&context->running);
+   behavior already:
+      assumes context != \null && context->running;
+      assigns \result \from indirect:context,indirect:context->running;
+      ensures \result == ERROR_ALREADY_RUNNING;
+      ensures context->running == \old(context->running);
+   complete behaviors;
+   disjoint behaviors;
+#endif
 */
 error_t natStart(NatContext *context)
 {
@@ -427,10 +623,42 @@ error_t natStart(NatContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H) && (NAT_TRACE_LEVEL < 4)
+   requires context == \null || \valid_read(context);
+   requires context != \null ==> \initialized(&context->netContext);
+   requires context != \null ==> \valid(context->netContext);
+   requires context != \null ==> \initialized(&context->running);
+   requires context != \null && context->running ==> \valid(&context->running);
+   requires context != \null && context->running ==> \initialized(&context->numSessions);
+   requires context != \null && context->running && context->numSessions > 0 ==> \initialized(&context->sessions);
+   requires context != \null && context->running && context->numSessions > 0 ==> \valid(context->sessions + (0 .. context->numSessions-1));
+   requires context != \null && context->running && context->numSessions > 0 ==>
+      \separated(&context->netContext, &context->running, &context->numSessions, &context->sessions,
+         &context->sessions[0 .. context->numSessions-1].protocol);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior stopped:
+      assumes context != \null && !context->running;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->running == FALSE;
+   behavior stopping:
+      assumes context != \null && context->running;
+      assigns context->running \from indirect:context,indirect:context->running;
+      assigns context->sessions[0 .. context->numSessions-1].protocol \from indirect:context,indirect:context->running,indirect:context->numSessions,indirect:context->sessions;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->running == FALSE;
+      ensures \initialized(&context->running);
+      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
+      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
+   complete behaviors;
+   disjoint behaviors;
+#endif
 */
 error_t natStop(NatContext *context)
 {
@@ -452,6 +680,19 @@ error_t natStop(NatContext *context)
    if(context->running)
    {
       //Loop through the NAT sessions
+      /*@
+         loop invariant 0 <= i <= \at(context->numSessions,Pre);
+         loop invariant context->numSessions == \at(context->numSessions,Pre);
+         loop invariant \initialized(&context->numSessions);
+         loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
+         loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
+         loop invariant context->running == \at(context->running,Pre);
+         loop invariant context->netContext == \at(context->netContext,Pre);
+         loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
+         loop invariant \forall integer j; 0 <= j < i ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
+         loop assigns i, \at(context->sessions,Pre)[0 .. i-1].protocol;
+         loop variant \at(context->numSessions,Pre) - i;
+      */
       for(i = 0; i < context->numSessions; i++)
       {
          //Terminate session
@@ -476,10 +717,27 @@ error_t natStop(NatContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires context != \null ==> \valid(context);
+   requires context != \null ==> \initialized(&context->netContext);
+   requires context != \null ==> \valid(context->netContext);
+   requires context != \null ==> \separated(context, &context->netContext->natContext);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \nothing;
+   behavior present:
+      assumes context != \null;
+      assigns *context \from indirect:context;
+      assigns context->netContext->natContext \from indirect:context,indirect:context->netContext;
+      ensures \old(context->netContext)->natContext == \null;
+      ensures \initialized(&\old(context->netContext)->natContext);
+      ensures \forall integer j; 0 <= j < sizeof(NatContext) ==> ((char *)context)[j] == 0;
+      ensures \initialized((char *)context + (0 .. sizeof(NatContext)-1));
+   complete behaviors;
+   disjoint behaviors;
+#endif
 */
 void natDeinit(NatContext *context)
 {

@@ -1,0 +1,254 @@
+--- a/mibs/mib2_impl.c
++++ b/mibs/mib2_impl.c
+@@ -143,10 +143,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ipGroup->ipDefaultTTL, ipGroup->ipForwarding, ipGroup->ipReasmTimeout;
++   requires \valid(ipGroup);
++   terminates \true;
++   exits \false;
++   assigns ipGroup->ipForwarding \from indirect:ipGroup;
++   assigns ipGroup->ipDefaultTTL \from indirect:ipGroup;
++   assigns ipGroup->ipReasmTimeout \from indirect:ipGroup;
++   ensures ipGroup->ipForwarding == MIB2_IP_FORWARDING_DISABLED;
++   ensures \initialized(&ipGroup->ipForwarding);
++   ensures ipGroup->ipDefaultTTL == IPV4_DEFAULT_TTL;
++   ensures \initialized(&ipGroup->ipDefaultTTL);
++   ensures ipGroup->ipReasmTimeout == IPV4_FRAG_TIME_TO_LIVE / 1000;
++   ensures \initialized(&ipGroup->ipReasmTimeout);
+ */
+ void mib2InitIpGroup(Mib2IpGroup *ipGroup)
+ {
+@@ -165,10 +173,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns tcpGroup->tcpMaxConn, tcpGroup->tcpRtoAlgorithm, tcpGroup->tcpRtoMax, tcpGroup->tcpRtoMin;
++   requires \valid(tcpGroup);
++   terminates \true;
++   exits \false;
++   assigns tcpGroup->tcpRtoAlgorithm \from indirect:tcpGroup;
++   assigns tcpGroup->tcpRtoMin \from indirect:tcpGroup;
++   assigns tcpGroup->tcpRtoMax \from indirect:tcpGroup;
++   assigns tcpGroup->tcpMaxConn \from indirect:tcpGroup;
++   ensures tcpGroup->tcpRtoAlgorithm == MIB2_TCP_RTO_ALGORITHM_VANJ;
++   ensures \initialized(&tcpGroup->tcpRtoAlgorithm);
++   ensures tcpGroup->tcpRtoMin == TCP_MIN_RTO;
++   ensures \initialized(&tcpGroup->tcpRtoMin);
++   ensures tcpGroup->tcpRtoMax == TCP_MAX_RTO;
++   ensures \initialized(&tcpGroup->tcpRtoMax);
++   ensures tcpGroup->tcpMaxConn == SOCKET_MAX_COUNT;
++   ensures \initialized(&tcpGroup->tcpMaxConn);
+ */
+ void mib2InitTcpGroup(Mib2TcpGroup *tcpGroup)
+ {
+@@ -189,10 +208,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns snmpGroup->snmpEnableAuthenTraps;
++   requires \valid(snmpGroup);
++   terminates \true;
++   exits \false;
++   assigns snmpGroup->snmpEnableAuthenTraps \from indirect:snmpGroup;
++   ensures snmpGroup->snmpEnableAuthenTraps == MIB2_AUTHEN_TRAPS_DISABLED;
++   ensures \initialized(&snmpGroup->snmpEnableAuthenTraps);
+ */
+ void mib2InitSnmpGroup(Mib2SnmpGroup *snmpGroup)
+ {
+--- a/mibs/mib2_impl.h
++++ b/mibs/mib2_impl.h
+@@ -57,24 +57,45 @@
+ */
+ void mib2InitSysGroup(Mib2SysGroup *sysGroup);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(ipGroup);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)ipGroup)[..];
++   assigns ipGroup->ipForwarding \from indirect:ipGroup;
++   assigns ipGroup->ipDefaultTTL \from indirect:ipGroup;
++   assigns ipGroup->ipReasmTimeout \from indirect:ipGroup;
++   ensures ipGroup->ipForwarding == MIB2_IP_FORWARDING_DISABLED;
++   ensures \initialized(&ipGroup->ipForwarding);
++   ensures ipGroup->ipDefaultTTL == IPV4_DEFAULT_TTL;
++   ensures \initialized(&ipGroup->ipDefaultTTL);
++   ensures ipGroup->ipReasmTimeout == IPV4_FRAG_TIME_TO_LIVE / 1000;
++   ensures \initialized(&ipGroup->ipReasmTimeout);
+ */
+ void mib2InitIpGroup(Mib2IpGroup *ipGroup);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(tcpGroup);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)tcpGroup)[..];
++   assigns tcpGroup->tcpRtoAlgorithm \from indirect:tcpGroup;
++   assigns tcpGroup->tcpRtoMin \from indirect:tcpGroup;
++   assigns tcpGroup->tcpRtoMax \from indirect:tcpGroup;
++   assigns tcpGroup->tcpMaxConn \from indirect:tcpGroup;
++   ensures tcpGroup->tcpRtoAlgorithm == MIB2_TCP_RTO_ALGORITHM_VANJ;
++   ensures \initialized(&tcpGroup->tcpRtoAlgorithm);
++   ensures tcpGroup->tcpRtoMin == TCP_MIN_RTO;
++   ensures \initialized(&tcpGroup->tcpRtoMin);
++   ensures tcpGroup->tcpRtoMax == TCP_MAX_RTO;
++   ensures \initialized(&tcpGroup->tcpRtoMax);
++   ensures tcpGroup->tcpMaxConn == SOCKET_MAX_COUNT;
++   ensures \initialized(&tcpGroup->tcpMaxConn);
+ */
+ void mib2InitTcpGroup(Mib2TcpGroup *tcpGroup);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(snmpGroup);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)snmpGroup)[..];
++   assigns snmpGroup->snmpEnableAuthenTraps \from indirect:snmpGroup;
++   ensures snmpGroup->snmpEnableAuthenTraps == MIB2_AUTHEN_TRAPS_DISABLED;
++   ensures \initialized(&snmpGroup->snmpEnableAuthenTraps);
+ */
+ void mib2InitSnmpGroup(Mib2SnmpGroup *snmpGroup);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3041,3 +3041,9 @@
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpGeneratePortAddr')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_address_lldpGeneratePortAddr.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary six source bytes; first copy with numPorts0..1 and unwritten output/index; then full uint8 port index and numPorts2..UINT_MAX. Other fields unwritten. No source/output separation required by contract; caller uses disjoint objects.'}
+ 
+ EVA_CONTEXTS[('core/socket_misc.c', 'socketCreateMulticastGroupEntry')] = {'path': 'proof/frama-c/codebase/contexts/socket_group_create_socketCreateMulticastGroupEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Default one group/four source slots; full table with NULL source and arbitrary positive size_t length; empty entry with arbitrary fully initialized dual-stack address and full size_t length; exact self-copy; unused metadata/source slots unwritten.'}
++
++EVA_CONTEXTS[('mibs/mib2_impl.c', 'mib2InitIpGroup')] = {'path': 'proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitIpGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten group; independent full-int32 old default fields and full-uint32 untouched counters; repeat initialization. Arbitrary neighboring guards and untouched-field initialization status checked. No old-state initialization precondition.'}
++
++EVA_CONTEXTS[('mibs/mib2_impl.c', 'mib2InitTcpGroup')] = {'path': 'proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitTcpGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten group; independent full-int32 old default fields and full-uint32 untouched counters; repeat initialization. Arbitrary neighboring guards and untouched-field initialization status checked. No old-state initialization precondition.'}
++
++EVA_CONTEXTS[('mibs/mib2_impl.c', 'mib2InitSnmpGroup')] = {'path': 'proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitSnmpGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten group; independent full-int32 old default fields and full-uint32 untouched counters; repeat initialization. Arbitrary neighboring guards and untouched-field initialization status checked. No old-state initialization precondition.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitIpGroup.c
+@@ -0,0 +1,26 @@
++#include "mibs/mib2_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(MIB2_SUPPORT==ENABLED,"Substantive MIB-II profile");
++void proofEvaGeneratedEntry(void) {
++ struct { uint32_t left;Mib2IpGroup group;uint32_t right; } box;
++ uint32_t left=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX),right=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.left=left;box.right=right;
++ mib2InitIpGroup(&box.group);
++ /*@ assert fresh_defaults: box.group.ipForwarding==MIB2_IP_FORWARDING_DISABLED && box.group.ipDefaultTTL==IPV4_DEFAULT_TTL && box.group.ipReasmTimeout==IPV4_FRAG_TIME_TO_LIVE / 1000; */
++ /*@ assert fresh_initialized: \initialized(&box.group.ipForwarding) && \initialized(&box.group.ipDefaultTTL) && \initialized(&box.group.ipReasmTimeout); */
++ /*@ assert untouched_unwritten: !\initialized(&box.group.ipRoutingDiscards); */
++ /*@ assert fresh_guards: box.left==left && box.right==right; */
++ box.group.ipForwarding=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ box.group.ipDefaultTTL=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ box.group.ipReasmTimeout=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ uint32_t old_ipRoutingDiscards=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.ipRoutingDiscards=old_ipRoutingDiscards;
++ mib2InitIpGroup(&box.group);
++ /*@ assert reset_defaults: box.group.ipForwarding==MIB2_IP_FORWARDING_DISABLED && box.group.ipDefaultTTL==IPV4_DEFAULT_TTL && box.group.ipReasmTimeout==IPV4_FRAG_TIME_TO_LIVE / 1000; */
++ /*@ assert counters_frame: box.group.ipRoutingDiscards==old_ipRoutingDiscards; */
++ /*@ assert reset_guards: box.left==left && box.right==right; */
++ mib2InitIpGroup(&box.group);
++ /*@ assert repeat_defaults: box.group.ipForwarding==MIB2_IP_FORWARDING_DISABLED && box.group.ipDefaultTTL==IPV4_DEFAULT_TTL && box.group.ipReasmTimeout==IPV4_FRAG_TIME_TO_LIVE / 1000; */
++ /*@ assert repeat_counters_frame: box.group.ipRoutingDiscards==old_ipRoutingDiscards; */
++ /*@ assert repeat_guards: box.left==left && box.right==right; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitSnmpGroup.c
+@@ -0,0 +1,50 @@
++#include "mibs/mib2_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(MIB2_SUPPORT==ENABLED,"Substantive MIB-II profile");
++void proofEvaGeneratedEntry(void) {
++ struct { uint32_t left;Mib2SnmpGroup group;uint32_t right; } box;
++ uint32_t left=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX),right=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.left=left;box.right=right;
++ mib2InitSnmpGroup(&box.group);
++ /*@ assert fresh_defaults: box.group.snmpEnableAuthenTraps==MIB2_AUTHEN_TRAPS_DISABLED; */
++ /*@ assert fresh_initialized: \initialized(&box.group.snmpEnableAuthenTraps); */
++ /*@ assert untouched_unwritten: !\initialized(&box.group.snmpInPkts) && !\initialized(&box.group.snmpOutPkts) && !\initialized(&box.group.snmpInBadVersions) && !\initialized(&box.group.snmpInBadCommunityNames) && !\initialized(&box.group.snmpInBadCommunityUses) && !\initialized(&box.group.snmpInASNParseErrs) && !\initialized(&box.group.snmpInTooBigs) && !\initialized(&box.group.snmpInNoSuchNames) && !\initialized(&box.group.snmpInBadValues) && !\initialized(&box.group.snmpInReadOnlys) && !\initialized(&box.group.snmpInGenErrs) && !\initialized(&box.group.snmpInTotalReqVars) && !\initialized(&box.group.snmpInTotalSetVars) && !\initialized(&box.group.snmpInGetRequests) && !\initialized(&box.group.snmpInGetNexts) && !\initialized(&box.group.snmpInSetRequests) && !\initialized(&box.group.snmpInGetResponses) && !\initialized(&box.group.snmpInTraps) && !\initialized(&box.group.snmpOutTooBigs) && !\initialized(&box.group.snmpOutNoSuchNames) && !\initialized(&box.group.snmpOutBadValues) && !\initialized(&box.group.snmpOutGenErrs) && !\initialized(&box.group.snmpOutGetRequests) && !\initialized(&box.group.snmpOutGetNexts) && !\initialized(&box.group.snmpOutSetRequests) && !\initialized(&box.group.snmpOutGetResponses) && !\initialized(&box.group.snmpOutTraps); */
++ /*@ assert fresh_guards: box.left==left && box.right==right; */
++ uint32_t old_snmpInPkts=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInPkts=old_snmpInPkts;
++ uint32_t old_snmpOutPkts=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutPkts=old_snmpOutPkts;
++ uint32_t old_snmpInBadVersions=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInBadVersions=old_snmpInBadVersions;
++ uint32_t old_snmpInBadCommunityNames=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInBadCommunityNames=old_snmpInBadCommunityNames;
++ uint32_t old_snmpInBadCommunityUses=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInBadCommunityUses=old_snmpInBadCommunityUses;
++ uint32_t old_snmpInASNParseErrs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInASNParseErrs=old_snmpInASNParseErrs;
++ uint32_t old_snmpInTooBigs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInTooBigs=old_snmpInTooBigs;
++ uint32_t old_snmpInNoSuchNames=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInNoSuchNames=old_snmpInNoSuchNames;
++ uint32_t old_snmpInBadValues=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInBadValues=old_snmpInBadValues;
++ uint32_t old_snmpInReadOnlys=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInReadOnlys=old_snmpInReadOnlys;
++ uint32_t old_snmpInGenErrs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInGenErrs=old_snmpInGenErrs;
++ uint32_t old_snmpInTotalReqVars=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInTotalReqVars=old_snmpInTotalReqVars;
++ uint32_t old_snmpInTotalSetVars=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInTotalSetVars=old_snmpInTotalSetVars;
++ uint32_t old_snmpInGetRequests=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInGetRequests=old_snmpInGetRequests;
++ uint32_t old_snmpInGetNexts=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInGetNexts=old_snmpInGetNexts;
++ uint32_t old_snmpInSetRequests=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInSetRequests=old_snmpInSetRequests;
++ uint32_t old_snmpInGetResponses=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInGetResponses=old_snmpInGetResponses;
++ uint32_t old_snmpInTraps=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpInTraps=old_snmpInTraps;
++ uint32_t old_snmpOutTooBigs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutTooBigs=old_snmpOutTooBigs;
++ uint32_t old_snmpOutNoSuchNames=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutNoSuchNames=old_snmpOutNoSuchNames;
++ uint32_t old_snmpOutBadValues=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutBadValues=old_snmpOutBadValues;
++ uint32_t old_snmpOutGenErrs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutGenErrs=old_snmpOutGenErrs;
++ uint32_t old_snmpOutGetRequests=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutGetRequests=old_snmpOutGetRequests;
++ uint32_t old_snmpOutGetNexts=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutGetNexts=old_snmpOutGetNexts;
++ uint32_t old_snmpOutSetRequests=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutSetRequests=old_snmpOutSetRequests;
++ uint32_t old_snmpOutGetResponses=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutGetResponses=old_snmpOutGetResponses;
++ uint32_t old_snmpOutTraps=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.snmpOutTraps=old_snmpOutTraps;
++ box.group.snmpEnableAuthenTraps=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ mib2InitSnmpGroup(&box.group);
++ /*@ assert reset_defaults: box.group.snmpEnableAuthenTraps==MIB2_AUTHEN_TRAPS_DISABLED; */
++ /*@ assert counters_frame: box.group.snmpInPkts==old_snmpInPkts && box.group.snmpOutPkts==old_snmpOutPkts && box.group.snmpInBadVersions==old_snmpInBadVersions && box.group.snmpInBadCommunityNames==old_snmpInBadCommunityNames && box.group.snmpInBadCommunityUses==old_snmpInBadCommunityUses && box.group.snmpInASNParseErrs==old_snmpInASNParseErrs && box.group.snmpInTooBigs==old_snmpInTooBigs && box.group.snmpInNoSuchNames==old_snmpInNoSuchNames && box.group.snmpInBadValues==old_snmpInBadValues && box.group.snmpInReadOnlys==old_snmpInReadOnlys && box.group.snmpInGenErrs==old_snmpInGenErrs && box.group.snmpInTotalReqVars==old_snmpInTotalReqVars && box.group.snmpInTotalSetVars==old_snmpInTotalSetVars && box.group.snmpInGetRequests==old_snmpInGetRequests && box.group.snmpInGetNexts==old_snmpInGetNexts && box.group.snmpInSetRequests==old_snmpInSetRequests && box.group.snmpInGetResponses==old_snmpInGetResponses && box.group.snmpInTraps==old_snmpInTraps && box.group.snmpOutTooBigs==old_snmpOutTooBigs && box.group.snmpOutNoSuchNames==old_snmpOutNoSuchNames && box.group.snmpOutBadValues==old_snmpOutBadValues && box.group.snmpOutGenErrs==old_snmpOutGenErrs && box.group.snmpOutGetRequests==old_snmpOutGetRequests && box.group.snmpOutGetNexts==old_snmpOutGetNexts && box.group.snmpOutSetRequests==old_snmpOutSetRequests && box.group.snmpOutGetResponses==old_snmpOutGetResponses && box.group.snmpOutTraps==old_snmpOutTraps; */
++ /*@ assert reset_guards: box.left==left && box.right==right; */
++ mib2InitSnmpGroup(&box.group);
++ /*@ assert repeat_defaults: box.group.snmpEnableAuthenTraps==MIB2_AUTHEN_TRAPS_DISABLED; */
++ /*@ assert repeat_counters_frame: box.group.snmpInPkts==old_snmpInPkts && box.group.snmpOutPkts==old_snmpOutPkts && box.group.snmpInBadVersions==old_snmpInBadVersions && box.group.snmpInBadCommunityNames==old_snmpInBadCommunityNames && box.group.snmpInBadCommunityUses==old_snmpInBadCommunityUses && box.group.snmpInASNParseErrs==old_snmpInASNParseErrs && box.group.snmpInTooBigs==old_snmpInTooBigs && box.group.snmpInNoSuchNames==old_snmpInNoSuchNames && box.group.snmpInBadValues==old_snmpInBadValues && box.group.snmpInReadOnlys==old_snmpInReadOnlys && box.group.snmpInGenErrs==old_snmpInGenErrs && box.group.snmpInTotalReqVars==old_snmpInTotalReqVars && box.group.snmpInTotalSetVars==old_snmpInTotalSetVars && box.group.snmpInGetRequests==old_snmpInGetRequests && box.group.snmpInGetNexts==old_snmpInGetNexts && box.group.snmpInSetRequests==old_snmpInSetRequests && box.group.snmpInGetResponses==old_snmpInGetResponses && box.group.snmpInTraps==old_snmpInTraps && box.group.snmpOutTooBigs==old_snmpOutTooBigs && box.group.snmpOutNoSuchNames==old_snmpOutNoSuchNames && box.group.snmpOutBadValues==old_snmpOutBadValues && box.group.snmpOutGenErrs==old_snmpOutGenErrs && box.group.snmpOutGetRequests==old_snmpOutGetRequests && box.group.snmpOutGetNexts==old_snmpOutGetNexts && box.group.snmpOutSetRequests==old_snmpOutSetRequests && box.group.snmpOutGetResponses==old_snmpOutGetResponses && box.group.snmpOutTraps==old_snmpOutTraps; */
++ /*@ assert repeat_guards: box.left==left && box.right==right; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitTcpGroup.c
+@@ -0,0 +1,35 @@
++#include "mibs/mib2_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(MIB2_SUPPORT==ENABLED,"Substantive MIB-II profile");
++void proofEvaGeneratedEntry(void) {
++ struct { uint32_t left;Mib2TcpGroup group;uint32_t right; } box;
++ uint32_t left=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX),right=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.left=left;box.right=right;
++ mib2InitTcpGroup(&box.group);
++ /*@ assert fresh_defaults: box.group.tcpRtoAlgorithm==MIB2_TCP_RTO_ALGORITHM_VANJ && box.group.tcpRtoMin==TCP_MIN_RTO && box.group.tcpRtoMax==TCP_MAX_RTO && box.group.tcpMaxConn==SOCKET_MAX_COUNT; */
++ /*@ assert fresh_initialized: \initialized(&box.group.tcpRtoAlgorithm) && \initialized(&box.group.tcpRtoMin) && \initialized(&box.group.tcpRtoMax) && \initialized(&box.group.tcpMaxConn); */
++ /*@ assert untouched_unwritten: !\initialized(&box.group.tcpActiveOpens) && !\initialized(&box.group.tcpPassiveOpens) && !\initialized(&box.group.tcpAttemptFails) && !\initialized(&box.group.tcpEstabResets) && !\initialized(&box.group.tcpInSegs) && !\initialized(&box.group.tcpOutSegs) && !\initialized(&box.group.tcpRetransSegs) && !\initialized(&box.group.tcpInErrs) && !\initialized(&box.group.tcpOutRsts); */
++ /*@ assert fresh_guards: box.left==left && box.right==right; */
++ box.group.tcpRtoAlgorithm=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ box.group.tcpRtoMin=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ box.group.tcpRtoMax=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ box.group.tcpMaxConn=(int32_t)Frama_C_interval(INT32_MIN,INT32_MAX);
++ uint32_t old_tcpActiveOpens=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpActiveOpens=old_tcpActiveOpens;
++ uint32_t old_tcpPassiveOpens=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpPassiveOpens=old_tcpPassiveOpens;
++ uint32_t old_tcpAttemptFails=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpAttemptFails=old_tcpAttemptFails;
++ uint32_t old_tcpEstabResets=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpEstabResets=old_tcpEstabResets;
++ uint32_t old_tcpInSegs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpInSegs=old_tcpInSegs;
++ uint32_t old_tcpOutSegs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpOutSegs=old_tcpOutSegs;
++ uint32_t old_tcpRetransSegs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpRetransSegs=old_tcpRetransSegs;
++ uint32_t old_tcpInErrs=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpInErrs=old_tcpInErrs;
++ uint32_t old_tcpOutRsts=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);box.group.tcpOutRsts=old_tcpOutRsts;
++ mib2InitTcpGroup(&box.group);
++ /*@ assert reset_defaults: box.group.tcpRtoAlgorithm==MIB2_TCP_RTO_ALGORITHM_VANJ && box.group.tcpRtoMin==TCP_MIN_RTO && box.group.tcpRtoMax==TCP_MAX_RTO && box.group.tcpMaxConn==SOCKET_MAX_COUNT; */
++ /*@ assert counters_frame: box.group.tcpActiveOpens==old_tcpActiveOpens && box.group.tcpPassiveOpens==old_tcpPassiveOpens && box.group.tcpAttemptFails==old_tcpAttemptFails && box.group.tcpEstabResets==old_tcpEstabResets && box.group.tcpInSegs==old_tcpInSegs && box.group.tcpOutSegs==old_tcpOutSegs && box.group.tcpRetransSegs==old_tcpRetransSegs && box.group.tcpInErrs==old_tcpInErrs && box.group.tcpOutRsts==old_tcpOutRsts; */
++ /*@ assert reset_guards: box.left==left && box.right==right; */
++ mib2InitTcpGroup(&box.group);
++ /*@ assert repeat_defaults: box.group.tcpRtoAlgorithm==MIB2_TCP_RTO_ALGORITHM_VANJ && box.group.tcpRtoMin==TCP_MIN_RTO && box.group.tcpRtoMax==TCP_MAX_RTO && box.group.tcpMaxConn==SOCKET_MAX_COUNT; */
++ /*@ assert repeat_counters_frame: box.group.tcpActiveOpens==old_tcpActiveOpens && box.group.tcpPassiveOpens==old_tcpPassiveOpens && box.group.tcpAttemptFails==old_tcpAttemptFails && box.group.tcpEstabResets==old_tcpEstabResets && box.group.tcpInSegs==old_tcpInSegs && box.group.tcpOutSegs==old_tcpOutSegs && box.group.tcpRetransSegs==old_tcpRetransSegs && box.group.tcpInErrs==old_tcpInErrs && box.group.tcpOutRsts==old_tcpOutRsts; */
++ /*@ assert repeat_guards: box.left==left && box.right==right; */
++}

@@ -1,0 +1,48 @@
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -180,13 +180,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED
++   //The included no-RTOS osFreeMem implementation delegates to libc free.
++   requires p == \null || \freeable(p);
++   terminates \true;
++   exits \false;
++   assigns __fc_heap_status \from __fc_heap_status, indirect:p;
++#else
+    terminates \false;
+    exits \true;
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+-   assigns __fc_heap_status \from __fc_heap_status, indirect:p;
+-#else
+-   // Pool/RTOS/tracing implementations have additional persistent effects.
++   //Pool and RTOS effects remain to be reviewed in their configurations.
+ #endif
+ */
+ void memPoolFree(void *p)
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -180,10 +180,17 @@
+ */
+ void *memPoolAlloc(size_t size);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED
++   //The included no-RTOS osFreeMem implementation delegates to libc free.
++   requires p == \null || \freeable(p);
++   terminates \true;
++   exits \false;
++   assigns __fc_heap_status \from __fc_heap_status, indirect:p;
++#else
++   terminates \false;
++   exits \true;
++   //Pool and RTOS effects remain to be reviewed in their configurations.
++#endif
+ */
+ void memPoolFree(void *p);
+ void memPoolGetStats(uint_t *currentUsage, uint_t *maxUsage, uint_t *size);

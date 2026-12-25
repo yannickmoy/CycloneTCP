@@ -1,0 +1,519 @@
+--- a/ftp/ftp_client.c
++++ b/ftp/ftp_client.c
+@@ -196,16 +196,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->interface;
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->interface == interface;
++      ensures \initialized(&context->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/ftp/ftp_client.h
++++ b/ftp/ftp_client.h
+@@ -335,6 +335,24 @@
+ */
+ error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t ftpClientBindToInterface(FtpClientContext *context,
+    NetInterface *interface);
+ 
+--- a/http/http_client.c
++++ b/http/http_client.c
+@@ -459,16 +459,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->interface;
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->interface == interface;
++      ensures \initialized(&context->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/http/http_client.h
++++ b/http/http_client.h
+@@ -449,6 +449,24 @@
+ error_t httpClientSetAuthInfo(HttpClientContext *context,
+    const char_t *username, const char_t *password);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t httpClientBindToInterface(HttpClientContext *context,
+    NetInterface *interface);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -942,11 +942,6 @@
+     "zero_rte_reason": "Reviewed constant-return function; functional postcondition supplies nonempty proof obligations."
+   },
+   {
+-    "file": "ftp/ftp_client.c",
+-    "name": "ftpClientBindToInterface",
+-    "reviewed": true
+-  },
+-  {
+     "file": "ftp/ftp_server.c",
+     "name": "ftpServerGetDefaultSettings",
+     "reviewed": true,
+@@ -954,11 +949,6 @@
+       "OS_TASK_DEFAULT_PARAMS"
+     ],
+     "model": "Typed"
+-  },
+-  {
+-    "file": "http/http_client.c",
+-    "name": "httpClientBindToInterface",
+-    "reviewed": true
+   },
+   {
+     "file": "http/ssi.c",
+@@ -1384,21 +1374,6 @@
+     "reviewed": true
+   },
+   {
+-    "file": "smtp/smtp_client.c",
+-    "name": "smtpClientBindToInterface",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "smtp/smtp_client.c",
+-    "name": "smtpClientGetReplyCode",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "smtp/smtp_client.c",
+-    "name": "smtpClientSetTimeout",
+-    "reviewed": true
+-  },
+-  {
+     "file": "snmp/snmp_agent.c",
+     "name": "snmpAgentSetVersion",
+     "reviewed": true,
+@@ -1418,11 +1393,6 @@
+   {
+     "file": "snmp/snmp_agent_message.c",
+     "name": "snmpDecodeUnsignedInt64",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "web_socket/web_socket.c",
+-    "name": "webSocketBindToInterface",
+     "reviewed": true
+   },
+   {
+@@ -10642,5 +10612,75 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "http/http_client.c",
++    "name": "httpClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "ftp/ftp_client.c",
++    "name": "ftpClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "smtp/smtp_client.c",
++    "name": "smtpClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "syslog/syslog_client.c",
++    "name": "syslogClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "web_socket/web_socket.c",
++    "name": "webSocketBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "smtp/smtp_client.c",
++    "name": "smtpClientSetTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "smtp/smtp_client.c",
++    "name": "smtpClientGetReplyCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2629,3 +2629,17 @@
+ EVA_CONTEXTS[('echo/echo_server_misc.c', 'echoServerRegisterTcpConnectionEvents')] = {'path': 'proof/frama-c/codebase/contexts/echo_events_echoServerRegisterTcpConnectionEvents.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual TCP echo event selection with full uint32 enum and size_t position/length domains; inactive NULL/one-past output and unwritten metadata; active NULL/live/one-past socket pointers. No pointee or buffer reads; separate caller objects.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParsePingReq')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_ping_pointer_mqttSnParsePingReq.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual pointer-returning PINGREQ parser, every in-array/one-past offset symbolically, output initially unwritten, message buffer and length initially unwritten. Only pos is read; declared length may be SIZE_MAX. Separate output pointer storage; no packet validity or NUL-termination claim.'}
++
++EVA_CONTEXTS[('http/http_client.c', 'httpClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_httpClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
++
++EVA_CONTEXTS[('ftp/ftp_client.c', 'ftpClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_ftpClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
++
++EVA_CONTEXTS[('smtp/smtp_client.c', 'smtpClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_smtpClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
++
++EVA_CONTEXTS[('syslog/syslog_client.c', 'syslogClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_syslogClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
++
++EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_webSocketBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
++
++EVA_CONTEXTS[('smtp/smtp_client.c', 'smtpClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_smtpClientSetTimeout.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
++
++EVA_CONTEXTS[('smtp/smtp_client.c', 'smtpClientGetReplyCode')] = {'path': 'proof/frama-c/codebase/contexts/more_client_field_smtpClientGetReplyCode.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual client interface stores or SMTP scalar fields. Full uint32 values; NULL contexts; uninitialized destination and unrelated state; NULL/live/one-past interface pointers stored without pointee access. No helper or callback execution.'}
+--- a/smtp/smtp_client.c
++++ b/smtp/smtp_client.c
+@@ -157,16 +157,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->timeout;
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -194,16 +198,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->interface;
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->interface == interface;
++      ensures \initialized(&context->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -1336,10 +1344,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid_read(context);
+-   requires initialized_value: context != \null ==> \initialized(&context->replyCode);
+-   assigns \nothing;
+-   ensures value: \result == (context == \null ? 0 : context->replyCode);
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->replyCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior read:
++      assumes context != \null;
++      assigns \result \from context->replyCode,indirect:context;
++      ensures \result == context->replyCode;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint_t smtpClientGetReplyCode(SmtpClientContext *context)
+ {
+--- a/smtp/smtp_client.h
++++ b/smtp/smtp_client.h
+@@ -319,8 +319,44 @@
+ 
+ #endif
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t smtpClientSetTimeout(SmtpClientContext *context, systime_t timeout);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t smtpClientBindToInterface(SmtpClientContext *context,
+    NetInterface *interface);
+ 
+@@ -406,6 +442,22 @@
+ */
+ error_t smtpClientCloseMailBody(SmtpClientContext *context);
+ 
++/*@
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->replyCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior read:
++      assumes context != \null;
++      assigns \result \from context->replyCode,indirect:context;
++      ensures \result == context->replyCode;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ uint_t smtpClientGetReplyCode(SmtpClientContext *context);
+ 
+ /*@
+--- a/syslog/syslog_client.c
++++ b/syslog/syslog_client.c
+@@ -97,10 +97,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->interface;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t syslogClientBindToInterface(SyslogClientContext *context,
+    NetInterface *interface)
+--- a/syslog/syslog_client.h
++++ b/syslog/syslog_client.h
+@@ -127,6 +127,24 @@
+ //Syslog client related functions
+ error_t syslogClientInit(SyslogClientContext *context);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t syslogClientBindToInterface(SyslogClientContext *context,
+    NetInterface *interface);
+ 
+--- a/web_socket/web_socket.c
++++ b/web_socket/web_socket.c
+@@ -511,16 +511,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: webSocket == \null || \valid(webSocket);
++   requires webSocket != \null ==> \valid(webSocket);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes webSocket == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:webSocket;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(webSocket == \null);
+-      assigns webSocket->interface;
++      assumes webSocket != \null;
++      assigns webSocket->interface \from interface,indirect:webSocket;
++      assigns \result \from indirect:webSocket;
+       ensures \result == NO_ERROR;
+       ensures webSocket->interface == interface;
++      ensures \initialized(&webSocket->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/web_socket/web_socket.h
++++ b/web_socket/web_socket.h
+@@ -559,6 +559,24 @@
+ error_t webSocketSetAuthInfo(WebSocket *webSocket, const char_t *username,
+    const char_t *password, uint_t allowedAuthModes);
+ 
++/*@
++   requires webSocket != \null ==> \valid(webSocket);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes webSocket == \null;
++      assigns \result \from indirect:webSocket;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes webSocket != \null;
++      assigns webSocket->interface \from interface,indirect:webSocket;
++      assigns \result \from indirect:webSocket;
++      ensures \result == NO_ERROR;
++      ensures webSocket->interface == interface;
++      ensures \initialized(&webSocket->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t webSocketBindToInterface(WebSocket *webSocket, NetInterface *interface);
+ 
+ /*@

@@ -1,0 +1,140 @@
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -636,9 +636,14 @@
+ 
+ /*@
+    requires \valid_read(interface);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+-   assigns \nothing;
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_TENTATIVE || interface->ipv4Context.addrList[j].addr != ipAddr) ==> \initialized(&interface->ipv4Context.addrList[k].state);
++   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_TENTATIVE || interface->ipv4Context.addrList[j].addr != ipAddr) && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:interface,indirect:ipAddr,
++      indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,
++      indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
++   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE && interface->ipv4Context.addrList[k].addr == ipAddr) ? TRUE : FALSE);
+ */
+ bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr)
+ {
+@@ -650,9 +655,11 @@
+    flag = FALSE;
+ 
+    //Loop through the list of IPv4 addresses assigned to the interface
+-   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+-       loop assigns i, flag, entry;
+-       loop variant IPV4_ADDR_LIST_SIZE - i;
++   /*@
++      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
++      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE && interface->ipv4Context.addrList[k].addr == ipAddr) ? TRUE : FALSE);
++      loop assigns i,flag,entry;
++      loop variant IPV4_ADDR_LIST_SIZE-i;
+    */
+    for(i = 0; i < IPV4_ADDR_LIST_SIZE && !flag; i++)
+    {
+@@ -801,12 +808,17 @@
+  **/
+ 
+ /*@
+-   assigns \nothing;
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:ipAddr;
++   ensures \result == (((ipAddr & IPV4_LOOPBACK_MASK) == IPV4_LOOPBACK_PREFIX) ? IPV4_ADDR_SCOPE_INTERFACE_LOCAL :
++      (ipAddr == IPV4_BROADCAST_ADDR || (ipAddr & IPV4_MULTICAST_LNCB_MASK) == IPV4_MULTICAST_LNCB_PREFIX || (ipAddr & IPV4_LINK_LOCAL_MASK) == IPV4_LINK_LOCAL_PREFIX) ? IPV4_ADDR_SCOPE_LINK_LOCAL : IPV4_ADDR_SCOPE_GLOBAL);
+ */
+ uint_t ipv4GetAddrScope(Ipv4Addr ipAddr)
+ {
+    uint_t scope;
+ 
++   /*@ assert scope_mask_partition: (ipAddr & IPV4_MULTICAST_LNCB_MASK) == IPV4_MULTICAST_LNCB_PREFIX ==> ipv4IsMulticastAddr(ipAddr); */
+    //Broadcast address?
+    if(ipAddr == IPV4_BROADCAST_ADDR)
+    {
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -63,11 +63,15 @@
+ bool_t ipv4IsHostAddrValid(NetInterface *interface);
+ bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr);
+ bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr);
++/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr);
+ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr);
+ 
+ bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length);
+ 
++/* Detailed contract: ipv4/ipv4_misc.c. The proof runner imports it after
++ * the public structure definitions are complete (--contract-interfaces). */
+ uint_t ipv4GetAddrScope(Ipv4Addr ipAddr);
+ uint_t ipv4GetPrefixLength(Ipv4Addr mask);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -344,15 +344,6 @@
+     "coverage_note": "Address-state hook macro is undefined in this profile."
+   },
+   {
+-    "name": "ipv4GetAddrScope",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "coverage_note": "Scalar macro-only classification; reviewed absence of RTE-generating operations."
+-  },
+-  {
+     "name": "ipv4CompPrefix",
+     "file": "ipv4/ipv4_misc.c",
+     "inline": [
+@@ -412,13 +403,6 @@
+   },
+   {
+     "name": "ipv4IsBroadcastAddr",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
+-  },
+-  {
+-    "name": "ipv4IsTentativeAddr",
+     "file": "ipv4/ipv4_misc.c",
+     "inline": [],
+     "units": [],
+@@ -10765,5 +10749,25 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "ipv4/ipv4_misc.c",
++    "name": "ipv4IsTentativeAddr",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "ipv4/ipv4_misc.c",
++    "name": "ipv4GetAddrScope",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": true,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2671,3 +2671,7 @@
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetBroadcastAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_broadcast_ipv4GetBroadcastAddr.c', 'units': ['proof/frama-c/codebase/strategies/ipv4_broadcast.c'], 'lib_entry': True, 'coverage': 'Actual broadcast getter: NULL errors without other pointer validity, no-address output one-past, unread address/mask in invalid slot, full uint32 enum/address/mask domains, separate output, address self-alias and mask self-alias including initially unwritten mask. Default one-slot profile.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParseGwInfo')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_gwinfo_mqttSnParseGwInfo.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual GWINFO header parser. Full uint8 ID and uint64 declared length, unsigned underflow, NULL/one-past empty outputs, uninitialized payload, returned one-past gateway address, ID self-alias and length output aliasing message.pos. Three distinct output regions required for simultaneous value guarantees; no blanket message/output separation.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsTentativeAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_classification_ipv4IsTentativeAddr.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual IPv4 tentative lookup and address-scope classification. Default one-slot table, full uint32 state/key/address, unused address unwritten on non-tentative state, metadata frames. Scope caller spans full uint32 plus each classification boundary. No helper bodies.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetAddrScope')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_classification_ipv4GetAddrScope.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual IPv4 tentative lookup and address-scope classification. Default one-slot table, full uint32 state/key/address, unused address unwritten on non-tentative state, metadata frames. Scope caller spans full uint32 plus each classification boundary. No helper bodies.'}

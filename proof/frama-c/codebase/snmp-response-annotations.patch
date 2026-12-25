@@ -1,0 +1,564 @@
+--- a/snmp/snmp_agent_message.c
++++ b/snmp/snmp_agent_message.c
+@@ -266,10 +266,264 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(context);
++   requires \initialized(&context->request.version);
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++   requires \initialized(&context->request.community);
++   requires context->request.community == \null ||
++      \object_pointer(context->request.community);
++   requires \initialized(&context->request.communityLen);
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++   requires \initialized(&context->request.msgId);
++   requires \initialized(&context->request.msgFlags);
++   requires \initialized(&context->request.msgSecurityModel);
++   requires \initialized(&context->contextEngineLen);
++   requires \initialized(&context->engineBoots);
++   requires \initialized(&context->engineTime);
++   requires \initialized(&context->request.msgUserName);
++   requires context->request.msgUserName == \null ||
++      \object_pointer(context->request.msgUserName);
++   requires \initialized(&context->request.msgUserNameLen);
++   requires \initialized(&context->request.msgAuthParametersLen);
++   requires \initialized(&context->request.msgPrivParametersLen);
++   requires \initialized(&context->request.contextName);
++   requires context->request.contextName == \null ||
++      \object_pointer(context->request.contextName);
++   requires \initialized(&context->request.contextNameLen);
++#endif
++   requires \initialized(&context->request.requestId);
++#if (SNMP_V1_SUPPORT == ENABLED)
++   requires context->request.version == SNMP_VERSION_1 ==>
++      \initialized(&context->response.enterpriseOidLen);
++#endif
++   terminates \true;
++   exits \false;
++   assigns context->response.version \from context->request.version, indirect:context;
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++   assigns context->response.community \from context->request.community, indirect:context;
++   assigns context->response.communityLen \from context->request.communityLen, indirect:context;
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++   assigns context->response.msgId \from context->request.msgId, indirect:context;
++   assigns context->response.msgMaxSize \from indirect:context;
++   assigns context->response.msgFlags \from context->request.msgFlags, indirect:context;
++   assigns context->response.msgSecurityModel \from context->request.msgSecurityModel, indirect:context;
++   assigns context->response.msgAuthEngineId \from context, indirect:context;
++   assigns context->response.msgAuthEngineIdLen \from context->contextEngineLen, indirect:context;
++   assigns context->response.msgAuthEngineBoots \from context->engineBoots, indirect:context;
++   assigns context->response.msgAuthEngineTime \from context->engineTime, indirect:context;
++   assigns context->response.msgUserName \from context->request.msgUserName, indirect:context;
++   assigns context->response.msgUserNameLen \from context->request.msgUserNameLen, indirect:context;
++   assigns context->response.msgAuthParameters \from indirect:context;
++   assigns context->response.msgAuthParametersLen \from context->request.msgAuthParametersLen, indirect:context;
++   assigns context->response.msgPrivParameters \from context, indirect:context;
++   assigns context->response.msgPrivParametersLen \from context->request.msgPrivParametersLen, indirect:context;
++   assigns context->response.contextEngineId \from context, indirect:context;
++   assigns context->response.contextEngineIdLen \from context->contextEngineLen, indirect:context;
++   assigns context->response.contextName \from context->request.contextName, indirect:context;
++   assigns context->response.contextNameLen \from context->request.contextNameLen, indirect:context;
++#endif
++   assigns context->response.pduType \from indirect:context;
++   assigns context->response.requestId \from context->request.requestId, indirect:context;
++   assigns context->response.varBindList \from context->response.varBindList, context,
++      context->request.version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      context->request.communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      context->response.enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgUserNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgAuthParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgPrivParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.contextNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->contextEngineLen,
++#endif
++      indirect:context->request.version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:context->request.communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:context->response.enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgUserNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgAuthParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgPrivParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.contextNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->contextEngineLen,
++#endif
++      indirect:context;
++   assigns context->response.varBindListMaxLen \from context->response.varBindListMaxLen, context,
++      context->request.version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      context->request.communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      context->response.enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgUserNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgAuthParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgPrivParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.contextNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->contextEngineLen,
++#endif
++      indirect:context->request.version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:context->request.communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:context->response.enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgUserNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgAuthParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgPrivParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.contextNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->contextEngineLen,
++#endif
++      indirect:context;
++   assigns \result \from context,
++      context->request.version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      context->request.communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      context->response.enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgUserNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgAuthParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.msgPrivParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->request.contextNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      context->contextEngineLen,
++#endif
++      indirect:context->request.version,
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++      indirect:context->request.communityLen,
++#endif
++#if (SNMP_V1_SUPPORT == ENABLED)
++      indirect:context->response.enterpriseOidLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgUserNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgAuthParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.msgPrivParametersLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->request.contextNameLen,
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++      indirect:context->contextEngineLen,
++#endif
++      indirect:context;
++   ensures context->response.version == \old(context->request.version);
++   ensures \initialized(&context->response.version);
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++   ensures context->response.community == \old(context->request.community);
++   ensures \initialized(&context->response.community);
++   ensures context->response.communityLen == \old(context->request.communityLen);
++   ensures \initialized(&context->response.communityLen);
++#endif
++#if (SNMP_V3_SUPPORT == ENABLED)
++   ensures context->response.msgId == \old(context->request.msgId);
++   ensures \initialized(&context->response.msgId);
++   ensures context->response.msgMaxSize == SNMP_MAX_MSG_SIZE;
++   ensures \initialized(&context->response.msgMaxSize);
++   ensures context->response.msgFlags == \old(context->request.msgFlags & (SNMP_MSG_FLAG_AUTH | SNMP_MSG_FLAG_PRIV));
++   ensures \initialized(&context->response.msgFlags);
++   ensures context->response.msgSecurityModel == \old(context->request.msgSecurityModel);
++   ensures \initialized(&context->response.msgSecurityModel);
++   ensures context->response.msgAuthEngineId == &context->contextEngine[0];
++   ensures \initialized(&context->response.msgAuthEngineId);
++   ensures context->response.msgAuthEngineIdLen == \old(context->contextEngineLen);
++   ensures \initialized(&context->response.msgAuthEngineIdLen);
++   ensures context->response.msgAuthEngineBoots == \old(context->engineBoots);
++   ensures \initialized(&context->response.msgAuthEngineBoots);
++   ensures context->response.msgAuthEngineTime == \old(context->engineTime);
++   ensures \initialized(&context->response.msgAuthEngineTime);
++   ensures context->response.msgUserName == \old(context->request.msgUserName);
++   ensures \initialized(&context->response.msgUserName);
++   ensures context->response.msgUserNameLen == \old(context->request.msgUserNameLen);
++   ensures \initialized(&context->response.msgUserNameLen);
++   ensures context->response.msgAuthParameters == \null;
++   ensures \initialized(&context->response.msgAuthParameters);
++   ensures context->response.msgAuthParametersLen == \old(context->request.msgAuthParametersLen);
++   ensures \initialized(&context->response.msgAuthParametersLen);
++   ensures context->response.msgPrivParameters == &context->privParameters[0];
++   ensures \initialized(&context->response.msgPrivParameters);
++   ensures context->response.msgPrivParametersLen == \old(context->request.msgPrivParametersLen);
++   ensures \initialized(&context->response.msgPrivParametersLen);
++   ensures context->response.contextEngineId == &context->contextEngine[0];
++   ensures \initialized(&context->response.contextEngineId);
++   ensures context->response.contextEngineIdLen == \old(context->contextEngineLen);
++   ensures \initialized(&context->response.contextEngineIdLen);
++   ensures context->response.contextName == \old(context->request.contextName);
++   ensures \initialized(&context->response.contextName);
++   ensures context->response.contextNameLen == \old(context->request.contextNameLen);
++   ensures \initialized(&context->response.contextNameLen);
++#endif
++   ensures context->response.pduType == SNMP_PDU_GET_RESPONSE;
++   ensures \initialized(&context->response.pduType);
++   ensures context->response.requestId == \old(context->request.requestId);
++   ensures \initialized(&context->response.requestId);
++   ensures \result == NO_ERROR || \result == ERROR_FAILURE ||
++      \result == ERROR_INVALID_VERSION;
++   ensures \result == NO_ERROR ==>
++      \initialized(&context->response.varBindList) &&
++      \initialized(&context->response.varBindListMaxLen);
++   ensures \result == NO_ERROR ==>
++      context->response.varBindListMaxLen <= SNMP_MAX_MSG_SIZE;
++   ensures \result == NO_ERROR ==>
++      \valid(context->response.varBindList +
++         (0 .. context->response.varBindListMaxLen-1));
+ */
+ error_t snmpInitResponse(SnmpAgentContext *context)
+ {
+--- a/snmp/snmp_agent_message.h
++++ b/snmp/snmp_agent_message.h
+@@ -263,12 +263,7 @@
+    ensures \initialized(&message->oidLen);
+ */
+ void snmpInitMessage(SnmpMessage *message);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Field contract is on the definition, after SnmpAgentContext is complete. */
+ error_t snmpInitResponse(SnmpAgentContext *context);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2102,3 +2102,5 @@
+ EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeUnsignedInt32')].update({'units': ['../Common/cpu_endian.c', 'proof/frama-c/helpers/word_byte_initialization.c'], 'coverage': 'All uint32_t values; initially unwritten separate 5-byte destination and length object. Null-output paths include non-dereferenceable one-past companions. A second call uses a 3-word union and destination offsets 0..sizeof(size_t), covering overlapping byte/length outputs on x86_64. Other allocation layouts remain outside this context.'})
+ 
+ EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeUnsignedInt64')].update({'units': ['../Common/cpu_endian.c'], 'coverage': 'All uint64_t values; initially unwritten separate 9-byte destination and length object. Null-output paths include non-dereferenceable one-past companions. A second call uses a 3-word union and destination offsets 0..sizeof(size_t), covering overlapping byte/length outputs on x86_64. Other allocation layouts remain outside this context.'})
++
++EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpInitResponse')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpInitResponse.c', 'units': [], 'lib_entry': False, 'coverage': 'Only directly read context/request fields and the v1 response enterprise length initialized. All int32 scalar values, byte flags and size_t lengths retained, including invalid versions and wrap. Copied pointer fields can be null, in-bounds or one-past an unwritten array; pointee payloads remain uninitialized. Other context fields and response payload/bufferLen stay unwritten. All SNMP versions enabled; real overhead helper body.'}
+--- a/proof/frama-c/verify.py
++++ b/proof/frama-c/verify.py
+@@ -57,11 +57,32 @@
+             if not t.isspace() and not t.startswith(('/*', '//'))]
+ 
+ 
+-def check_source(common):
++def check_common_source(common):
+     if output(['git', '-C', str(common), 'rev-parse', 'HEAD']) != COMMON_BASE:
+         raise RuntimeError('Common revision differs from the pinned proof dependency')
+-    if output(['git', '-C', str(common), 'status', '--porcelain', '--untracked-files=no']):
+-        raise RuntimeError('Common has modified tracked files')
++    if not output(['git', '-C', str(common), 'status', '--porcelain', '--untracked-files=no']):
++        return
++    # These verified dependency contracts may change comments, never C tokens.
++    # Check both index and worktree changes; a staged edit may be absent from
++    # the worktree diff, and other tracked dependency files remain pinned.
++    changed = set()
++    for cached in ([], ['--cached']):
++        names = output(['git', '-C', str(common), 'diff', *cached,
++                        '--name-only', '-z', COMMON_BASE, '--'])
++        changed.update(name for name in names.split('\0') if name)
++    if not changed or changed - {'cpu_endian.c', 'cpu_endian.h'}:
++        raise RuntimeError('Common has modified tracked files outside the endian contracts')
++    for name in sorted(changed):
++        path = common / name
++        if path.is_symlink() or not path.is_file():
++            raise RuntimeError(f'Common dependency file replaced or removed: {name}')
++        original = output(['git', '-C', str(common), 'show', COMMON_BASE + ':' + name])
++        if tokens(original) != tokens(path.read_text(errors='surrogateescape')):
++            raise RuntimeError(f'Executable tokens changed in Common/{name}')
++
++
++def check_source(common):
++    check_common_source(common)
+     changed = output(['git', 'diff', '--name-only', BASE, '--', '*.c', '*.h', ':(exclude)proof/**'], cwd=ROOT)
+     # Further proof batches may annotate other production files. Every changed
+     # C/header file must still have exactly the upstream tokens plus the pinned, authorized fixes.
+--- a/proof/frama-c/core/test_baseline.py
++++ b/proof/frama-c/core/test_baseline.py
+@@ -188,6 +188,38 @@
+     def test_unrelated_executable_change_rejected(self):
+         with self.assertRaises(RuntimeError): self.run_source_check('int f(void) { return 1; }')
+ 
++class CommonAnnotationTests(unittest.TestCase):
++    def check(self, source, worktree='cpu_endian.c', staged=''):
++        with tempfile.TemporaryDirectory() as td:
++            root = Path(td)
++            (root/'cpu_endian.c').write_text(source)
++            def output(cmd, **kwargs):
++                if 'rev-parse' in cmd: return verify.COMMON_BASE
++                if 'status' in cmd: return ' M cpu_endian.c'
++                if 'diff' in cmd:
++                    name = staged if '--cached' in cmd else worktree
++                    return name + '\0' if name else ''
++                if 'show' in cmd: return 'unsigned f(unsigned x) { return x; }'
++                raise AssertionError(cmd)
++            with patch.object(verify, 'output', side_effect=output):
++                verify.check_common_source(root)
++
++    def test_endian_annotations_permitted(self):
++        self.check('/*@ assigns \\result \\from x; */\nunsigned f(unsigned x) { return x; }')
++
++    def test_endian_executable_change_rejected(self):
++        with self.assertRaisesRegex(RuntimeError, 'Executable tokens changed'):
++            self.check('unsigned f(unsigned x) { return x + 1; }')
++
++    def test_other_common_file_rejected(self):
++        with self.assertRaisesRegex(RuntimeError, 'outside the endian contracts'):
++            self.check('unsigned f(unsigned x) { return x; }', worktree='os_port_none.c')
++
++    def test_staged_other_common_file_rejected(self):
++        with self.assertRaisesRegex(RuntimeError, 'outside the endian contracts'):
++            self.check('unsigned f(unsigned x) { return x; }', worktree='', staged='os_port_none.c')
++
++
+ class CommonSnapshotTests(unittest.TestCase):
+     def test_dependency_edit_rejected_before_publication(self):
+         import hashlib
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_response_body.py
+@@ -0,0 +1,187 @@
++#!/usr/bin/env python3
++"""Check the SNMP response body and its modular interface obligations separately.
++
++The caller contract stays intact. Only the already-checked overhead callee's
++contracts are omitted from a temporary, C-equivalent view used for inlining.
++This avoids unsupported generated statement contracts without assuming a result.
++"""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import shlex
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[3]
++sys.path.insert(0, str(ROOT / 'proof/frama-c'))
++import verify
++
++CALLER = 'snmpInitResponse'
++CALLEE = 'snmpComputeMessageOverhead'
++FILES = ('snmp/snmp_agent_message.c', 'snmp/snmp_agent_message.h')
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def write_json(path, value):
++    path.write_text(json.dumps(value, indent=2) + '\n')
++
++
++def inputs(extra):
++    paths = set(extra)
++    for root in (ROOT, ROOT.parent/'Common', ROOT.parent/'CycloneCRYPTO', ROOT.parent/'CycloneSSL'):
++        for directory, dirs, names in os.walk(root):
++            dirs[:] = [n for n in dirs if not n.startswith('out-') and n not in ('.git', '.frama-c', '__pycache__')]
++            for name in names:
++                path = Path(directory)/name
++                if path.suffix in ('.c', '.h', '.py', '.patch'):
++                    paths.add(path)
++    return {str(p): digest(p) for p in sorted(paths)}
++
++
++def command_run(argv, directory, name='command', timeout=120):
++    directory.mkdir(parents=True, exist_ok=True)
++    write_json(directory/(name+'.json'), argv)
++    (directory/(name+'.txt')).write_text(shlex.join(argv) + '\n')
++    with (directory/(name+'.log')).open('w') as stream:
++        result = subprocess.run(argv, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
++    if result.returncode:
++        raise RuntimeError(f'{name} failed: exit {result.returncode}')
++
++
++def check_goals(directory, function):
++    goals = json.loads((directory/'report.json').read_text())
++    log = (directory/'command.log').read_text()
++    schedules = re.findall(r'\[wp\] (\d+) goals? scheduled', log)
++    if len(schedules) != 1 or len(goals) != int(schedules[0]):
++        raise RuntimeError('Missing or inconsistent goal schedule')
++    if not goals or any(g['function'] != function or not g['passed'] for g in goals):
++        raise RuntimeError(f'Unresolved {function} obligations')
++    if not any('_assert_rte_' in g['goal'] for g in goals):
++        raise RuntimeError('Missing RTE schedule')
++    if 'Statement specifications not yet supported' in log:
++        raise RuntimeError('Skipped statement contract')
++    return {'scheduled': len(goals), 'valid': len(goals)}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--modular-run', type=Path, required=True)
++    parser.add_argument('--out', type=Path, required=True)
++    args = parser.parse_args()
++    baseline = args.modular_run.resolve()
++    out = args.out.resolve()
++    out.mkdir(parents=True, exist_ok=False)
++    target = baseline/'snmp__snmp_agent_message.c'/CALLER
++    fingerprint = json.loads((baseline/'run-inputs.json').read_text())['fingerprint']
++    for name in FILES:
++        if digest(ROOT/name) != fingerprint['sha256'][name]:
++            raise RuntimeError('Source changed since modular precondition checks: '+name)
++    modular = json.loads((target/'report.json').read_text())
++    checks = [g for g in modular if f'call_{CALLEE}_requires' in g['goal']]
++    if len(checks) != 5 or not all(g['passed'] for g in checks):
++        raise RuntimeError('All five callee preconditions must be proved on the original source')
++    write_json(out/'caller-preconditions.json', checks)
++    base_argv = shlex.split((target/'command.txt').read_text())
++    if '-load' in base_argv or '-inline-calls' in base_argv:
++        raise RuntimeError('Expected independent modular baseline')
++    extra = {baseline/'run-inputs.json', target/'command.txt', target/'report.json',
++             target.parent/'native-command.txt', target.parent/'config/net_config.h',
++             Path(base_argv[base_argv.index('-wp-why3-config')+1])}
++    before = inputs(extra)
++    write_json(out/'inputs-before.json', before)
++    verify.check_source(ROOT.parent/'Common')
++
++    callee = out/'callee'
++    argv = list(base_argv)
++    for flag in ('-wp-fct', '-rte-initialized'):
++        argv[argv.index(flag)+1] = CALLEE
++    for flag, name in (('-wp-report-json', 'report.json'), ('-wp-session', 'session')):
++        argv[argv.index(flag)+1] = str(callee/name)
++    command_run(argv, callee)
++    callee_result = check_goals(callee, CALLEE)
++
++    view = out/'view'
++    (view/'snmp').mkdir(parents=True)
++    mapping = {}
++    for name in FILES:
++        source = (ROOT/name).read_text()
++        position = source.index('error_t '+CALLEE+'(')
++        start = source.rfind('/*@', 0, position)
++        end = source.index('*/', start)+2
++        if source[end:position].strip():
++            raise RuntimeError('Callee contract boundary changed')
++        contract = source[start:end]
++        text = source[:start] + '\n'*contract.count('\n') + source[end:]
++        if verify.tokens(source) != verify.tokens(text):
++            raise RuntimeError('View changed C tokens')
++        mapping[name] = {'original_sha256': digest(ROOT/name),
++                         'callee_contract_sha256': hashlib.sha256(contract.encode()).hexdigest()}
++        if name.endswith('.c'):
++            position = source.index('error_t '+CALLER+'(')
++            start = source.rfind('/*@', 0, position)
++            contract = source[start:source.index('*/', start)+2]
++            if contract not in text:
++                raise RuntimeError('Caller contract changed in view')
++            mapping[name]['caller_contract_sha256'] = hashlib.sha256(contract.encode()).hexdigest()
++        (view/name).write_text(text)
++        mapping[name]['view_sha256'] = digest(view/name)
++    write_json(out/'view-map.json', mapping)
++    view_hashes = {str(view/name): digest(view/name) for name in FILES}
++
++    native = shlex.split((target.parent/'native-command.txt').read_text())
++    native_commands, preprocessed = [], []
++    for path, overlay in ((FILES[0], False), (str(view/FILES[0]), True)):
++        argv = native[:-1]+[path]
++        if overlay:
++            argv[1:1] = ['-I'+str(view)]
++        subprocess.run(argv, cwd=ROOT, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++        native_commands.append(list(argv))
++        argv.remove('-fsyntax-only')
++        argv[1:1] = ['-E', '-P']
++        preprocessed.append(subprocess.check_output(argv, cwd=ROOT))
++        native_commands.append(argv)
++    if preprocessed[0] != preprocessed[1]:
++        raise RuntimeError('Native preprocessing differs')
++    write_json(out/'native-commands.json', native_commands)
++    write_json(out/'native-result.json', {'identical': True, 'sha256': hashlib.sha256(preprocessed[0]).hexdigest()})
++
++    body = out/'body'
++    body.mkdir()
++    argv = list(base_argv)
++    argv[argv.index(FILES[0])] = str(view/FILES[0])
++    index = next(i for i, a in enumerate(argv) if a.startswith('-cpp-extra-args='))
++    argv[index] = argv[index].replace('-cpp-extra-args=', '-cpp-extra-args=-I'+str(view)+' ')
++    # The default cpp command prepends -I., which would defeat the overlay.
++    argv[1:1] = ['-cpp-command', 'gcc -C -E', '-cpp-frama-c-compliant']
++    index = argv.index('-then')
++    argv[index:index] = ['-inline-calls', CALLEE]
++    for flag, name in (('-wp-report-json', 'report.json'), ('-wp-session', 'session')):
++        argv[argv.index(flag)+1] = str(body/name)
++    parsed = argv[:argv.index('-then')]+['-print', '-ocode', str(body/'parsed.c')]
++    command_run(parsed, body, 'parse')
++    text = (body/'parsed.c').read_text()
++    position = text.rindex('error_t '+CALLER+'(')
++    text = text[position:text.index('\n}', position)+2]
++    if 'requires' in text or 'ensures' in text:
++        raise RuntimeError('Callee statement contract unexpectedly retained')
++    command_run(argv, body)
++    body_result = check_goals(body, CALLER)
++    after = inputs(extra)
++    write_json(out/'inputs-after.json', after)
++    if before != after or view_hashes != {p: digest(Path(p)) for p in view_hashes}:
++        raise RuntimeError('Inputs changed during verification')
++    verify.check_source(ROOT.parent/'Common')
++    write_json(out/'result.json', {'callee': callee_result, 'caller_body': body_result,
++               'caller_preconditions_valid': len(checks), 'inputs_unchanged': True,
++               'scope': 'Independent generated WP obligations with separately checked callee interface; unsupported global WP guard classes are not certified.'})
++    print(json.dumps({'callee': callee_result, 'caller_body': body_result, 'caller_preconditions_valid': len(checks)}))
++
++
++if __name__ == '__main__':
++    main()

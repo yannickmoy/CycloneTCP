@@ -1,0 +1,137 @@
+--- a/web_socket/web_socket_auth.c
++++ b/web_socket/web_socket_auth.c
+@@ -337,9 +337,15 @@
+    requires initialized_input: \initialized(input + (0 .. inputLen - 1));
+    requires writable_output: \valid(output + (0 .. 2 * inputLen));
+    requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
+-   assigns output[0 .. 2 * inputLen];
++   terminates \true;
++   exits \false;
++   assigns output[0 .. 2 * inputLen] \from output[0 .. 2 * inputLen],input[0 .. inputLen-1],inputLen,indirect:input,indirect:output,indirect:inputLen,indirect:input[0 .. inputLen-1];
+    ensures terminated: output[2 * inputLen] == 0;
+    ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
++   ensures alphabet: \forall integer k; 0<=k<2*inputLen ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
++   ensures hexadecimal: \forall integer k; 0<=k<inputLen ==>
++      output[2*k] == (\old(input[k])/16 < 10 ? '0'+\old(input[k])/16 : 'a'+\old(input[k])/16-10) &&
++      output[2*k+1] == (\old(input[k])%16 < 10 ? '0'+\old(input[k])%16 : 'a'+\old(input[k])%16-10);
+ */
+ void webSocketConvertArrayToHexString(const uint8_t *input,
+    size_t inputLen, char_t *output)
+@@ -353,12 +359,20 @@
+       '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
+    };
+ 
++   /*@ assert digit_table: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10); */
+    //Process byte array
+    /*@
+       loop invariant initialized_digits: \initialized(hexDigit + (0 .. 15));
++      loop invariant digit_values: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10);
+       loop invariant bounds: 0 <= i <= inputLen;
+       loop invariant initialized_prefix: \initialized(output + (0 .. 2 * i - 1));
+       loop invariant input_preserved: \initialized(input + (0 .. inputLen - 1));
++      loop invariant source_values: \forall integer k; 0<=k<inputLen ==> input[k]==\at(input[k],Pre);
++      loop invariant alphabet_prefix: \forall integer k;0<=k<2*i ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
++      loop invariant hex_upper: \forall integer k; 0<=k<i ==>
++         output[2*k] == (\at(input[k],Pre)/16 < 10 ? '0'+\at(input[k],Pre)/16 : 'a'+\at(input[k],Pre)/16-10);
++      loop invariant hex_lower: \forall integer k; 0<=k<i ==>
++         output[2*k+1] == (\at(input[k],Pre)%16 < 10 ? '0'+\at(input[k],Pre)%16 : 'a'+\at(input[k],Pre)%16-10);
+       loop assigns i, output[0 .. 2 * inputLen - 1];
+       loop variant inputLen - i;
+    */
+@@ -372,6 +386,8 @@
+       //@ assert lower_cast: (int)(((int)input[i]) & 0x0F) == (((int)input[i]) & 0x0F);
+       //@ assert upper_index: 0 <= (int)(((int)(((int)input[i]) >> 4)) & 0x0F) <= 15;
+       //@ assert lower_index: 0 <= (int)(((int)input[i]) & 0x0F) <= 15;
++      /*@ assert upper_arithmetic: ((input[i] >> 4) & 0x0F) == input[i]/16; */
++      /*@ assert lower_arithmetic: (input[i] & 0x0F) == input[i]%16; */
+       //Convert upper nibble
+       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
+       //Then convert lower nibble
+--- a/web_socket/web_socket_auth.h
++++ b/web_socket/web_socket_auth.h
+@@ -57,6 +57,22 @@
+ */
+ size_t webSocketAddAuthorizationField(WebSocket *webSocket, char_t *output);
+ 
++/*@
++   requires bounded_length: inputLen <= (SIZE_MAX - 1) / 2;
++   requires readable_input: \valid_read(input + (0 .. inputLen - 1));
++   requires initialized_input: \initialized(input + (0 .. inputLen - 1));
++   requires writable_output: \valid(output + (0 .. 2 * inputLen));
++   requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
++   terminates \true;
++   exits \false;
++   assigns output[0 .. 2 * inputLen] \from output[0 .. 2 * inputLen],input[0 .. inputLen-1],inputLen,indirect:input,indirect:output,indirect:inputLen,indirect:input[0 .. inputLen-1];
++   ensures terminated: output[2 * inputLen] == 0;
++   ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
++   ensures alphabet: \forall integer k; 0<=k<2*inputLen ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
++   ensures hexadecimal: \forall integer k; 0<=k<inputLen ==>
++      output[2*k] == (\old(input[k])/16 < 10 ? '0'+\old(input[k])/16 : 'a'+\old(input[k])/16-10) &&
++      output[2*k+1] == (\old(input[k])%16 < 10 ? '0'+\old(input[k])%16 : 'a'+\old(input[k])%16-10);
++*/
+ void webSocketConvertArrayToHexString(const uint8_t *input,
+    size_t inputLen, char_t *output);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2789,3 +2789,5 @@
+ EVA_CONTEXTS[('ipv6/ndp_misc.c', 'ndpGetOption')] = {'path': 'proof/frama-c/codebase/contexts/ndp_get_option_ndpGetOption.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/one-past short inputs; arbitrary initialized byte buffer and full uint8 selector; zero/oversized option lengths, first duplicate and wildcard, second entry, no match, truncated matching and zero tail, exact input frame and initialized returned eight-byte extent. Retained SIZE_MAX-2048 bound; Typed comparison to historical Bytes result.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpCompareMsapId')] = {'path': 'proof/frama-c/codebase/contexts/lldp_msap_compare_lldpCompareMsapId.c', 'units': [], 'lib_entry': False, 'coverage': 'Full nonzero size_t length mismatches in both directions with unused pointer/port fields unwritten; one-past zero-length comparisons with all payload bytes unwritten; arbitrary octets, equal/self, port/chassis mismatch and complete metadata/data frame checks. Distinct-byte early exit with port fields unwritten. Non-NULL object pointers required on reached libc memcmp calls, including zero length.'}
++
++EVA_CONTEXTS[('web_socket/web_socket_auth.c', 'webSocketConvertArrayToHexString')] = {'path': 'proof/frama-c/codebase/contexts/websocket_hex_encode_webSocketConvertArrayToHexString.c', 'units': [], 'lib_entry': True, 'coverage': 'Empty NULL and one-past input, full-domain 32 arbitrary octets, boundary nibbles, exact hexadecimal output and terminator, source and surrounding markers preserved. Separate buffers. Function body token-identical to HTTP encoder after renaming; independent replay required.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1245,15 +1245,6 @@
+     "file": "snmp/snmp_agent_message.c",
+     "name": "snmpDecodeUnsignedInt64",
+     "reviewed": true
+-  },
+-  {
+-    "file": "web_socket/web_socket_auth.c",
+-    "name": "webSocketConvertArrayToHexString",
+-    "reviewed": true,
+-    "model": "Typed",
+-    "alias_vars": [
+-      "webSocketConvertArrayToHexString_hexDigit"
+-    ]
+   },
+   {
+     "file": "mibs/mib_common.c",
+@@ -11451,5 +11442,22 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "web_socket/web_socket_auth.c",
++    "name": "webSocketConvertArrayToHexString",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true,
++    "alias_vars": [
++      "webSocketConvertArrayToHexString_hexDigit"
++    ],
++    "units": [
++      "proof/frama-c/codebase/strategies/websocket_hex_encode.c"
++    ]
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/websocket_hex_encode.c
+@@ -0,0 +1,11 @@
++/* Checked case splits cover the complete uint8 domain, plus out-of-range branches. */
++/*@ \wp::strategy WebSocketHexEncodeSMT: \prover("alt-ergo", "z3", "cvc5", 3);
++    \wp::strategy WebSocketHexEncode:
++      \tactic("Wp.range", \ingoal((x >> 4)), \select(x),
++         \param("inf",0), \param("sup",255), \children(WebSocketHexEncodeSMT)),
++      \tactic("Wp.range", \ingoal((x & 15)), \select(x),
++         \param("inf",0), \param("sup",255), \children(WebSocketHexEncodeSMT)),
++      Memory;
++*/
++
++/*@ \wp::proof WebSocketHexEncode: upper_arithmetic, lower_arithmetic; */

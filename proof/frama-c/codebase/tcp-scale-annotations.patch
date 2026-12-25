@@ -1,0 +1,140 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -1770,14 +1770,19 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires initialized: \initialized(&socket->rxBufferSize);
++#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
++   requires \valid_read(&socket->rxBufferSize);
++   requires \initialized(&socket->rxBufferSize);
++   requires \valid(&socket->rcvWndShift);
++#endif
+    terminates \true;
+    exits \false;
+ #if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+-   assigns socket->rcvWndShift \from socket->rxBufferSize,
+-      indirect:socket->rxBufferSize, indirect:socket;
+-   ensures initialized_output: \initialized(&socket->rcvWndShift);
++   assigns socket->rcvWndShift \from socket->rxBufferSize,indirect:socket->rxBufferSize,indirect:socket;
++   ensures 0 <= socket->rcvWndShift <= 16;
++   ensures ((uint32_t)\old(socket->rxBufferSize) >> socket->rcvWndShift) <= UINT16_MAX;
++   ensures socket->rcvWndShift > 0 ==> ((uint32_t)\old(socket->rxBufferSize) >> (socket->rcvWndShift-1)) > UINT16_MAX;
++   ensures \initialized(&socket->rcvWndShift);
+ #else
+    assigns \nothing;
+ #endif
+@@ -1795,6 +1800,9 @@
+ 
+    //The scale factor is determined by the maximum receive buffer space
+    /*@
++      loop invariant 0 <= n <= 16;
++      loop invariant window == ((uint32_t)\at(socket->rxBufferSize,Pre) >> n);
++      loop invariant n > 0 ==> ((uint32_t)\at(socket->rxBufferSize,Pre) >> (n-1)) > UINT16_MAX;
+       loop invariant initialized: \initialized(&n) && \initialized(&window);
+       loop assigns n, window;
+       loop variant window;
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -175,6 +175,24 @@
+ */
+ void tcpFlushSynQueue(Socket *socket);
+ 
++/*@
++#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
++   requires \valid_read(&socket->rxBufferSize);
++   requires \initialized(&socket->rxBufferSize);
++   requires \valid(&socket->rcvWndShift);
++#endif
++   terminates \true;
++   exits \false;
++#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
++   assigns socket->rcvWndShift \from socket->rxBufferSize,indirect:socket->rxBufferSize,indirect:socket;
++   ensures 0 <= socket->rcvWndShift <= 16;
++   ensures ((uint32_t)\old(socket->rxBufferSize) >> socket->rcvWndShift) <= UINT16_MAX;
++   ensures socket->rcvWndShift > 0 ==> ((uint32_t)\old(socket->rxBufferSize) >> (socket->rcvWndShift-1)) > UINT16_MAX;
++   ensures \initialized(&socket->rcvWndShift);
++#else
++   assigns \nothing;
++#endif
++*/
+ void tcpComputeWindowScaleFactor(Socket *socket);
+ 
+ void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2523,3 +2523,5 @@
+ EVA_CONTEXTS[('modbus/modbus_server.c', 'modbusServerGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/server_defaults_modbusServerGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
+ 
+ EVA_CONTEXTS[('snmp/snmp_agent.c', 'snmpAgentGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/server_defaults_snmpAgentGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
++
++EVA_CONTEXTS[('core/tcp_misc.c', 'tcpComputeWindowScaleFactor')] = {'path': 'proof/frama-c/codebase/contexts/tcp_scale.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled window scaling, full size_t capacity converted to uint32, exact fitting/minimal shift, 32-bit maximum and truncation at 2^32, scaling thresholds, unwritten output and unrelated socket type, arbitrary sentinels. No helpers.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4158,13 +4158,6 @@
+     "review_reason": "Unconditional empty default weak hook; no RTE-generating operations. Does not verify a board override."
+   },
+   {
+-    "file": "core/tcp_misc.c",
+-    "name": "tcpComputeWindowScaleFactor",
+-    "units": [],
+-    "inline": [],
+-    "reviewed": true
+-  },
+-  {
+     "file": "core/net.c",
+     "name": "netGetDefaultContext",
+     "reviewed": true,
+@@ -10168,5 +10161,18 @@
+     "alias_vars": [
+       "OS_TASK_DEFAULT_PARAMS"
+     ]
++  },
++  {
++    "file": "core/tcp_misc.c",
++    "name": "tcpComputeWindowScaleFactor",
++    "model": "Typed",
++    "strategy": "TcpScale",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "proof/frama-c/codebase/strategies/tcp_scale.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -74,6 +74,8 @@
+     # Exercise the LLC registration bodies instead of their disabled stubs.
+     if file == 'core/ethernet.c':
+         return {'ETH_LLC_SUPPORT': 'ENABLED'}
++    if file == 'core/tcp_misc.c':
++        return {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'}
+     if file.startswith(('ipv4/','ipv6/','core/')):return {}
+     if first_definition is None:
+         # Function selection must not turn earlier function-internal branches
+--- a/proof/frama-c/codebase/test_features.py
++++ b/proof/frama-c/codebase/test_features.py
+@@ -70,3 +70,9 @@
+                          {'ETH_LLC_SUPPORT': 'ENABLED'})
+         for file in ['core/net.c', 'core/udp.c', 'ipv4/ipv4.c', 'ipv6/ipv6.c']:
+             self.assertEqual(m.entry_overrides(file, ''), {})
++
++    def test_tcp_misc_profile_exercises_window_scale(self):
++        m = self.module()
++        self.assertEqual(m.entry_overrides('core/tcp_misc.c', ''),
++                         {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
++        self.assertEqual(m.entry_overrides('core/tcp.c', ''), {})
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/tcp_scale.c
+@@ -0,0 +1,7 @@
++/* Built-in checked finite case split on the proved shift bound; no new axioms. */
++/*@ \wp::strategy TcpScaleSMT: \prover("alt-ergo", "z3", "cvc5", 3);
++    \wp::strategy TcpScale:
++      \tactic("Wp.range", \incontext((x >> n)), \select(n),
++         \param("inf",0), \param("sup",16), \children(TcpScaleSMT)),
++      Memory;
++*/

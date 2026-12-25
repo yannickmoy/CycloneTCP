@@ -225,6 +225,33 @@ struct _TftpServerContext
 
 
 //TFTP server related functions
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
+   assigns settings->netContext, settings->interface, settings->port, settings->openFileCallback, settings->writeFileCallback, settings->readFileCallback, settings->closeFileCallback \from indirect:settings;
+   ensures settings->task.stackSize==TFTP_SERVER_STACK_SIZE;
+   ensures \initialized(&settings->task.stackSize);
+   ensures settings->task.priority==TFTP_SERVER_PRIORITY;
+   ensures \initialized(&settings->task.priority);
+   ensures settings->netContext==\null;
+   ensures \initialized(&settings->netContext);
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->port==TFTP_PORT;
+   ensures \initialized(&settings->port);
+   ensures settings->openFileCallback==\null;
+   ensures \initialized(&settings->openFileCallback);
+   ensures settings->writeFileCallback==\null;
+   ensures \initialized(&settings->writeFileCallback);
+   ensures settings->readFileCallback==\null;
+   ensures \initialized(&settings->readFileCallback);
+   ensures settings->closeFileCallback==\null;
+   ensures \initialized(&settings->closeFileCallback);
+*/
+#endif
 void tftpServerGetDefaultSettings(TftpServerSettings *settings);
 
 error_t tftpServerInit(TftpServerContext *context,

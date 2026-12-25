@@ -1,0 +1,85 @@
+--- a/coap/coap_client_request.c
++++ b/coap/coap_client_request.c
+@@ -432,12 +432,32 @@
+  * @return Pointer to the request message
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(request);
++   requires \initialized(&request->context);
++   requires \valid_read(request->context);
++   requires \initialized(&request->state);
++   requires (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED) ==> \valid(&request->state);
++   requires (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED) ==> \initialized(&request->callback);
++   terminates \true;
++   exits \false;
++   behavior accessible:
++      assumes (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED);
++      assigns request->state \from indirect:request, indirect:request->state;
++      assigns \result \from request, indirect:request->state;
++      ensures request->state == COAP_REQ_STATE_INIT;
++      ensures \result == &request->message;
++      ensures \valid_read(\result);
++   behavior busy:
++      assumes !(request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED);
++      assigns \result \from indirect:request, indirect:request->state;
++      ensures \result == \null;
++      ensures request->state == \old(request->state);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ CoapMessage *coapClientGetRequestMessage(CoapClientRequest *request)
+ {
+    CoapClientContext *context;
+--- a/coap/coap_client_request.h
++++ b/coap/coap_client_request.h
+@@ -139,12 +139,6 @@
+ error_t coapClientCancelRequest(CoapClientRequest *request);
+ void coapClientDeleteRequest(CoapClientRequest *request);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ CoapMessage *coapClientGetRequestMessage(CoapClientRequest *request);
+ CoapMessage *coapClientGetResponseMessage(CoapClientRequest *request);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2372,3 +2372,5 @@
+ EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientDeleteRequest')] = {'path': 'proof/frama-c/codebase/contexts/coap_request_coapClientDeleteRequest.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual no-RTOS mutex helpers. Standalone and parent-embedded request alias cases, arbitrary unsigned 32-bit timeout/state values, exact response selection, NULL setter/deleter paths, old selected field may be unwritten. Parent/MID metadata and unwritten response buffer/length/mutex preserved. No request/context separation requirement; getter requires initialized state and parent pointer, not initialized response contents.'}
+ 
+ EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientGetResponseMessage')] = {'path': 'proof/frama-c/codebase/contexts/coap_request_coapClientGetResponseMessage.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual no-RTOS mutex helpers. Standalone and parent-embedded request alias cases, arbitrary unsigned 32-bit timeout/state values, exact response selection, NULL setter/deleter paths, old selected field may be unwritten. Parent/MID metadata and unwritten response buffer/length/mutex preserved. No request/context separation requirement; getter requires initialized state and parent pointer, not initialized response contents.'}
++
++EVA_CONTEXTS[('coap/coap_client_request.c', 'coapClientGetRequestMessage')] = {'path': 'proof/frama-c/codebase/contexts/coap_request_message.c', 'units': ['../Common/os_port_none.c', 'coap/coap_client_misc.c'], 'lib_entry': False, 'coverage': 'All unsigned request states, NULL/live compatible callback, unwritten param/message/timeout, embedded request with busy callback unwritten and accessible callback present. Actual state-change body called at INIT; its other paths remain outside getter proof.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9408,5 +9408,18 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "coap/coap_client_request.c",
++    "name": "coapClientGetRequestMessage",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

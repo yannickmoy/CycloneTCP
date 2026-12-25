@@ -70,12 +70,28 @@ error_t tcpInit(NetContext *context)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires interface != \null && initialRto != 0 ==> \valid(interface);
+   requires interface != \null && initialRto != 0 ==> \initialized(&interface->netContext);
+   requires interface != \null && initialRto != 0 ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || initialRto == 0;
+      assigns \result \from indirect:interface, indirect:initialRto;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && initialRto != 0;
+      assigns interface->initialRto \from initialRto, indirect:initialRto, indirect:interface;
+      assigns \result \from indirect:interface, indirect:initialRto;
+      ensures \result == NO_ERROR;
+      ensures interface->initialRto == ((initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) > TCP_MIN_RTO ? (initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) : TCP_MIN_RTO);
+      ensures \initialized(&interface->initialRto);
+   complete behaviors;
+   disjoint behaviors;
 */
+#endif
 error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto)
 {
    //Check parameters

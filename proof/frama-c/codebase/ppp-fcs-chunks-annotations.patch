@@ -1,0 +1,134 @@
+--- a/ppp/ppp.c
++++ b/ppp/ppp.c
+@@ -1436,10 +1436,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(buffer);
++   requires \initialized(&buffer->chunkCount);
++   requires length > 0 ==> netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
++   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length));
++   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].address));
++   requires length > 0 ==> netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
++   requires length > 0 ==> netBufferRangeInitializedTail(&buffer->chunk[0],buffer->chunkCount,offset,length);
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \at(length,Pre) == 0 || buffer->chunkCount == 0 ==> \result == 0;
+ */
+ uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length)
+ {
+@@ -1448,12 +1455,25 @@
+    uint16_t fcs;
+    uint8_t *p;
+ 
++   /*@ assert byte_xor_bound: \forall integer x,y;
++      0 <= x <= 255 && 0 <= y <= 255 ==> 0 <= (x ^ y) <= 255; */
++
+    //FCS preset value
+    fcs = 0xFFFF;
+ 
+    //Loop through data chunks
++   /*@
++      loop invariant 0 <= i <= buffer->chunkCount;
++      loop invariant 0 <= length <= \at(length,Pre);
++      loop invariant i < buffer->chunkCount && length > 0 ==>
++         netBufferRangeInitializedTail(&buffer->chunk[i],buffer->chunkCount-i,offset,length);
++      loop assigns i,n,fcs,p,offset,length;
++      loop variant buffer->chunkCount-i;
++   */
+    for(i = 0; i < buffer->chunkCount && length > 0; i++)
+    {
++      /*@ assert current_slice:
++         netBufferChunkRangeInitialized(&buffer->chunk[i],offset,length); */
+       //Is there any data to process in the current chunk?
+       if(offset < buffer->chunk[i].length)
+       {
+@@ -1461,13 +1481,25 @@
+          p = (uint8_t *) buffer->chunk[i].address + offset;
+          //Compute the number of bytes to process
+          n = MIN(buffer->chunk[i].length - offset, length);
++         /*@ assert part_readable: \valid_read(p + (0 .. n-1)); */
++         /*@ assert part_initialized: \initialized(p + (0 .. n-1)); */
+          //Adjust byte counter
+          length -= n;
+ 
+          //Process current chunk
++         /*@
++            loop invariant 0 <= n <= \at(n,LoopEntry);
++            loop invariant p == \at(p,LoopEntry) + (\at(n,LoopEntry)-n);
++            loop invariant \valid_read(p + (0 .. n-1));
++            loop invariant \initialized(p + (0 .. n-1));
++            loop assigns fcs,p,n;
++            loop variant n;
++         */
+          while(n > 0)
+          {
+             //The message is processed byte by byte
++            /*@ assert byte_mask: 0 <= (fcs & 255) <= 255; */
++            /*@ assert index_value: 0 <= ((fcs & 255) ^ *p) <= 255; */
+             fcs = (fcs >> 8) ^ fcsTable[(fcs & 0xFF) ^ *p];
+ 
+             //Next byte
+--- a/ppp/ppp.h
++++ b/ppp/ppp.h
+@@ -604,10 +604,17 @@
+ 
+ uint16_t pppCalcFcs(const uint8_t *data, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(buffer);
++   requires \initialized(&buffer->chunkCount);
++   requires length > 0 ==> netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
++   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length));
++   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].address));
++   requires length > 0 ==> netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
++   requires length > 0 ==> netBufferRangeInitializedTail(&buffer->chunk[0],buffer->chunkCount,offset,length);
++   terminates \true;
+    exits \false;
+    assigns \nothing;
++   ensures \at(length,Pre) == 0 || buffer->chunkCount == 0 ==> \result == 0;
+ */
+ uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2448,3 +2448,5 @@
+ EVA_CONTEXTS[('ppp/ppp.c', 'pppSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/ppp_settings_pppSetTimeout.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Default fields from unwritten or arbitrary old settings including nonnull callbacks and one-past interface; timeout NULL/unconfigured early errors and full uint32 stores with actual no-RTOS locks, unrelated fields unwritten and frame controls.'}
+ 
+ EVA_CONTEXTS[('ppp/ppp.c', 'pppCalcFcs')] = {'path': 'proof/frama-c/codebase/contexts/ppp_fcs.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary four-byte contents at constant prefix lengths 0..4, exact recursively defined table fold, preserved input bytes, NULL/one-past zero length, and 123456789 check vector.'}
++
++EVA_CONTEXTS[('ppp/ppp.c', 'pppCalcFcsEx')] = {'path': 'proof/frama-c/codebase/contexts/ppp_fcs_chunks.c', 'units': [], 'lib_entry': False, 'coverage': 'Allocated genuine flexible-array buffer under the standard malloc/free model; empty length with maximum count and unwritten metadata, empty count with maximum offset/length, empty chunks, selected initialized slices with unwritten prefixes, and oversized tail/beyond-end requests. No descriptor-layout cast.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9811,5 +9811,19 @@
+     "alias_vars": [
+       "fcsTable"
+     ]
++  },
++  {
++    "file": "ppp/ppp.c",
++    "name": "pppCalcFcsEx",
++    "model": "Typed",
++    "strategy": "PppFcsChunks",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true,
++    "alias_vars": [
++      "fcsTable"
++    ]
+   }
+ ]
+--- a/proof/frama-c/strategies.c
++++ b/proof/frama-c/strategies.c
+@@ -30,3 +30,5 @@
+   \tactic("Wp.modmask", \ingoal(x: (_ & 255)), \select(x), \children(Memory)),
+   Memory;
+ */
++
++/*@ \wp::strategy PppFcsChunks: ChecksumRange, PppFcsMask; */

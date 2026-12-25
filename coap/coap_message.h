@@ -87,10 +87,25 @@ error_t coapParseMessageHeader(const uint8_t *p, size_t length,
    size_t *consumed);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(&message->length);
+   requires \initialized(&message->length);
+   requires message->length>=sizeof(CoapMessageHeader) ==> \valid(&message->buffer[0]);
+   requires message->length>=sizeof(CoapMessageHeader) ==> \initialized(&message->buffer[0]);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   behavior short:
+      assumes message->length<sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message,indirect:message->length;
+      ensures \result==ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes message->length>=sizeof(CoapMessageHeader);
+      assigns message->buffer[0] \from type,message->buffer[0],indirect:message,indirect:message->length;
+      assigns \result \from indirect:message,indirect:message->length;
+      ensures \result==NO_ERROR;
+      ensures message->buffer[0]==(\old(message->buffer[0])/64)*64+((integer)type%4)*16+\old(message->buffer[0])%16;
+      ensures \initialized(&message->buffer[0]);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapSetType(CoapMessage *message, CoapMessageType type);
 /*@
@@ -110,17 +125,48 @@ error_t coapSetType(CoapMessage *message, CoapMessageType type);
 error_t coapGetType(const CoapMessage *message, CoapMessageType *type);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(&message->length);
+   requires \initialized(&message->length);
+   requires message->length>=sizeof(CoapMessageHeader) ==> \valid(&message->buffer[1]);
+   requires message->length>=sizeof(CoapMessageHeader) ==> \object_pointer(&message->buffer[0]);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   behavior short:
+      assumes message->length<sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message,indirect:message->length;
+      ensures \result==ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes message->length>=sizeof(CoapMessageHeader);
+      assigns message->buffer[1] \from code,indirect:message,indirect:message->length;
+      assigns \result \from indirect:message,indirect:message->length;
+      ensures \result==NO_ERROR;
+      ensures message->buffer[1]==(uint8_t)code;
+      ensures \initialized(&message->buffer[1]);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapSetCode(CoapMessage *message, CoapCode code);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires (\true) ==> \valid_read(message);
+   requires (\true) ==> \initialized(&(*message).length);
+   requires (\true) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
+   requires (\true) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
    terminates \true;
    exits \false;
-   assigns ((char *)code)[..];
+   assigns \result, code[0 .. (((\true) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
+   behavior malformed:
+      assumes (\true) && (*message).length < sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message, indirect:(*message).length;
+      ensures \result == ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes (\true) && (*message).length >= sizeof(CoapMessageHeader);
+      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
+      assigns \result \from indirect:message, indirect:(*message).length;
+      ensures \result == NO_ERROR;
+      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
+      ensures \initialized(code);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapGetCode(const CoapMessage *message, CoapCode *code);
 

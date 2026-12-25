@@ -1,0 +1,116 @@
+--- a/dhcp/dhcp_server_misc.c
++++ b/dhcp/dhcp_server_misc.c
+@@ -1302,10 +1302,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(context);
++   requires \initialized(&context->interface);
++   requires context->interface==\null || \object_pointer(context->interface);
++   requires \initialized(&context->ipAddrRangeMin);
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) ==> \initialized(&context->ipAddrRangeMax);
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> \valid_read(context->interface);
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interface->ipv4Context.addrList[k].state));
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> \initialized(&context->interface->ipv4Context.addrList[k].addr));
++   terminates \true;
++   exits \false;
++   ensures \result==FALSE || \result==TRUE;
++   behavior below:
++      assumes ((uint32_t) NTOHL(ipAddr))<((uint32_t) NTOHL(context->ipAddrRangeMin));
++      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin;
++      ensures \result==FALSE;
++   behavior above:
++      assumes ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))>((uint32_t) NTOHL(context->ipAddrRangeMax));
++      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin,indirect:context->ipAddrRangeMax;
++      ensures \result==FALSE;
++   behavior inside:
++      assumes ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax));
++      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin,indirect:context->ipAddrRangeMax,indirect:context->interface,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
++      ensures (\result==TRUE) <==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> context->interface->ipv4Context.addrList[k].state==IPV4_ADDR_STATE_INVALID || context->interface->ipv4Context.addrList[k].addr!=ipAddr);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t dhcpServerIsIpAddrInPool(DhcpServerContext *context, Ipv4Addr ipAddr)
+ {
+@@ -1330,6 +1351,13 @@
+    }
+ 
+    //Loop through the list of IPv4 addresses assigned to the interface
++   /*@
++      loop invariant 0<=i<=IPV4_ADDR_LIST_SIZE;
++      loop invariant res==FALSE || res==TRUE;
++      loop invariant (res==TRUE) <==> (((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) && (\forall integer k;0<=k<i ==> interface->ipv4Context.addrList[k].state==IPV4_ADDR_STATE_INVALID || interface->ipv4Context.addrList[k].addr!=ipAddr));
++      loop assigns i,res,entry;
++      loop variant IPV4_ADDR_LIST_SIZE-i;
++   */
+    for(i = 0; i < IPV4_ADDR_LIST_SIZE && res; i++)
+    {
+       //Point to the current entry
+--- a/dhcp/dhcp_server_misc.h
++++ b/dhcp/dhcp_server_misc.h
+@@ -154,10 +154,31 @@
+ */
+ error_t dhcpServerGetNextIpAddr(DhcpServerContext *context, Ipv4Addr *ipAddr);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(context);
++   requires \initialized(&context->interface);
++   requires context->interface==\null || \object_pointer(context->interface);
++   requires \initialized(&context->ipAddrRangeMin);
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) ==> \initialized(&context->ipAddrRangeMax);
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> \valid_read(context->interface);
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interface->ipv4Context.addrList[k].state));
++   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> \initialized(&context->interface->ipv4Context.addrList[k].addr));
++   terminates \true;
++   exits \false;
++   ensures \result==FALSE || \result==TRUE;
++   behavior below:
++      assumes ((uint32_t) NTOHL(ipAddr))<((uint32_t) NTOHL(context->ipAddrRangeMin));
++      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin;
++      ensures \result==FALSE;
++   behavior above:
++      assumes ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))>((uint32_t) NTOHL(context->ipAddrRangeMax));
++      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin,indirect:context->ipAddrRangeMax;
++      ensures \result==FALSE;
++   behavior inside:
++      assumes ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax));
++      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin,indirect:context->ipAddrRangeMax,indirect:context->interface,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
++      ensures (\result==TRUE) <==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> context->interface->ipv4Context.addrList[k].state==IPV4_ADDR_STATE_INVALID || context->interface->ipv4Context.addrList[k].addr!=ipAddr);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t dhcpServerIsIpAddrInPool(DhcpServerContext *context, Ipv4Addr ipAddr);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2422,3 +2422,5 @@
+ EVA_CONTEXTS[('core/nic.c', 'nicGetVmanId')] = {'path': 'proof/frama-c/codebase/contexts/nic_identifier_nicGetVmanId.c', 'units': [], 'lib_entry': False, 'coverage': 'Enabled three-node closed pool with arbitrary in-pool/null parents, full identifier values, arbitrary initial node, cycles and self-links; explicit inherited/terminal cases; zero count with root outside any pool and parent/pool pointer unwritten. Only network pointer, count, parent and selected scalar fields initialized.'}
+ 
+ EVA_CONTEXTS[('core/nic.c', 'nicIsParentInterface')] = {'path': 'proof/frama-c/codebase/contexts/nic_parent.c', 'units': [], 'lib_entry': False, 'coverage': 'Three-node closed pools with arbitrary parents and every initial node; NULL/in-pool/one-past comparison target, unrelated unwritten target, explicit chains/cycles/self-links, and zero count with root outside any pool and unwritten parent/pool pointer. Zero-count self comparison returns FALSE in enabled code.'}
++
++EVA_CONTEXTS[('dhcp/dhcp_server_misc.c', 'dhcpServerIsIpAddrInPool')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_pool.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Full uint32 addresses/states, valid/inactive host entries, equal and differing host addresses, arbitrary range tests, inverted range with one-past interface, below-minimum with unwritten maximum, and above-maximum with NULL interface.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9658,5 +9658,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "dhcp/dhcp_server_misc.c",
++    "name": "dhcpServerIsIpAddrInPool",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

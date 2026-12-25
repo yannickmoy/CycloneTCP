@@ -1,0 +1,146 @@
+--- a/dhcp/dhcp_client_misc.c
++++ b/dhcp/dhcp_client_misc.c
+@@ -1394,10 +1394,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   requires \initialized(&context->configStartTime);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from context->configStartTime,systemTicks,indirect:context->configStartTime,indirect:systemTicks,indirect:context;
++#endif
+ */
+ uint16_t dhcpClientComputeElapsedTime(DhcpClientContext *context)
+ {
+--- a/dhcp/dhcp_client_misc.h
++++ b/dhcp/dhcp_client_misc.h
+@@ -132,10 +132,14 @@
+ void dhcpClientCheckTimeout(DhcpClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   requires \initialized(&context->configStartTime);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from context->configStartTime,systemTicks,indirect:context->configStartTime,indirect:systemTicks,indirect:context;
++#endif
+ */
+ uint16_t dhcpClientComputeElapsedTime(DhcpClientContext *context);
+ 
+--- a/dhcpv6/dhcpv6_client_misc.c
++++ b/dhcpv6/dhcpv6_client_misc.c
+@@ -1696,10 +1696,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   requires \initialized(&context->retransmitCount);
++   requires context->retransmitCount != 0 ==> \initialized(&context->exchangeStartTime);
++   requires context->retransmitCount != 0 ==> \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from context->exchangeStartTime,systemTicks,indirect:context->exchangeStartTime,indirect:systemTicks,indirect:context,indirect:context->retransmitCount;
++   ensures context->retransmitCount == 0 ==> \result == 0;
++#endif
+ */
+ uint16_t dhcpv6ClientComputeElapsedTime(Dhcpv6ClientContext *context)
+ {
+--- a/dhcpv6/dhcpv6_client_misc.h
++++ b/dhcpv6/dhcpv6_client_misc.h
+@@ -170,10 +170,16 @@
+ void dhcpv6ClientCheckTimeout(Dhcpv6ClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   requires \initialized(&context->retransmitCount);
++   requires context->retransmitCount != 0 ==> \initialized(&context->exchangeStartTime);
++   requires context->retransmitCount != 0 ==> \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from context->exchangeStartTime,systemTicks,indirect:context->exchangeStartTime,indirect:systemTicks,indirect:context,indirect:context->retransmitCount;
++   ensures context->retransmitCount == 0 ==> \result == 0;
++#endif
+ */
+ uint16_t dhcpv6ClientComputeElapsedTime(Dhcpv6ClientContext *context);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11347,5 +11347,45 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "dhcp/dhcp_client_misc.c",
++    "name": "dhcpClientComputeElapsedTime",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c",
++      "../Common/cpu_endian.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
++  },
++  {
++    "file": "dhcpv6/dhcpv6_client_misc.c",
++    "name": "dhcpv6ClientComputeElapsedTime",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c",
++      "../Common/cpu_endian.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2767,3 +2767,7 @@
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natMatchSession')] = {'path': 'proof/frama-c/codebase/contexts/nat_session_match_natMatchSession.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty table with pointer/protocol unwritten; inbound/outbound interface, protocol, each IP, first port and ICMP ID short circuits; UINT32_MAX declared count with first matching entry and unread suffix/timestamp; full uint16 ICMP types per direction; NONE and unknown protocols; two-entry full uint32 protocol/IP and uint16 port/query/type symbolic earliest-match checks; NULL/live/one-past opaque interfaces; no interface or lock pointee reads.'}
+ 
+ # NAT session caller scenarios are separate checked void helpers to limit WP formula growth.
++
++EVA_CONTEXTS[('dhcp/dhcp_client_misc.c', 'dhcpClientComputeElapsedTime')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_elapsed_dhcpClientComputeElapsedTime.c', 'units': ['../Common/os_port_none.c', '../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 timestamp/tick and v6 retransmission count; unrelated state unwritten; pure input frames; repeated fresh tick. V6 first transmission with timestamp unwritten returns zero. Actual clock and swapInt16 bodies; exact volatile-time relation checked only natively.'}
++
++EVA_CONTEXTS[('dhcpv6/dhcpv6_client_misc.c', 'dhcpv6ClientComputeElapsedTime')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_elapsed_dhcpv6ClientComputeElapsedTime.c', 'units': ['../Common/os_port_none.c', '../Common/cpu_endian.c'], 'lib_entry': True, 'coverage': 'Full uint32 timestamp/tick and v6 retransmission count; unrelated state unwritten; pure input frames; repeated fresh tick. V6 first transmission with timestamp unwritten returns zero. Actual clock and swapInt16 bodies; exact volatile-time relation checked only natively.'}

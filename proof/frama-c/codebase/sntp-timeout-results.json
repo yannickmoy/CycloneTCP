@@ -1,0 +1,3297 @@
+{
+  "schema_version": 1,
+  "accepted_independent_modular": false,
+  "accepted_actual_body": true,
+  "accepted_context": true,
+  "scope": "SNTP timeout and retransmission: error-domain, exact modulo-uint32 doubling then cap and SENDING state on NO_ERROR; preserve retransmitTimeout/state value/init on errors. All four time fields and clock full uint32, prior state may be unwritten. Actual pinned no-RTOS clock body; no exact volatile-deadline or concurrent-time claim.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-sntp-timeout-first/run-inputs.json",
+    "sha256": "20ebe0d8b3835081825a058cd5ef47cdcbeb6df94015901adf0901f236f69672"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-sntp-timeout-first/summary.json",
+    "sha256": "8b2c892198a6fa5ebbb3c1ecbac4a38eecce43782f2e1462665ef59bab343e71"
+  },
+  "functions": [
+    {
+      "function": "sntpClientCheckTimeout",
+      "ordinary": {
+        "status": "unproved",
+        "exit_code": 0,
+        "log": "sntp__sntp_client_misc.c/sntpClientCheckTimeout/proof.log",
+        "command": "sntp__sntp_client_misc.c/sntpClientCheckTimeout/command.txt",
+        "attempt_scope": "function",
+        "string_model": {
+          "kind": "local-no-non-escaping",
+          "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+          "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+          "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+          "axiomatic": {
+            "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+            "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+            "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+            "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+          },
+          "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+        },
+        "eva": {
+          "sntpClientCheckTimeout": {
+            "status": "completed",
+            "scope": "generated-entry-context",
+            "full_contract_certificate": false,
+            "context_depth": 1,
+            "context_width": 1,
+            "entry_kind": "constructed-storage",
+            "entry_context": {
+              "path": "proof/frama-c/codebase/contexts/sntp_timeout_sntpClientCheckTimeout.c",
+              "units": [
+                "../Common/os_port_none.c"
+              ],
+              "lib_entry": true,
+              "coverage": "Independent full uint32 start/timeout/retransmit-start/retransmit-timeout/tick; state initially unwritten then full uint32 initialized, conditional state/init/backoff and unchanged error-path assertions. Actual non-RTOS branch/clock. No exact volatile-deadline postcondition."
+            },
+            "entry_context_sha256": "0b5dda56078c4311bbf8be9f849be084c200a2b6129733da5a8eca5edf4a5112",
+            "extra_units": [
+              "../Common/os_port_none.c"
+            ],
+            "exit_code": 0,
+            "copied_entry_contract": false,
+            "target_properties": 23,
+            "target_status_counts": {
+              "Valid": 20,
+              "Unknown": 3
+            },
+            "unproved_target_properties": [
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "440",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\result \u2261 NO_ERROR \u21d2 \\old(context)->retransmitTimeout \u2261 ((2 * \\old(context->retransmitTimeout)) % 4294967296 < 15000 ? (2 * \\old(context->retransmitTimeout)) % 4294967296 : 15000)"
+              },
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "441",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\result \u2262 NO_ERROR \u21d2 \\old(context)->retransmitTimeout \u2261 \\old(context->retransmitTimeout)"
+              },
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "442",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\result \u2262 NO_ERROR \u2227 \\initialized{Pre}(&\\old(context)->state) \u21d2 \\old(context)->state \u2261 \\old(context->state)"
+              }
+            ],
+            "entry_preconditions": [
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "426",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\valid(context)"
+              },
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "427",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(&context->startTime)"
+              },
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "428",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(&context->timeout)"
+              },
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "429",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(&context->retransmitStartTime)"
+              },
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "430",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(&context->retransmitTimeout)"
+              },
+              {
+                "directory": "sntp",
+                "file": "sntp_client_misc.c",
+                "line": "431",
+                "function": "sntpClientCheckTimeout",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(&systemTicks)"
+              }
+            ],
+            "entry_precondition_status_counts": {
+              "Valid": 6
+            },
+            "wrapper_call_preconditions": [
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->retransmitStartTime)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->retransmitTimeout)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->startTime)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->timeout)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&systemTicks)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "17",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\valid(context)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "28",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->retransmitStartTime)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "28",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->retransmitTimeout)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "28",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->startTime)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "28",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&context->timeout)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "28",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\initialized(&systemTicks)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+                "file": "entry.c",
+                "line": "28",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of sntpClientCheckTimeout",
+                "status": "Valid",
+                "property": "\\valid(context)"
+              }
+            ],
+            "wrapper_call_precondition_status_counts": {
+              "Valid": 12
+            }
+          }
+        },
+        "proof_scope": "full-contract-WP-independent-of-Eva",
+        "assumed_generated_assigns": false,
+        "report": "sntp__sntp_client_misc.c/sntpClientCheckTimeout/report.json",
+        "report_sha256": "0ff3b5b5a53d82c9184d8f2014d83e3049e04bdbcdce6aeef87a004598eabcfd",
+        "warnings": [],
+        "goals": {
+          "sntpClientCheckTimeout": 37
+        },
+        "rte_subgoals": {
+          "sntpClientCheckTimeout": 18
+        },
+        "unproved_goals": [
+          "typed_sntpClientCheckTimeout_assert_rte_initialization"
+        ],
+        "context_proof": {
+          "status": "context_proved",
+          "scope": "generated-entry-context",
+          "full_contract_certificate": false,
+          "exit_code": 0,
+          "warnings": [],
+          "target_properties": 26,
+          "target_status_counts": {
+            "Valid": 26
+          },
+          "unproved_target_properties": [],
+          "entry_preconditions": [
+            {
+              "directory": "sntp",
+              "file": "sntp_client_misc.c",
+              "line": "426",
+              "function": "sntpClientCheckTimeout",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\valid(context)"
+            },
+            {
+              "directory": "sntp",
+              "file": "sntp_client_misc.c",
+              "line": "427",
+              "function": "sntpClientCheckTimeout",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(&context->startTime)"
+            },
+            {
+              "directory": "sntp",
+              "file": "sntp_client_misc.c",
+              "line": "428",
+              "function": "sntpClientCheckTimeout",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(&context->timeout)"
+            },
+            {
+              "directory": "sntp",
+              "file": "sntp_client_misc.c",
+              "line": "429",
+              "function": "sntpClientCheckTimeout",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(&context->retransmitStartTime)"
+            },
+            {
+              "directory": "sntp",
+              "file": "sntp_client_misc.c",
+              "line": "430",
+              "function": "sntpClientCheckTimeout",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(&context->retransmitTimeout)"
+            },
+            {
+              "directory": "sntp",
+              "file": "sntp_client_misc.c",
+              "line": "431",
+              "function": "sntpClientCheckTimeout",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(&systemTicks)"
+            }
+          ],
+          "entry_precondition_status_counts": {
+            "Valid": 6
+          },
+          "wrapper_call_preconditions": [
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->retransmitStartTime)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->retransmitTimeout)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->startTime)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->timeout)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&systemTicks)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "17",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\valid(context)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "28",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->retransmitStartTime)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "28",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->retransmitTimeout)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "28",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->startTime)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "28",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&context->timeout)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "28",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\initialized(&systemTicks)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+              "file": "entry.c",
+              "line": "28",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of sntpClientCheckTimeout",
+              "status": "Valid",
+              "property": "\\valid(context)"
+            }
+          ],
+          "wrapper_call_precondition_status_counts": {
+            "Valid": 12
+          },
+          "goals": {
+            "sntpClientCheckTimeout": 14
+          },
+          "unproved_goals": []
+        }
+      },
+      "goals": [
+        {
+          "goal": "typed_sntpClientCheckTimeout_terminates",
+          "property": "sntpClientCheckTimeout_terminates",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 432,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_ensures",
+          "property": "sntpClientCheckTimeout_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 437,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.07,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0207,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_ensures_2",
+          "property": "sntpClientCheckTimeout_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 438,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_ensures_3",
+          "property": "sntpClientCheckTimeout_ensures_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 439,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_ensures_4",
+          "property": "sntpClientCheckTimeout_ensures_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 440,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0343,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.473,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_ensures_5",
+          "property": "sntpClientCheckTimeout_ensures_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 441,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_ensures_6",
+          "property": "sntpClientCheckTimeout_ensures_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 442,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_ensures_7",
+          "property": "sntpClientCheckTimeout_ensures_7",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 443,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_exits",
+          "property": "sntpClientCheckTimeout_exits",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 433,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 455,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": false,
+          "verdict": "unknown",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00364,
+              "success": 0
+            }
+          ],
+          "tactics": 2
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_2",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 455,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_3",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 455,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 455,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00622,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0192,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_2",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 455,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00538,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0169,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_4",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 460,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_5",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 460,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_6",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 460,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_3",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 460,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00673,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0361,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_4",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 460,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00477,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0386,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_7",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_7",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 463,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_5",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 463,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_8",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_8",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 463,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_6",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 463,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0107,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0491,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_7",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_7",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 463,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_8",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_8",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 463,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00817,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0319,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_9",
+          "property": "sntpClientCheckTimeout_assert_rte_mem_access_9",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 467,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0205,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0582,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_9",
+          "property": "sntpClientCheckTimeout_assert_rte_initialization_9",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 484,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part1",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part2",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part3",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part4",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part5",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part6",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part7",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_normal_part8",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_assigns_exit",
+          "property": "sntpClientCheckTimeout_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 434,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_sntpClientCheckTimeout_call_osGetSystemTime_requires",
+          "property": "osGetSystemTime_requires",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+          "line": 452,
+          "function": "sntpClientCheckTimeout",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        }
+      ],
+      "actual_body": {
+        "goals": [
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures",
+            "property": "sntpClientCheckTimeout_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 437,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0809,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0273,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_2",
+            "property": "sntpClientCheckTimeout_ensures_2",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 438,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_3",
+            "property": "sntpClientCheckTimeout_ensures_3",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 439,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_4",
+            "property": "sntpClientCheckTimeout_ensures_4",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 440,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0479,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.444,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_5",
+            "property": "sntpClientCheckTimeout_ensures_5",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 441,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_6",
+            "property": "sntpClientCheckTimeout_ensures_6",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 442,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_7",
+            "property": "sntpClientCheckTimeout_ensures_7",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 443,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 455,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_2",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_2",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 455,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_3",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_3",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 455,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 455,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.00513,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.02,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_2",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_2",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 455,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0056,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0179,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_4",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_4",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 460,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_5",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_5",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 460,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_6",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_6",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 460,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_3",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_3",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 460,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0064,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0404,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_4",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_4",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 460,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.00917,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0483,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_7",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_7",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 463,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_5",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_5",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 463,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_8",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_8",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 463,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_6",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_6",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 463,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.00756,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0278,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_7",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_7",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 463,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_8",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_8",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 463,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.00687,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0298,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_mem_access_9",
+            "property": "sntpClientCheckTimeout_assert_rte_mem_access_9",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 467,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0201,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0455,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_9",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_9",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 484,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assert_rte_initialization_10",
+            "property": "sntpClientCheckTimeout_assert_rte_initialization_10",
+            "file": "/home/moy/framac_by_llm_project/Common/os_port_none.c",
+            "line": 377,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part1",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part2",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part3",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part4",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part5",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part6",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part7",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_assigns_part8",
+            "property": "sntpClientCheckTimeout_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 434,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "integrity": {
+          "wp_goals_valid": true,
+          "goals": {
+            "sntpClientCheckTimeout": 34
+          },
+          "rte_goals": {
+            "sntpClientCheckTimeout": 19
+          },
+          "unproved_goals": [],
+          "unproved_obligations": [],
+          "certificate": false,
+          "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+        }
+      },
+      "context": {
+        "goals": [
+          {
+            "goal": "typed_proofEvaGeneratedEntry_terminates",
+            "property": "proofEvaGeneratedEntry_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout/entry.c",
+            "line": 9,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_exits",
+            "property": "proofEvaGeneratedEntry_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout/entry.c",
+            "line": 9,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_error_interval",
+            "property": "proofEvaGeneratedEntry_assert_error_interval",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout/entry.c",
+            "line": 22,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_backoff",
+            "property": "proofEvaGeneratedEntry_assert_backoff",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout/entry.c",
+            "line": 23,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_time_frames",
+            "property": "proofEvaGeneratedEntry_assert_time_frames",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout/entry.c",
+            "line": 24,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_repeat_state",
+            "property": "proofEvaGeneratedEntry_assert_repeat_state",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout/entry.c",
+            "line": 30,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0883,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0522,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_terminates",
+            "property": "sntpClientCheckTimeout_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 432,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures",
+            "property": "sntpClientCheckTimeout_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 440,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0394,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.599,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_2",
+            "property": "sntpClientCheckTimeout_ensures_2",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 441,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_ensures_3",
+            "property": "sntpClientCheckTimeout_ensures_3",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 442,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_sntpClientCheckTimeout_exits",
+            "property": "sntpClientCheckTimeout_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/sntp/sntp_client_misc.c",
+            "line": 433,
+            "function": "sntpClientCheckTimeout",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "checks": [
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitStartTime)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->startTime)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->timeout)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&systemTicks)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2261 ERROR_TIMEOUT \u2228 error_0 \u2261 ERROR_WOULD_BLOCK \u2228 error_0 \u2261 NO_ERROR"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2261 NO_ERROR \u21d2 context.state \u2261 SNTP_CLIENT_STATE_SENDING"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2261 NO_ERROR \u21d2 \\initialized(&context.state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2262 NO_ERROR \u21d2 \u00ac\\initialized(&context.state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2262 NO_ERROR \u21d2 context.retransmitTimeout \u2261 interval"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2261 NO_ERROR \u21d2 context.retransmitTimeout \u2261 ((2 * interval) % 4294967296 < 15000 ? (2 * interval) % 4294967296 : 15000)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "context.startTime \u2261 start \u2227 context.timeout \u2261 timeout \u2227 context.retransmitStartTime \u2261 retransmit"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.socket)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitStartTime)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->startTime)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&context->timeout)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\initialized(&systemTicks)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of sntpClientCheckTimeout",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2261 ERROR_TIMEOUT \u2228 error_0 \u2261 ERROR_WOULD_BLOCK \u2228 error_0 \u2261 NO_ERROR"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "error_0 \u2261 NO_ERROR ? context.state \u2261 SNTP_CLIENT_STATE_SENDING : context.state \u2261 state"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&context.state)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "426",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "427",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&context->startTime)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "428",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&context->timeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "429",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitStartTime)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "430",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "431",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&systemTicks)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "432",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "433",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "434",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns context->state, context->retransmitTimeout, \\result;"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "434",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->state \\from context->state, (indirect: context), (indirect: context->startTime), (indirect: context->timeout), (indirect: context->retransmitStartTime), (indirect: context->retransmitTimeout), (indirect: systemTicks);"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "435",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->retransmitTimeout \\from context->retransmitTimeout, (indirect: context->retransmitTimeout), (indirect: context), (indirect: context->startTime), (indirect: context->timeout), (indirect: context->retransmitStartTime), (indirect: systemTicks);"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "436",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: context), (indirect: context->startTime), (indirect: context->timeout), (indirect: context->retransmitStartTime), (indirect: context->retransmitTimeout), (indirect: systemTicks);"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "437",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 ERROR_TIMEOUT \u2228 \\result \u2261 ERROR_WOULD_BLOCK \u2228 \\result \u2261 NO_ERROR"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "438",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 NO_ERROR \u21d2 \\old(context)->state \u2261 SNTP_CLIENT_STATE_SENDING"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "439",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 NO_ERROR \u21d2 \\initialized(&\\old(context)->state)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "440",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 NO_ERROR \u21d2 \\old(context)->retransmitTimeout \u2261 ((2 * \\old(context->retransmitTimeout)) % 4294967296 < 15000 ? (2 * \\old(context->retransmitTimeout)) % 4294967296 : 15000)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "441",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2262 NO_ERROR \u21d2 \\old(context)->retransmitTimeout \u2261 \\old(context->retransmitTimeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "442",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2262 NO_ERROR \u2227 \\initialized{Pre}(&\\old(context)->state) \u21d2 \\old(context)->state \u2261 \\old(context->state)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "443",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2262 NO_ERROR \u21d2 (\\initialized(&\\old(context)->state) \u21d4 \\initialized{Pre}(&\\old(context)->state))"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "452",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "precondition of osGetSystemTime",
+            "status": "Valid",
+            "property": "\\initialized(&systemTicks)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "455",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->startTime)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "455",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->timeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "455",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&time)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "455",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->startTime)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "455",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->timeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "460",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitStartTime)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "460",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "460",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&time)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "460",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->retransmitStartTime)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "460",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "463",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "463",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "463",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->retransmitTimeout)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "467",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid(&context->state)"
+          },
+          {
+            "directory": "sntp",
+            "file": "sntp_client_misc.c",
+            "line": "484",
+            "function": "sntpClientCheckTimeout",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&error_0)"
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "directory": "sntp",
+          "file": "sntp_client_misc.c",
+          "line": "434",
+          "function": "sntpClientCheckTimeout",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns context->state \\from context->state, (indirect: context), (indirect: context->startTime), (indirect: context->timeout), (indirect: context->retransmitStartTime), (indirect: context->retransmitTimeout), (indirect: systemTicks);"
+        },
+        {
+          "directory": "sntp",
+          "file": "sntp_client_misc.c",
+          "line": "435",
+          "function": "sntpClientCheckTimeout",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns context->retransmitTimeout \\from context->retransmitTimeout, (indirect: context->retransmitTimeout), (indirect: context), (indirect: context->startTime), (indirect: context->timeout), (indirect: context->retransmitStartTime), (indirect: systemTicks);"
+        },
+        {
+          "directory": "sntp",
+          "file": "sntp_client_misc.c",
+          "line": "436",
+          "function": "sntpClientCheckTimeout",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: context), (indirect: context->startTime), (indirect: context->timeout), (indirect: context->retransmitStartTime), (indirect: context->retransmitTimeout), (indirect: systemTicks);"
+        }
+      ],
+      "clock_dependencies": [
+        {
+          "directory": "proof/frama-c/models",
+          "file": "snmp_boot_clock.h",
+          "line": "13",
+          "function": "osGetSystemTime",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from systemTicks;"
+        }
+      ],
+      "eva_controls": [
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "18",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "error_0 \u2261 ERROR_TIMEOUT \u2228 error_0 \u2261 ERROR_WOULD_BLOCK \u2228 error_0 \u2261 NO_ERROR"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "error_0 \u2261 NO_ERROR \u21d2 context.state \u2261 SNTP_CLIENT_STATE_SENDING"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "error_0 \u2261 NO_ERROR \u21d2 \\initialized(&context.state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "error_0 \u2262 NO_ERROR \u21d2 \u00ac\\initialized(&context.state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "error_0 \u2262 NO_ERROR \u21d2 context.retransmitTimeout \u2261 interval"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "error_0 \u2261 NO_ERROR \u21d2 context.retransmitTimeout \u2261 ((2 * interval) % 4294967296 < 15000 ? (2 * interval) % 4294967296 : 15000)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "context.startTime \u2261 start \u2227 context.timeout \u2261 timeout \u2227 context.retransmitStartTime \u2261 retransmit"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "25",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&context.socket)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "error_0 \u2261 ERROR_TIMEOUT \u2228 error_0 \u2261 ERROR_WOULD_BLOCK \u2228 error_0 \u2261 NO_ERROR"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "error_0 \u2261 NO_ERROR ? context.state \u2261 SNTP_CLIENT_STATE_SENDING : context.state \u2261 state"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-sntp-timeout-first/sntp__sntp_client_misc.c/sntpClientCheckTimeout/eva/sntpClientCheckTimeout",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&context.state)"
+        }
+      ]
+    }
+  ],
+  "helper": {
+    "functions": [
+      {
+        "profile_function": "sntpClientCheckTimeout",
+        "goals": [
+          {
+            "goal": "typed_osGetSystemTime_assert_rte_initialization",
+            "property": "osGetSystemTime_assert_rte_initialization",
+            "file": "/home/moy/framac_by_llm_project/Common/os_port_none.c",
+            "line": 377,
+            "function": "osGetSystemTime",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_osGetSystemTime_assigns",
+            "property": "osGetSystemTime_assigns",
+            "file": "/home/moy/framac_by_llm_project/Common/os_port_none.c",
+            "line": 358,
+            "function": "osGetSystemTime",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "integrity": {
+          "wp_goals_valid": true,
+          "goals": {
+            "osGetSystemTime": 2
+          },
+          "rte_goals": {
+            "osGetSystemTime": 1
+          },
+          "unproved_goals": [],
+          "unproved_obligations": [],
+          "certificate": false,
+          "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+        }
+      }
+    ]
+  },
+  "native": {
+    "actual_calls": 5242880,
+    "inputs_unchanged": true,
+    "scope": "Five uint32 retransmit-interval partitions including both sides of 2^31, four overall and four retry signed-boundary clock offsets, zero/MAX/repeated-word ticks, repeated-word overall timeout, 256 full context patterns and opaque full-width states. uint64 modulo/sign-threshold oracle checks timeout priority, exact modulo doubling then cap, state and complete context/tick frames; ASan/UBSan. Actual non-RTOS branch and pinned clock; single-threaded only."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "sntp/sntp_client_misc.c",
+      "sha256": "a185c484809ca6d4fe06427aa87be3522842c068ac51bbd90bc0660d9f02f894"
+    },
+    {
+      "path": "sntp/sntp_client_misc.h",
+      "sha256": "9121efeb42495b640de589146b46c7c5e2243f2cb33760d7097a398320c2ada6"
+    },
+    {
+      "path": "sntp/sntp_client.h",
+      "sha256": "d14f991eda38840568dc66c6b4a54d398a045a18b4864fea7f9b6fdc52d9570c"
+    },
+    {
+      "path": "proof/frama-c/models/snmp_boot_clock.h",
+      "sha256": "45ec9f1bb0e5cbf2330cd1df2663a585259cc5748f373f22d0a600de7051d187"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/Common/os_port_none.c",
+      "sha256": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/Common/os_port_none.h",
+      "sha256": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_sntp_timeout_native_contexts.py",
+      "sha256": "47d159f8e0c6d120ac4a8b3c2c1b4a92bd11c5663e11497211f5163415e81f02"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_sntp_timeout_dependencies.py",
+      "sha256": "90dceff3061a0e330ee244f5c257c86d135fd3a7a0912ba6881997c637826441"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_sntp_timeout_body.py",
+      "sha256": "61e86bd86947a7335561b2dbe3e8785d981d50b4866319559ec462a8653780a9"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_sntp_timeout_helpers.py",
+      "sha256": "0e62b8e487b62cd074005d2de3543b0965a79fa948a081eeee4ecc111858bd22"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_sntp_timeout_context.py",
+      "sha256": "31ccb3dbcf0310913190c1ba8ae2922886342aa92b8865010fe921f96645ff9f"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_sntp_timeout_native.py",
+      "sha256": "b7ff7ec7fff21076a64f63866bcad0f9a7b1e4a1abedbf4800e6e34d3b1b9645"
+    },
+    {
+      "path": "proof/frama-c/codebase/sntp-timeout-contexts.json",
+      "sha256": "69a2bc29c95ca8c07858197ab0457413577849cc60555695838014d192fe57ed"
+    },
+    {
+      "path": "proof/frama-c/codebase/sntp-timeout-targets.json",
+      "sha256": "ef5c79d75f0a73ae0f9d562e4fc004ce0d4d96b8c533ee787e2a02760d574fe9"
+    },
+    {
+      "path": "proof/frama-c/codebase/sntp-timeout-selection.json",
+      "sha256": "1a1de925f72071cb42187c2acbcc0e3ac1989bd3b112ac569c3210dc254a9326"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/sntp-timeout-annotations.patch",
+    "sha256": "f6996bfd1f44495662a3f60cac123062062d634b27c4ba4def14811518ddd0de"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native_contexts-first/status.json",
+      "sha256": "52a3b9e14ccc52d539e674a4f70f17f1587eb98dedb715b40db7b4f53f996447"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native_contexts-first/sntpClientCheckTimeout.json",
+      "sha256": "016cd4ecad8cb63536c18e92650c9cf0317e45947d2540ce72ee5bdf605d172c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native_contexts-first/sntpClientCheckTimeout.c",
+      "sha256": "12e4cd55cfd404c034de4de154dd44620bea538047bcfaf13ae3122ee4046a5b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native_contexts-first/sntpClientCheckTimeout.txt",
+      "sha256": "fbf433dd825e27a4a36e788fc992b36c2376a5c541c06bec2f569f4edb5f1035"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native_contexts-first/inputs-after.json",
+      "sha256": "1c58f938dda873b3f1b874f63f1d7972935ef203ff4828bf52a5c8737f50fd14"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native_contexts-first/inputs-before.json",
+      "sha256": "1c58f938dda873b3f1b874f63f1d7972935ef203ff4828bf52a5c8737f50fd14"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native_contexts-first/sntpClientCheckTimeout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/native.json",
+      "sha256": "9a7f9bc3e0483991c90c25ac83a485b280807b3485e7ed0a823b3698649c13e3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/clock-body-view.h",
+      "sha256": "2b454bf3f27cea5e48498625c29826e433c6f6043fcdebaf435b487bdcd23ccb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/result.json",
+      "sha256": "d61a3cd053c579491f1d2f4ec746e67594398bbc4f746b43a306c5f39bd08e82"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/body-view.json",
+      "sha256": "ea6ac04c18c190f9e3760ab5795f5cb27991dcf1c9d8e94a5ebb25d3df4d3522"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/inputs-after.json",
+      "sha256": "f9f9ce291ce254776c0948eef7658be6a640610d5d5cc7680f71593afe65500a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/inputs-before.json",
+      "sha256": "f9f9ce291ce254776c0948eef7658be6a640610d5d5cc7680f71593afe65500a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/parse.txt",
+      "sha256": "a3684540b21d2615894fb1c1286bf07df6599862f7984244cab35ca46f257589"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/parse.json",
+      "sha256": "3ea4bbeb5e64edcdf0ae4645d01ccef4fc66fd2a184c815be0c91511cd96d5c1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/report.json",
+      "sha256": "01a50abec348e8824baff8d18db250c04edde4a6b177588bce9f85d183a2922e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/command.txt",
+      "sha256": "64ed6e552ed3dfb5c33b19c500f8c38626628b5a077745c315b07dda53f5fdde"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/result.json",
+      "sha256": "888c8fb902000e21560c0562f2bb082305f1d057ea6ef22e8b47d4a505b60da6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/command.json",
+      "sha256": "294f63a544672f6fccdf567fd4e229b5a1aed2a3142022fd7cb6155179c9a4e5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/parsed.c",
+      "sha256": "d8fb2adb36e62b2d3d408062bbf26c034159c7037121a61732846a47f2a1dac6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/parse.log",
+      "sha256": "c5700b33ff568d2904520e84f465156cceaf0367eee45306a6b95f9b685599dc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/parsed-check.json",
+      "sha256": "2da15eb759d129ba6278b0ce710a700d3ff552c89b6bb859178fbd21b338a0cf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/body-first/sntpClientCheckTimeout/command.log",
+      "sha256": "d9760e29f4cb72d9ae108cf9382c8c011356fac1c0eb04105b01d4a209b3a370"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/report.json",
+      "sha256": "f1110431e50a0a5089b25c7e29777992eb2f42028df1fde9c18273d9a5de12a0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/command.txt",
+      "sha256": "8d0cada0bd291c9d418486b3bdf809935b1cc3c64c7aa0ea15bede585413303f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/properties.csv",
+      "sha256": "43b801ad43aca0a3e3c1df0252d2511891b887da521e285e485685c2898598b7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/eva-properties.csv",
+      "sha256": "4c9889c9b15af46e1b5e330e3a3f1e716a6d00a5279207518e8eb5b6147038eb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/result.json",
+      "sha256": "a27c0b1b7fa9fa60ab80aeb1adffc7f5ac3ad5efbd56b11f85d3189f503d0a59"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/inputs-after.json",
+      "sha256": "688e5a6fbd7e0a201c884c10190ca22dd15902be378ea4d50f379b429b481789"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/command.json",
+      "sha256": "6d970ab85265c27f80ee2ec96fe398afee16c974e3120c546a5d0cb1189e7692"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/inputs-before.json",
+      "sha256": "688e5a6fbd7e0a201c884c10190ca22dd15902be378ea4d50f379b429b481789"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/eva.sav",
+      "sha256": "a8daf3ff85ca513f837570cec87b0a62f88a11a165efe67f8d652f6440e656cd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/context-first/sntpClientCheckTimeout/command.log",
+      "sha256": "df8d21afc8e5314a39c4c5ca18219c14f98574fe9f8f8d941f6254522c0709e6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/result.json",
+      "sha256": "fc225d10440f34f871c5c50d5d7bf699857475db3100312562d3cd52a2f00e69"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/report.json",
+      "sha256": "de81264ed8d9c40c1a0ec4cd39d9d853ce9624b7fa1a4b1613fb4a14a97c4b3e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/command.txt",
+      "sha256": "94f40ffeda68d187babf20e51892d9eb3baf695c7ae3fa7063a54541f06058a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/result.json",
+      "sha256": "16b38a61578aa7df1d874701a78d93d84a49242256950763b0ef0a180458e360"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/inputs-after.json",
+      "sha256": "9c236e61565ca561fb3f0ca8b6d238af84ca9da6cec8e93a3f73b1b5d808f907"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/command.json",
+      "sha256": "8652926ee0c9954349d029601aff1ac9ec836ae1a541a240f14f92aecedbd5c7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/inputs-before.json",
+      "sha256": "9c236e61565ca561fb3f0ca8b6d238af84ca9da6cec8e93a3f73b1b5d808f907"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/helpers-first/sntpClientCheckTimeout/command.log",
+      "sha256": "2dfd2ec1e52fe381018cc5fb9c839e95aa78ba05349082503d928ef5e36a9044"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/run.txt",
+      "sha256": "7374db5dfb2f0e5b814f55f0f0f3c30a72c0870d4e30032e30a31d2ff88c46da"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/compile.txt",
+      "sha256": "34619bc2a2e7ed10be81f897214542b15a66967c5e10c5cf8a95be99117e2710"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/result.json",
+      "sha256": "3372fdc7b2c2aefc91da0546eafa83de8304df9d8176da261b9c0f096164eea9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/driver.py",
+      "sha256": "6c775cf524cd56b9c53026712f6f68daa4ae5621c29db1949f65feb7407868d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/inputs-after.json",
+      "sha256": "67cda2d7ad1a7c02491d7d6af8ea998b6572c9dbce84973aaa0db7503dfb05fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/control.c",
+      "sha256": "fdd5de5b411b62a0286d1047ca29d8a34b31867098c1bc18210e9224aab42024"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/compile.json",
+      "sha256": "4eaa7050b39815c21525a2a6f2f7eef8c68c4adf6d61626003753209fca87ae8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/run.log",
+      "sha256": "6914c3957e02b9eb9829a1983285eab1a3057737aad85e14cb2441840d7305b3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/inputs-before.json",
+      "sha256": "67cda2d7ad1a7c02491d7d6af8ea998b6572c9dbce84973aaa0db7503dfb05fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-first/run.json",
+      "sha256": "dee6ba7aaa1dce7ad609be55e24c7e08c1bad14b7872a53ddfee23601fcdfc98"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/validation/policy.log",
+      "sha256": "e615c4fe80f919796cb108037fcf0b5c684817e4dae017426bee00d9ddcb3edd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/validation/inputs-after.json",
+      "sha256": "5813d4fb4e8bc3cba25b3e70da8ad181d6e9859f772a05ef16567d65ac981869"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/validation/inputs-before.json",
+      "sha256": "5813d4fb4e8bc3cba25b3e70da8ad181d6e9859f772a05ef16567d65ac981869"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/validation/features.log",
+      "sha256": "4738b90579ac34b2db957095a01329fb619d16869d49bd1e8e7a7528779a05cc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/native.json",
+      "sha256": "928d13b967ca921cdb2b4b31b75fc2ca8be96ed11a80d6dcd95b235acc693f5e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/command.txt",
+      "sha256": "f369c0214418b14505fb00f5cecaf88646ec6205ea81e1df99575b3392111fe6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/properties.csv",
+      "sha256": "1abaee65f11cb8be8df6e3ca51f98daaddcdf759085f182dd02831be5e2af782"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/inputs-after.json",
+      "sha256": "c171db19fd784470c69b1ff2e07a55b088b63a0525148fc0262db7419a29948b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/command.json",
+      "sha256": "95b199846848f2bc88683a2e368155b90e57f3d4e31631d67fdddf32aefb64cb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/inputs-before.json",
+      "sha256": "c171db19fd784470c69b1ff2e07a55b088b63a0525148fc0262db7419a29948b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/eva.sav",
+      "sha256": "b629a0f3aac8f019b98ad1853a9f609e322144069210a6dd7d9b70352adcf67b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/dependencies-first/sntpClientCheckTimeout/command.log",
+      "sha256": "c85746e21104bf368e164f0c687afb681abce576ee0dbf5d827d9e0e89c43f8b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/run.txt",
+      "sha256": "64f58a536ad532d880aa08bd526792507f4b2953970875c97c04dcd804fc96a9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/compile.txt",
+      "sha256": "f10843ef5344262e4c6a3ca056f10425a5d21aff610dc9ea770e577524c20837"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/result.json",
+      "sha256": "e21827bd53e29d95db57fb9bc92798d7e587a1c9f6ec58581bde307a748f3824"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/inputs-after.json",
+      "sha256": "51775ebe244d63d6873af736e371514431c244e17e0363a45b820f8e5ac547e6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/control.c",
+      "sha256": "12950d581f1d0381380dfff3ce470b1d79651e6486b03b69be016c910e5c5f77"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/compile.json",
+      "sha256": "dea2093385e2c9ed5a83f3d236c26e566155b43638e738309966ce0a112a55d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/run.log",
+      "sha256": "b8847ce6be3f1a4071ef525702b3d264389bd212eb58326e14ae7346e7df1f48"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/inputs-before.json",
+      "sha256": "51775ebe244d63d6873af736e371514431c244e17e0363a45b820f8e5ac547e6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-sntp-timeout-next/native-boundary/run.json",
+      "sha256": "6c491614d44641d351520bba51fc28c97567235b35e804884c490e9a34360e1e"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 6,
+    "ensures": 7,
+    "from_locations": 3,
+    "terminates": 1,
+    "exits": 1,
+    "production_body_hints": 0,
+    "caller_assertions": 11,
+    "existing_clock_declaration_reused": 1
+  }
+}

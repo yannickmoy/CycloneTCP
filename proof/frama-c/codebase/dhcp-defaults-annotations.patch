@@ -1,0 +1,245 @@
+--- a/dhcp/dhcp_client.c
++++ b/dhcp/dhcp_client.c
+@@ -55,10 +55,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(settings);
+    terminates \true;
+    exits \false;
+-   assigns settings->addOptionsCallback, settings->interface, settings->ipAddrIndex, settings->linkChangeEvent, settings->manualDnsConfig, settings->parseOptionsCallback, settings->rapidCommit, settings->stateChangeEvent, settings->timeout, settings->timeoutEvent;
++   assigns settings->interface, settings->ipAddrIndex, settings->rapidCommit, settings->manualDnsConfig, settings->timeout, settings->timeoutEvent, settings->linkChangeEvent, settings->stateChangeEvent, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
++   ensures settings->interface == \null;
++   ensures \initialized(&settings->interface);
++   ensures settings->ipAddrIndex == 0;
++   ensures \initialized(&settings->ipAddrIndex);
++   ensures settings->rapidCommit == FALSE;
++   ensures \initialized(&settings->rapidCommit);
++   ensures settings->manualDnsConfig == FALSE;
++   ensures \initialized(&settings->manualDnsConfig);
++   ensures settings->timeout == 0;
++   ensures \initialized(&settings->timeout);
++   ensures settings->timeoutEvent == \null;
++   ensures \initialized(&settings->timeoutEvent);
++   ensures settings->linkChangeEvent == \null;
++   ensures \initialized(&settings->linkChangeEvent);
++   ensures settings->stateChangeEvent == \null;
++   ensures \initialized(&settings->stateChangeEvent);
++   ensures settings->addOptionsCallback == \null;
++   ensures \initialized(&settings->addOptionsCallback);
++   ensures settings->parseOptionsCallback == \null;
++   ensures \initialized(&settings->parseOptionsCallback);
+ */
+ void dhcpClientGetDefaultSettings(DhcpClientSettings *settings)
+ {
+@@ -336,12 +356,18 @@
+  * @return Current DHCP client state
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(context);
++   requires \initialized(&context->netContext);
++   requires \valid(context->netContext);
++   requires \initialized(&context->state);
++   terminates \true;
++   exits \false;
++   assigns \result \from context->state, indirect:context;
++   ensures \result == context->state;
++*/
++#endif
+ DhcpState dhcpClientGetState(DhcpClientContext *context)
+ {
+    DhcpState state;
+--- a/dhcp/dhcp_client.h
++++ b/dhcp/dhcp_client.h
+@@ -265,6 +265,32 @@
+ 
+ 
+ //DHCP client related functions
++/*@
++   requires \valid(settings);
++   terminates \true;
++   exits \false;
++   assigns settings->interface, settings->ipAddrIndex, settings->rapidCommit, settings->manualDnsConfig, settings->timeout, settings->timeoutEvent, settings->linkChangeEvent, settings->stateChangeEvent, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
++   ensures settings->interface == \null;
++   ensures \initialized(&settings->interface);
++   ensures settings->ipAddrIndex == 0;
++   ensures \initialized(&settings->ipAddrIndex);
++   ensures settings->rapidCommit == FALSE;
++   ensures \initialized(&settings->rapidCommit);
++   ensures settings->manualDnsConfig == FALSE;
++   ensures \initialized(&settings->manualDnsConfig);
++   ensures settings->timeout == 0;
++   ensures \initialized(&settings->timeout);
++   ensures settings->timeoutEvent == \null;
++   ensures \initialized(&settings->timeoutEvent);
++   ensures settings->linkChangeEvent == \null;
++   ensures \initialized(&settings->linkChangeEvent);
++   ensures settings->stateChangeEvent == \null;
++   ensures \initialized(&settings->stateChangeEvent);
++   ensures settings->addOptionsCallback == \null;
++   ensures \initialized(&settings->addOptionsCallback);
++   ensures settings->parseOptionsCallback == \null;
++   ensures \initialized(&settings->parseOptionsCallback);
++*/
+ void dhcpClientGetDefaultSettings(DhcpClientSettings *settings);
+ 
+ error_t dhcpClientInit(DhcpClientContext *context,
+--- a/dhcp/dhcp_server.c
++++ b/dhcp/dhcp_server.c
+@@ -56,10 +56,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(settings);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns settings->interface, settings->ipAddrIndex, settings->rapidCommit, settings->leaseTime, settings->ipAddrRangeMin, settings->ipAddrRangeMax, settings->subnetMask, settings->defaultGateway, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
++   assigns settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1] \from settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1], indirect:settings;
++   ensures settings->interface == \null;
++   ensures \initialized(&settings->interface);
++   ensures settings->ipAddrIndex == 0;
++   ensures \initialized(&settings->ipAddrIndex);
++   ensures settings->rapidCommit == FALSE;
++   ensures \initialized(&settings->rapidCommit);
++   ensures settings->leaseTime == DHCP_SERVER_DEFAULT_LEASE_TIME;
++   ensures \initialized(&settings->leaseTime);
++   ensures settings->ipAddrRangeMin == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->ipAddrRangeMin);
++   ensures settings->ipAddrRangeMax == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->ipAddrRangeMax);
++   ensures settings->subnetMask == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->subnetMask);
++   ensures settings->defaultGateway == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->defaultGateway);
++   ensures settings->addOptionsCallback == \null;
++   ensures \initialized(&settings->addOptionsCallback);
++   ensures settings->parseOptionsCallback == \null;
++   ensures \initialized(&settings->parseOptionsCallback);
++   ensures \forall integer k;0<=k<DHCP_SERVER_MAX_DNS_SERVERS ==> settings->dnsServer[k]==IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(settings->dnsServer + (0 .. DHCP_SERVER_MAX_DNS_SERVERS-1));
+ */
+ void dhcpServerGetDefaultSettings(DhcpServerSettings *settings)
+ {
+@@ -86,6 +109,13 @@
+    settings->defaultGateway = IPV4_UNSPECIFIED_ADDR;
+ 
+    //DNS servers
++   /*@
++      loop invariant 0 <= i <= DHCP_SERVER_MAX_DNS_SERVERS;
++      loop invariant \forall integer k;0<=k<i ==> settings->dnsServer[k]==IPV4_UNSPECIFIED_ADDR;
++      loop invariant \initialized(settings->dnsServer + (0 .. i-1));
++      loop assigns i, settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1];
++      loop variant DHCP_SERVER_MAX_DNS_SERVERS-i;
++   */
+    for(i = 0; i < DHCP_SERVER_MAX_DNS_SERVERS; i++)
+    {
+       settings->dnsServer[i] = IPV4_UNSPECIFIED_ADDR;
+--- a/dhcp/dhcp_server.h
++++ b/dhcp/dhcp_server.h
+@@ -197,6 +197,35 @@
+ 
+ 
+ //DHCP server related functions
++/*@
++   requires \valid(settings);
++   terminates \true;
++   exits \false;
++   assigns settings->interface, settings->ipAddrIndex, settings->rapidCommit, settings->leaseTime, settings->ipAddrRangeMin, settings->ipAddrRangeMax, settings->subnetMask, settings->defaultGateway, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
++   assigns settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1] \from settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1], indirect:settings;
++   ensures settings->interface == \null;
++   ensures \initialized(&settings->interface);
++   ensures settings->ipAddrIndex == 0;
++   ensures \initialized(&settings->ipAddrIndex);
++   ensures settings->rapidCommit == FALSE;
++   ensures \initialized(&settings->rapidCommit);
++   ensures settings->leaseTime == DHCP_SERVER_DEFAULT_LEASE_TIME;
++   ensures \initialized(&settings->leaseTime);
++   ensures settings->ipAddrRangeMin == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->ipAddrRangeMin);
++   ensures settings->ipAddrRangeMax == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->ipAddrRangeMax);
++   ensures settings->subnetMask == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->subnetMask);
++   ensures settings->defaultGateway == IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(&settings->defaultGateway);
++   ensures settings->addOptionsCallback == \null;
++   ensures \initialized(&settings->addOptionsCallback);
++   ensures settings->parseOptionsCallback == \null;
++   ensures \initialized(&settings->parseOptionsCallback);
++   ensures \forall integer k;0<=k<DHCP_SERVER_MAX_DNS_SERVERS ==> settings->dnsServer[k]==IPV4_UNSPECIFIED_ADDR;
++   ensures \initialized(settings->dnsServer + (0 .. DHCP_SERVER_MAX_DNS_SERVERS-1));
++*/
+ void dhcpServerGetDefaultSettings(DhcpServerSettings *settings);
+ 
+ error_t dhcpServerInit(DhcpServerContext *context,
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2406,3 +2406,9 @@
+ EVA_CONTEXTS[('coap/coap_option.c', 'coapGetOptionParameters')] = {'path': 'proof/frama-c/codebase/contexts/coap_option_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint16 option numbers; exact first-match/absence specification, initialized returned number and readable storage. Nineteen separate known-entry calls plus zero/65535 misses. Actual immutable option table, source constant initialization enabled.'}
+ 
+ EVA_CONTEXTS[('coap/coap_debug.c', 'coapGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/coap_param_name.c', 'units': [], 'lib_entry': False, 'coverage': 'Bounded actual callers only: full uint_t value domain, duplicate byte values with the skipped duplicate name unwritten, NULL/live/one-past returned name pointers, and empty NULL/one-past/unwritten tables. Global termination for large size_t counts remains explicitly open.'}
++
++EVA_CONTEXTS[('dhcp/dhcp_client.c', 'dhcpClientGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_defaults_dhcpClientGetDefaultSettings.c', 'units': [], 'lib_entry': False, 'coverage': 'Exact default fields and DNS array, initially unwritten and arbitrary old fields with nonnull callbacks and one-past interface; surrounding guards preserved. State getter covers all uint32 states with actual no-RTOS locks and unrelated fields unwritten.'}
++
++EVA_CONTEXTS[('dhcp/dhcp_server.c', 'dhcpServerGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_defaults_dhcpServerGetDefaultSettings.c', 'units': [], 'lib_entry': False, 'coverage': 'Exact default fields and DNS array, initially unwritten and arbitrary old fields with nonnull callbacks and one-past interface; surrounding guards preserved. State getter covers all uint32 states with actual no-RTOS locks and unrelated fields unwritten.'}
++
++EVA_CONTEXTS[('dhcp/dhcp_client.c', 'dhcpClientGetState')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_defaults_dhcpClientGetState.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Exact default fields and DNS array, initially unwritten and arbitrary old fields with nonnull callbacks and one-past interface; surrounding guards preserved. State getter covers all uint32 states with actual no-RTOS locks and unrelated fields unwritten.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9569,5 +9569,44 @@
+     "reviewed": false,
+     "inline": [],
+     "init_const": true
++  },
++  {
++    "file": "dhcp/dhcp_client.c",
++    "name": "dhcpClientGetDefaultSettings",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "dhcp/dhcp_server.c",
++    "name": "dhcpServerGetDefaultSettings",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "dhcp/dhcp_client.c",
++    "name": "dhcpClientGetState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

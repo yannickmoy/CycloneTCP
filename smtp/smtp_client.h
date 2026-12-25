@@ -296,13 +296,67 @@ error_t smtpClientInit(SmtpClientContext *context);
 
 #if (SMTP_CLIENT_TLS_SUPPORT == ENABLED)
 
+/*@
+   requires context != \null && callback != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && callback != \null;
+      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+      ensures \initialized(&context->tlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t smtpClientRegisterTlsInitCallback(SmtpClientContext *context,
    SmtpClientTlsInitCallback callback);
 
 #endif
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t smtpClientSetTimeout(SmtpClientContext *context, systime_t timeout);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t smtpClientBindToInterface(SmtpClientContext *context,
    NetInterface *interface);
 
@@ -388,6 +442,22 @@ error_t smtpClientWriteMultipartBody(SmtpClientContext *context,
 */
 error_t smtpClientCloseMailBody(SmtpClientContext *context);
 
+/*@
+   requires context != \null ==> \valid_read(context);
+   requires context != \null ==> \initialized(&context->replyCode);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == 0;
+   behavior read:
+      assumes context != \null;
+      assigns \result \from context->replyCode,indirect:context;
+      ensures \result == context->replyCode;
+   complete behaviors;
+   disjoint behaviors;
+*/
 uint_t smtpClientGetReplyCode(SmtpClientContext *context);
 
 /*@

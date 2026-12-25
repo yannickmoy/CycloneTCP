@@ -1,0 +1,288 @@
+--- a/lldp/lldp.c
++++ b/lldp/lldp.c
+@@ -828,10 +828,55 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \initialized(&context->ports);
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==>
++      \separated(&context->numPorts, &context->ports, context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior zero_index:
++      assumes context != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior wrong_value:
++      assumes context != \null && 1 <= portIndex <= context->numPorts && !(adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX);
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: adminStatus;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior update:
++      assumes context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX);
++      assigns context->ports[portIndex-1].adminStatus \from adminStatus, indirect: adminStatus,
++         indirect: context, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: portIndex, indirect: adminStatus;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: adminStatus;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&context->ports[portIndex-1].adminStatus);
++      ensures context->ports[portIndex-1].adminStatus == adminStatus;
++      ensures \forall integer k; 0 <= k < context->numPorts ==> context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==> \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect: context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetAdminStatus(LldpAgentContext *context, uint_t portIndex,
+    LldpAdminStatus adminStatus)
+@@ -868,10 +913,52 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \initialized(&context->ports);
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==>
++      \separated(&context->numPorts, &context->ports, context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior zero_index:
++      assumes context != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++
++   behavior update:
++      assumes context != \null && 1 <= portIndex <= context->numPorts && \true;
++      assigns context->ports[portIndex-1].basicTlvFilter \from mask,
++         indirect: context, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: portIndex, indirect: mask;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: mask;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&context->ports[portIndex-1].basicTlvFilter);
++      ensures context->ports[portIndex-1].basicTlvFilter == (mask & LLDP_BASIC_TLV_FILTER_ALL);
++      ensures \forall integer k; 0 <= k < context->numPorts ==> context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==> \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect: context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
+    uint8_t mask)
+--- a/lldp/lldp.h
++++ b/lldp/lldp.h
+@@ -447,19 +447,106 @@
+    const MacAddr *macAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \initialized(&context->ports);
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==>
++      \separated(&context->numPorts, &context->ports, context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior zero_index:
++      assumes context != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior wrong_value:
++      assumes context != \null && 1 <= portIndex <= context->numPorts && !(adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX);
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: adminStatus;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior update:
++      assumes context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX);
++      assigns context->ports[portIndex-1].adminStatus \from adminStatus, indirect: adminStatus,
++         indirect: context, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: portIndex, indirect: adminStatus;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: adminStatus;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&context->ports[portIndex-1].adminStatus);
++      ensures context->ports[portIndex-1].adminStatus == adminStatus;
++      ensures \forall integer k; 0 <= k < context->numPorts ==> context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==> \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect: context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetAdminStatus(LldpAgentContext *context, uint_t portIndex,
+    LldpAdminStatus adminStatus);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context != \null ==> \valid_read(context);
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && portIndex > 0 ==> \valid_read(context);
++   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \initialized(&context->ports);
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \valid_read(context->ports + (0 .. portIndex-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==>
++      \separated(&context->numPorts, &context->ports, context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior zero_index:
++      assumes context != \null && portIndex == 0;
++      assigns \result \from indirect: context, indirect: portIndex;
++      ensures \result == ERROR_INVALID_PORT;
++   behavior high_index:
++      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
++      ensures \result == ERROR_INVALID_PORT;
++
++   behavior update:
++      assumes context != \null && 1 <= portIndex <= context->numPorts && \true;
++      assigns context->ports[portIndex-1].basicTlvFilter \from mask,
++         indirect: context, indirect: portIndex, indirect: context->ports,
++         indirect: context->numPorts;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: portIndex, indirect: mask;
++      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: mask;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&context->ports[portIndex-1].basicTlvFilter);
++      ensures context->ports[portIndex-1].basicTlvFilter == (mask & LLDP_BASIC_TLV_FILTER_ALL);
++      ensures \forall integer k; 0 <= k < context->numPorts ==> context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==> \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect: context;
++   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
++#endif
+ */
+ error_t lldpSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
+    uint8_t mask);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10444,5 +10444,39 @@
+     "reviewed": true,
+     "inline": [],
+     "review_reason": "Enabled authentication field setter: full uint32 mode/enum and char domains, NULL context, nullable callback storage without invocation, precise guarded username initialization, exact conditional selection frame. Independent WP, caller closure, all From clauses, native full-object sanitizer checks and feature-profile regression pass. No authentication/security-strength claim."
++  },
++  {
++    "file": "lldp/lldp.c",
++    "name": "lldpSetAdminStatus",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "lldp/lldp_mgmt.c",
++      "lldp/lldp_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "lldp/lldp.c",
++    "name": "lldpSetBasicTlvFilter",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "lldp/lldp_mgmt.c",
++      "lldp/lldp_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2587,3 +2587,7 @@
+ EVA_CONTEXTS[('http/http_client.c', 'httpClientRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/http_auth_field_httpClientRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled HTTP authentication state setters. NULL context, initially unwritten destinations, nullable callback pointers stored without invocation. Mode setter covers full uint32 mode/old-selection values and full char domain; only first username byte initialized when Basic is requested. Unrelated metadata/password/buffer remain unwritten.'}
+ 
+ EVA_CONTEXTS[('http/http_client.c', 'httpClientSetAllowedAuthModes')] = {'path': 'proof/frama-c/codebase/contexts/http_auth_field_httpClientSetAllowedAuthModes.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled HTTP authentication state setters. NULL context, initially unwritten destinations, nullable callback pointers stored without invocation. Mode setter covers full uint32 mode/old-selection values and full char domain; only first username byte initialized when Basic is requested. Unrelated metadata/password/buffer remain unwritten.'}
++
++EVA_CONTEXTS[('lldp/lldp.c', 'lldpSetAdminStatus')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_wrapper_lldpSetAdminStatus.c', 'units': ['lldp/lldp_mgmt.c', 'lldp/lldp_misc.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual management, port notification and no-RTOS mutex bodies. Full uint32 index/status or all mask bytes, three initially unwritten ports, empty count with unwritten pointer, zero index with unwritten metadata. Invalid status at maximum index/count needs no port pointer. All valid indices partitioned into three constant call sites for From precision; independent contracts cover arbitrary valid uint_t table lengths.'}
++
++EVA_CONTEXTS[('lldp/lldp.c', 'lldpSetBasicTlvFilter')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_wrapper_lldpSetBasicTlvFilter.c', 'units': ['lldp/lldp_mgmt.c', 'lldp/lldp_misc.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual management, port notification and no-RTOS mutex bodies. Full uint32 index/status or all mask bytes, three initially unwritten ports, empty count with unwritten pointer, zero index with unwritten metadata. Invalid status at maximum index/count needs no port pointer. All valid indices partitioned into three constant call sites for From precision; independent contracts cover arbitrary valid uint_t table lengths.'}

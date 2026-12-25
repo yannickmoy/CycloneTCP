@@ -1,0 +1,1053 @@
+--- a/core/bsd_socket_options.c
++++ b/core/bsd_socket_options.c
+@@ -2398,18 +2398,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext) &&
+-      \initialized(&socket->options);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_MULTICAST_LOOP) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_MULTICAST_LOOP));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6MulticastLoopOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+@@ -2586,18 +2607,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext) &&
+-      \initialized(&socket->options);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_ONLY) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_ONLY));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6OnlyOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+@@ -2654,16 +2696,38 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->options);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_DONT_FRAG) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_DONT_FRAG));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6DontFragOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+@@ -2715,18 +2779,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext) &&
+-      \initialized(&socket->options);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_PKT_INFO) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_PKT_INFO));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6PktInfoOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+@@ -2783,18 +2868,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext) &&
+-      \initialized(&socket->options);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_RECV_TRAFFIC_CLASS) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_RECV_TRAFFIC_CLASS));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6RecvTrafficClassOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+@@ -2851,18 +2957,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext) &&
+-      \initialized(&socket->options);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_RECV_HOP_LIMIT) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_RECV_HOP_LIMIT));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6RecvHopLimitOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+@@ -2919,18 +3046,39 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
+-#if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext) &&
+-      \initialized(&socket->options);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->options;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++/*@
++#if TCP_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_TCP_NO_DELAY) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_TCP_NO_DELAY));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetTcpNoDelayOption(Socket *socket, const int_t *optval,
+    socklen_t optlen)
+ {
+--- a/core/bsd_socket_options.h
++++ b/core/bsd_socket_options.h
+@@ -470,6 +470,39 @@
+ int_t socketSetIpv6MulticastHopsOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_MULTICAST_LOOP) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_MULTICAST_LOOP));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6MulticastLoopOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
+@@ -491,21 +524,218 @@
+ int_t socketSetIpv6DropMembershipOption(Socket *socket,
+    const struct ipv6_mreq *optval, socklen_t optlen);
+ 
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_ONLY) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_ONLY));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6OnlyOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_DONT_FRAG) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_DONT_FRAG));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6DontFragOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_PKT_INFO) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_PKT_INFO));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6PktInfoOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_RECV_TRAFFIC_CLASS) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_RECV_TRAFFIC_CLASS));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6RecvTrafficClassOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if IPV6_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_IPV6_RECV_HOP_LIMIT) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_IPV6_RECV_HOP_LIMIT));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetIpv6RecvHopLimitOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if TCP_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
++   //Original no-RTOS object, initialized-field and separation domain retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->options) && \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(int_t);
++      assigns socket->options \from socket->options,indirect:socket,indirect:optlen,indirect:optval,indirect:*optval;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->options==(\old(*optval)!=0 ? (\old(socket->options) | SOCKET_OPTION_TCP_NO_DELAY) : (\old(socket->options) & (uint_t)~SOCKET_OPTION_TCP_NO_DELAY));
++      ensures \initialized(&socket->options);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_buffer:
++      assumes optlen<sizeof(int_t);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures socket->options==\old(socket->options);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetTcpNoDelayOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -12509,5 +12509,145 @@
+       "proof/frama-c/models/common_helpers.h"
+     ],
+     "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpv6MulticastLoopOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpv6OnlyOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpv6DontFragOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpv6PktInfoOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpv6RecvTrafficClassOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpv6RecvHopLimitOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetTcpNoDelayOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h"
++    ],
++    "filter_init": false
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2941,3 +2941,19 @@
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpRecvTosOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_flag_setters_socketSetIpRecvTosOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
+ 
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpRecvTtlOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_flag_setters_socketSetIpRecvTtlOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6MulticastLoopOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6MulticastLoopOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6OnlyOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6OnlyOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6DontFragOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6DontFragOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6PktInfoOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6PktInfoOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6RecvTrafficClassOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6RecvTrafficClassOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6RecvHopLimitOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6RecvHopLimitOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetTcpNoDelayOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetTcpNoDelayOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 option flags, signed input/length/errno; actual no-RTOS lock bodies; exact single-bit set/clear and untouched flag preservation, errno, input/context frames and checked initialization.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6DontFragOption')]["coverage"] = 'Full uint32 flags and signed input/length/errno. This setter has no lock calls and no initialized/valid netContext requirement; caller preserves an uninitialized network-context pointer and state. Exact option effects, frames and checked input initialization.'
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6PktInfoOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT == ENABLED && sizeof(uint_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;int_t value=1;
++ socket.netContext=&context;socket.options=0;
++ int_t result=socketSetIpv6PktInfoOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_options_unchanged: socket.options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ uint32_t flags=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket.options=flags;socket.errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetIpv6PktInfoOption(&socket,&value,requested);
++ else result=socketSetIpv6PktInfoOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_options: socket.options==(requested<4 ? flags : (input!=0 ? (flags | SOCKET_OPTION_IPV6_PKT_INFO) : (flags & (uint_t)~SOCKET_OPTION_IPV6_PKT_INFO))); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert options_initialized: \initialized(&socket.options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6RecvTrafficClassOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT == ENABLED && sizeof(uint_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;int_t value=1;
++ socket.netContext=&context;socket.options=0;
++ int_t result=socketSetIpv6RecvTrafficClassOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_options_unchanged: socket.options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ uint32_t flags=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket.options=flags;socket.errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetIpv6RecvTrafficClassOption(&socket,&value,requested);
++ else result=socketSetIpv6RecvTrafficClassOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_options: socket.options==(requested<4 ? flags : (input!=0 ? (flags | SOCKET_OPTION_IPV6_RECV_TRAFFIC_CLASS) : (flags & (uint_t)~SOCKET_OPTION_IPV6_RECV_TRAFFIC_CLASS))); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert options_initialized: \initialized(&socket.options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6OnlyOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT == ENABLED && sizeof(uint_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;int_t value=1;
++ socket.netContext=&context;socket.options=0;
++ int_t result=socketSetIpv6OnlyOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_options_unchanged: socket.options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ uint32_t flags=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket.options=flags;socket.errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetIpv6OnlyOption(&socket,&value,requested);
++ else result=socketSetIpv6OnlyOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_options: socket.options==(requested<4 ? flags : (input!=0 ? (flags | SOCKET_OPTION_IPV6_ONLY) : (flags & (uint_t)~SOCKET_OPTION_IPV6_ONLY))); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert options_initialized: \initialized(&socket.options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6DontFragOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT == ENABLED && sizeof(uint_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ Socket socket;int_t value=1;
++ socket.options=0;
++ int_t result=socketSetIpv6DontFragOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_options_unchanged: socket.options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ uint32_t flags=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket.options=flags;socket.errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetIpv6DontFragOption(&socket,&value,requested);
++ else result=socketSetIpv6DontFragOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_options: socket.options==(requested<4 ? flags : (input!=0 ? (flags | SOCKET_OPTION_IPV6_DONT_FRAG) : (flags & (uint_t)~SOCKET_OPTION_IPV6_DONT_FRAG))); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unwritten: !\initialized(&socket.netContext); */
++ /*@ assert options_initialized: \initialized(&socket.options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket.interface); */
++ /*@ assert state_unwritten: !\initialized(&socket.state); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6RecvHopLimitOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT == ENABLED && sizeof(uint_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;int_t value=1;
++ socket.netContext=&context;socket.options=0;
++ int_t result=socketSetIpv6RecvHopLimitOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_options_unchanged: socket.options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ uint32_t flags=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket.options=flags;socket.errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetIpv6RecvHopLimitOption(&socket,&value,requested);
++ else result=socketSetIpv6RecvHopLimitOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_options: socket.options==(requested<4 ? flags : (input!=0 ? (flags | SOCKET_OPTION_IPV6_RECV_HOP_LIMIT) : (flags & (uint_t)~SOCKET_OPTION_IPV6_RECV_HOP_LIMIT))); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert options_initialized: \initialized(&socket.options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetTcpNoDelayOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(TCP_SUPPORT == ENABLED && sizeof(uint_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;int_t value=1;
++ socket.netContext=&context;socket.options=0;
++ int_t result=socketSetTcpNoDelayOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_options_unchanged: socket.options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ uint32_t flags=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket.options=flags;socket.errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetTcpNoDelayOption(&socket,&value,requested);
++ else result=socketSetTcpNoDelayOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_options: socket.options==(requested<4 ? flags : (input!=0 ? (flags | SOCKET_OPTION_TCP_NO_DELAY) : (flags & (uint_t)~SOCKET_OPTION_TCP_NO_DELAY))); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert options_initialized: \initialized(&socket.options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_more_flag_setters_socketSetIpv6MulticastLoopOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT == ENABLED && sizeof(uint_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;int_t value=1;
++ socket.netContext=&context;socket.options=0;
++ int_t result=socketSetIpv6MulticastLoopOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert short_options_unchanged: socket.options==0; */
++ /*@ assert short_input_unchanged: value==1; */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ uint32_t flags=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),input=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&flags) && \initialized(&savedErrno) && \initialized(&input) && \initialized(&requested); */
++ socket.options=flags;socket.errnoCode=savedErrno;value=input;
++ if(requested<4) result=socketSetIpv6MulticastLoopOption(&socket,&value,requested);
++ else result=socketSetIpv6MulticastLoopOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_options: socket.options==(requested<4 ? flags : (input!=0 ? (flags | SOCKET_OPTION_IPV6_MULTICAST_LOOP) : (flags & (uint_t)~SOCKET_OPTION_IPV6_MULTICAST_LOOP))); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert input_unchanged: value==input; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert options_initialized: \initialized(&socket.options); */
++ /*@ assert unrelated_still_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}

@@ -1,0 +1,24 @@
+# NAT operational controls
+
+[Evidence](nat-operation-results.json), [annotation patch](nat-operation-annotations.patch).
+
+**Independent proofs pass:** natStart **52/52** and natStop **86/86** goals. Both ordinary registry entries are reviewed. Actual netLock/netUnlock and pinned no-RTOS mutex bodies separately pass **12/12** goals; the empty mutex bodies have explicitly reviewed no-direct-RTE exceptions.
+
+The retained second caller replay passes **47/49** supplemental goals: natStart 11/11 and natStop 36/38. Selected properties are natStart 100 Valid; natStop 175 Valid, two Unknown and six Partially proven. The two open goals concern untouched uninitialized suffix fields, and are not accepted as proved. All **nine From locations** validate in the separate zero/full-negative/full-positive caller contexts with symbolic counts 0..4. Eva directly proves 45 of 58 assertions in that caller version. All reached lock/mutex properties validate. natStop's complete caller proof remains open; its independent contract proof and helper closure pass.
+
+NULL returns ERROR_INVALID_PARAMETER without touching a context. Start returns ERROR_ALREADY_RUNNING for any nonzero signed running flag, preserving it exactly; zero becomes TRUE and returns NO_ERROR. Stop returns NO_ERROR for every present context, clears a nonzero running flag and sets each active session protocol to NONE. Already-stopped contexts are untouched. Contexts need readable storage, initialized running and netContext fields, and a valid lock context. The running field needs writability only in the writing branch, allowing const storage on the no-write branches. Stop reads numSessions only while running, and sessions only for a nonempty table; the protocol fields may initially be unwritten. The selected session storage must be writable and its protocol fields separated from the four context metadata fields used across writes. Other session fields are outside the write frame. Full uint32 counts are retained with storage requirements; no protocol/count cap or flag normalization precondition is added.
+
+The first independent run already passed all 138 goals. A caller that merged zero and nonzero flags left two From rows Unknown because of SELF dependencies. Separate zero, full-negative and full-positive call sites validated the original clauses without changing the contracts. Two remaining assertions about uninitialized suffix fields stayed open with a symbolic count, including with initialization filtering disabled. Printed obligations retained value frames but lacked the initialization-frame relation needed there. A further caller enumerates the same five counts 0..4 at separate call sites, retaining all prior bounded caller cases. That attempt times out at 120 seconds after scheduling 21 supplemental goals, with no final goal report, and is not accepted; its session-protocol From clause is Unknown, while the same clause validates in the retained symbolic-count caller. No production contract or loop annotation was weakened. All earlier reports, input manifests and the unsuccessful filter diagnostic are preserved. The current context driver replays the last attempted caller; its nonzero result must not be presented as complete caller verification.
+
+Native ASan/UBSan checks execute **1179654 actual calls**: 196610 starts and 983044 stops. Three signed-flag partitions, counts 0..4, 256 context/session patterns, NULL errors, const unchanged contexts and zero-count NULL/one-past session pointers pass exact result and complete context/session/net frame checks. This is a finite native check; the independent proof covers all contract-allowed counts. Two strict native caller checks, token/native-preprocessing equality, stable input hashes, 31 policy and twelve feature tests pass. Production executable C and installed models are unchanged. The proof uses the no-RTOS backend and trace level below INFO, and makes no concurrency claim.
+
+Replay from CycloneTCP into fresh directories:
+
+~~~sh
+python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/nat-operation-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp
+python3 proof/frama-c/codebase/verify_nat_operation_context.py --run FRESH --out FRESH_CONTEXT
+python3 proof/frama-c/codebase/verify_nat_operation_dependencies.py --run FRESH --out FRESH_DEPENDENCIES
+python3 proof/frama-c/codebase/verify_nat_operation_helpers.py --run FRESH --out FRESH_HELPERS
+python3 proof/frama-c/codebase/verify_nat_operation_native.py --run FRESH --out FRESH_NATIVE
+python3 proof/frama-c/codebase/verify_nat_operation_native_contexts.py --run FRESH --out FRESH_NATIVE_CONTEXTS
+~~~

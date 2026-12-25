@@ -43,13 +43,13 @@ def tokens(text):
              r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
              r'[ \t]*#endif[ \t]*(?=\r?$)')
     text = re.sub(guard, '', text, flags=re.M)
-    # The router-removal contract has an NDP-specific destination-cache frame.
+    # NDP and LLC contracts have feature-specific frames or fallback results.
     # Both branches must consist solely of one ACSL comment; never strip code.
     comment = r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
-    ndp_contract = (r'^[ \t]*#if[ \t]+\(NDP_SUPPORT[ \t]*==[ \t]*ENABLED\)[ \t]*\r?\n'
+    feature_contract = (r'^[ \t]*#if[ \t]+\((?:NDP_SUPPORT|ETH_LLC_SUPPORT)[ \t]*==[ \t]*ENABLED\)[ \t]*\r?\n'
                     + comment + r'[ \t]*#else[ \t]*\r?\n' + comment
                     + r'[ \t]*#endif[ \t]*(?=\r?$)')
-    text = re.sub(ndp_contract, '', text, flags=re.M)
+    text = re.sub(feature_contract, '', text, flags=re.M)
     # Recognize literals before comments, so comment-like text inside a C
     # string remains significant. Includes multi-character C punctuators.
     pattern = r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*[\s\S]*?\*/|//[^\n]*|\s+|[A-Za-z_][A-Za-z_0-9]*|(?:\d[\w.]*|\.\d[\w.]*)(?:[+-]\d+)?|>>=|<<=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|/=|%=|\+=|-=|&=|\^=|\|=|\#\#|.'''
@@ -57,11 +57,32 @@ def tokens(text):
             if not t.isspace() and not t.startswith(('/*', '//'))]
 
 
-def check_source(common):
+def check_common_source(common):
     if output(['git', '-C', str(common), 'rev-parse', 'HEAD']) != COMMON_BASE:
         raise RuntimeError('Common revision differs from the pinned proof dependency')
-    if output(['git', '-C', str(common), 'status', '--porcelain', '--untracked-files=no']):
-        raise RuntimeError('Common has modified tracked files')
+    if not output(['git', '-C', str(common), 'status', '--porcelain', '--untracked-files=no']):
+        return
+    # These verified dependency contracts may change comments, never C tokens.
+    # Check both index and worktree changes; a staged edit may be absent from
+    # the worktree diff, and other tracked dependency files remain pinned.
+    changed = set()
+    for cached in ([], ['--cached']):
+        names = output(['git', '-C', str(common), 'diff', *cached,
+                        '--name-only', '-z', COMMON_BASE, '--'])
+        changed.update(name for name in names.split('\0') if name)
+    if not changed or changed - {'cpu_endian.c', 'cpu_endian.h'}:
+        raise RuntimeError('Common has modified tracked files outside the endian contracts')
+    for name in sorted(changed):
+        path = common / name
+        if path.is_symlink() or not path.is_file():
+            raise RuntimeError(f'Common dependency file replaced or removed: {name}')
+        original = output(['git', '-C', str(common), 'show', COMMON_BASE + ':' + name])
+        if tokens(original) != tokens(path.read_text(errors='surrogateescape')):
+            raise RuntimeError(f'Executable tokens changed in Common/{name}')
+
+
+def check_source(common):
+    check_common_source(common)
     changed = output(['git', 'diff', '--name-only', BASE, '--', '*.c', '*.h', ':(exclude)proof/**'], cwd=ROOT)
     # Further proof batches may annotate other production files. Every changed
     # C/header file must still have exactly the upstream tokens plus the pinned, authorized fixes.

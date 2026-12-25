@@ -49,7 +49,49 @@
 
 /*@
    requires \valid(settings);
-   assigns *settings;
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->maxRtrAdvInterval, settings->minRtrAdvInterval, settings->curHopLimit, settings->managedFlag, settings->otherConfigFlag, settings->homeAgentFlag, settings->preference, settings->proxyFlag, settings->defaultLifetime, settings->reachableTime, settings->retransTimer, settings->linkMtu, settings->prefixList, settings->prefixListLength, settings->routeList, settings->routeListLength, settings->contextList, settings->contextListLength, settings->addOptionsCallback \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->maxRtrAdvInterval==NDP_MAX_RTR_ADVERT_INTERVAL;
+   ensures \initialized(&settings->maxRtrAdvInterval);
+   ensures settings->minRtrAdvInterval==NDP_MAX_RTR_ADVERT_INTERVAL / 3;
+   ensures \initialized(&settings->minRtrAdvInterval);
+   ensures settings->curHopLimit==0;
+   ensures \initialized(&settings->curHopLimit);
+   ensures settings->managedFlag==FALSE;
+   ensures \initialized(&settings->managedFlag);
+   ensures settings->otherConfigFlag==FALSE;
+   ensures \initialized(&settings->otherConfigFlag);
+   ensures settings->homeAgentFlag==FALSE;
+   ensures \initialized(&settings->homeAgentFlag);
+   ensures settings->preference==NDP_ROUTER_SEL_PREFERENCE_MEDIUM;
+   ensures \initialized(&settings->preference);
+   ensures settings->proxyFlag==FALSE;
+   ensures \initialized(&settings->proxyFlag);
+   ensures settings->defaultLifetime==3 * (NDP_MAX_RTR_ADVERT_INTERVAL / 1000);
+   ensures \initialized(&settings->defaultLifetime);
+   ensures settings->reachableTime==0;
+   ensures \initialized(&settings->reachableTime);
+   ensures settings->retransTimer==0;
+   ensures \initialized(&settings->retransTimer);
+   ensures settings->linkMtu==0;
+   ensures \initialized(&settings->linkMtu);
+   ensures settings->prefixList==\null;
+   ensures \initialized(&settings->prefixList);
+   ensures settings->prefixListLength==0;
+   ensures \initialized(&settings->prefixListLength);
+   ensures settings->routeList==\null;
+   ensures \initialized(&settings->routeList);
+   ensures settings->routeListLength==0;
+   ensures \initialized(&settings->routeListLength);
+   ensures settings->contextList==\null;
+   ensures \initialized(&settings->contextList);
+   ensures settings->contextListLength==0;
+   ensures \initialized(&settings->contextListLength);
+   ensures settings->addOptionsCallback==\null;
+   ensures \initialized(&settings->addOptionsCallback);
 */
 void ndpRouterAdvGetDefaultSettings(NdpRouterAdvSettings *settings)
 {

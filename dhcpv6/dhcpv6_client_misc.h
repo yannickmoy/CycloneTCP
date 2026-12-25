@@ -170,10 +170,16 @@ bool_t dhcpv6ClientCheckServerId(Dhcpv6ClientContext *context,
 void dhcpv6ClientCheckTimeout(Dhcpv6ClientContext *context);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires \valid_read(context);
+   requires \initialized(&context->retransmitCount);
+   requires context->retransmitCount != 0 ==> \initialized(&context->exchangeStartTime);
+   requires context->retransmitCount != 0 ==> \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from context->exchangeStartTime,systemTicks,indirect:context->exchangeStartTime,indirect:systemTicks,indirect:context,indirect:context->retransmitCount;
+   ensures context->retransmitCount == 0 ==> \result == 0;
+#endif
 */
 uint16_t dhcpv6ClientComputeElapsedTime(Dhcpv6ClientContext *context);
 

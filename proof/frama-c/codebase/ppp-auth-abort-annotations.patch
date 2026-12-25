@@ -1,0 +1,198 @@
+--- a/ppp/chap.c
++++ b/ppp/chap.c
+@@ -95,10 +95,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(&context->chapFsm.localState);
++   requires \valid(&context->chapFsm.peerState);
++   terminates \true;
++   exits \false;
++   assigns context->chapFsm.localState, context->chapFsm.peerState \from indirect:context;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures context->chapFsm.localState == CHAP_STATE_0_INITIAL;
++   ensures context->chapFsm.peerState == CHAP_STATE_0_INITIAL;
++   ensures \initialized(&context->chapFsm.localState);
++   ensures \initialized(&context->chapFsm.peerState);
++#else
++   //Logging-enabled behavior requires a separate effect model.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t chapAbortAuth(PppContext *context)
+ {
+--- a/ppp/chap.h
++++ b/ppp/chap.h
+@@ -201,12 +201,10 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t chapStartAuth(PppContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* The full chapAbortAuth contract is on its definition in chap.c.
++ * PppContext is incomplete here during the ppp.h include cycle. The proof
++ * runner emits matching callee contracts after complete type definitions.
++ */
+ error_t chapAbortAuth(PppContext *context);
+ 
+ /*@
+--- a/ppp/pap.c
++++ b/ppp/pap.c
+@@ -91,10 +91,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(&context->papFsm.localState);
++   requires \valid(&context->papFsm.peerState);
++   terminates \true;
++   exits \false;
++   assigns context->papFsm.localState, context->papFsm.peerState \from indirect:context;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures context->papFsm.localState == PAP_STATE_0_INITIAL;
++   ensures context->papFsm.peerState == PAP_STATE_0_INITIAL;
++   ensures \initialized(&context->papFsm.localState);
++   ensures \initialized(&context->papFsm.peerState);
++#else
++   //Logging-enabled behavior requires a separate effect model.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t papAbortAuth(PppContext *context)
+ {
+--- a/ppp/pap.h
++++ b/ppp/pap.h
+@@ -173,12 +173,10 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t papStartAuth(PppContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* The full papAbortAuth contract is on its definition in pap.c.
++ * PppContext is incomplete here during the ppp.h include cycle. The proof
++ * runner emits matching callee contracts after complete type definitions.
++ */
+ error_t papAbortAuth(PppContext *context);
+ 
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11633,5 +11633,25 @@
+     "model_headers": [
+       "proof/frama-c/models/tls_rx_ready.h"
+     ]
++  },
++  {
++    "file": "ppp/pap.c",
++    "name": "papAbortAuth",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "ppp/chap.c",
++    "name": "chapAbortAuth",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2823,3 +2823,7 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtUnlock')] = {'path': 'proof/frama-c/codebase/contexts/lldp_locks_lldpMgmtUnlock.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual pinned no-RTOS mutex stub, no concurrency claim: readable unwritten context, full uint32 mutex/interval contents, preserved initialization and values, unrelated unwritten fields, and actual read-only context. Other RTOS backends remain open.'}
+ 
+ EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketIsRxReady')] = {'path': 'proof/frama-c/codebase/contexts/websocket_rx_ready_webSocketIsRxReady.c', 'units': [], 'lib_entry': False, 'coverage': 'TLS enabled / DTLS disabled. NULL TLS pointer, zero and full size_t buffered-byte counts, unrelated TLS/WebSocket fields uninitialized, exact boolean result and input preservation, actual read-only contexts, actual helper NULL input. No payload reads or transport operation.'}
++
++EVA_CONTEXTS[('ppp/pap.c', 'papAbortAuth')] = {'path': 'proof/frama-c/codebase/contexts/ppp_auth_abort_papAbortAuth.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten state fields; arbitrary full uint32 local/peer states; exact initial reset, initialized outputs and NO_ERROR; counters/timestamps/timeout preserved, unrelated fields remain unwritten. Below-INFO tracing only; logging-enabled branch remains open.'}
++
++EVA_CONTEXTS[('ppp/chap.c', 'chapAbortAuth')] = {'path': 'proof/frama-c/codebase/contexts/ppp_auth_abort_chapAbortAuth.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten state fields; arbitrary full uint32 local/peer states; exact initial reset, initialized outputs and NO_ERROR; counters/timestamps/timeout preserved, unrelated fields remain unwritten. Below-INFO tracing only; logging-enabled branch remains open.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ppp_auth_abort_papAbortAuth.c
+@@ -0,0 +1,28 @@
++#include "ppp/pap.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#if PPP_TRACE_LEVEL >= 4
++#error Requires ordinary below-INFO tracing
++#endif
++_Static_assert(sizeof(uint_t)==4 && (uint_t)-1>0 && TRACE_LEVEL_INFO==4,"Reviewed uint32 fields and INFO threshold");
++void proofEvaGeneratedEntry(void) {
++ PppContext context;
++ error_t result=papAbortAuth(&context);
++ /*@ assert initial_status: result==NO_ERROR; */
++ /*@ assert initial_local: context.papFsm.localState==PAP_STATE_0_INITIAL; */
++ /*@ assert initial_peer: context.papFsm.peerState==PAP_STATE_0_INITIAL; */
++ /*@ assert local_initialized: \initialized(&context.papFsm.localState); */
++ /*@ assert peer_initialized: \initialized(&context.papFsm.peerState); */
++ /*@ assert counter_unwritten: !\initialized(&context.papFsm.restartCounter); */
++ /*@ assert timestamp_unwritten: !\initialized(&context.papFsm.timestamp); */
++ /*@ assert interface_unwritten: !\initialized(&context.interface); */
++ uint_t marker=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.papFsm.localState=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.papFsm.peerState=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.papFsm.restartCounter=marker;context.papFsm.timestamp=marker;context.timeout=marker;
++ result=papAbortAuth(&context);
++ /*@ assert repeat_status: result==NO_ERROR; */
++ /*@ assert reset_both: context.papFsm.localState==PAP_STATE_0_INITIAL && context.papFsm.peerState==PAP_STATE_0_INITIAL; */
++ /*@ assert metadata_preserved: context.papFsm.restartCounter==marker && context.papFsm.timestamp==marker && context.timeout==marker; */
++ /*@ assert unrelated_unwritten: !\initialized(&context.localAuthDone); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ppp_auth_abort_chapAbortAuth.c
+@@ -0,0 +1,28 @@
++#include "ppp/chap.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#if PPP_TRACE_LEVEL >= 4
++#error Requires ordinary below-INFO tracing
++#endif
++_Static_assert(sizeof(uint_t)==4 && (uint_t)-1>0 && TRACE_LEVEL_INFO==4,"Reviewed uint32 fields and INFO threshold");
++void proofEvaGeneratedEntry(void) {
++ PppContext context;
++ error_t result=chapAbortAuth(&context);
++ /*@ assert initial_status: result==NO_ERROR; */
++ /*@ assert initial_local: context.chapFsm.localState==CHAP_STATE_0_INITIAL; */
++ /*@ assert initial_peer: context.chapFsm.peerState==CHAP_STATE_0_INITIAL; */
++ /*@ assert local_initialized: \initialized(&context.chapFsm.localState); */
++ /*@ assert peer_initialized: \initialized(&context.chapFsm.peerState); */
++ /*@ assert counter_unwritten: !\initialized(&context.chapFsm.restartCounter); */
++ /*@ assert timestamp_unwritten: !\initialized(&context.chapFsm.timestamp); */
++ /*@ assert interface_unwritten: !\initialized(&context.interface); */
++ uint_t marker=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.chapFsm.localState=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.chapFsm.peerState=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.chapFsm.restartCounter=marker;context.chapFsm.timestamp=marker;context.timeout=marker;
++ result=chapAbortAuth(&context);
++ /*@ assert repeat_status: result==NO_ERROR; */
++ /*@ assert reset_both: context.chapFsm.localState==CHAP_STATE_0_INITIAL && context.chapFsm.peerState==CHAP_STATE_0_INITIAL; */
++ /*@ assert metadata_preserved: context.chapFsm.restartCounter==marker && context.chapFsm.timestamp==marker && context.timeout==marker; */
++ /*@ assert unrelated_unwritten: !\initialized(&context.localAuthDone); */
++}

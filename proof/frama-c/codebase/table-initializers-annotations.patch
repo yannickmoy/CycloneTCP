@@ -1,0 +1,173 @@
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -61,8 +61,13 @@
+ 
+ /*@
+    requires \valid(interface);
+-   assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
++   terminates \true;
++   exits \false;
++   assigns ((unsigned char *)interface->macAddrFilter)[0 .. sizeof(interface->macAddrFilter)-1] \from indirect:interface;
++   assigns \result \from \nothing;
+    ensures \result == NO_ERROR;
++   ensures \initialized(((unsigned char *)interface->macAddrFilter) + (0 .. sizeof(interface->macAddrFilter)-1));
++   ensures \forall integer i; 0 <= i < sizeof(interface->macAddrFilter) ==> ((unsigned char *)interface->macAddrFilter)[i] == 0;
+ */
+ error_t ethInit(NetInterface *interface)
+ {
+--- a/core/ethernet.h
++++ b/core/ethernet.h
+@@ -283,6 +283,7 @@
+ extern const Eui64 EUI64_UNSPECIFIED_ADDR;
+ 
+ //Ethernet related functions
++/*@ terminates \true; exits \false; */
+ error_t ethInit(NetInterface *interface);
+ 
+ /*@
+--- a/core/udp.c
++++ b/core/udp.c
+@@ -57,8 +57,13 @@
+ 
+ /*@
+    requires \valid(context);
+-   assigns context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE - 1];
++   terminates \true;
++   exits \false;
++   assigns ((unsigned char *)context->udpCallbackTable)[0 .. sizeof(context->udpCallbackTable)-1] \from indirect:context;
++   assigns \result \from \nothing;
+    ensures \result == NO_ERROR;
++   ensures \initialized(((unsigned char *)context->udpCallbackTable) + (0 .. sizeof(context->udpCallbackTable)-1));
++   ensures \forall integer i; 0 <= i < sizeof(context->udpCallbackTable) ==> ((unsigned char *)context->udpCallbackTable)[i] == 0;
+ */
+ error_t udpInit(NetContext *context)
+ {
+--- a/core/udp.h
++++ b/core/udp.h
+@@ -117,6 +117,7 @@
+ 
+ 
+ //UDP related functions
++/*@ terminates \true; exits \false; */
+ error_t udpInit(NetContext *context);
+ 
+ /*@
+--- a/dns/dns_cache.c
++++ b/dns/dns_cache.c
+@@ -53,10 +53,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns ((unsigned char *)context->dnsCache)[0 .. sizeof(context->dnsCache)-1] \from indirect:context;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures \initialized(((unsigned char *)context->dnsCache) + (0 .. sizeof(context->dnsCache)-1));
++   ensures \forall integer i; 0 <= i < sizeof(context->dnsCache) ==> ((unsigned char *)context->dnsCache)[i] == 0;
+ */
+ error_t dnsInit(NetContext *context)
+ {
+--- a/dns/dns_cache.h
++++ b/dns/dns_cache.h
+@@ -115,12 +115,7 @@
+ 
+ 
+ //DNS related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/*@ terminates \true; exits \false; */
+ error_t dnsInit(NetContext *context);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3023,3 +3023,9 @@
+ EVA_CONTEXTS[('mld/mld_common.c', 'mldGetRandomDelay')] = {'path': 'proof/frama-c/codebase/contexts/multicast_random_delay_mldGetRandomDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 maximum partitioned at the tick threshold; NULL/live unwritten contexts below threshold, arbitrary36 state bytes and full uint32 entropy above; running/mutex/pointers remain unwritten. Actual generator bodies, no state distribution claim.'}
+ 
+ EVA_CONTEXTS[('ipv4/auto_ip_misc.c', 'autoIpGenerateAddr')] = {'path': 'proof/frama-c/codebase/contexts/auto_ip_address_autoIpGenerateAddr.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary36 state bytes and full uint32 entropy; only netContext pointer initialized in AutoIpContext; old address and unused fields unwritten. Actual generator/swap bodies. Contracts have no separation requirement; caller uses disjoint objects.'}
++
++EVA_CONTEXTS[('core/ethernet.c', 'ethInit')] = {'path': 'proof/frama-c/codebase/contexts/table_initializers_ethInit.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten table, arbitrary initialized table bytes, and repeated initialization. Neighboring field stays unwritten. Byte-zero result includes padding; no old-state initialization required.'}
++
++EVA_CONTEXTS[('core/udp.c', 'udpInit')] = {'path': 'proof/frama-c/codebase/contexts/table_initializers_udpInit.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten table, arbitrary initialized table bytes, and repeated initialization. Neighboring field stays unwritten. Byte-zero result includes padding; no old-state initialization required.'}
++
++EVA_CONTEXTS[('dns/dns_cache.c', 'dnsInit')] = {'path': 'proof/frama-c/codebase/contexts/table_initializers_dnsInit.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten table, arbitrary initialized table bytes, and repeated initialization. Neighboring field stays unwritten. Byte-zero result includes padding; no old-state initialization required.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/table_initializers_ethInit.c
+@@ -0,0 +1,21 @@
++#include "core/ethernet.c"
++#include <__fc_builtin.h>
++void proofEvaGeneratedEntry(void) {
++ NetInterface object;
++ error_t error=ethInit(&object);
++ /*@ assert fresh_success: error == NO_ERROR; */
++ /*@ assert fresh_initialized: \initialized(((unsigned char *)object.macAddrFilter)+(0 .. sizeof(object.macAddrFilter)-1)); */
++ /*@ assert fresh_zero: \forall integer i; 0 <= i < sizeof(object.macAddrFilter) ==> ((unsigned char *)object.macAddrFilter)[i] == 0; */
++ /*@ assert fresh_frame: !\initialized(&object.index); */
++ Frama_C_make_unknown((char *)object.macAddrFilter,sizeof(object.macAddrFilter));
++ error=ethInit(&object);
++ /*@ assert arbitrary_success: error == NO_ERROR; */
++ /*@ assert arbitrary_initialized: \initialized(((unsigned char *)object.macAddrFilter)+(0 .. sizeof(object.macAddrFilter)-1)); */
++ /*@ assert arbitrary_zero: \forall integer i; 0 <= i < sizeof(object.macAddrFilter) ==> ((unsigned char *)object.macAddrFilter)[i] == 0; */
++ /*@ assert arbitrary_frame: !\initialized(&object.index); */
++ error=ethInit(&object);
++ /*@ assert repeated_success: error == NO_ERROR; */
++ /*@ assert repeated_initialized: \initialized(((unsigned char *)object.macAddrFilter)+(0 .. sizeof(object.macAddrFilter)-1)); */
++ /*@ assert repeated_zero: \forall integer i; 0 <= i < sizeof(object.macAddrFilter) ==> ((unsigned char *)object.macAddrFilter)[i] == 0; */
++ /*@ assert repeated_frame: !\initialized(&object.index); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/table_initializers_dnsInit.c
+@@ -0,0 +1,21 @@
++#include "dns/dns_cache.c"
++#include <__fc_builtin.h>
++void proofEvaGeneratedEntry(void) {
++ NetContext object;
++ error_t error=dnsInit(&object);
++ /*@ assert fresh_success: error == NO_ERROR; */
++ /*@ assert fresh_initialized: \initialized(((unsigned char *)object.dnsCache)+(0 .. sizeof(object.dnsCache)-1)); */
++ /*@ assert fresh_zero: \forall integer i; 0 <= i < sizeof(object.dnsCache) ==> ((unsigned char *)object.dnsCache)[i] == 0; */
++ /*@ assert fresh_frame: !\initialized(&object.running); */
++ Frama_C_make_unknown((char *)object.dnsCache,sizeof(object.dnsCache));
++ error=dnsInit(&object);
++ /*@ assert arbitrary_success: error == NO_ERROR; */
++ /*@ assert arbitrary_initialized: \initialized(((unsigned char *)object.dnsCache)+(0 .. sizeof(object.dnsCache)-1)); */
++ /*@ assert arbitrary_zero: \forall integer i; 0 <= i < sizeof(object.dnsCache) ==> ((unsigned char *)object.dnsCache)[i] == 0; */
++ /*@ assert arbitrary_frame: !\initialized(&object.running); */
++ error=dnsInit(&object);
++ /*@ assert repeated_success: error == NO_ERROR; */
++ /*@ assert repeated_initialized: \initialized(((unsigned char *)object.dnsCache)+(0 .. sizeof(object.dnsCache)-1)); */
++ /*@ assert repeated_zero: \forall integer i; 0 <= i < sizeof(object.dnsCache) ==> ((unsigned char *)object.dnsCache)[i] == 0; */
++ /*@ assert repeated_frame: !\initialized(&object.running); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/table_initializers_udpInit.c
+@@ -0,0 +1,21 @@
++#include "core/udp.c"
++#include <__fc_builtin.h>
++void proofEvaGeneratedEntry(void) {
++ NetContext object;
++ error_t error=udpInit(&object);
++ /*@ assert fresh_success: error == NO_ERROR; */
++ /*@ assert fresh_initialized: \initialized(((unsigned char *)object.udpCallbackTable)+(0 .. sizeof(object.udpCallbackTable)-1)); */
++ /*@ assert fresh_zero: \forall integer i; 0 <= i < sizeof(object.udpCallbackTable) ==> ((unsigned char *)object.udpCallbackTable)[i] == 0; */
++ /*@ assert fresh_frame: !\initialized(&object.running); */
++ Frama_C_make_unknown((char *)object.udpCallbackTable,sizeof(object.udpCallbackTable));
++ error=udpInit(&object);
++ /*@ assert arbitrary_success: error == NO_ERROR; */
++ /*@ assert arbitrary_initialized: \initialized(((unsigned char *)object.udpCallbackTable)+(0 .. sizeof(object.udpCallbackTable)-1)); */
++ /*@ assert arbitrary_zero: \forall integer i; 0 <= i < sizeof(object.udpCallbackTable) ==> ((unsigned char *)object.udpCallbackTable)[i] == 0; */
++ /*@ assert arbitrary_frame: !\initialized(&object.running); */
++ error=udpInit(&object);
++ /*@ assert repeated_success: error == NO_ERROR; */
++ /*@ assert repeated_initialized: \initialized(((unsigned char *)object.udpCallbackTable)+(0 .. sizeof(object.udpCallbackTable)-1)); */
++ /*@ assert repeated_zero: \forall integer i; 0 <= i < sizeof(object.udpCallbackTable) ==> ((unsigned char *)object.udpCallbackTable)[i] == 0; */
++ /*@ assert repeated_frame: !\initialized(&object.running); */
++}

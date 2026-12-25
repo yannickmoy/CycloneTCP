@@ -1,0 +1,222 @@
+--- a/mqtt_sn/mqtt_sn_client_misc.c
++++ b/mqtt_sn/mqtt_sn_client_misc.c
+@@ -609,10 +609,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 ==> \initialized(&context->msgIdTable[k].msgId);
++   terminates \true;
++   exits \false;
++   assigns \result, context->msgIdTable[0 .. ((!(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0)) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].ownership, context->msgIdTable[0 .. ((!(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0)) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].msgId;
++   behavior present:
++      assumes (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == NO_ERROR;
++   behavior full:
++      assumes !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && (\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0);
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == ERROR_OUT_OF_RESOURCES;
++   behavior update:
++      assumes !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0);
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId,msgId,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == NO_ERROR;
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && \old(context->msgIdTable[k].ownership) == 0 && (\forall integer j; 0 <= j < k ==> \old(context->msgIdTable[j].ownership) != 0) && context->msgIdTable[k].ownership == TRUE && context->msgIdTable[k].msgId == msgId && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership)));
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && \old(context->msgIdTable[k].ownership) == 0 && (\forall integer j; 0 <= j < k ==> \old(context->msgIdTable[j].ownership) != 0) && context->msgIdTable[k].ownership == TRUE && context->msgIdTable[k].msgId == msgId && \initialized(&context->msgIdTable[k].msgId) && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> (context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership) && (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))) && (\initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \old(context->msgIdTable[j].msgId)))));
++      ensures (\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientStoreMessageId(MqttSnClientContext *context,
+    uint16_t msgId)
+@@ -620,6 +641,12 @@
+    uint_t i;
+ 
+    //Loop through the list of message identifiers
++   /*@
++      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
++      loop invariant \forall integer j; 0 <= j < i ==> !(context->msgIdTable[j].ownership != 0 && context->msgIdTable[j].msgId == msgId);
++      loop assigns i;
++      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
++   */
+    for(i = 0; i < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE; i++)
+    {
+       //Check whether the message ID has already been accepted by the client
+@@ -632,6 +659,16 @@
+    }
+ 
+    //Loop through the list of message identifiers
++   /*@
++      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
++      loop invariant \forall integer j; 0 <= j < i ==> context->msgIdTable[j].ownership != 0;
++      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[j].ownership) && context->msgIdTable[j].ownership == \at(context->msgIdTable[j].ownership,Pre));
++      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))));
++      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \at(context->msgIdTable[j].msgId,Pre));
++      loop invariant !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
++      loop assigns i;
++      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
++   */
+    for(i = 0; i < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE; i++)
+    {
+       //Check whether the current entry is free
+@@ -659,10 +696,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 ==> \initialized(&context->msgIdTable[k].msgId);
++   terminates \true;
++   exits \false;
++   assigns \result, context->msgIdTable[0 .. (((\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId))) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].ownership, context->msgIdTable[0 .. (((\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId))) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].msgId;
++   behavior absent:
++      assumes !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == ERROR_NOT_FOUND;
++   behavior update:
++      assumes (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId,msgId,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == NO_ERROR;
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (\old(context->msgIdTable[k].ownership) != 0 && \old(context->msgIdTable[k].msgId) == msgId) && (\forall integer j; 0 <= j < k ==> !(\old(context->msgIdTable[j].ownership) != 0 && \old(context->msgIdTable[j].msgId) == msgId)) && context->msgIdTable[k].ownership == FALSE && context->msgIdTable[k].msgId == 0 && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> (context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership) && (\old(context->msgIdTable[j].ownership) != 0 ==> context->msgIdTable[j].msgId == \old(context->msgIdTable[j].msgId)))));
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (\old(context->msgIdTable[k].ownership) != 0 && \old(context->msgIdTable[k].msgId) == msgId) && (\forall integer j; 0 <= j < k ==> !(\old(context->msgIdTable[j].ownership) != 0 && \old(context->msgIdTable[j].msgId) == msgId)) && context->msgIdTable[k].ownership == FALSE && context->msgIdTable[k].msgId == 0 && \initialized(&context->msgIdTable[k].msgId) && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> (context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership) && (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))) && (\initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \old(context->msgIdTable[j].msgId)))));
++      ensures (\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientDiscardMessageId(MqttSnClientContext *context,
+    uint16_t msgId)
+@@ -670,6 +724,15 @@
+    uint_t i;
+ 
+    //Loop through the list of message identifiers
++   /*@
++      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
++      loop invariant \forall integer j; 0 <= j < i ==> !(context->msgIdTable[j].ownership != 0 && context->msgIdTable[j].msgId == msgId);
++      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[j].ownership) && context->msgIdTable[j].ownership == \at(context->msgIdTable[j].ownership,Pre));
++      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))));
++      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \at(context->msgIdTable[j].msgId,Pre));
++      loop assigns i;
++      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
++   */
+    for(i = 0; i < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE; i++)
+    {
+       //Matching message identifier?
+--- a/mqtt_sn/mqtt_sn_client_misc.h
++++ b/mqtt_sn/mqtt_sn_client_misc.h
+@@ -158,19 +158,57 @@
+ uint16_t mqttSnClientGenerateMessageId(MqttSnClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 ==> \initialized(&context->msgIdTable[k].msgId);
++   terminates \true;
++   exits \false;
++   assigns \result, context->msgIdTable[0 .. ((!(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0)) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].ownership, context->msgIdTable[0 .. ((!(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0)) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].msgId;
++   behavior present:
++      assumes (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == NO_ERROR;
++   behavior full:
++      assumes !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && (\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0);
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == ERROR_OUT_OF_RESOURCES;
++   behavior update:
++      assumes !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId)) && !(\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> context->msgIdTable[k].ownership != 0);
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId,msgId,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == NO_ERROR;
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && \old(context->msgIdTable[k].ownership) == 0 && (\forall integer j; 0 <= j < k ==> \old(context->msgIdTable[j].ownership) != 0) && context->msgIdTable[k].ownership == TRUE && context->msgIdTable[k].msgId == msgId && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership)));
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && \old(context->msgIdTable[k].ownership) == 0 && (\forall integer j; 0 <= j < k ==> \old(context->msgIdTable[j].ownership) != 0) && context->msgIdTable[k].ownership == TRUE && context->msgIdTable[k].msgId == msgId && \initialized(&context->msgIdTable[k].msgId) && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> (context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership) && (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))) && (\initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \old(context->msgIdTable[j].msgId)))));
++      ensures (\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientStoreMessageId(MqttSnClientContext *context,
+    uint16_t msgId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(context);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 ==> \initialized(&context->msgIdTable[k].msgId);
++   terminates \true;
++   exits \false;
++   assigns \result, context->msgIdTable[0 .. (((\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId))) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].ownership, context->msgIdTable[0 .. (((\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId))) ? MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1 : -1)].msgId;
++   behavior absent:
++      assumes !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == ERROR_NOT_FOUND;
++   behavior update:
++      assumes (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId \from context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId,msgId,indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++      ensures \result == NO_ERROR;
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (\old(context->msgIdTable[k].ownership) != 0 && \old(context->msgIdTable[k].msgId) == msgId) && (\forall integer j; 0 <= j < k ==> !(\old(context->msgIdTable[j].ownership) != 0 && \old(context->msgIdTable[j].msgId) == msgId)) && context->msgIdTable[k].ownership == FALSE && context->msgIdTable[k].msgId == 0 && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> (context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership) && (\old(context->msgIdTable[j].ownership) != 0 ==> context->msgIdTable[j].msgId == \old(context->msgIdTable[j].msgId)))));
++      ensures (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (\old(context->msgIdTable[k].ownership) != 0 && \old(context->msgIdTable[k].msgId) == msgId) && (\forall integer j; 0 <= j < k ==> !(\old(context->msgIdTable[j].ownership) != 0 && \old(context->msgIdTable[j].msgId) == msgId)) && context->msgIdTable[k].ownership == FALSE && context->msgIdTable[k].msgId == 0 && \initialized(&context->msgIdTable[k].msgId) && (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && j != k ==> (context->msgIdTable[j].ownership == \old(context->msgIdTable[j].ownership) && (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))) && (\initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \old(context->msgIdTable[j].msgId)))));
++      ensures (\forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientDiscardMessageId(MqttSnClientContext *context,
+    uint16_t msgId);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10336,5 +10336,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientStoreMessageId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientDiscardMessageId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2571,3 +2571,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientIsDuplicateMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_msgids_mqttSnClientIsDuplicateMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 counter/key range and full signed ownership range; counter increment and wrap, empty and duplicate/final-entry controls, zero identifier semantics, uninitialized inactive IDs and unrelated fields. Actual bodies without callees.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtFindRemoteTableEntry')] = {'path': 'proof/frama-c/codebase/contexts/lldp_remote_lookup_lldpMgmtFindRemoteTableEntry.c', 'units': [], 'lib_entry': True, 'coverage': 'Full unsigned 32-bit tuple keys, first duplicate and final match, inactive and short-circuit skipped keys unwritten, empty unwritten/NULL/one-past tables, SIZE_MAX receive length without payload accesses, no helper calls.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientStoreMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_id_table_mqttSnClientStoreMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key range; empty/uninitialized free slots, duplicate precedence, full table, noncanonical signed ownership, first/last updates and zero ID, inactive-field initialization preservation. No helpers.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientDiscardMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_id_table_mqttSnClientDiscardMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key range; empty/uninitialized free slots, duplicate precedence, full table, noncanonical signed ownership, first/last updates and zero ID, inactive-field initialization preservation. No helpers.'}

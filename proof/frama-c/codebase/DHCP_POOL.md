@@ -1,0 +1,30 @@
+# DHCP address-pool membership
+
+[Evidence](dhcp-pool-results.json), [annotation patch](dhcp-pool-annotations.patch), [caller and dependency replay](verify_dhcp_pool_context.py), [separate dependency cases](verify_dhcp_pool_from_cases.py), [native checks](verify_dhcp_pool_native.py), [helper closure](verify_dhcp_pool_helpers.py).
+
+`dhcpServerIsIpAddrInPool` passes **82/82 independent WP goals** and is registered as proved. The actual `swapInt32` helper passes **2/2 separate goals**. Its scalar constant-shift expression has no direct RTE-generating operation; the integrity checker has an explicit no-RTE exception for this helper only. It is not counted as another production-function success.
+
+The contract establishes exact inclusive lower/upper bounds after network-to-host byte conversion. Within that range, the result is TRUE exactly when no host entry has a non-INVALID state and the queried address. TENTATIVE and unnamed nonzero states also exclude their addresses. All uint32 address/state representations remain allowed, including zero/broadcast values and inverted bounds. The function terminates and writes no memory. Three loop invariants retain bounds, Boolean state and exact exclusion of earlier host entries.
+
+Only readable server storage, initialized fields actually read and pointer provenance are required. The upper bound may remain unwritten when the query is below the lower bound. For out-of-range queries, the interface may be NULL or one-past, with no readable pointee required. In-range calls require readable interface storage and initialized states; addresses need initialization only for non-INVALID states. No table uniqueness, host/network separation, whole-object initialization or driver initialization is imposed.
+
+The original caller replay passes **26/26 supplemental goals**. Its 126 selected properties comprise **124 Valid and two Unknown From clauses**, both retained explicitly. All 16 caller assertions validate: fourteen behavior/initialization checks and two proved bit facts. The helper body is included and its selected properties validate. Full-range addresses/states, matching and XOR-different host addresses, arbitrary interval tests, inverted intervals, NULL/one-past interfaces and unwritten fields are covered.
+
+From loses precision when a single arbitrary query call merges interval behaviors. Separate contexts validate **all three dependency clauses**, passing **10/10 further goals and all 101 selected properties**, including 8 caller assertions. They retain the full query range for an always-inside interval with an inactive host entry and use explicit below/above queries and fixed matching/differing host addresses. They supplement the original merged controls; they do not prove dependency coverage for every possible heap. The original two Unknown rows are not relabeled Valid, and the final replay rejects any other unresolved property.
+
+The first independent attempt passed 81/82: an unproved pointer-value guard at the initial interface-pointer load exposed a missing provenance requirement, even when the pointee is never read. Adding NULL-or-object-pointer preserves short-circuit NULL and one-past cases. The first caller attempt passed 23/24; its XOR-different-address assertion was not solved and left dependent properties partially proved. Two checked facts about the flipped low bit and distinct resulting uint32 value close it without changing inputs. Both original attempts and the separate-context attempt that left unexercised branch properties Dead remain diagnostic evidence only. An intermediate supplemental XOR-difference assertion also stayed open: Qed normalized the low-bit hint to true, leaving the casted inequality to SMT. Supplemental active-host checks therefore use fixed matching/differing addresses; the original arbitrary-address/XOR controls remain unchanged and fully proved. No Dead or unreachable property is counted as positive evidence.
+
+Native GCC/UBSan checks execute **3,458 actual calls: 455 accepted and 3,003 rejected**. Six lower/upper bounds, eight queries, six state patterns and matching/differing host addresses exercise interval endpoints, inverted ranges, byte order and host exclusion; two further calls cover short-circuit unreadable interface/unwritten upper-bound cases. Network-order inputs are assembled as four bytes independently of the swap helper. Entire initialized context/interface representations remain unchanged. These finite controls corroborate the universal contract proof in the recorded profile.
+
+All accepted inputs remain unchanged. Native caller type checks, production preprocessing equivalence, 29 policy tests and nine feature tests pass. No executable production C or installed model changed. The profile is x86_64 little-endian, IPv4/DHCP-server enabled, host-address capacity one and Typed memory. Other capacities/endiannesses are not independently replayed here. Generic unsupported WP alignment/function-call guard classes and unrelated merged buffer-helper contracts remain visible; this target has no indirect calls or buffer-helper calls.
+
+Replay from the CycloneTCP root into fresh directories:
+
+```sh
+python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/dhcp-pool-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp
+python3 proof/frama-c/codebase/verify_dhcp_pool_context.py --run FRESH --out FRESH_CONTEXT
+python3 proof/frama-c/codebase/verify_dhcp_pool_dependencies.py --run FRESH --out FRESH_DEPENDENCIES
+python3 proof/frama-c/codebase/verify_dhcp_pool_helpers.py --run FRESH --out FRESH_HELPERS
+python3 proof/frama-c/codebase/verify_dhcp_pool_native_context.py --run FRESH --out FRESH_NATIVE_CONTEXT
+python3 proof/frama-c/codebase/verify_dhcp_pool_native.py --run FRESH --out FRESH_NATIVE
+```

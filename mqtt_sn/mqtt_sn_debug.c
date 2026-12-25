@@ -1308,10 +1308,14 @@ void mqttSnDumpFlags(MqttSnFlags flags)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \result \from mqttSnMsgTypeLabel[0 .. 30-1], indirect:msgType;
+   ensures 0 <= strlen(\result) <= 13;
+   ensures \valid_read(\result+(0 .. strlen(\result)));
+   ensures \initialized(\result+(0 .. strlen(\result)));
+   ensures msgType < 30 ==> \result==mqttSnMsgTypeLabel[msgType];
+   ensures msgType >= 30 ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
 */
 const char_t *mqttSnGetMessageName(uint16_t msgType)
 {
@@ -1337,10 +1341,14 @@ const char_t *mqttSnGetMessageName(uint16_t msgType)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \result \from mqttSnReturnCodeLabel[0 .. 4-1], indirect:returnCode;
+   ensures 0 <= strlen(\result) <= 26;
+   ensures \valid_read(\result+(0 .. strlen(\result)));
+   ensures \initialized(\result+(0 .. strlen(\result)));
+   ensures returnCode < 4 ==> \result==mqttSnReturnCodeLabel[returnCode];
+   ensures returnCode >= 4 ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
 */
 const char_t *mqttSnGetReturnCodeDesc(uint16_t returnCode)
 {

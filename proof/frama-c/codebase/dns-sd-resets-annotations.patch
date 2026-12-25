@@ -1,0 +1,202 @@
+--- a/dns_sd/dns_sd_responder.c
++++ b/dns_sd/dns_sd_responder.c
+@@ -480,10 +480,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->numServices);
++   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
++   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
++   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior empty:
++      assumes context != \null && context->numServices == 0;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && context->numServices > 0;
++      assigns context->services[0 .. context->numServices-1].state
++         \from indirect:context,indirect:context->services,indirect:context->numServices;
++      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
++      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t dnsSdResponderStartProbing(DnsSdResponderContext *context)
+ {
+@@ -496,6 +517,13 @@
+    }
+ 
+    //Loop through the list of registered services
++   /*@
++      loop invariant bounds: 0 <= i <= context->numServices;
++      loop invariant reset_prefix: \forall integer k; 0 <= k < i ==> context->services[k].state == MDNS_STATE_INIT;
++      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==> \initialized(&context->services[k].state);
++      loop assigns i,\at(context->services,Pre)[0 .. \at(context->numServices,Pre)-1].state;
++      loop variant context->numServices-i;
++   */
+    for(i = 0; i < context->numServices; i++)
+    {
+       //Force DNS-SD to start probing again
+@@ -708,10 +736,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->numServices);
++   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
++   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
++   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior absent:
++      assumes context == \null;
++      assigns \nothing;
++   behavior empty:
++      assumes context != \null && context->numServices == 0;
++      assigns \nothing;
++   behavior update:
++      assumes context != \null && context->numServices > 0;
++      assigns context->services[0 .. context->numServices-1].state
++         \from indirect:context,indirect:context->services,indirect:context->numServices;
++      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
++      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *context)
+ {
+@@ -724,6 +769,13 @@
+    }
+ 
+    //Loop through the list of registered services
++   /*@
++      loop invariant bounds: 0 <= i <= context->numServices;
++      loop invariant reset_prefix: \forall integer k; 0 <= k < i ==> context->services[k].state == MDNS_STATE_INIT;
++      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==> \initialized(&context->services[k].state);
++      loop assigns i,\at(context->services,Pre)[0 .. \at(context->numServices,Pre)-1].state;
++      loop variant context->numServices-i;
++   */
+    for(i = 0; i < context->numServices; i++)
+    {
+       //Whenever a mDNS responder receives an indication of a link change
+--- a/dns_sd/dns_sd_responder.h
++++ b/dns_sd/dns_sd_responder.h
+@@ -220,10 +220,31 @@
+    uint_t index);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->numServices);
++   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
++   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
++   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior empty:
++      assumes context != \null && context->numServices == 0;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && context->numServices > 0;
++      assigns context->services[0 .. context->numServices-1].state
++         \from indirect:context,indirect:context->services,indirect:context->numServices;
++      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
++      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t dnsSdResponderStartProbing(DnsSdResponderContext *context);
+ 
+@@ -235,10 +256,27 @@
+ */
+ void dnsSdResponderTick(DnsSdResponderContext *interface);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires interface != \null ==> \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->numServices);
++   requires interface != \null && interface->numServices > 0 ==> \initialized(&interface->services);
++   requires interface != \null && interface->numServices > 0 ==> \valid(interface->services + (0 .. interface->numServices-1));
++   requires interface != \null && interface->numServices > 0 ==> \separated(&interface->numServices, &interface->services, interface->services + (0 .. interface->numServices-1));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior absent:
++      assumes interface == \null;
++      assigns \nothing;
++   behavior empty:
++      assumes interface != \null && interface->numServices == 0;
++      assigns \nothing;
++   behavior update:
++      assumes interface != \null && interface->numServices > 0;
++      assigns interface->services[0 .. interface->numServices-1].state
++         \from indirect:interface,indirect:interface->services,indirect:interface->numServices;
++      ensures \forall integer k; 0 <= k < interface->numServices ==> interface->services[k].state == MDNS_STATE_INIT;
++      ensures \forall integer k; 0 <= k < interface->numServices ==> \initialized(&interface->services[k].state);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *interface);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10601,5 +10601,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "dns_sd/dns_sd_responder.c",
++    "name": "dnsSdResponderStartProbing",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "dns_sd/dns_sd_responder.c",
++    "name": "dnsSdResponderLinkChangeEvent",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2613,3 +2613,7 @@
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natIsPublicInterface')] = {'path': 'proof/frama-c/codebase/contexts/nat_membership_natIsPublicInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NAT membership predicate with all signed bool_t enables; NULL/inactive context, NULL/live/one-past pointer equality without pointee access. Private table uses default capacity four, unwritten inactive/empty metadata and unread suffix after first match. UINT_MAX counts with first/final in-bounds match are included; general contract requires an early match if count exceeds capacity.'}
+ 
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natIsPrivateInterface')] = {'path': 'proof/frama-c/codebase/contexts/nat_membership_natIsPrivateInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual NAT membership predicate with all signed bool_t enables; NULL/inactive context, NULL/live/one-past pointer equality without pointee access. Private table uses default capacity four, unwritten inactive/empty metadata and unread suffix after first match. UINT_MAX counts with first/final in-bounds match are included; general contract requires an early match if count exceeds capacity.'}
++
++EVA_CONTEXTS[('dns_sd/dns_sd_responder.c', 'dnsSdResponderStartProbing')] = {'path': 'proof/frama-c/codebase/contexts/dns_sd_reset_dnsSdResponderStartProbing.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual service-state reset loop: NULL, zero count with unwritten/NULL/one-past services pointer, first write into uninitialized states, counts zero through four and arbitrary uint32 old enum values. Other service/context fields unwritten. Universal contract retains full uint_t count with writable separated storage.'}
++
++EVA_CONTEXTS[('dns_sd/dns_sd_responder.c', 'dnsSdResponderLinkChangeEvent')] = {'path': 'proof/frama-c/codebase/contexts/dns_sd_reset_dnsSdResponderLinkChangeEvent.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual service-state reset loop: NULL, zero count with unwritten/NULL/one-past services pointer, first write into uninitialized states, counts zero through four and arbitrary uint32 old enum values. Other service/context fields unwritten. Universal contract retains full uint_t count with writable separated storage.'}

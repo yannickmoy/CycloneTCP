@@ -470,6 +470,23 @@ extern WebSocketRandCallback webSockRandCallback;
 */
 error_t webSocketInit(void);
 
+/*@
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes callback == \null;
+      assigns \result \from indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes callback != \null;
+      assigns webSockRandCallback \from callback,indirect:callback;
+      assigns \result \from indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures webSockRandCallback == callback;
+      ensures \initialized(&webSockRandCallback);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t webSocketRegisterRandCallback(WebSocketRandCallback callback);
 
 /*@
@@ -497,6 +514,24 @@ WebSocket *webSocketUpgradeSocket(Socket *socket);
 */
 WebSocket *webSocketUpgradeSecureSocket(Socket *socket, TlsContext *tlsContext);
 
+/*@
+   requires webSocket != \null && callback != \null ==> \valid(webSocket);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes webSocket == \null || callback == \null;
+      assigns \result \from indirect:webSocket, indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes webSocket != \null && callback != \null;
+      assigns webSocket->tlsInitCallback \from callback, indirect:webSocket, indirect:callback;
+      assigns \result \from indirect:webSocket, indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures webSocket->tlsInitCallback == callback;
+      ensures \initialized(&webSocket->tlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t webSocketRegisterTlsInitCallback(WebSocket *webSocket,
    WebSocketTlsInitCallback callback);
 
@@ -541,6 +576,24 @@ error_t webSocketSetSubProtocol(WebSocket *webSocket, const char_t *subProtocol)
 error_t webSocketSetAuthInfo(WebSocket *webSocket, const char_t *username,
    const char_t *password, uint_t allowedAuthModes);
 
+/*@
+   requires webSocket != \null ==> \valid(webSocket);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes webSocket == \null;
+      assigns \result \from indirect:webSocket;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes webSocket != \null;
+      assigns webSocket->interface \from interface,indirect:webSocket;
+      assigns \result \from indirect:webSocket;
+      ensures \result == NO_ERROR;
+      ensures webSocket->interface == interface;
+      ensures \initialized(&webSocket->interface);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t webSocketBindToInterface(WebSocket *webSocket, NetInterface *interface);
 
 /*@
@@ -620,10 +673,29 @@ error_t webSocketReceiveEx(WebSocket *webSocket, void *data, size_t size,
    WebSocketFrameType *type, size_t *received, bool_t *firstFrag, bool_t *lastFrag);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (WEB_SOCKET_TLS_SUPPORT == ENABLED && DTLS_SUPPORT == DISABLED)
+   requires \valid_read(&webSocket->tlsContext);
+   requires \initialized(&webSocket->tlsContext);
+   requires webSocket->tlsContext != \null ==> \object_pointer(webSocket->tlsContext);
+   requires webSocket->tlsContext != \null ==> \valid_read(&webSocket->tlsContext->rxBufferLen);
+   requires webSocket->tlsContext != \null ==> \initialized(&webSocket->tlsContext->rxBufferLen);
+   terminates \true;
+   exits \false;
+   behavior plain:
+      assumes webSocket->tlsContext == \null;
+      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext;
+      ensures \result == FALSE;
+   behavior secure:
+      assumes webSocket->tlsContext != \null;
+      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext, webSocket->tlsContext->rxBufferLen, indirect:webSocket->tlsContext->rxBufferLen;
+      ensures \result == (webSocket->tlsContext->rxBufferLen > 0 ? TRUE : FALSE);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   //Other feature profiles require separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 bool_t webSocketIsRxReady(WebSocket *webSocket);
 /*@

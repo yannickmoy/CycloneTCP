@@ -1,0 +1,132 @@
+--- a/mqtt_sn/mqtt_sn_client_misc.c
++++ b/mqtt_sn/mqtt_sn_client_misc.c
+@@ -574,10 +574,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(&context->msgId);
++   requires \initialized(&context->msgId);
+    terminates \true;
+    exits \false;
+-   assigns context->msgId;
++   assigns context->msgId,\result \from context->msgId,indirect:context,indirect:context->msgId;
++   ensures \result == (\old(context->msgId) < UINT16_MAX ? \old(context->msgId)+1 : 1);
++   ensures context->msgId == \result;
++   ensures 1 <= \result <= UINT16_MAX;
++   ensures \initialized(&context->msgId);
+ */
+ uint16_t mqttSnClientGenerateMessageId(MqttSnClientContext *context)
+ {
+@@ -693,10 +698,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(context);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 ==> \initialized(&context->msgIdTable[k].msgId);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++   ensures \result == FALSE || \result == TRUE;
++   ensures (\result == TRUE) <==> (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId);
+ */
+ bool_t mqttSnClientIsDuplicateMessageId(MqttSnClientContext *context,
+    uint16_t msgId)
+@@ -708,6 +717,13 @@
+    duplicate = FALSE;
+ 
+    //Loop through the list of message identifiers
++   /*@
++      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
++      loop invariant duplicate == FALSE;
++      loop invariant \forall integer j; 0 <= j < i ==> (context->msgIdTable[j].ownership == 0 || context->msgIdTable[j].msgId != msgId);
++      loop assigns i,duplicate;
++      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
++   */
+    for(i = 0; i < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE; i++)
+    {
+       //Check whether the message ID has already been accepted by the client
+--- a/mqtt_sn/mqtt_sn_client_misc.h
++++ b/mqtt_sn/mqtt_sn_client_misc.h
+@@ -145,10 +145,15 @@
+    const char_t *topicName);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++   requires \valid(&context->msgId);
++   requires \initialized(&context->msgId);
++   terminates \true;
++   exits \false;
++   assigns context->msgId,\result \from context->msgId,indirect:context,indirect:context->msgId;
++   ensures \result == (\old(context->msgId) < UINT16_MAX ? \old(context->msgId)+1 : 1);
++   ensures context->msgId == \result;
++   ensures 1 <= \result <= UINT16_MAX;
++   ensures \initialized(&context->msgId);
+ */
+ uint16_t mqttSnClientGenerateMessageId(MqttSnClientContext *context);
+ 
+@@ -171,10 +176,14 @@
+    uint16_t msgId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(context);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[k].ownership);
++   requires \forall integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 ==> \initialized(&context->msgIdTable[k].msgId);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:context,indirect:msgId,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].ownership,indirect:context->msgIdTable[0 .. MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-1].msgId;
++   ensures \result == FALSE || \result == TRUE;
++   ensures (\result == TRUE) <==> (\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId);
+ */
+ bool_t mqttSnClientIsDuplicateMessageId(MqttSnClientContext *context,
+    uint16_t msgId);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10306,5 +10306,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientGenerateMessageId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_misc.c",
++    "name": "mqttSnClientIsDuplicateMessageId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2565,3 +2565,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindTopicId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_lookup_mqttSnClientFindTopicId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key partitions, zero-ID NULL/one-past contexts, duplicate first and final matches, unwritten name payloads; predefined empty unwritten/NULL/one-past tables and matched NULL/one-past pointers. No helper calls.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindPredefTopicId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_lookup_mqttSnClientFindPredefTopicId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 key partitions, zero-ID NULL/one-past contexts, duplicate first and final matches, unwritten name payloads; predefined empty unwritten/NULL/one-past tables and matched NULL/one-past pointers. No helper calls.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientGenerateMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_msgids_mqttSnClientGenerateMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 counter/key range and full signed ownership range; counter increment and wrap, empty and duplicate/final-entry controls, zero identifier semantics, uninitialized inactive IDs and unrelated fields. Actual bodies without callees.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientIsDuplicateMessageId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_msgids_mqttSnClientIsDuplicateMessageId.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint16 counter/key range and full signed ownership range; counter increment and wrap, empty and duplicate/final-entry controls, zero identifier semantics, uninitialized inactive IDs and unrelated fields. Actual bodies without callees.'}

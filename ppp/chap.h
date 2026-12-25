@@ -201,12 +201,10 @@ typedef struct
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 error_t chapStartAuth(PppContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* The full chapAbortAuth contract is on its definition in chap.c.
+ * PppContext is incomplete here during the ppp.h include cycle. The proof
+ * runner emits matching callee contracts after complete type definitions.
+ */
 error_t chapAbortAuth(PppContext *context);
 
 /*@

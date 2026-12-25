@@ -1,0 +1,101 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11222,5 +11222,24 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "sntp/sntp_client_misc.c",
++    "name": "sntpClientCheckTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2749,3 +2749,5 @@
+ EVA_CONTEXTS[('modbus/modbus_client_misc.c', 'modbusClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_modbusClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
+ 
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_mqttClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
++
++EVA_CONTEXTS[('sntp/sntp_client_misc.c', 'sntpClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/sntp_timeout_sntpClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Independent full uint32 start/timeout/retransmit-start/retransmit-timeout/tick; state initially unwritten then full uint32 initialized, conditional state/init/backoff and unchanged error-path assertions. Actual non-RTOS branch/clock. No exact volatile-deadline postcondition.'}
+--- a/sntp/sntp_client_misc.c
++++ b/sntp/sntp_client_misc.c
+@@ -422,10 +422,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&context->startTime);
++   requires \initialized(&context->timeout);
++   requires \initialized(&context->retransmitStartTime);
++   requires \initialized(&context->retransmitTimeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from context->state,indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:context->retransmitTimeout,indirect:systemTicks;
++   assigns context->retransmitTimeout \from context->retransmitTimeout,indirect:context->retransmitTimeout,indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:systemTicks;
++   assigns \result \from indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:context->retransmitTimeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK || \result == NO_ERROR;
++   ensures \result == NO_ERROR ==> context->state == SNTP_CLIENT_STATE_SENDING;
++   ensures \result == NO_ERROR ==> \initialized(&context->state);
++   ensures \result == NO_ERROR ==> context->retransmitTimeout == (((2 * \old(context->retransmitTimeout)) % 4294967296 < SNTP_CLIENT_MAX_RETRANSMIT_TIMEOUT) ? ((2 * \old(context->retransmitTimeout)) % 4294967296) : SNTP_CLIENT_MAX_RETRANSMIT_TIMEOUT);
++   ensures \result != NO_ERROR ==> context->retransmitTimeout == \old(context->retransmitTimeout);
++   ensures \result != NO_ERROR && \initialized{Pre}(&context->state) ==> context->state == \old(context->state);
++   ensures \result != NO_ERROR ==> (\initialized(&context->state) <==> \initialized{Pre}(&context->state));
++#endif
+ */
+ error_t sntpClientCheckTimeout(SntpClientContext *context)
+ {
+--- a/sntp/sntp_client_misc.h
++++ b/sntp/sntp_client_misc.h
+@@ -91,10 +91,26 @@
+    NtpTimestamp *timestamp);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&context->startTime);
++   requires \initialized(&context->timeout);
++   requires \initialized(&context->retransmitStartTime);
++   requires \initialized(&context->retransmitTimeout);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns context->state \from context->state,indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:context->retransmitTimeout,indirect:systemTicks;
++   assigns context->retransmitTimeout \from context->retransmitTimeout,indirect:context->retransmitTimeout,indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:systemTicks;
++   assigns \result \from indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:context->retransmitTimeout,indirect:systemTicks;
++   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK || \result == NO_ERROR;
++   ensures \result == NO_ERROR ==> context->state == SNTP_CLIENT_STATE_SENDING;
++   ensures \result == NO_ERROR ==> \initialized(&context->state);
++   ensures \result == NO_ERROR ==> context->retransmitTimeout == (((2 * \old(context->retransmitTimeout)) % 4294967296 < SNTP_CLIENT_MAX_RETRANSMIT_TIMEOUT) ? ((2 * \old(context->retransmitTimeout)) % 4294967296) : SNTP_CLIENT_MAX_RETRANSMIT_TIMEOUT);
++   ensures \result != NO_ERROR ==> context->retransmitTimeout == \old(context->retransmitTimeout);
++   ensures \result != NO_ERROR && \initialized{Pre}(&context->state) ==> context->state == \old(context->state);
++   ensures \result != NO_ERROR ==> (\initialized(&context->state) <==> \initialized{Pre}(&context->state));
++#endif
+ */
+ error_t sntpClientCheckTimeout(SntpClientContext *context);
+ 

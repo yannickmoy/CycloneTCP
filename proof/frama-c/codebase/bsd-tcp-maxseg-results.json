@@ -1,0 +1,4048 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "accepted_context": true,
+  "scope": "BSD TCP maximum segment size getter; feature-enabled profile, x86_64 int32/signed socklen_t, actual errno helper with compile-time empty BSD_SOCKET_SET_ERRNO hook guard. Existing input domain retained, full signed lengths, uint32 state and uint16 mss/smss; TCP-enabled, actual no-RTOS locks only.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/run-inputs.json",
+    "sha256": "ee87f0cd5b56ae284c323faa0906ef0816aa29a9298e97edceb3a72facc8e413"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/summary.json",
+    "sha256": "ed209292a31f29e99cf48d33ef735b5952a117ba01b3bbb4c28a5bef88fe4ad4"
+  },
+  "functions": [
+    {
+      "function": "socketGetTcpMaxSegOption",
+      "ordinary": {
+        "status": "proved",
+        "exit_code": 0,
+        "log": "core__bsd_socket_options.c/socketGetTcpMaxSegOption/proof.log",
+        "command": "core__bsd_socket_options.c/socketGetTcpMaxSegOption/command.txt",
+        "attempt_scope": "function",
+        "string_model": {
+          "kind": "local-no-non-escaping",
+          "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+          "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+          "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+          "axiomatic": {
+            "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+            "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+            "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+            "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+          },
+          "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+        },
+        "eva": {
+          "socketGetTcpMaxSegOption": {
+            "status": "completed",
+            "scope": "generated-entry-context",
+            "full_contract_certificate": false,
+            "context_depth": 1,
+            "context_width": 1,
+            "entry_kind": "constructed-storage",
+            "entry_context": {
+              "path": "proof/frama-c/codebase/contexts/bsd_tcp_maxseg_socketGetTcpMaxSegOption.c",
+              "units": [],
+              "lib_entry": false,
+              "coverage": "Full uint32 TCP state, uint16 mss/smss, signed option lengths/old output/errno. Valid minimally initialized NetContext; actual no-RTOS lock bodies; exact state-dependent selection, optlen preservation, errno, frames and checked initialization."
+            },
+            "entry_context_sha256": "0f8bf9b1b9148fec96d3192d3cac29d439f3cbe0347a8015f7ab1d820059c188",
+            "extra_units": [],
+            "exit_code": 0,
+            "copied_entry_contract": false,
+            "target_properties": 36,
+            "target_status_counts": {
+              "Valid": 31,
+              "Unknown": 5
+            },
+            "unproved_target_properties": [
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5505",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "*\\old(optval) \u2261 (\\old(socket_0->state) \u2261 TCP_STATE_CLOSED \u2228 \\old(socket_0->state) \u2261 TCP_STATE_LISTEN ? \\old(socket_0->mss) : \\old(socket_0->smss))"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5506",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "*\\old(optlen) \u2261 \\old(*optlen)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5509",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\initialized{Pre}(&\\old(socket_0)->errnoCode) \u21d2 \\old(socket_0)->errnoCode \u2261 \\old(socket_0->errnoCode)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5516",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "*\\old(optlen) \u2261 \\old(*optlen)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5517",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\initialized{Pre}(\\old(optval)) \u21d2 *\\old(optval) \u2261 \\old(*optval)"
+              }
+            ],
+            "entry_preconditions": [
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5491",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\valid(socket_0)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5492",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\valid(optval) \u2227 \\valid(optlen)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5493",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(optlen)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5494",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\separated(socket_0, optval, optlen)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5495",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+              },
+              {
+                "directory": "core",
+                "file": "bsd_socket_options.c",
+                "line": "5497",
+                "function": "socketGetTcpMaxSegOption",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\valid(socket_0->netContext)"
+              }
+            ],
+            "entry_precondition_status_counts": {
+              "Valid": 6
+            },
+            "wrapper_call_preconditions": [
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\initialized(optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\separated(socket_0, optval, optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(optval) \u2227 \\valid(optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(socket_0->netContext)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\initialized(optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\separated(socket_0, optval, optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(optval) \u2227 \\valid(optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "25",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(socket_0->netContext)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\initialized(optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\separated(socket_0, optval, optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(optval) \u2227 \\valid(optlen)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(socket_0)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of socketGetTcpMaxSegOption",
+                "status": "Valid",
+                "property": "\\valid(socket_0->netContext)"
+              }
+            ],
+            "wrapper_call_precondition_status_counts": {
+              "Valid": 18
+            }
+          }
+        },
+        "proof_scope": "full-contract-WP-independent-of-Eva",
+        "assumed_generated_assigns": false,
+        "report": "core__bsd_socket_options.c/socketGetTcpMaxSegOption/report.json",
+        "report_sha256": "a0b7e32ce7ae9f7c68d101be2624562362136df388050fd700e6132e9775f2e8",
+        "warnings": [],
+        "goals": {
+          "socketGetTcpMaxSegOption": 58
+        },
+        "rte_subgoals": {
+          "socketGetTcpMaxSegOption": 19
+        },
+        "unproved_goals": [],
+        "context_proof": {
+          "status": "context_proved",
+          "scope": "generated-entry-context",
+          "full_contract_certificate": false,
+          "exit_code": 0,
+          "warnings": [],
+          "target_properties": 42,
+          "target_status_counts": {
+            "Valid": 42
+          },
+          "unproved_target_properties": [],
+          "entry_preconditions": [
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "5491",
+              "function": "socketGetTcpMaxSegOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\valid(socket_0)"
+            },
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "5492",
+              "function": "socketGetTcpMaxSegOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\valid(optval) \u2227 \\valid(optlen)"
+            },
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "5493",
+              "function": "socketGetTcpMaxSegOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(optlen)"
+            },
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "5494",
+              "function": "socketGetTcpMaxSegOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\separated(socket_0, optval, optlen)"
+            },
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "5495",
+              "function": "socketGetTcpMaxSegOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+            },
+            {
+              "directory": "core",
+              "file": "bsd_socket_options.c",
+              "line": "5497",
+              "function": "socketGetTcpMaxSegOption",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\valid(socket_0->netContext)"
+            }
+          ],
+          "entry_precondition_status_counts": {
+            "Valid": 6
+          },
+          "wrapper_call_preconditions": [
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\initialized(optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\separated(socket_0, optval, optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(optval) \u2227 \\valid(optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(socket_0->netContext)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\initialized(optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\separated(socket_0, optval, optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(optval) \u2227 \\valid(optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "25",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(socket_0->netContext)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\initialized(optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\separated(socket_0, optval, optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(optval) \u2227 \\valid(optlen)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(socket_0)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of socketGetTcpMaxSegOption",
+              "status": "Valid",
+              "property": "\\valid(socket_0->netContext)"
+            }
+          ],
+          "wrapper_call_precondition_status_counts": {
+            "Valid": 18
+          },
+          "goals": {
+            "socketGetTcpMaxSegOption": 29
+          },
+          "unproved_goals": []
+        }
+      },
+      "goals": [
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_complete_fits_short_buffer",
+          "property": "socketGetTcpMaxSegOption_complete_fits_short_buffer",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5525,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_disjoint_fits_short_buffer",
+          "property": "socketGetTcpMaxSegOption_disjoint_fits_short_buffer",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5525,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_terminates",
+          "property": "socketGetTcpMaxSegOption_terminates",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5498,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_exits",
+          "property": "socketGetTcpMaxSegOption_exits",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5499,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5532,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5532,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00557,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0154,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization_2",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5535,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_2",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5535,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00737,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.023,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_pointer_value",
+          "property": "socketGetTcpMaxSegOption_assert_rte_pointer_value",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5535,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00764,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0309,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization_3",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5538,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_3",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5538,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00474,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0354,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization_4",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5539,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_4",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5539,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization_5",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5541,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_5",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5541,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_6",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5541,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0342,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0276,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization_6",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5545,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_7",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_7",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5545,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_8",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_8",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5545,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00481,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0282,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization_7",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization_7",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5549,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0664,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0227,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_mem_access_9",
+          "property": "socketGetTcpMaxSegOption_assert_rte_mem_access_9",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5549,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_pointer_value_2",
+          "property": "socketGetTcpMaxSegOption_assert_rte_pointer_value_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5549,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_assert_rte_initialization_8",
+          "property": "socketGetTcpMaxSegOption_assert_rte_initialization_8",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5567,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_call_netLock_requires",
+          "property": "netLock_requires",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5535,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_call_netUnlock_requires",
+          "property": "netUnlock_requires",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5549,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_call_socketSetErrnoCode_requires_socket",
+          "property": "socketSetErrnoCode_requires_socket",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5557,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_call_socketSetErrnoCode_requires",
+          "property": "socketSetErrnoCode_requires",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5557,
+          "function": "socketGetTcpMaxSegOption",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_ensures",
+          "property": "socketGetTcpMaxSegOption_fits_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5504,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_ensures_2",
+          "property": "socketGetTcpMaxSegOption_fits_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5505,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_ensures_3",
+          "property": "socketGetTcpMaxSegOption_fits_ensures_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5506,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0498,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0203,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_ensures_4",
+          "property": "socketGetTcpMaxSegOption_fits_ensures_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5507,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_ensures_5",
+          "property": "socketGetTcpMaxSegOption_fits_ensures_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5508,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.053,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0179,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_ensures_6",
+          "property": "socketGetTcpMaxSegOption_fits_ensures_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5509,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0526,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0731,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_normal_part1",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_normal_part2",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_normal_part3",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_normal_part4",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_normal_part5",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_normal_part6",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_exit_part1",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_exit_part2",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_exit_part3",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_fits_assigns_exit_part4",
+          "property": "socketGetTcpMaxSegOption_fits_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5502,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "fits",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_ensures",
+          "property": "socketGetTcpMaxSegOption_short_buffer_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5514,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_ensures_2",
+          "property": "socketGetTcpMaxSegOption_short_buffer_ensures_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5515,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0153,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0174,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_ensures_3",
+          "property": "socketGetTcpMaxSegOption_short_buffer_ensures_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5516,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0184,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0261,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_ensures_4",
+          "property": "socketGetTcpMaxSegOption_short_buffer_ensures_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5517,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0115,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0317,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_ensures_5",
+          "property": "socketGetTcpMaxSegOption_short_buffer_ensures_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5518,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_normal_part1",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_normal_part2",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_normal_part3",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_normal_part4",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_normal_part5",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_normal_part6",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_exit_part1",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_exit_part2",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_exit_part3",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_socketGetTcpMaxSegOption_short_buffer_assigns_exit_part4",
+          "property": "socketGetTcpMaxSegOption_short_buffer_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+          "line": 5512,
+          "function": "socketGetTcpMaxSegOption",
+          "behavior": "short_buffer",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        }
+      ],
+      "integrity": {
+        "wp_goals_valid": true,
+        "goals": {
+          "socketGetTcpMaxSegOption": 58
+        },
+        "rte_goals": {
+          "socketGetTcpMaxSegOption": 19
+        },
+        "unproved_goals": [],
+        "unproved_obligations": [],
+        "certificate": false,
+        "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+      },
+      "context": {
+        "goals": [
+          {
+            "goal": "typed_proofEvaGeneratedEntry_terminates",
+            "property": "proofEvaGeneratedEntry_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption/entry.c",
+            "line": 9,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_exits",
+            "property": "proofEvaGeneratedEntry_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption/entry.c",
+            "line": 9,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_exact_value",
+            "property": "proofEvaGeneratedEntry_assert_exact_value",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption/entry.c",
+            "line": 28,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_length_unchanged",
+            "property": "proofEvaGeneratedEntry_assert_length_unchanged",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption/entry.c",
+            "line": 29,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.126,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0449,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_errno_result",
+            "property": "proofEvaGeneratedEntry_assert_errno_result",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption/entry.c",
+            "line": 30,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.135,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0635,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_socket_fields_unchanged",
+            "property": "proofEvaGeneratedEntry_assert_socket_fields_unchanged",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption/entry.c",
+            "line": 31,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_complete_fits_short_buffer",
+            "property": "socketGetTcpMaxSegOption_complete_fits_short_buffer",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5525,
+            "function": "socketGetTcpMaxSegOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_disjoint_fits_short_buffer",
+            "property": "socketGetTcpMaxSegOption_disjoint_fits_short_buffer",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5525,
+            "function": "socketGetTcpMaxSegOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_terminates",
+            "property": "socketGetTcpMaxSegOption_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5498,
+            "function": "socketGetTcpMaxSegOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_exits",
+            "property": "socketGetTcpMaxSegOption_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5499,
+            "function": "socketGetTcpMaxSegOption",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_fits_ensures",
+            "property": "socketGetTcpMaxSegOption_fits_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5505,
+            "function": "socketGetTcpMaxSegOption",
+            "behavior": "fits",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_fits_ensures_2",
+            "property": "socketGetTcpMaxSegOption_fits_ensures_2",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5506,
+            "function": "socketGetTcpMaxSegOption",
+            "behavior": "fits",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0566,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0183,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_fits_ensures_3",
+            "property": "socketGetTcpMaxSegOption_fits_ensures_3",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5509,
+            "function": "socketGetTcpMaxSegOption",
+            "behavior": "fits",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0416,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0846,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_short_buffer_ensures",
+            "property": "socketGetTcpMaxSegOption_short_buffer_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5516,
+            "function": "socketGetTcpMaxSegOption",
+            "behavior": "short_buffer",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0159,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0299,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_socketGetTcpMaxSegOption_short_buffer_ensures_2",
+            "property": "socketGetTcpMaxSegOption_short_buffer_ensures_2",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_options.c",
+            "line": 5517,
+            "function": "socketGetTcpMaxSegOption",
+            "behavior": "short_buffer",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.00992,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0496,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "checks": [
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5491",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5492",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(optval) \u2227 \\valid(optlen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5493",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(optlen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5494",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\separated(socket_0, optval, optlen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5495",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5497",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5498",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5499",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5502",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns *optval, \\result;"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5502",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns *optval \\from socket_0->mss, socket_0->smss, (indirect: socket_0->state), (indirect: socket_0), (indirect: optlen), (indirect: *optlen), (indirect: optval);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5503",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen), (indirect: *optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5504",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 0"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5505",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "*\\old(optval) \u2261 (\\old(socket_0->state) \u2261 TCP_STATE_CLOSED \u2228 \\old(socket_0->state) \u2261 TCP_STATE_LISTEN ? \\old(socket_0->mss) : \\old(socket_0->smss))"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5506",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "*\\old(optlen) \u2261 \\old(*optlen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5507",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized(\\old(optval))"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5508",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized(\\old(optlen))"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5509",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized{Pre}(&\\old(socket_0)->errnoCode) \u21d2 \\old(socket_0)->errnoCode \u2261 \\old(socket_0->errnoCode)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5512",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns socket_0->errnoCode, \\result;"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5512",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns socket_0->errnoCode \\from (indirect: socket_0), (indirect: optlen), (indirect: *optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5513",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: optlen), (indirect: *optlen);"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5514",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 -1"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5515",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\old(socket_0)->errnoCode \u2261 14"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5516",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "*\\old(optlen) \u2261 \\old(*optlen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5517",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized{Pre}(\\old(optval)) \u21d2 *\\old(optval) \u2261 \\old(*optval)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5518",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\initialized(&\\old(socket_0)->errnoCode)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5525",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "complete behaviors",
+            "status": "Valid",
+            "property": "complete"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5525",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "disjoint behaviors",
+            "status": "Valid",
+            "property": "disjoint"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5532",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(optlen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5532",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(optlen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5535",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5535",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5535",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition of netLock",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5535",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "pointer_alignment",
+            "status": "Valid",
+            "property": "\\aligned(socket_0->netContext,alignof(struct _NetContext))"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5535",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "pointer_value",
+            "status": "Valid",
+            "property": "\\null \u2261 socket_0->netContext \u2228 \\object_pointer(socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5538",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->state)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5538",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&socket_0->state)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5539",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->state)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5539",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&socket_0->state)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5541",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->mss)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5541",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid(optval)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5541",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&socket_0->mss)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5545",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->smss)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5545",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid(optval)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5545",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&socket_0->smss)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5549",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5549",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5549",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition of netUnlock",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5549",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "pointer_alignment",
+            "status": "Valid",
+            "property": "\\aligned(socket_0->netContext,alignof(struct _NetContext))"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5549",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "pointer_value",
+            "status": "Valid",
+            "property": "\\null \u2261 socket_0->netContext \u2228 \\object_pointer(socket_0->netContext)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5557",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition of socketSetErrnoCode",
+            "status": "Valid",
+            "property": "socket: socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5557",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "precondition of socketSetErrnoCode",
+            "status": "Valid",
+            "property": "socket_0 \u2261 \\null \u2228 \\valid(socket_0)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_options.c",
+            "line": "5567",
+            "function": "socketGetTcpMaxSegOption",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&ret)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\initialized(optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\separated(socket_0, optval, optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(optval) \u2227 \\valid(optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(socket_0->netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 -1"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "socket_0.errnoCode \u2261 14"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0.errnoCode)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "length \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&value)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&socket_0.interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&state) \u2227 \\initialized(&mss) \u2227 \\initialized(&smss) \u2227 \\initialized(&savedErrno) \u2227 \\initialized(&oldValue) \u2227 \\initialized(&requested)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\initialized(optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\separated(socket_0, optval, optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(optval) \u2227 \\valid(optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(socket_0->netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\initialized(&socket_0->mss) \u2227 \\initialized(&socket_0->smss) \u2227 \\initialized(&socket_0->state) \u2227 \\initialized(&socket_0->netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\initialized(optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\separated(socket_0, optval, optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(optval) \u2227 \\valid(optlen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(socket_0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketGetTcpMaxSegOption",
+            "status": "Valid",
+            "property": "\\valid(socket_0->netContext)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 (requested < 4 ? -1 : 0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "value \u2261 (requested < 4 ? oldValue : (state \u2261 TCP_STATE_CLOSED \u2228 state \u2261 TCP_STATE_LISTEN ? mss : smss))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "length \u2261 requested"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "socket_0.errnoCode \u2261 (requested < 4 ? 14 : savedErrno)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "(unsigned int)socket_0.state \u2261 state \u2227 socket_0.mss \u2261 mss \u2227 socket_0.smss \u2261 smss \u2227 socket_0.netContext \u2261 &context"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&value) \u2227 \\initialized(&length)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&socket_0.interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.mutex)"
+          }
+        ]
+      },
+      "from_clauses": [
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "5502",
+          "function": "socketGetTcpMaxSegOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns *optval \\from socket_0->mss, socket_0->smss, (indirect: socket_0->state), (indirect: socket_0), (indirect: optlen), (indirect: *optlen), (indirect: optval);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "5503",
+          "function": "socketGetTcpMaxSegOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen), (indirect: *optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "5512",
+          "function": "socketGetTcpMaxSegOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns socket_0->errnoCode \\from (indirect: socket_0), (indirect: optlen), (indirect: *optlen);"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_options.c",
+          "line": "5513",
+          "function": "socketGetTcpMaxSegOption",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: optlen), (indirect: *optlen);"
+        }
+      ],
+      "helper_from": [
+        {
+          "directory": "proof/frama-c/models",
+          "file": "bsd_errno_default.h",
+          "line": "16",
+          "function": "socketSetErrnoCode",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns socket_0->errnoCode \\from errnoCode, (indirect: socket_0);"
+        }
+      ],
+      "eva_controls": [
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "13",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 -1"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "socket_0.errnoCode \u2261 14"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&socket_0.errnoCode)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "length \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "17",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&value)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "18",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&socket_0.interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&state) \u2227 \\initialized(&mss) \u2227 \\initialized(&smss) \u2227 \\initialized(&savedErrno) \u2227 \\initialized(&oldValue) \u2227 \\initialized(&requested)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 (requested < 4 ? -1 : 0)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "value \u2261 (requested < 4 ? oldValue : (state \u2261 TCP_STATE_CLOSED \u2228 state \u2261 TCP_STATE_LISTEN ? mss : smss))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "length \u2261 requested"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "socket_0.errnoCode \u2261 (requested < 4 ? 14 : savedErrno)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "31",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "(unsigned int)socket_0.state \u2261 state \u2227 socket_0.mss \u2261 mss \u2227 socket_0.smss \u2261 smss \u2227 socket_0.netContext \u2261 &context"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\\initialized(&value) \u2227 \\initialized(&length)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "33",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&socket_0.interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-tcp-maxseg-registered/core__bsd_socket_options.c/socketGetTcpMaxSegOption/eva/socketGetTcpMaxSegOption",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&context.mutex)"
+        }
+      ],
+      "accepted_independent": true,
+      "accepted_context": true
+    }
+  ],
+  "helper": {
+    "goals": [
+      {
+        "goal": "typed_netLock_terminates",
+        "property": "netLock_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.h",
+        "line": 521,
+        "function": "netLock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netLock_exits",
+        "property": "netLock_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.h",
+        "line": 522,
+        "function": "netLock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netLock_assert_rte_pointer_value",
+        "property": "netLock_assert_rte_pointer_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.c",
+        "line": 352,
+        "function": "netLock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.000993,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0205,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netLock_assigns_normal",
+        "property": "netLock_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.c",
+        "line": 349,
+        "function": "netLock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netLock_assigns_exit",
+        "property": "netLock_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.c",
+        "line": 349,
+        "function": "netLock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netUnlock_terminates",
+        "property": "netUnlock_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.h",
+        "line": 530,
+        "function": "netUnlock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netUnlock_exits",
+        "property": "netUnlock_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.h",
+        "line": 531,
+        "function": "netUnlock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netUnlock_assert_rte_pointer_value",
+        "property": "netUnlock_assert_rte_pointer_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.c",
+        "line": 372,
+        "function": "netUnlock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.000656,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0143,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netUnlock_assigns_normal",
+        "property": "netUnlock_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.c",
+        "line": 369,
+        "function": "netUnlock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_netUnlock_assigns_exit",
+        "property": "netUnlock_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/net.c",
+        "line": 369,
+        "function": "netUnlock",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_osAcquireMutex_assigns",
+        "property": "osAcquireMutex_assigns",
+        "file": "/home/moy/framac_by_llm_project/Common/os_port_none.c",
+        "line": 336,
+        "function": "osAcquireMutex",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_osReleaseMutex_assigns",
+        "property": "osReleaseMutex_assigns",
+        "file": "/home/moy/framac_by_llm_project/Common/os_port_none.c",
+        "line": 347,
+        "function": "osReleaseMutex",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketSetErrnoCode_ensures",
+        "property": "socketSetErrnoCode_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/bsd_errno_default.h",
+        "line": 17,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketSetErrnoCode_ensures_2",
+        "property": "socketSetErrnoCode_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/bsd_errno_default.h",
+        "line": 18,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketSetErrnoCode_assert_rte_mem_access",
+        "property": "socketSetErrnoCode_assert_rte_mem_access",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+        "line": 312,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00176,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0223,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketSetErrnoCode_assigns",
+        "property": "socketSetErrnoCode_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/bsd_errno_default.h",
+        "line": 16,
+        "function": "socketSetErrnoCode",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "integrity": {
+      "wp_goals_valid": true,
+      "goals": {
+        "netLock": 5,
+        "netUnlock": 5,
+        "osAcquireMutex": 1,
+        "osReleaseMutex": 1,
+        "socketSetErrnoCode": 4
+      },
+      "rte_goals": {
+        "netLock": 1,
+        "netUnlock": 1,
+        "osAcquireMutex": 0,
+        "osReleaseMutex": 0,
+        "socketSetErrnoCode": 1
+      },
+      "unproved_goals": [],
+      "unproved_obligations": [],
+      "certificate": false,
+      "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+    },
+    "default_hook_guard_passes": true,
+    "nonempty_hook_guard_rejected": true,
+    "actual_custom_hook_calls": 10,
+    "scope": "Actual core/bsd_socket_misc.c body; new helper posts checked independently. Proof-local compile-time guard requires empty BSD_SOCKET_SET_ERRNO expansion. Nonempty hook changes state and is rejected by proof profile, not erased."
+  },
+  "actual_lock_closure": {
+    "netLock": 5,
+    "netUnlock": 5,
+    "osAcquireMutex": 1,
+    "osReleaseMutex": 1
+  },
+  "common_backend": {
+    "path": "../Common/os_port_none.c",
+    "sha256": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4"
+  },
+  "native": {
+    "actual_calls": 11010050,
+    "per_function": 11010050,
+    "inputs_unchanged": true,
+    "scope": "Original getter and core/bsd_socket_misc.c, core/net.c, Common/os_port_none.c helpers; ASan/UBSan. All65536 MSS values, equal/complement SMSS values, CLOSED/LISTEN/ESTABLISHED/UINT_MAX states, three object/output positions, seven signed lengths including INT_MIN/INT_MAX, all256 object patterns, two valid NetContexts, complete Socket/output/length frames per call, NetContext frames per MSS group, two minimal initialization calls. Finite tests, not exhaustive state/MSS/SMSS cross product."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "core/bsd_socket_options.c",
+      "sha256": "26bc32b16bc306721b9a73ef6ec85291feecee58ea9f494256a261f60de6ac22"
+    },
+    {
+      "path": "core/bsd_socket_options.h",
+      "sha256": "02ac8c574e708249be49da9265dbe879f9e3fa0e7b13b462089524cce0c7aa70"
+    },
+    {
+      "path": "core/net.c",
+      "sha256": "bd34e3572630157300413773a69dd556b2338437c92890c5222b43d1fdedcb43"
+    },
+    {
+      "path": "core/net.h",
+      "sha256": "0ee84267aeb25ad6cfa429be52dd3b126014d002dbbc38f7bfb8ec53e3d710ac"
+    },
+    {
+      "path": "core/bsd_socket_misc.c",
+      "sha256": "87b349f4c7bcf109c3d74eb707ce20042c4cdc18fb9fa1c4786e7bbe5d2f6564"
+    },
+    {
+      "path": "core/bsd_socket_misc.h",
+      "sha256": "2011e7e3967ea5ee337165d33cda75f4c50938886fd4a00610381d2cbbeb29be"
+    },
+    {
+      "path": "core/bsd_socket.h",
+      "sha256": "c6b24ad0c47d058e8af82a70061e1bd1f80de10a0d0676b7f34a29e422276912"
+    },
+    {
+      "path": "core/socket.h",
+      "sha256": "13613c9df4725626e66797b91e3ab9ae6bd3a8819422445d02a6431f8a0e7bff"
+    },
+    {
+      "path": "proof/frama-c/models/bsd_errno_default.h",
+      "sha256": "d1996d70bf27c871bc83e19c1cff3272d7f4305fc4308b048a41d406be4b33b4"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_tcp_maxseg_helpers.py",
+      "sha256": "b07b5c04c12d7ba5b80129faf581879caca7b537431765ff0b340e48d11aae33"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_tcp_maxseg_native_contexts.py",
+      "sha256": "86533d4ca4a8634ac504a32c31ab02646bc2e6207fe9da480074b89ddbe9b449"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_tcp_maxseg_context.py",
+      "sha256": "1af2d05ac894c1eae7f9ac9db41b84163154fa73e1270205217ceb4f4173132e"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_tcp_maxseg_dependencies.py",
+      "sha256": "5cb319a41be19d4f0d82a3a12c57d7f3f9e5e6b8237a40bcf6fde3cb4fc3d3a2"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_tcp_maxseg_native.py",
+      "sha256": "8092e7a1b6197f4be98615373fad0cd674a681d9dae7cbbee553ea41ae16b68a"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/bsd_tcp_maxseg_socketGetTcpMaxSegOption.c",
+      "sha256": "0f8bf9b1b9148fec96d3192d3cac29d439f3cbe0347a8015f7ab1d820059c188"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/bsd-tcp-maxseg-annotations.patch",
+    "sha256": "5ffd78513fc45452d15efa348796325ae1cefb0f8de5179d40d8d03365b171e9"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-registered/status.json",
+      "sha256": "045a40f858386e320f2f1418efd4b102555ab9145ac5b8ba42db63635b20f7a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-registered/socketGetTcpMaxSegOption.json",
+      "sha256": "07730d69afa34b1b252c1a7af9d853064d842b382129f62e7dd2b807700b888a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-registered/socketGetTcpMaxSegOption.c",
+      "sha256": "943752ee2d49b35191108dbef81ca1f35619ac051c93d0547fadeb11ef3eee33"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-registered/socketGetTcpMaxSegOption.txt",
+      "sha256": "216a81e0ce33f76a4a1523cd1bd7ae01afe855fec75918cf62c7142e3307f953"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-registered/inputs-after.json",
+      "sha256": "1887034b59e0a3b2b0b377bcb6661f953057dfffa85ae9193b0dd0b75e7a30ff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-registered/socketGetTcpMaxSegOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-registered/inputs-before.json",
+      "sha256": "1887034b59e0a3b2b0b377bcb6661f953057dfffa85ae9193b0dd0b75e7a30ff"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/custom-guard.argv.json",
+      "sha256": "1ebfa32518518430065dee580efb6f083b4cc48c1628ac2ca3781d77b946c7d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/hook-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/default-guard.txt",
+      "sha256": "4c4e65b1eec017544c2872f38e4c257ecae3a1f60fa53472ec12751234ecb9ca"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/custom-guard.log",
+      "sha256": "892cce075aabec8ae27eb744139c5b112d75f5b3aa49c22772e1af362b48bb95"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/hook-compile.txt",
+      "sha256": "e6c0c5754aafa7aee9590e2262bdac607ae983c585ba82b60754961d57daa89b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/hook-run.json",
+      "sha256": "c8b8d364391c6e7004b79388bfe65de9f9d5d6ce78f62f3c053fc2ce9aca1b63"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/report.json",
+      "sha256": "58934fc75a1cd05bbaae699d2d726fb6737c1595d7f7299f9fd3a50717442b71"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/default-guard.json",
+      "sha256": "a893c65d4f66ece3ac5388e877a10bfc74d37bd55179059ebf06a2f227f44f79"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/command.txt",
+      "sha256": "b8ce199a91e51b00ce4f07c14528eb9c21e890014fba4a489377be5da9918a28"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/result.json",
+      "sha256": "f7b8bd7f4e01c5ed71f9ba9a23cb5c5c7e611dfed4b68d1769aa0bbad7a88186"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/nonempty_hook.c",
+      "sha256": "e0aa69ea5ce4237796c13a729be4f87ab7bd28afa75b2d1c20a4b45020376fea"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/default.c",
+      "sha256": "700bfd34f5e11170972b53cb4ecebc73e52f4a0c75b196a742f887c35fbc8a1a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/inputs-after.json",
+      "sha256": "438fbde550f32ae331b7291c77dc4b7b8238a63d07caa05c604d7e0ea6424b51"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/hook-run.txt",
+      "sha256": "e2afaf434a76a1a18a7823832c20eef92ecbeb905740eadbde443cef5dd305a1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/hook-compile.json",
+      "sha256": "6996729283121d123f5ec207942459c3e9f1b117846c032ead65fbb0dcff1a1a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/default-guard.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/command.json",
+      "sha256": "0e137f9c8e74144a58290aa47fde55b72345dffdde3068eb97dafae7f7f31ad4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/hook-run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/inputs-before.json",
+      "sha256": "438fbde550f32ae331b7291c77dc4b7b8238a63d07caa05c604d7e0ea6424b51"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/hook.c",
+      "sha256": "224c05d3a08299c42cdfe6c0d045a46622192fb0fbc09b63829b604387f215aa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-registered/command.log",
+      "sha256": "fa5d0e19c8974122be6a9da9055a58183bc5a121dca51b121b4939520996971f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/native.json",
+      "sha256": "ae6927e39a612053fb1e2b571c341e51641688946f150d6c61260614eac4cd60"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/command.txt",
+      "sha256": "8d5ba4ac6d8c2e0e5fc26a58bac6dd1d43f94a36333bd0253664d69f4556cbc9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/properties.csv",
+      "sha256": "0486897681569ee63b0e93bdfdb7676397e891100e115f51cf3f49f60b10e936"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/inputs-after.json",
+      "sha256": "f8e4926820f0e8ed4155db2f5ec1f59094d7d2cbb119fabff3cb5d8269d7b60f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/command.json",
+      "sha256": "db1d03e627e732a6ea6f5776b83fe7aad151ab4e51b6ec5ea3e22ad89822ec35"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/inputs-before.json",
+      "sha256": "f8e4926820f0e8ed4155db2f5ec1f59094d7d2cbb119fabff3cb5d8269d7b60f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/eva.sav",
+      "sha256": "fea07c337f5804ef2c69d89db242babee7f05dddc47750d5b541f975bba2cb7d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-registered/socketGetTcpMaxSegOption/command.log",
+      "sha256": "709210423a77c8ef58f45ca9c585c4dc93fef8fbf68b95aad8b0ec21c2fd66e6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-first/status.json",
+      "sha256": "045a40f858386e320f2f1418efd4b102555ab9145ac5b8ba42db63635b20f7a7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-first/socketGetTcpMaxSegOption.json",
+      "sha256": "45f8d907d250476119558fb5e8b2a195d0ce179d297a43983ed4f1a2e40e38c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-first/socketGetTcpMaxSegOption.c",
+      "sha256": "943752ee2d49b35191108dbef81ca1f35619ac051c93d0547fadeb11ef3eee33"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-first/socketGetTcpMaxSegOption.txt",
+      "sha256": "66c3b724d9580e959335e496e4fe237847b83e09ed952f4ec472ebb33ba148c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-first/inputs-after.json",
+      "sha256": "effb33579a7b6c42b747799fbc342b75e5e7c45abe6fa0768c81f40b4c9f6c53"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-first/socketGetTcpMaxSegOption.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native_contexts-first/inputs-before.json",
+      "sha256": "effb33579a7b6c42b747799fbc342b75e5e7c45abe6fa0768c81f40b4c9f6c53"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/run.txt",
+      "sha256": "65e92c8b02faebb91bdbe65d05572684e4562d522fc75ae97aa6f838fd9c045b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/compile.txt",
+      "sha256": "2d4ec6834a3f9bd6cbfe7d670667670f971ef3deee6cd60142f4714ce2c49f92"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/result.json",
+      "sha256": "9b1f849dd0bd3288e45f0c22cf6ca8dd628ad787f8b68c9af3e071df5b18cfb8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/inputs-after.json",
+      "sha256": "9efb35542c415193e43c8dfd4d3d06eb877ee21872384ff528f0752149f256be"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/control.c",
+      "sha256": "b77a206f201d6b8ac3740db4ecf6ec15115d1076c4f14e9cac3cde5c830b0437"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/compile.json",
+      "sha256": "4daeae79d8611a0e0e1956780d0a674a3ad35460c0c25d24e8bdd40530576dee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/run.log",
+      "sha256": "11e14f3bf1268e8f953f4cd1ef42d41b906b20d49469be23f6a2ca241bf6263b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/inputs-before.json",
+      "sha256": "9efb35542c415193e43c8dfd4d3d06eb877ee21872384ff528f0752149f256be"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-registered/run.json",
+      "sha256": "1e40d935489ba192e554e377635b93bb531c1cccef32b3d577281bd3f44f418c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/report.json",
+      "sha256": "2ed861586c2da85d21dfb4138bee84d560dbfdfde57fedab52bbe129fbf74abc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/command.txt",
+      "sha256": "82a0ab57ec5f32995cc9638fe080bce3ae54be11de8333fa4dd0f8e5442df224"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/properties.csv",
+      "sha256": "b6220e281d9564d407087d870f3b164e1e4f78b0ae237c6074bb0ecf3b9b7357"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/eva-properties.csv",
+      "sha256": "a2edbaa577f1e159682032ca9247a3656c693fbdeb5f46d0574b176ea9d7f5bd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/result.json",
+      "sha256": "63999cf8502373b0d06e3edc5bbee59d06c331d17c6b1aa0b7a8f8e82397b9a1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/inputs-after.json",
+      "sha256": "e8afaf3c8d5edc9b06d022a419292539110e41cf6d4caa875f9bce8ece0e12f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/command.json",
+      "sha256": "66fc08cfe9943fb81e0821a8d3b401b6e0ffa82c66cf63c17019e9f0fdb4eab7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/inputs-before.json",
+      "sha256": "e8afaf3c8d5edc9b06d022a419292539110e41cf6d4caa875f9bce8ece0e12f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/eva.sav",
+      "sha256": "d373db1f1135e982111c9d7a9896c88462dca606799d1bde915ab101174d4c42"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-registered/socketGetTcpMaxSegOption/command.log",
+      "sha256": "17656fc6c2fab91b48d8a532a3befde831935ed2bb8a20c31f58fdb0b5223a7c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/report.json",
+      "sha256": "a62e600527d5998c725dcaaf1239da21225978d8b874d6dc76ceb5f4fc608df1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/command.txt",
+      "sha256": "03fbd42a772a93823c4279526b47f14cef53a9a99483b9b3ddff610ec466fd65"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/properties.csv",
+      "sha256": "2d8c383497447f74f25760db7c6c17fe4603e27277ca6c7ce828da3af4121f42"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/eva-properties.csv",
+      "sha256": "776d787e02eade7a391ce868d1d4d0b211cf11170488d875c1b91a70e8854e23"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/result.json",
+      "sha256": "06996ca96b97dc99ad4d76efd71ea90b63294ad0cf64ce3531f0e9d41cebdd11"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/inputs-after.json",
+      "sha256": "d53602d3033d9b90a69be7694d87e3d48d27189b1006bb1991b44575ddef6065"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/command.json",
+      "sha256": "3a56741f5e4df81463db4fa8276fc894ee1aa0d0ba2bc8abf0027e41ac3b6ba2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/inputs-before.json",
+      "sha256": "d53602d3033d9b90a69be7694d87e3d48d27189b1006bb1991b44575ddef6065"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/eva.sav",
+      "sha256": "98b126e26b575409ce3d08270e151666e54ece79a8aa844c96a7121082adbff1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/context-first/socketGetTcpMaxSegOption/command.log",
+      "sha256": "8230cd25917bbeeb396b472f3426caee1eafeb7d1d4aa247ab7e4f245ebc49da"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/custom-guard.argv.json",
+      "sha256": "11c0d743eb3e553b78436ec2c3b68c8ee69552d7abe4389e21b8e946d0d17ed4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/hook-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/default-guard.txt",
+      "sha256": "99ed07ad7927a4838355ed753f6c8fdc8bbba588bd1e8f7d3d36920b680351e4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/custom-guard.log",
+      "sha256": "df1a49ad052c40225b42ed966306eaf162f005f4448861235a8b1b5e422f5e61"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/hook-compile.txt",
+      "sha256": "8c9220d6040719a41e7f51d1a15dd9b5976dec988e03529d823132e3a6a02af3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/hook-run.json",
+      "sha256": "8f7223d3963995ae8f30f9b5cd182a898afddf99807e453ef92b75d0601b810e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/report.json",
+      "sha256": "a18e913f44f9385b31fad6db626d54f86c34dab6805d5849579cf29e01409b99"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/default-guard.json",
+      "sha256": "92bc2433a8e606ea5a21aa70138d8d30bba3db39d3e856b5ca4c1927c3c8ecee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/command.txt",
+      "sha256": "6cd0dfbb149ac942a45fc431ffbd85f525de771ca82e5bc62c72ba9c58630c86"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/result.json",
+      "sha256": "98e4a7b2c504061927f351e2b47e416037e652d4f9999d70b2b58aecd90f99f1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/nonempty_hook.c",
+      "sha256": "e0aa69ea5ce4237796c13a729be4f87ab7bd28afa75b2d1c20a4b45020376fea"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/default.c",
+      "sha256": "700bfd34f5e11170972b53cb4ecebc73e52f4a0c75b196a742f887c35fbc8a1a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/inputs-after.json",
+      "sha256": "a3abd37237dc85a15e9aa125e4ac30c76428e71d7cc1faa579d4a35a0bb70307"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/hook-run.txt",
+      "sha256": "970ba1e2eb8dbc879554ca0df018dd40501d3e52af9317b1924eb09ec2092c4a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/hook-compile.json",
+      "sha256": "561094d080b476b9e99cc9284473acabe4464f930d99719225fee393c25c63fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/default-guard.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/command.json",
+      "sha256": "40d1926cd5c18bf5b77570c19f92efc4598ca00c7ab6c64269919feaa430fe14"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/hook-run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/inputs-before.json",
+      "sha256": "a3abd37237dc85a15e9aa125e4ac30c76428e71d7cc1faa579d4a35a0bb70307"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/hook.c",
+      "sha256": "224c05d3a08299c42cdfe6c0d045a46622192fb0fbc09b63829b604387f215aa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/helpers-first/command.log",
+      "sha256": "56668dd1d0a9fbf7bd022b320f8e5deefee9843f8159258cbb1d36ce894184af"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/run.txt",
+      "sha256": "2d2b3fd4361f820eb0ec3ee7ad42ffc6f1b4103ee22c80c5c5be2cbde902b627"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/compile.txt",
+      "sha256": "7fea6c0dd1ebf835f764616dd845ef76de4b667a180d8008d2062095f7a87ec6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/result.json",
+      "sha256": "9b1f849dd0bd3288e45f0c22cf6ca8dd628ad787f8b68c9af3e071df5b18cfb8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/inputs-after.json",
+      "sha256": "67eeafad5999fda3502eca91a0b3561e13009270b0f4bc36c8f8a251440699d6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/control.c",
+      "sha256": "b77a206f201d6b8ac3740db4ecf6ec15115d1076c4f14e9cac3cde5c830b0437"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/compile.json",
+      "sha256": "a621f8e6d9728698679433c83b9506d85195bf04baac453716c9a5d07b70d433"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/run.log",
+      "sha256": "11e14f3bf1268e8f953f4cd1ef42d41b906b20d49469be23f6a2ca241bf6263b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/inputs-before.json",
+      "sha256": "67eeafad5999fda3502eca91a0b3561e13009270b0f4bc36c8f8a251440699d6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/native-first/run.json",
+      "sha256": "b196944703a4cb03438a25d8e99e4921eba5cf7983c1b13def83d0e73635ab30"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/validation/policy.log",
+      "sha256": "305a24e1bd0b3e4221ac189920db70f7144dbd8c79ca1f37b0484d76067ae7d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/validation/inputs-after.json",
+      "sha256": "02fe5cf87a1bee2df85558ffb8d9137988dcd8d7039d6eb4d7b690537a3b5da2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/validation/inputs-before.json",
+      "sha256": "02fe5cf87a1bee2df85558ffb8d9137988dcd8d7039d6eb4d7b690537a3b5da2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/validation/features.log",
+      "sha256": "2cdbdb6f2b7b40cb2f8d07e0147bc98dec5236be4e0f5aaacc83437e09df1f2e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/native.json",
+      "sha256": "d3a5dd83b74362383f7c9306d8d48a1bc96776fee2cef4442c9e6e25441f7722"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/command.txt",
+      "sha256": "839ba6b5a1e7d90eca76daf187bce37d89f14895471e85e6af6edaa74b69ee16"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/properties.csv",
+      "sha256": "12668a4f66d8163ed4ab449d097cd9b53b41795669fc6a9f8cf998c716582824"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/inputs-after.json",
+      "sha256": "e213c14aca03808ecb412fed1747f4e97c4b920f8daef0c2500ff10ace971326"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/command.json",
+      "sha256": "00df75c9650166c8ec92b5060765a1cc9724046cc2faa7d6dca6a0d84855cb47"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/inputs-before.json",
+      "sha256": "e213c14aca03808ecb412fed1747f4e97c4b920f8daef0c2500ff10ace971326"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/eva.sav",
+      "sha256": "0b932da785479b77ef2141c15fdbcb4ab0570a858541164e16b570599f44c09d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-next/dependencies-first/socketGetTcpMaxSegOption/command.log",
+      "sha256": "293809ffa184f1945c229e9f7b36ed1bfed519874f44c04cda8ee43c9774b371"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-bsd-tcp-maxseg-first/run-inputs.json",
+      "sha256": "f2a0567532b9b515173228518ff9df473eb40d702ef3baf9716906f3954b9f13"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires_per_function": 6,
+    "ensures_per_function": {
+      "socketGetTcpMaxSegOption": 11
+    },
+    "from_locations_per_function": {
+      "socketGetTcpMaxSegOption": 4
+    },
+    "behaviors_per_function": 2,
+    "body_hints": 0,
+    "caller_assertions": 15,
+    "new_axioms": 0,
+    "new_helper_contracts": 0,
+    "rechecked_helper_requires": 3,
+    "rechecked_helper_ensures": 2,
+    "rechecked_helper_from": 1,
+    "rechecked_helper_assigns_nothing": 4,
+    "rechecked_helper_requires_by_function": {
+      "socketSetErrnoCode": 1,
+      "netLock": 1,
+      "netUnlock": 1,
+      "osAcquireMutex": 0,
+      "osReleaseMutex": 0
+    }
+  }
+}

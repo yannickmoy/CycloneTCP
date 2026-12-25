@@ -1,0 +1,15 @@
+# IPv4 multicast-filter creation
+
+Follow-up to [IPV4_FILTER_LOOKUP.md](IPV4_FILTER_LOOKUP.md). [Evidence index](ipv4-filter-create-results.json), [annotation and registry patch](ipv4-filter-create-annotations.patch).
+
+The actual `ipv4CreateMulticastFilterEntry` body is registered as `proved` with the four-entry table: **67/67 independent goals**, **46 Valid context properties**, **12 Valid caller requirements**, **7 Valid From clauses**, and **52 Valid controls**. Four relational address controls require an additional saved-context WP check, **4/4**; Eva alone establishes the other 48.
+
+The function selects the first zero-address row, sets its address, clears its any-source reference count and MAC-configuration flag, selects include filtering and clears its source count. It returns writable selected storage or NULL when all addresses are nonzero. Only the address column needs initialization on entry; old metadata and source arrays may be unwritten. All requested address representations are allowed, including zero, which leaves the selected row available for a later call. There are no callees, added separation requirements or new axioms.
+
+The contract proves first-vacancy selection, exact selected values and initialization, and unchanged nonselected addresses. Its frame permits changes to five complete columns, conservatively retaining their old contents in dependencies for unselected rows. It does not independently promise unchanged unselected metadata within those five columns; the finite context checks preservation of unwritten reference counts. Source arrays and unrelated fields are excluded from the frame. Full-table calls write nothing. Five invariants, behavior-specific loop frames and a decreasing variant prove the loop.
+
+The six-call context covers every vacancy position, a full table, and an all-zero table with a zero request. Each vacancy call retains every requested uint32 value. Arbitrary preexisting address arrays are covered by the independent contract, rather than claimed as exhaustively represented by these finite examples. Source-array and unrelated-context initialization controls remain Valid.
+
+Native preprocessing equals the saved pre-annotation source, input hashes stayed frozen, and no executable C changed. The profile enables IPv4 with four filter entries; other capacities/configurations, asynchronous mutation and generic unsupported WP guards are excluded. Other functions' historical proofs are not recertified. The source-list duplicate comparison limitation and IGMP router-port shift defect remain open.
+
+Replay from the CycloneTCP root with `python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/ipv4-filter-create-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp`. Exact dependency and control commands are indexed above.

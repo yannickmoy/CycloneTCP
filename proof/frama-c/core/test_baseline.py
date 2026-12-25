@@ -188,6 +188,38 @@ class BaselineTests(unittest.TestCase):
     def test_unrelated_executable_change_rejected(self):
         with self.assertRaises(RuntimeError): self.run_source_check('int f(void) { return 1; }')
 
+class CommonAnnotationTests(unittest.TestCase):
+    def check(self, source, worktree='cpu_endian.c', staged=''):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root/'cpu_endian.c').write_text(source)
+            def output(cmd, **kwargs):
+                if 'rev-parse' in cmd: return verify.COMMON_BASE
+                if 'status' in cmd: return ' M cpu_endian.c'
+                if 'diff' in cmd:
+                    name = staged if '--cached' in cmd else worktree
+                    return name + '\0' if name else ''
+                if 'show' in cmd: return 'unsigned f(unsigned x) { return x; }'
+                raise AssertionError(cmd)
+            with patch.object(verify, 'output', side_effect=output):
+                verify.check_common_source(root)
+
+    def test_endian_annotations_permitted(self):
+        self.check('/*@ assigns \\result \\from x; */\nunsigned f(unsigned x) { return x; }')
+
+    def test_endian_executable_change_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, 'Executable tokens changed'):
+            self.check('unsigned f(unsigned x) { return x + 1; }')
+
+    def test_other_common_file_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, 'outside the endian contracts'):
+            self.check('unsigned f(unsigned x) { return x; }', worktree='os_port_none.c')
+
+    def test_staged_other_common_file_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, 'outside the endian contracts'):
+            self.check('unsigned f(unsigned x) { return x; }', worktree='', staged='os_port_none.c')
+
+
 class CommonSnapshotTests(unittest.TestCase):
     def test_dependency_edit_rejected_before_publication(self):
         import hashlib

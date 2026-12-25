@@ -1,0 +1,19 @@
+# IPv6 multicast-to-MAC conversion: open Bytes proof
+
+Follow-up to [IPV4_MAC.md](IPV4_MAC.md). [Evidence index](ipv6-mac-results.json), [annotation patch](ipv6-mac-annotations.patch).
+
+`ipv6MapMulticastAddrToMac` remains **unproved: 35/40 independent Bytes goals**. Two initialization RTE obligations after earlier stores and three output postconditions remain unresolved. The combined result has **27 Valid properties and one Unknown conditional-copy postcondition**, with **30 Valid caller requirements**, **three Valid From clauses**, and **12 Valid / three Unknown harness controls**. No full independent or context certificate is claimed.
+
+The first byte must be readable and initialized. If it is 0xFF, only the final four input bytes additionally need readable initialized storage, and the output must be writable. An invalid first byte returns `ERROR_INVALID_ADDRESS` without using the output pointer or input suffix; null and one-past outputs are allowed on that path. Success writes the 33:33 prefix and initializes all six output bytes. The exact original suffix is promised only when output bytes 0..4 are separated from input bytes 12..15. This removes the old whole-object initialization and unconditional separation restrictions without claiming that every overlapping execution preserves the original suffix.
+
+The six-call context covers every first-byte class and arbitrary suffix bytes, unwritten irrelevant bytes, invalid-address/null and one-past outputs, ordinary separate storage, same-base overlap and offset-12 overlap. A native control confirms normal mapping `33:33:01:02:03:04`, while offset-12 overlap produces `33:33:33:33:33:33` because early stores change later source bytes. This is recorded behavior, not a claim that the API promises overlap-preserving copying. The native invalid/null control also succeeds.
+
+Typed closes 40/40 scheduled goals, but emits explicit union-model soundness warnings; that result is **not accepted**. A separate Typed negative control rejects a deliberately false unconditional original-suffix postcondition while passing five true postconditions. This useful rejection does not discharge the model warning. The first attempt failed parsing because ACSL needs the address of the first array element in scalar validity/initialization predicates; the corrected contract uses explicit addresses.
+
+A fourth attempt split the fixed byte ranges into equivalent per-byte requirements and postconditions. It did not resolve the initialization checks; its raw status and split source are retained below. The concise range contract was restored, and both production source/header hashes were checked against the third-run manifest before recording this result. The target registry now records the same Bytes/SMT candidate as unreviewed for proof acceptance; that bookkeeping change does not recertify a run or another function.
+
+No executable C, helper assumptions, axioms or requested RTE checks changed. Native preprocessing matches the saved pre-annotation source, and completed batches recorded frozen inputs. There are no callees. Generic unsupported WP guards, asynchronous mutation and other machine/feature profiles are excluded. The IPv4 mapping proof, source-list duplicate comparison limitation and IGMP router-shift defect remain open.
+
+Replay from the CycloneTCP root with `python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/ipv6-mac-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp`. Exact supplementary commands and failed-goal identifiers are indexed above.
+
+Fourth-attempt raw status: `wall_timeout`.

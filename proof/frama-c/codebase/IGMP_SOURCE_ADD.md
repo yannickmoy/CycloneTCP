@@ -1,0 +1,15 @@
+# IGMP source-address insertion
+
+Follow-up to [RETRANSMIT_SCANS.md](RETRANSMIT_SCANS.md). [Evidence index](igmp-add-results.json), [annotation patch](igmp-add-annotations.patch).
+
+The actual `igmpHostAddSrcAddr` body is registered as proved with capacity four: **61/61 independent goals**, **33 Valid context properties**, **80 Valid caller requirements**, **six Valid From clauses**, and **56 Valid controls**. Its actual lookup callee is freshly checked at **28/28 independent goals**; all four call requirements are Valid. Supplementary saved-context WP proves **15/15 goals** across caller, callee and harness, leaving all 209 reached properties in that chain Valid.
+
+The contract retains arbitrary existing addresses, duplicate patterns and requested address values. The count must be initialized and within capacity; only active address fields need initialization. Existing retransmission counters may remain unwritten. A duplicate returns NO_ERROR without changing storage or resetting its counter. A full list rejects a new address with ERROR_OUT_OF_RESOURCES. Otherwise the function appends the requested address, initializes its retransmission counter to IGMP_ROBUSTNESS_VARIABLE, increments the count and preserves the old prefix. Only the count and the two fields of the appended row may change. No separation requirement or new axiom is introduced.
+
+The bounded caller context uses fixed ascending prefixes for every count 0..4 and every requested address value. Each duplicate has a separate call; absent addresses are divided into zero and values above the prefix. This retains all requested values and avoids the joined absent-range precision problem previously diagnosed for IPv4 insertion. Arbitrary preexisting arrays remain covered by the independent contract. Controls check duplicates with counters still unwritten, full-list errors, exact appended addresses/counters, old-prefix preservation and unwritten inactive tail fields.
+
+A separate zero-capacity analysis view proves the constant ERROR_NOT_IMPLEMENTED branch at **2/2 goals**, with an explicit no-RTE exception. Unrelated annotations and unused interfaces are omitted only from that temporary no-callee view. The selected contract and executable C are unchanged; native preprocessing is identical to current and saved originals. This does not certify the original annotated whole translation unit at capacity zero.
+
+Per-run hashes stayed stable. No executable C changed, and no bodyless callee or external-effect assumption is used. Other capacities, asynchronous mutation and generic unsupported WP guards remain excluded. Other functions are not implicitly recertified.
+
+Replay from the CycloneTCP root with `python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/igmp-add-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp`. Exact independent-callee, dependency and supplementary commands and hashes are indexed above.

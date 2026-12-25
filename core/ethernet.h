@@ -283,6 +283,7 @@ extern const MacAddr MAC_BROADCAST_ADDR;
 extern const Eui64 EUI64_UNSPECIFIED_ADDR;
 
 //Ethernet related functions
+/*@ terminates \true; exits \false; */
 error_t ethInit(NetInterface *interface);
 
 /*@
@@ -309,21 +310,9 @@ error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr);
  * exported by the proof contract-interface generator after types are complete. */
 error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)interface)[..];
-*/
 error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
    void *param);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)interface)[..];
-*/
 error_t ethDetachLlcRxCallback(NetInterface *interface);
 
 /*@

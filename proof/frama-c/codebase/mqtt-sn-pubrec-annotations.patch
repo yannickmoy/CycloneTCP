@@ -1,0 +1,134 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1462,10 +1462,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
++   requires (size_t)(message->length-message->pos) >= 2 ==> \valid(msgId);
++   terminates \true;
++   exits \false;
++   behavior short_message:
++      assumes (size_t)(message->length-message->pos) < 2;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==ERROR_INVALID_LENGTH;
++   behavior pair_available:
++      assumes (size_t)(message->length-message->pos) >= 2;
++      assigns *msgId \from message->buffer[message->pos .. message->pos+1],indirect:message,indirect:message->length,indirect:message->pos,indirect:msgId;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==NO_ERROR;
++      ensures *msgId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
++      ensures \initialized(msgId);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnParsePubRec(const MqttSnMessage *message, uint16_t *msgId)
+ {
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -445,10 +445,27 @@
+    uint16_t *topicId, MqttSnReturnCode *returnCode);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
++   requires (size_t)(message->length-message->pos) >= 2 ==> \valid(msgId);
++   terminates \true;
++   exits \false;
++   behavior short_message:
++      assumes (size_t)(message->length-message->pos) < 2;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==ERROR_INVALID_LENGTH;
++   behavior pair_available:
++      assumes (size_t)(message->length-message->pos) >= 2;
++      assigns *msgId \from message->buffer[message->pos .. message->pos+1],indirect:message,indirect:message->length,indirect:message->pos,indirect:msgId;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==NO_ERROR;
++      ensures *msgId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
++      ensures \initialized(msgId);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnParsePubRec(const MqttSnMessage *message, uint16_t *msgId);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11770,5 +11770,18 @@
+     "reviewed": false,
+     "inline": [],
+     "init_const": true
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_message.c",
++    "name": "mqttSnParsePubRec",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/cpu_endian.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2847,3 +2847,5 @@
+ EVA_CONTEXTS[('ftp/ftp_server_commands.c', 'ftpServerProcessNoop')] = {'path': 'proof/frama-c/codebase/contexts/ftp_fixed_replies_ftpServerProcessNoop.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten response and metadata; exact constant reply and terminator, initialized prefix, unchanged suffix and full size_t metadata. Unused param NULL, self alias, unwritten byte, one-past and read-only. Existing strcpy model only; output initialization independently investigated.'}
+ 
+ EVA_CONTEXTS[('ftp/ftp_server_commands.c', 'ftpServerProcessSyst')] = {'path': 'proof/frama-c/codebase/contexts/ftp_fixed_replies_ftpServerProcessSyst.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten response and metadata; exact constant reply and terminator, initialized prefix, unchanged suffix and full size_t metadata. Unused param NULL, self alias, unwritten byte, one-past and read-only. Existing strcpy model only; output initialization independently investigated.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParsePubRec')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_pubrec_mqttSnParsePubRec.c', 'units': [], 'lib_entry': False, 'coverage': 'Short zero/one-byte paths with NULL/one-past output and unread data; arbitrary two octets, odd payload position, full size_t lengths including wrapped subtraction and oversized logical length. Exact big-endian scalar and initialization, original metadata/data frame. Actual swapInt16 body included.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mqtt_sn_pubrec_mqttSnParsePubRec.c
+@@ -0,0 +1,34 @@
++#include "mqtt_sn/mqtt_sn_message.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(MqttSnPubRec)==2 && sizeof(size_t)==8 && sizeof(uint16_t)==2,"Reviewed packed message and scalar layout");
++void proofEvaGeneratedEntry(void) {
++ MqttSnMessage message;uint16_t out;error_t result;
++ message.pos=0;message.length=0;result=mqttSnParsePubRec(&message,NULL);
++ /*@ assert zero_null: result==ERROR_INVALID_LENGTH; */
++ message.pos=sizeof message.buffer;message.length=message.pos;result=mqttSnParsePubRec(&message,&out+1);
++ /*@ assert end_pointer: result==ERROR_INVALID_LENGTH; */
++ /*@ assert untouched_output: !\initialized(&out); */
++ message.pos=sizeof message.buffer-1;message.length=message.pos+1;result=mqttSnParsePubRec(&message,NULL);
++ /*@ assert single_byte: result==ERROR_INVALID_LENGTH; */
++ /*@ assert input_unwritten: !\initialized(&message.buffer[message.pos]); */
++ uint8_t high=Frama_C_interval(0,255),low=Frama_C_interval(0,255);
++ message.pos=1;message.length=3;message.buffer[1]=high;message.buffer[2]=low;
++ result=mqttSnParsePubRec(&message,&out);
++ /*@ assert successful: result==NO_ERROR; */
++ /*@ assert decoded: out==256*high+low; */
++ /*@ assert output_initialized: \initialized(&out); */
++ /*@ assert frame: message.pos==1 && message.length==3 && message.buffer[1]==high && message.buffer[2]==low; */
++ message.length=0;result=mqttSnParsePubRec(&message,&out);
++ /*@ assert wrapped_length: result==NO_ERROR && out==256*high+low; */
++ message.length=SIZE_MAX;result=mqttSnParsePubRec(&message,&out);
++ /*@ assert huge_length: result==NO_ERROR && out==256*high+low; */
++ message.length=Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ size_t length=message.length;
++ if(length==0) result=mqttSnParsePubRec(&message,&out);
++ else if(length<3) result=mqttSnParsePubRec(&message,&out);
++ else result=mqttSnParsePubRec(&message,&out);
++ /*@ assert arbitrary_status: result==((size_t)(length-1)<2 ? ERROR_INVALID_LENGTH : NO_ERROR); */
++ /*@ assert arbitrary_output: out==256*high+low; */
++ /*@ assert suffix_unwritten: !\initialized(&message.buffer[3]); */
++}

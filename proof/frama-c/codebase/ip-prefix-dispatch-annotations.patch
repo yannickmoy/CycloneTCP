@@ -1,0 +1,276 @@
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -437,10 +437,48 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
++   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
++      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) && 0 < length <= 128 ==>
++      \initialized(ipAddr1->ipv6Addr.b + (0 .. (length+7)/8-1)) &&
++      \initialized(ipAddr2->ipv6Addr.b + (0 .. (length+7)/8-1));
++#endif
++   terminates \true;
++   exits \false;
++   ensures \result == FALSE || \result == TRUE;
++#if (IPV4_SUPPORT == ENABLED)
++   behavior ipv4:
++      assumes ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr);
++      assigns \result \from ipAddr1->ipv4Addr,ipAddr2->ipv4Addr,length,indirect:length,
++         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
++      ensures length == 0 ==> \result == TRUE;
++      ensures length > 32 ==> \result == FALSE;
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   behavior ipv6:
++      assumes ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr);
++      assigns \result \from indirect:ipAddr1->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],
++         indirect:ipAddr2->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],indirect:length,
++         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
++      ensures length == 0 ==> \result == TRUE;
++      ensures length > 128 ==> \result == FALSE;
++#endif
++   behavior other:
++#if (IPV4_SUPPORT == ENABLED)
++      assumes ipAddr1->length != sizeof(Ipv4Addr) || ipAddr2->length != sizeof(Ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++      assumes ipAddr1->length != sizeof(Ipv6Addr) || ipAddr2->length != sizeof(Ipv6Addr);
++#endif
++      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
++      ensures \result == FALSE;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t ipCompPrefix(const IpAddr *ipAddr1, const IpAddr *ipAddr2,
+    size_t length)
+--- a/core/ip.h
++++ b/core/ip.h
+@@ -296,10 +296,48 @@
+ bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
++   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
++#if (IPV4_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
++      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) && 0 < length <= 128 ==>
++      \initialized(ipAddr1->ipv6Addr.b + (0 .. (length+7)/8-1)) &&
++      \initialized(ipAddr2->ipv6Addr.b + (0 .. (length+7)/8-1));
++#endif
++   terminates \true;
++   exits \false;
++   ensures \result == FALSE || \result == TRUE;
++#if (IPV4_SUPPORT == ENABLED)
++   behavior ipv4:
++      assumes ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr);
++      assigns \result \from ipAddr1->ipv4Addr,ipAddr2->ipv4Addr,length,indirect:length,
++         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
++      ensures length == 0 ==> \result == TRUE;
++      ensures length > 32 ==> \result == FALSE;
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   behavior ipv6:
++      assumes ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr);
++      assigns \result \from indirect:ipAddr1->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],
++         indirect:ipAddr2->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],indirect:length,
++         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
++      ensures length == 0 ==> \result == TRUE;
++      ensures length > 128 ==> \result == FALSE;
++#endif
++   behavior other:
++#if (IPV4_SUPPORT == ENABLED)
++      assumes ipAddr1->length != sizeof(Ipv4Addr) || ipAddr2->length != sizeof(Ipv4Addr);
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++      assumes ipAddr1->length != sizeof(Ipv6Addr) || ipAddr2->length != sizeof(Ipv6Addr);
++#endif
++      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
++      ensures \result == FALSE;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t ipCompPrefix(const IpAddr *ipAddr1, const IpAddr *ipAddr2,
+    size_t length);
+--- a/ipv6/ipv6_misc.c
++++ b/ipv6/ipv6_misc.c
+@@ -1581,13 +1581,16 @@
+  **/
+ 
+ /*@
+-
+-   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+-   requires \initialized(ipAddr1->b + (0 .. 15)) && \initialized(ipAddr2->b + (0 .. 15));
++   requires 0 < length <= 128 ==> \valid_read(ipAddr1) && \valid_read(ipAddr2);
++   requires 0 < length <= 128 ==>
++      \initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&
++      \initialized(ipAddr2->b + (0 .. (length+7)/8-1));
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+-
++   ensures \result == FALSE || \result == TRUE;
++   ensures length == 0 ==> \result == TRUE;
++   ensures length > 128 ==> \result == FALSE;
+ */
+ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
+    size_t length)
+--- a/ipv6/ipv6_misc.h
++++ b/ipv6/ipv6_misc.h
+@@ -128,6 +128,18 @@
+ bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr);
+ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr);
+ 
++/*@
++   requires 0 < length <= 128 ==> \valid_read(ipAddr1) && \valid_read(ipAddr2);
++   requires 0 < length <= 128 ==>
++      \initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&
++      \initialized(ipAddr2->b + (0 .. (length+7)/8-1));
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == FALSE || \result == TRUE;
++   ensures length == 0 ==> \result == TRUE;
++   ensures length > 128 ==> \result == FALSE;
++*/
+ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
+    size_t length);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -434,8 +434,9 @@
+     "file": "ipv6/ipv6_misc.c",
+     "inline": [],
+     "units": [],
+-    "reviewed": true,
+-    "model": "Bytes"
++    "reviewed": false,
++    "model": "Bytes",
++    "coverage_note": "Current minimally initialized prefix contract remains open: fresh Typed closure has four memcmp byte-view goals and union warnings. Historical Bytes evidence is not recertified. See ip-prefix-dispatch-results.json."
+   },
+   {
+     "name": "ipv6GenerateLinkLocalAddr",
+@@ -13070,5 +13071,22 @@
+       "proof/frama-c/models/common_helpers.h",
+       "proof/frama-c/models/bsd_receive_buffer_helpers.h"
+     ]
++  },
++  {
++    "file": "core/ip.c",
++    "name": "ipCompPrefix",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "filter_init": false,
++    "inline": [],
++    "units": [
++      "ipv4/ipv4_misc.c",
++      "ipv6/ipv6_misc.c",
++      "../Common/cpu_endian.c",
++      "proof/frama-c/codebase/strategies/ipv4_prefix_compare.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3003,3 +3003,5 @@
+ EVA_CONTEXTS[('core/socket.c', 'socketEnableKeepAlive')] = {'path': 'proof/frama-c/codebase/contexts/socket_keepalive_rx_socketEnableKeepAlive.c', 'units': [], 'lib_entry': False, 'coverage': 'Standalone nullable helper; Socket inside owning NetContext. Full signed enable and uint32 old fields/clock; disabled unwritten counter/timestamp; actual embedded clock body without an assumed clock contract.'}
+ 
+ EVA_CONTEXTS[('core/socket.c', 'socketSetRxBufferSize')] = {'path': 'proof/frama-c/codebase/contexts/socket_keepalive_rx_socketSetRxBufferSize.c', 'units': [], 'lib_entry': False, 'coverage': 'Standalone nullable helper; Socket inside owning NetContext. Full size_t input/old buffer, uint32 type/state, uint8 old shift; error paths preserve uninitialized output fields. Window scaling enabled with default maximum; actual state/scale/lock callees.'}
++
++EVA_CONTEXTS[('core/ip.c','ipCompPrefix')] = {'path': 'proof/frama-c/codebase/contexts/ip_prefix_dispatch_ipCompPrefix.c', 'units': [], 'lib_entry': False, 'coverage': 'Dual-stack dispatch, full size_t lengths, arbitrary IPv4 words/IPv6 bytes, self aliases, invalid/mismatched families, IPv6 zero/oversized with unwritten address bytes and a one-bit comparison with unwritten suffix. Actual comparators; existing external memcmp specification.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ip_prefix_dispatch_ipCompPrefix.c
+@@ -0,0 +1,74 @@
++#include "core/ip.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(IPV4_SUPPORT==ENABLED && IPV6_SUPPORT==ENABLED && sizeof(size_t)==8 && sizeof(Ipv6Addr)==16,"Reviewed dual-stack profile");
++void proofEvaGeneratedEntry(void) {
++ IpAddr a,b;size_t length=Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ a.length=0;b.length=0;
++ bool_t result=ipCompPrefix(&a,&b,length);
++ /*@ assert unspecified_false: result==FALSE; */
++ /*@ assert unspecified_unwritten: !\initialized(&a.ipv4Addr) && !\initialized(&b.ipv4Addr); */
++ a.length=sizeof(Ipv6Addr);b.length=sizeof(Ipv6Addr);
++ result=ipCompPrefix(&a,&b,0);
++ /*@ assert ipv6_zero: result==TRUE; */
++ result=ipCompPrefix(&a,&b,SIZE_MAX);
++ /*@ assert ipv6_huge: result==FALSE; */
++ /*@ assert ipv6_unused_unwritten: !\initialized(&a.ipv6Addr.b[0]) && !\initialized(&b.ipv6Addr.b[0]); */
++ a.ipv6Addr.b[0]=0;b.ipv6Addr.b[0]=128;
++ result=ipCompPrefix(&a,&b,1);
++ /*@ assert ipv6_first_bit: result==FALSE; */
++ /*@ assert ipv6_suffix_unwritten: !\initialized(&a.ipv6Addr.b[1]) && !\initialized(&b.ipv6Addr.b[1]); */
++ a.ipv6Addr.b[0]=Frama_C_interval(0,255);b.ipv6Addr.b[0]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[1]=Frama_C_interval(0,255);b.ipv6Addr.b[1]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[2]=Frama_C_interval(0,255);b.ipv6Addr.b[2]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[3]=Frama_C_interval(0,255);b.ipv6Addr.b[3]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[4]=Frama_C_interval(0,255);b.ipv6Addr.b[4]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[5]=Frama_C_interval(0,255);b.ipv6Addr.b[5]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[6]=Frama_C_interval(0,255);b.ipv6Addr.b[6]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[7]=Frama_C_interval(0,255);b.ipv6Addr.b[7]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[8]=Frama_C_interval(0,255);b.ipv6Addr.b[8]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[9]=Frama_C_interval(0,255);b.ipv6Addr.b[9]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[10]=Frama_C_interval(0,255);b.ipv6Addr.b[10]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[11]=Frama_C_interval(0,255);b.ipv6Addr.b[11]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[12]=Frama_C_interval(0,255);b.ipv6Addr.b[12]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[13]=Frama_C_interval(0,255);b.ipv6Addr.b[13]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[14]=Frama_C_interval(0,255);b.ipv6Addr.b[14]=Frama_C_interval(0,255);
++ a.ipv6Addr.b[15]=Frama_C_interval(0,255);b.ipv6Addr.b[15]=Frama_C_interval(0,255);
++ if(length==0)result=ipCompPrefix(&a,&b,length);
++ else if(length<128)result=ipCompPrefix(&a,&b,length);
++ else if(length==128)result=ipCompPrefix(&a,&b,length);
++ else result=ipCompPrefix(&a,&b,length);
++ /*@ assert ipv6_boolean: result==FALSE || result==TRUE; */
++ /*@ assert ipv6_zero_general: length==0 ==> result==TRUE; */
++ /*@ assert ipv6_oversized: length>128 ==> result==FALSE; */
++ result=ipCompPrefix(&a,&a,128);
++ /*@ assert ipv6_self: result==TRUE; */
++ a.length=sizeof(Ipv4Addr);b.length=sizeof(Ipv4Addr);
++ a.ipv4Addr=Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ b.ipv4Addr=Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ if(length==0)result=ipCompPrefix(&a,&b,length);
++ else if(length<32)result=ipCompPrefix(&a,&b,length);
++ else if(length==32)result=ipCompPrefix(&a,&b,length);
++ else result=ipCompPrefix(&a,&b,length);
++ /*@ assert ipv4_boolean: result==FALSE || result==TRUE; */
++ /*@ assert ipv4_zero: length==0 ==> result==TRUE; */
++ /*@ assert ipv4_oversized: length>32 ==> result==FALSE; */
++ result=ipCompPrefix(&a,&a,32);
++ /*@ assert ipv4_self: result==TRUE; */
++ a.length=Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ b.length=Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ if(a.length<4)result=ipCompPrefix(&a,&b,length);
++ else if(a.length==4) {
++   if(b.length<4)result=ipCompPrefix(&a,&b,length);
++   else if(b.length>4)result=ipCompPrefix(&a,&b,length);
++   else return;
++ }
++ else if(a.length<16)result=ipCompPrefix(&a,&b,length);
++ else if(a.length==16) {
++   if(b.length<16)result=ipCompPrefix(&a,&b,length);
++   else if(b.length>16)result=ipCompPrefix(&a,&b,length);
++   else return;
++ }
++ else result=ipCompPrefix(&a,&b,length);
++ /*@ assert mismatched_false: result==FALSE; */
++}

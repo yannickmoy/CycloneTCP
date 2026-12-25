@@ -1,0 +1,146 @@
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -1761,10 +1761,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior absent:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr;
++      assigns \nothing;
++   behavior remove:
++      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k].addr == srcAddr;
++      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      assigns list->sources[0 .. list->numSources-1] \from list->sources[0 .. list->numSources-1],
++         indirect: list, indirect: list->numSources, indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      ensures list->numSources == \old(list->numSources)-1;
++      ensures \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++      ensures \exists integer p; 0 <= p < \old(list->numSources) &&
++         \old(list->sources[p].addr) == srcAddr &&
++         (\forall integer k; 0 <= k < p ==> \old(list->sources[k].addr) != srcAddr && list->sources[k] == \old(list->sources[k])) &&
++         (\forall integer k; p <= k < list->numSources ==> list->sources[k] == \old(list->sources[k+1]));
++      ensures list->sources[\old(list->numSources)-1] == \old(list->sources[list->numSources-1]);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
+ */
+ void igmpHostRemoveSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
+ {
+@@ -1773,12 +1799,34 @@
+    uint_t j;
+ 
+    //Loop through the list of source addresses
++   /*@
++      loop invariant bounds: 0 <= i <= list->numSources;
++      loop invariant count: list->numSources == \at(list->numSources,Pre);
++      loop invariant initialized_count: \initialized(&list->numSources);
++      loop invariant unchanged: \forall integer k; 0 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
++      loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++      loop invariant earlier: \forall integer k; 0 <= k < i ==> list->sources[k].addr != srcAddr;
++      for absent: loop assigns i, j;
++      for remove: loop assigns i, j, list->numSources, list->sources[0 .. \at(list->numSources,Pre)-1];
++      loop variant list->numSources-i;
++   */
+    for(i = 0; i < list->numSources; i++)
+    {
+       //Matching IP address?
+       if(list->sources[i].addr == srcAddr)
+       {
+          //Remove the source address from the list
++         /*@
++            loop invariant bounds: i+1 <= j <= list->numSources;
++            loop invariant count: list->numSources == \at(list->numSources,Pre);
++            loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++            loop invariant first_match: \forall integer k; k == i ==> \at(list->sources[k].addr,Pre) == srcAddr;
++            loop invariant earlier: \forall integer k; 0 <= k < i ==> \at(list->sources[k].addr,Pre) != srcAddr && list->sources[k] == \at(list->sources[k],Pre);
++            loop invariant shifted: \forall integer k; i <= k < j-1 ==> list->sources[k] == \at(list->sources[k+1],Pre);
++            loop invariant trailing: \forall integer k; j-1 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
++            loop assigns j, list->sources[0 .. \at(list->numSources,Pre)-1];
++            loop variant list->numSources-j;
++         */
+          for(j = i + 1; j < list->numSources; j++)
+          {
+             list->sources[j - 1] = list->sources[j];
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -291,10 +291,36 @@
+ */
+ error_t igmpHostAddSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr;
++      assigns \nothing;
++   behavior remove:
++      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k].addr == srcAddr;
++      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      assigns list->sources[0 .. list->numSources-1] \from list->sources[0 .. list->numSources-1],
++         indirect: list, indirect: list->numSources, indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
++      ensures list->numSources == \old(list->numSources)-1;
++      ensures \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
++      ensures \exists integer p; 0 <= p < \old(list->numSources) &&
++         \old(list->sources[p].addr) == srcAddr &&
++         (\forall integer k; 0 <= k < p ==> \old(list->sources[k].addr) != srcAddr && list->sources[k] == \old(list->sources[k])) &&
++         (\forall integer k; p <= k < list->numSources ==> list->sources[k] == \old(list->sources[k+1]));
++      ensures list->sources[\old(list->numSources)-1] == \old(list->sources[list->numSources-1]);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++#endif
+ */
+ void igmpHostRemoveSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2246,3 +2246,5 @@
+ EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeGetRetransmitStatus')] = {'path': 'proof/frama-c/codebase/contexts/retransmit_scan_mldNodeGetRetransmitStatus.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary state representations and unsigned counters/counts in every configured row. Special inactive counters unwritten, first and last active branches, ALLOW/BLOCK short-circuit controls and no retransmission. Actual group helper bodies; no source-array reads, writes or separation.'}
+ 
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostAddSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_add.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every count 0..4, addresses 1..n and all requested addresses partitioned into individual duplicates, absent zero and absent high range. Existing retransmission counters deliberately unwritten, preserved on duplicates and for old prefix on append. Actual lookup body, appended counter/addr and untouched tail controls. Arbitrary preexisting address arrays belong to independent contract.'}
++
++EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostRemoveSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_remove.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every count and removal position on ascending address prefixes with distinct counters, all absent addresses via zero/high ranges, unwritten inactive tail, duplicate-first control with paired counters. Active records fully initialized. Arbitrary arrays remain covered by independent contract.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8941,5 +8941,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "igmp/igmp_host_misc.c",
++    "name": "igmpHostRemoveSrcAddr",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

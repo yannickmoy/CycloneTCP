@@ -1,0 +1,250 @@
+--- a/mqtt_sn/mqtt_sn_client_message.c
++++ b/mqtt_sn/mqtt_sn_client_message.c
+@@ -966,10 +966,48 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
++   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
++   requires message->length != message->pos ==> \valid_read(context);
++   requires message->length != message->pos ==> \initialized(&context->state);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ ==> \initialized(&context->msgType);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->keepAliveCounter, context->msgType, context->returnCode, context->state;
++   assigns \result,
++      (&context->state)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
++      (&context->msgType)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
++      (&context->returnCode)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
++      (&context->keepAliveCounter)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)];
++   behavior empty:
++      assumes message->length == message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior other_state:
++      assumes message->length != message->pos && context->state != MQTT_SN_CLIENT_STATE_SENDING_REQ;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior other_message:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType != MQTT_SN_MSG_TYPE_WILLTOPICUPD;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD;
++      assigns context->state,context->msgType,context->keepAliveCounter
++         \from indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns context->returnCode \from message->buffer[message->pos],indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++      ensures context->state == MQTT_SN_CLIENT_STATE_RESP_RECEIVED;
++      ensures context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICRESP;
++      ensures context->keepAliveCounter == 0;
++      ensures context->returnCode == \old(message->buffer[message->pos]);
++      ensures \initialized(&context->state) && \initialized(&context->msgType) && \initialized(&context->keepAliveCounter) && \initialized(&context->returnCode);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientProcessWillTopicResp(MqttSnClientContext *context,
+    const MqttSnMessage *message)
+@@ -1010,10 +1048,48 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
++   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
++   requires message->length != message->pos ==> \valid_read(context);
++   requires message->length != message->pos ==> \initialized(&context->state);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ ==> \initialized(&context->msgType);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->keepAliveCounter, context->msgType, context->returnCode, context->state;
++   assigns \result,
++      (&context->state)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
++      (&context->msgType)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
++      (&context->returnCode)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
++      (&context->keepAliveCounter)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)];
++   behavior empty:
++      assumes message->length == message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior other_state:
++      assumes message->length != message->pos && context->state != MQTT_SN_CLIENT_STATE_SENDING_REQ;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior other_message:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType != MQTT_SN_MSG_TYPE_WILLMSGUPD;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD;
++      assigns context->state,context->msgType,context->keepAliveCounter
++         \from indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns context->returnCode \from message->buffer[message->pos],indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++      ensures context->state == MQTT_SN_CLIENT_STATE_RESP_RECEIVED;
++      ensures context->msgType == MQTT_SN_MSG_TYPE_WILLMSGRESP;
++      ensures context->keepAliveCounter == 0;
++      ensures context->returnCode == \old(message->buffer[message->pos]);
++      ensures \initialized(&context->state) && \initialized(&context->msgType) && \initialized(&context->keepAliveCounter) && \initialized(&context->returnCode);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientProcessWillMsgResp(MqttSnClientContext *context,
+    const MqttSnMessage *message)
+--- a/mqtt_sn/mqtt_sn_client_message.h
++++ b/mqtt_sn/mqtt_sn_client_message.h
+@@ -202,19 +202,95 @@
+    const MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
++   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
++   requires message->length != message->pos ==> \valid_read(context);
++   requires message->length != message->pos ==> \initialized(&context->state);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ ==> \initialized(&context->msgType);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   assigns \result,
++      (&context->state)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
++      (&context->msgType)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
++      (&context->returnCode)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
++      (&context->keepAliveCounter)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)];
++   behavior empty:
++      assumes message->length == message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior other_state:
++      assumes message->length != message->pos && context->state != MQTT_SN_CLIENT_STATE_SENDING_REQ;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior other_message:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType != MQTT_SN_MSG_TYPE_WILLTOPICUPD;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD;
++      assigns context->state,context->msgType,context->keepAliveCounter
++         \from indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns context->returnCode \from message->buffer[message->pos],indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++      ensures context->state == MQTT_SN_CLIENT_STATE_RESP_RECEIVED;
++      ensures context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICRESP;
++      ensures context->keepAliveCounter == 0;
++      ensures context->returnCode == \old(message->buffer[message->pos]);
++      ensures \initialized(&context->state) && \initialized(&context->msgType) && \initialized(&context->keepAliveCounter) && \initialized(&context->returnCode);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientProcessWillTopicResp(MqttSnClientContext *context,
+    const MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
++   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
++   requires message->length != message->pos ==> \valid_read(context);
++   requires message->length != message->pos ==> \initialized(&context->state);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ ==> \initialized(&context->msgType);
++   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   assigns \result,
++      (&context->state)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
++      (&context->msgType)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
++      (&context->returnCode)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
++      (&context->keepAliveCounter)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)];
++   behavior empty:
++      assumes message->length == message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior other_state:
++      assumes message->length != message->pos && context->state != MQTT_SN_CLIENT_STATE_SENDING_REQ;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior other_message:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType != MQTT_SN_MSG_TYPE_WILLMSGUPD;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD;
++      assigns context->state,context->msgType,context->keepAliveCounter
++         \from indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns context->returnCode \from message->buffer[message->pos],indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result == NO_ERROR;
++      ensures context->state == MQTT_SN_CLIENT_STATE_RESP_RECEIVED;
++      ensures context->msgType == MQTT_SN_MSG_TYPE_WILLMSGRESP;
++      ensures context->keepAliveCounter == 0;
++      ensures context->returnCode == \old(message->buffer[message->pos]);
++      ensures \initialized(&context->state) && \initialized(&context->msgType) && \initialized(&context->keepAliveCounter) && \initialized(&context->returnCode);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientProcessWillMsgResp(MqttSnClientContext *context,
+    const MqttSnMessage *message);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10555,5 +10555,31 @@
+     "reviewed": true,
+     "inline": [],
+     "review_reason": "Actual scalar/pointer field operation: full uint32 enum/time/value domains, NULL context handling, invalid-version one-past context, initialized output and exact narrow frame. Interface pointers including NULL/one-past are stored without target access. Independent WP, caller closure, all From clauses and native full-object sanitizer checks pass."
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_message.c",
++    "name": "mqttSnClientProcessWillTopicResp",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "mqtt_sn/mqtt_sn_message.c"
++    ]
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_message.c",
++    "name": "mqttSnClientProcessWillMsgResp",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "mqtt_sn/mqtt_sn_message.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2605,3 +2605,7 @@
+ EVA_CONTEXTS[('sntp/sntp_client.c', 'sntpClientGetKissCode')] = {'path': 'proof/frama-c/codebase/contexts/sntp_tftp_field_sntpClientGetKissCode.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual SNTP/TFTP scalar and pointer field access. Full uint32 values, NULL context, invalid-version one-past context, unwritten destination fields, NULL/live/one-past interface pointers stored without dereference. Unrelated socket/network/payload fields remain unwritten.'}
+ 
+ EVA_CONTEXTS[('tftp/tftp_client.c', 'tftpClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/sntp_tftp_field_tftpClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual SNTP/TFTP scalar and pointer field access. Full uint32 values, NULL context, invalid-version one-past context, unwritten destination fields, NULL/live/one-past interface pointers stored without dereference. Unrelated socket/network/payload fields remain unwritten.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_message.c', 'mqttSnClientProcessWillTopicResp')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_will_process_mqttSnClientProcessWillTopicResp.c', 'units': ['mqtt_sn/mqtt_sn_message.c'], 'lib_entry': True, 'coverage': 'Actual parser and response-state update. Full uint32 state/type and byte response, empty message with NULL/one-past context; skipped state permits unwritten type, skipped type permits unwritten outputs. Matching updates, wrapped length, embedded context.message alias and error preservation.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_message.c', 'mqttSnClientProcessWillMsgResp')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_will_process_mqttSnClientProcessWillMsgResp.c', 'units': ['mqtt_sn/mqtt_sn_message.c'], 'lib_entry': True, 'coverage': 'Actual parser and response-state update. Full uint32 state/type and byte response, empty message with NULL/one-past context; skipped state permits unwritten type, skipped type permits unwritten outputs. Matching updates, wrapped length, embedded context.message alias and error preservation.'}

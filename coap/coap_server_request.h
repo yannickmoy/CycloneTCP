@@ -42,10 +42,30 @@ extern "C" {
 #endif
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires (context != \null && code != \null) ==> \valid_read(context);
+   requires (context != \null && code != \null) ==> \initialized(&context->request.length);
+   requires (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader) ==> \valid(code);
+   requires (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader) ==> \initialized(&context->request.buffer[1]);
    terminates \true;
    exits \false;
-   assigns ((char *)code)[..];
+   assigns \result, code[0 .. (((context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
+   behavior absent:
+      assumes context == \null || code == \null;
+      assigns \result \from indirect:context, indirect:code;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior malformed:
+      assumes (context != \null && code != \null) && context->request.length < sizeof(CoapMessageHeader);
+      assigns \result \from indirect:context, indirect:context->request.length, indirect:code;
+      ensures \result == ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes (context != \null && code != \null) && context->request.length >= sizeof(CoapMessageHeader);
+      assigns *code \from context->request.buffer[1], indirect:context, indirect:context->request.length, indirect:code;
+      assigns \result \from indirect:context, indirect:context->request.length, indirect:code;
+      ensures \result == NO_ERROR;
+      ensures *code == (CoapCode)\at(context->request.buffer[1],Pre);
+      ensures \initialized(code);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapServerGetMethodCode(CoapServerContext *context, CoapCode *code);
 

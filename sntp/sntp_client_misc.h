@@ -91,10 +91,26 @@ error_t sntpClientParseResponse(SntpClientContext *context,
    NtpTimestamp *timestamp);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires \valid(context);
+   requires \initialized(&context->startTime);
+   requires \initialized(&context->timeout);
+   requires \initialized(&context->retransmitStartTime);
+   requires \initialized(&context->retransmitTimeout);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns context->state \from context->state,indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:context->retransmitTimeout,indirect:systemTicks;
+   assigns context->retransmitTimeout \from context->retransmitTimeout,indirect:context->retransmitTimeout,indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:systemTicks;
+   assigns \result \from indirect:context,indirect:context->startTime,indirect:context->timeout,indirect:context->retransmitStartTime,indirect:context->retransmitTimeout,indirect:systemTicks;
+   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK || \result == NO_ERROR;
+   ensures \result == NO_ERROR ==> context->state == SNTP_CLIENT_STATE_SENDING;
+   ensures \result == NO_ERROR ==> \initialized(&context->state);
+   ensures \result == NO_ERROR ==> context->retransmitTimeout == (((2 * \old(context->retransmitTimeout)) % 4294967296 < SNTP_CLIENT_MAX_RETRANSMIT_TIMEOUT) ? ((2 * \old(context->retransmitTimeout)) % 4294967296) : SNTP_CLIENT_MAX_RETRANSMIT_TIMEOUT);
+   ensures \result != NO_ERROR ==> context->retransmitTimeout == \old(context->retransmitTimeout);
+   ensures \result != NO_ERROR && \initialized{Pre}(&context->state) ==> context->state == \old(context->state);
+   ensures \result != NO_ERROR ==> (\initialized(&context->state) <==> \initialized{Pre}(&context->state));
+#endif
 */
 error_t sntpClientCheckTimeout(SntpClientContext *context);
 

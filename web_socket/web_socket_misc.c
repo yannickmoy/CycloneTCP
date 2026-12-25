@@ -86,10 +86,23 @@ static const WebSocketStatusCodeDesc statusCodeList[] =
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+   requires \valid(webSocket);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns webSocket->state \from newState,indirect:webSocket;
+   assigns webSocket->timestamp \from systemTicks,indirect:webSocket;
+   assigns webSocket->txContext.state \from indirect:webSocket;
+   assigns webSocket->rxContext.state \from indirect:webSocket;
+   ensures webSocket->state == newState;
+   ensures \initialized(&webSocket->state);
+   ensures \initialized(&webSocket->timestamp);
+   ensures webSocket->txContext.state == WS_SUB_STATE_INIT;
+   ensures \initialized(&webSocket->txContext.state);
+   ensures webSocket->rxContext.state == WS_SUB_STATE_INIT;
+   ensures \initialized(&webSocket->rxContext.state);
+#endif
 */
 void webSocketChangeState(WebSocket *webSocket, WebSocketState newState)
 {
@@ -1291,13 +1304,10 @@ error_t webSocketVerifyServerKey(WebSocket *webSocket)
  **/
 
 /*@
-   assigns \nothing;
-   ensures status: \result == (statusCode == WS_STATUS_CODE_NORMAL_CLOSURE ||
-      statusCode == WS_STATUS_CODE_GOING_AWAY || statusCode == WS_STATUS_CODE_PROTOCOL_ERROR ||
-      statusCode == WS_STATUS_CODE_UNSUPPORTED_DATA || statusCode == WS_STATUS_CODE_INVALID_PAYLOAD_DATA ||
-      statusCode == WS_STATUS_CODE_POLICY_VIOLATION || statusCode == WS_STATUS_CODE_MESSAGE_TOO_BIG ||
-      statusCode == WS_STATUS_CODE_MANDATORY_EXT || statusCode == WS_STATUS_CODE_INTERNAL_ERROR ||
-      statusCode >= 3000);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:statusCode;
+   ensures \result == ((1000 <= statusCode <= 1003 || 1007 <= statusCode <= 1011 || statusCode >= 3000) ? TRUE : FALSE);
 */
 bool_t webSocketCheckStatusCode(uint16_t statusCode)
 {
@@ -1411,10 +1421,32 @@ error_t webSocketDecodePercentEncodedString(const char_t *input,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires length > 0 ==> \valid(context);
+   requires length > 0 ==> \valid_read(data + (0 .. length-1));
+   requires length > 0 ==> \initialized(data + (0 .. length-1));
+   requires length > 0 ==> \initialized(&context->utf8CharIndex);
+   requires length > 0 ==> \initialized(&context->utf8CharSize);
+   //Protocol state: new streams start at zero; successful calls preserve this bound.
+   requires length > 0 ==> context->utf8CharIndex <= 3;
+   requires length > 0 && context->utf8CharIndex > 0 && (data[0] & 0xC0) == 0x80 ==> \initialized(&context->utf8CodePoint);
+   terminates \true;
    exits \false;
-   assigns context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint;
+   ensures \result == TRUE || \result == FALSE;
+   ensures length > 0 ==> \initialized(&context->utf8CharIndex) && \initialized(&context->utf8CharSize);
+   ensures length > 0 && \result == TRUE ==> context->utf8CharIndex <= 3;
+   ensures length > 0 && \result == TRUE ==> \initialized(&context->utf8CodePoint);
+   behavior empty:
+      assumes length == 0;
+      assigns \result \from \nothing;
+      ensures \result == TRUE;
+   behavior nonempty:
+      assumes length > 0;
+      assigns context->utf8CharIndex \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
+      assigns context->utf8CharSize \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
+      assigns context->utf8CodePoint \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
+      assigns \result \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t webSocketCheckUtf8Stream(WebSocketUtf8Context *context,
    const uint8_t *data, size_t length, size_t remaining)
@@ -1426,6 +1458,19 @@ bool_t webSocketCheckUtf8Stream(WebSocketUtf8Context *context,
    valid = TRUE;
 
    //Interpret the byte stream as UTF-8
+   /*@
+      loop invariant 0 <= i <= length;
+      loop invariant valid == TRUE || valid == FALSE;
+      loop invariant length == 0 ==> valid == TRUE;
+      loop invariant \initialized(&i) && \initialized(&valid);
+      loop invariant length > 0 ==> \initialized(&context->utf8CharIndex) && \initialized(&context->utf8CharSize);
+      loop invariant length > 0 && valid ==> context->utf8CharIndex <= 3;
+      loop invariant length > 0 ==> \initialized(data + (0 .. length-1));
+      loop invariant length > 0 && valid && (i > 0 || (context->utf8CharIndex > 0 && (data[0] & 0xC0) == 0x80)) ==> \initialized(&context->utf8CodePoint);
+      for empty: loop assigns i, valid;
+      for nonempty: loop assigns i, valid, context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint;
+      loop variant length - i;
+   */
    for(i = 0; i < length && valid; i++)
    {
       //Leading or continuation byte?

@@ -1,0 +1,168 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11617,5 +11617,21 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "web_socket/web_socket.c",
++    "name": "webSocketIsRxReady",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "../CycloneSSL/tls/tls.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/tls_rx_ready.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2821,3 +2821,5 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtLock')] = {'path': 'proof/frama-c/codebase/contexts/lldp_locks_lldpMgmtLock.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual pinned no-RTOS mutex stub, no concurrency claim: readable unwritten context, full uint32 mutex/interval contents, preserved initialization and values, unrelated unwritten fields, and actual read-only context. Other RTOS backends remain open.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtUnlock')] = {'path': 'proof/frama-c/codebase/contexts/lldp_locks_lldpMgmtUnlock.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual pinned no-RTOS mutex stub, no concurrency claim: readable unwritten context, full uint32 mutex/interval contents, preserved initialization and values, unrelated unwritten fields, and actual read-only context. Other RTOS backends remain open.'}
++
++EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketIsRxReady')] = {'path': 'proof/frama-c/codebase/contexts/websocket_rx_ready_webSocketIsRxReady.c', 'units': [], 'lib_entry': False, 'coverage': 'TLS enabled / DTLS disabled. NULL TLS pointer, zero and full size_t buffered-byte counts, unrelated TLS/WebSocket fields uninitialized, exact boolean result and input preservation, actual read-only contexts, actual helper NULL input. No payload reads or transport operation.'}
+--- a/web_socket/web_socket.c
++++ b/web_socket/web_socket.c
+@@ -1697,10 +1697,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (WEB_SOCKET_TLS_SUPPORT == ENABLED && DTLS_SUPPORT == DISABLED)
++   requires \valid_read(&webSocket->tlsContext);
++   requires \initialized(&webSocket->tlsContext);
++   requires webSocket->tlsContext != \null ==> \object_pointer(webSocket->tlsContext);
++   requires webSocket->tlsContext != \null ==> \valid_read(&webSocket->tlsContext->rxBufferLen);
++   requires webSocket->tlsContext != \null ==> \initialized(&webSocket->tlsContext->rxBufferLen);
++   terminates \true;
++   exits \false;
++   behavior plain:
++      assumes webSocket->tlsContext == \null;
++      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext;
++      ensures \result == FALSE;
++   behavior secure:
++      assumes webSocket->tlsContext != \null;
++      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext, webSocket->tlsContext->rxBufferLen, indirect:webSocket->tlsContext->rxBufferLen;
++      ensures \result == (webSocket->tlsContext->rxBufferLen > 0 ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //Other feature profiles require separate proof.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ bool_t webSocketIsRxReady(WebSocket *webSocket)
+ {
+--- a/web_socket/web_socket.h
++++ b/web_socket/web_socket.h
+@@ -673,10 +673,29 @@
+    WebSocketFrameType *type, size_t *received, bool_t *firstFrag, bool_t *lastFrag);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (WEB_SOCKET_TLS_SUPPORT == ENABLED && DTLS_SUPPORT == DISABLED)
++   requires \valid_read(&webSocket->tlsContext);
++   requires \initialized(&webSocket->tlsContext);
++   requires webSocket->tlsContext != \null ==> \object_pointer(webSocket->tlsContext);
++   requires webSocket->tlsContext != \null ==> \valid_read(&webSocket->tlsContext->rxBufferLen);
++   requires webSocket->tlsContext != \null ==> \initialized(&webSocket->tlsContext->rxBufferLen);
++   terminates \true;
++   exits \false;
++   behavior plain:
++      assumes webSocket->tlsContext == \null;
++      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext;
++      ensures \result == FALSE;
++   behavior secure:
++      assumes webSocket->tlsContext != \null;
++      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext, webSocket->tlsContext->rxBufferLen, indirect:webSocket->tlsContext->rxBufferLen;
++      ensures \result == (webSocket->tlsContext->rxBufferLen > 0 ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //Other feature profiles require separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ bool_t webSocketIsRxReady(WebSocket *webSocket);
+ /*@
+--- /dev/null
++++ b/proof/frama-c/models/tls_rx_ready.h
+@@ -0,0 +1,29 @@
++/* Functional buffer-readiness interface. Verify against original SDK tls.c.
++ * This contains no assumption about cryptographic operations or transport I/O.
++ */
++#ifndef PROOF_TLS_RX_READY_H
++#define PROOF_TLS_RX_READY_H
++#include "tls/tls.h"
++/*@
++#if (DTLS_SUPPORT == DISABLED)
++   requires context != \null ==> \valid_read(&context->rxBufferLen);
++   requires context != \null ==> \initialized(&context->rxBufferLen);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == FALSE;
++   behavior present:
++      assumes context != \null;
++      assigns \result \from indirect:context, context->rxBufferLen, indirect:context->rxBufferLen;
++      ensures \result == (context->rxBufferLen > 0 ? TRUE : FALSE);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \false;
++   exits \true;
++#endif
++*/
++bool_t tlsIsRxReady(TlsContext *context);
++#endif
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/websocket_rx_ready_webSocketIsRxReady.c
+@@ -0,0 +1,31 @@
++#include "web_socket/web_socket.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#if WEB_SOCKET_TLS_SUPPORT != ENABLED || DTLS_SUPPORT != DISABLED
++#error This replay covers TLS enabled, DTLS disabled
++#endif
++void proofEvaGeneratedEntry(void) {
++ WebSocket ws; TlsContext tls;
++ ws.tlsContext=NULL;
++ bool_t result=webSocketIsRxReady(&ws);
++ /*@ assert plain_false: result==FALSE; */
++ /*@ assert plain_unrelated: !\initialized(&ws.timeout); */
++ ws.tlsContext=&tls;tls.rxBufferLen=0;
++ result=webSocketIsRxReady(&ws);
++ /*@ assert empty_false: result==FALSE; */
++ /*@ assert empty_preserved: tls.rxBufferLen==0; */
++ /*@ assert unused_transport: !\initialized(&tls.transportProtocol); */
++ /*@ assert unused_buffer: !\initialized(&tls.rxBuffer); */
++ size_t count=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ tls.rxBufferLen=count;result=webSocketIsRxReady(&ws);
++ /*@ assert exact: result==(count>0 ? TRUE:FALSE); */
++ /*@ assert count_preserved: tls.rxBufferLen==count; */
++ /*@ assert pointer_preserved: ws.tlsContext==&tls; */
++ /*@ assert still_unrelated: !\initialized(&ws.timeout); */
++ static const TlsContext readonlyTls={.rxBufferLen=SIZE_MAX};
++ static const WebSocket readonlyWs={.tlsContext=(TlsContext *)&readonlyTls};
++ result=webSocketIsRxReady((WebSocket *)&readonlyWs);
++ /*@ assert readonly_true: result==TRUE; */
++ result=tlsIsRxReady(NULL);
++ /*@ assert null_helper: result==FALSE; */
++}

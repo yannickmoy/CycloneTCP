@@ -1,0 +1,219 @@
+--- a/snmp/snmp_agent_message.c
++++ b/snmp/snmp_agent_message.c
+@@ -2061,10 +2061,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires dest != \null && length != \null ==>
++      \valid(dest + (0 .. 4)) && \valid(length);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes dest == \null || length == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior encode:
++      assumes dest != \null && length != \null;
++      assigns dest[0 .. 4], *length;
++      ensures \result == NO_ERROR;
++      ensures \initialized(length);
++      ensures 1 <= *length <= 4+1;
++      ensures \initialized(dest + (0 .. *length-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t snmpEncodeUnsignedInt32(uint32_t value, uint8_t *dest, size_t *length)
+ {
+@@ -2083,7 +2096,19 @@
+    //Cast the integer to byte array
+    src = (uint8_t *) &value;
+ 
++   /*@ ghost
++#if defined(FRAMAC_WORD_BYTE_PROOFS)
++      proofWordBytes32(&value);
++#endif
++   */
++
+    //An integer value is always encoded in the smallest possible number of octets
++   /*@
++      loop invariant scan_bounds: 0 <= i <= 3;
++      loop invariant source_initialized: \initialized(src + (0 .. 3));
++      loop assigns i;
++      loop variant 3 - i;
++   */
+    for(i = 0; i < 3; i++)
+    {
+       //Check the upper 8 bits
+@@ -2103,6 +2128,15 @@
+    }
+ 
+    //Copy integer value
++   /*@
++      loop invariant copy_bounds: 0 <= i <= 4;
++      loop invariant output_bounds: 0 <= j <= i+1;
++      loop invariant output_progress: j + 4 - i >= 1;
++      loop invariant source_initialized: \initialized(src + (0 .. 3));
++      loop invariant prefix_initialized: \initialized(dest + (0 .. j-1));
++      loop assigns i, j, dest[0 .. 4];
++      loop variant 4 - i;
++   */
+    while(i < 4)
+    {
+       dest[j++] = src[i++];
+@@ -2125,10 +2159,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires dest != \null && length != \null ==>
++      \valid(dest + (0 .. 8)) && \valid(length);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes dest == \null || length == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior encode:
++      assumes dest != \null && length != \null;
++      assigns dest[0 .. 8], *length;
++      ensures \result == NO_ERROR;
++      ensures \initialized(length);
++      ensures 1 <= *length <= 8+1;
++      ensures \initialized(dest + (0 .. *length-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t snmpEncodeUnsignedInt64(uint64_t value, uint8_t *dest, size_t *length)
+ {
+@@ -2148,6 +2195,12 @@
+    src = (uint8_t *) &value;
+ 
+    //An integer value is always encoded in the smallest possible number of octets
++   /*@
++      loop invariant scan_bounds: 0 <= i <= 7;
++      loop invariant source_initialized: \initialized(src + (0 .. 7));
++      loop assigns i;
++      loop variant 7 - i;
++   */
+    for(i = 0; i < 7; i++)
+    {
+       //Check the upper 8 bits
+@@ -2167,6 +2220,15 @@
+    }
+ 
+    //Copy integer value
++   /*@
++      loop invariant copy_bounds: 0 <= i <= 8;
++      loop invariant output_bounds: 0 <= j <= i+1;
++      loop invariant output_progress: j + 8 - i >= 1;
++      loop invariant source_initialized: \initialized(src + (0 .. 7));
++      loop invariant prefix_initialized: \initialized(dest + (0 .. j-1));
++      loop assigns i, j, dest[0 .. 8];
++      loop variant 8 - i;
++   */
+    while(i < 8)
+    {
+       dest[j++] = src[i++];
+--- a/snmp/snmp_agent_message.h
++++ b/snmp/snmp_agent_message.h
+@@ -486,17 +486,43 @@
+ */
+ error_t snmpEncodeInt32(int32_t value, uint8_t *dest, size_t *length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires dest != \null && length != \null ==>
++      \valid(dest + (0 .. 4)) && \valid(length);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes dest == \null || length == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior encode:
++      assumes dest != \null && length != \null;
++      assigns dest[0 .. 4], *length;
++      ensures \result == NO_ERROR;
++      ensures \initialized(length);
++      ensures 1 <= *length <= 4+1;
++      ensures \initialized(dest + (0 .. *length-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t snmpEncodeUnsignedInt32(uint32_t value, uint8_t *dest, size_t *length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires dest != \null && length != \null ==>
++      \valid(dest + (0 .. 8)) && \valid(length);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes dest == \null || length == \null;
++      assigns \nothing;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior encode:
++      assumes dest != \null && length != \null;
++      assigns dest[0 .. 8], *length;
++      ensures \result == NO_ERROR;
++      ensures \initialized(length);
++      ensures 1 <= *length <= 8+1;
++      ensures \initialized(dest + (0 .. *length-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t snmpEncodeUnsignedInt64(uint64_t value, uint8_t *dest, size_t *length);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2094,3 +2094,11 @@
+ # SNMPv1/v2c/v3 metadata helpers with unread payload storage left unwritten.
+ EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpInitMessage')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpInitMessage.c', 'units': [], 'lib_entry': False, 'coverage': 'Entire automatic message initially uninitialized; only initializer-written metadata becomes initialized. SNMPv1/v2c/v3 enabled together; payload and bufferLen non-initialization assertions check preserved storage.'}
+ EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpComputeMessageOverhead')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpComputeMessageOverhead.c', 'units': [], 'lib_entry': False, 'coverage': 'Only version and active-version length fields initialized; every int32 version and size_t length value retained, including capacity failures and unsigned wrap. All pointers, payloads and unrelated fields start unwritten. SNMPv1/v2c/v3 enabled together; payload and bufferLen non-initialization assertions check preserved storage.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeUnsignedInt32')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpEncodeUnsignedInt32.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'All uint32_t values, initially unwritten separate 5-byte destination and length object; null destination, null length and both-null cases. Partial output/length overlap is not exercised by this context; independent contract does not exclude it.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeUnsignedInt64')] = {'path': 'proof/frama-c/codebase/contexts/snmp_message_snmpEncodeUnsignedInt64.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'All uint64_t values, initially unwritten separate 9-byte destination and length object; null destination, null length and both-null cases. Partial output/length overlap is not exercised by this context; independent contract does not exclude it.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeUnsignedInt32')].update({'units': ['../Common/cpu_endian.c', 'proof/frama-c/helpers/word_byte_initialization.c'], 'coverage': 'All uint32_t values; initially unwritten separate 5-byte destination and length object. Null-output paths include non-dereferenceable one-past companions. A second call uses a 3-word union and destination offsets 0..sizeof(size_t), covering overlapping byte/length outputs on x86_64. Other allocation layouts remain outside this context.'})
++
++EVA_CONTEXTS[('snmp/snmp_agent_message.c', 'snmpEncodeUnsignedInt64')].update({'units': ['../Common/cpu_endian.c'], 'coverage': 'All uint64_t values; initially unwritten separate 9-byte destination and length object. Null-output paths include non-dereferenceable one-past companions. A second call uses a 3-word union and destination offsets 0..sizeof(size_t), covering overlapping byte/length outputs on x86_64. Other allocation layouts remain outside this context.'})
+--- /dev/null
++++ b/proof/frama-c/helpers/word_byte_initialization.c
+@@ -0,0 +1,9 @@
++#include "word_byte_initialization.h"
++/*@ ghost
++void proofWordBytes32(const uint32_t *p) {
++ /@ assert byte_0: \initialized((const uint8_t *)p + 0); @/
++ /@ assert byte_1: \initialized((const uint8_t *)p + 1); @/
++ /@ assert byte_2: \initialized((const uint8_t *)p + 2); @/
++ /@ assert byte_3: \initialized((const uint8_t *)p + 3); @/
++}
++*/
+--- /dev/null
++++ b/proof/frama-c/helpers/word_byte_initialization.h
+@@ -0,0 +1,13 @@
++#ifndef PROOF_WORD_BYTE_HELPERS_H
++#define PROOF_WORD_BYTE_HELPERS_H
++#define FRAMAC_WORD_BYTE_PROOFS 1
++#include <stdint.h>
++/*@ ghost
++/@ requires \valid_read(p);
++   requires \initialized(p);
++   terminates \true; exits \false; assigns \nothing;
++   ensures \initialized((const uint8_t *)p + (0 .. 3));
++@/
++void proofWordBytes32(const uint32_t *p);
++*/
++#endif

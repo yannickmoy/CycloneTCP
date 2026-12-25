@@ -1,0 +1,3505 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "scope": "Default enabled IPv4 profile, one address slot. Exact tentative-address predicate and complete uint32 address-scope classification. Non-tentative address fields may be unwritten; full uint32 enum/key domains.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-ipv4-classification-registered/run-inputs.json",
+    "sha256": "660ca07716b2ef413661f754bdbecaf57b21c731bcfe1e9c3a42f7480e1cb219"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-ipv4-classification-registered/summary.json",
+    "sha256": "27c52dbf22f1664836671cf6dac7f16560c00677f883c2226d44b6e827287a5e"
+  },
+  "functions": [
+    {
+      "function": "ipv4IsTentativeAddr",
+      "ordinary": {
+        "status": "proved",
+        "exit_code": 0,
+        "log": "ipv4__ipv4_misc.c/ipv4IsTentativeAddr/proof.log",
+        "command": "ipv4__ipv4_misc.c/ipv4IsTentativeAddr/command.txt",
+        "attempt_scope": "function",
+        "string_model": {
+          "kind": "local-no-non-escaping",
+          "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+          "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+          "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+          "axiomatic": {
+            "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+            "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+            "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+            "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+          },
+          "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+        },
+        "eva": {
+          "ipv4IsTentativeAddr": {
+            "status": "completed",
+            "scope": "generated-entry-context",
+            "full_contract_certificate": false,
+            "context_depth": 1,
+            "context_width": 1,
+            "entry_kind": "constructed-storage",
+            "entry_context": {
+              "path": "proof/frama-c/codebase/contexts/ipv4_classification_ipv4IsTentativeAddr.c",
+              "units": [],
+              "lib_entry": true,
+              "coverage": "Actual IPv4 tentative lookup and address-scope classification. Default one-slot table, full uint32 state/key/address, unused address unwritten on non-tentative state, metadata frames. Scope caller spans full uint32 plus each classification boundary. No helper bodies."
+            },
+            "entry_context_sha256": "d4930b384df1658ba943f558722ac604716bf8ef9d0c6b18cdd2354d650a45af",
+            "extra_units": [],
+            "exit_code": 0,
+            "copied_entry_contract": false,
+            "target_properties": 15,
+            "target_status_counts": {
+              "Unknown": 2,
+              "Valid": 13
+            },
+            "unproved_target_properties": [
+              {
+                "directory": "ipv4",
+                "file": "ipv4_misc.c",
+                "line": "646",
+                "function": "ipv4IsTentativeAddr",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\result \u2261 ((\u2203 \u2124 k; 0 \u2264 k < 1 \u2227 \\old(interface)->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u2227 \\old(interface)->ipv4Context.addrList[k].addr \u2261 \\old(ipAddr)) ? 1 : 0)"
+              },
+              {
+                "directory": "ipv4",
+                "file": "ipv4_misc.c",
+                "line": "660",
+                "function": "ipv4IsTentativeAddr",
+                "property kind": "loop invariant",
+                "status": "Unknown",
+                "property": "flag \u2261 ((\u2203 \u2124 k; 0 \u2264 k < i \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u2227 interface->ipv4Context.addrList[k].addr \u2261 ipAddr) ? 1 : 0)"
+              }
+            ],
+            "entry_preconditions": [
+              {
+                "directory": "ipv4",
+                "file": "ipv4_misc.c",
+                "line": "638",
+                "function": "ipv4IsTentativeAddr",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\\valid_read(interface)"
+              },
+              {
+                "directory": "ipv4",
+                "file": "ipv4_misc.c",
+                "line": "639",
+                "function": "ipv4IsTentativeAddr",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+              },
+              {
+                "directory": "ipv4",
+                "file": "ipv4_misc.c",
+                "line": "640",
+                "function": "ipv4IsTentativeAddr",
+                "property kind": "precondition",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+              }
+            ],
+            "entry_precondition_status_counts": {
+              "Valid": 3
+            },
+            "wrapper_call_preconditions": [
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\\valid_read(interface)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "8",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\\valid_read(interface)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "12",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "15",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\\valid_read(interface)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "15",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "15",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "20",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\\valid_read(interface)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "20",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "20",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "21",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\\valid_read(interface)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "21",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "21",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\\valid_read(interface)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+              },
+              {
+                "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+                "file": "entry.c",
+                "line": "26",
+                "function": "proofEvaGeneratedEntry",
+                "property kind": "precondition of ipv4IsTentativeAddr",
+                "status": "Valid",
+                "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+              }
+            ],
+            "wrapper_call_precondition_status_counts": {
+              "Valid": 18
+            }
+          }
+        },
+        "proof_scope": "full-contract-WP-independent-of-Eva",
+        "assumed_generated_assigns": false,
+        "report": "ipv4__ipv4_misc.c/ipv4IsTentativeAddr/report.json",
+        "report_sha256": "d4f2acb0ea6fe3827d356bf1f4e48750eee793be5772256ea6a65c7cb6d83c21",
+        "warnings": [],
+        "goals": {
+          "ipv4IsTentativeAddr": 23
+        },
+        "rte_subgoals": {
+          "ipv4IsTentativeAddr": 12
+        },
+        "unproved_goals": [],
+        "context_proof": {
+          "status": "context_proved",
+          "scope": "generated-entry-context",
+          "full_contract_certificate": false,
+          "exit_code": 0,
+          "warnings": [],
+          "target_properties": 19,
+          "target_status_counts": {
+            "Valid": 19
+          },
+          "unproved_target_properties": [],
+          "entry_preconditions": [
+            {
+              "directory": "ipv4",
+              "file": "ipv4_misc.c",
+              "line": "638",
+              "function": "ipv4IsTentativeAddr",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\\valid_read(interface)"
+            },
+            {
+              "directory": "ipv4",
+              "file": "ipv4_misc.c",
+              "line": "639",
+              "function": "ipv4IsTentativeAddr",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+            },
+            {
+              "directory": "ipv4",
+              "file": "ipv4_misc.c",
+              "line": "640",
+              "function": "ipv4IsTentativeAddr",
+              "property kind": "precondition",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+            }
+          ],
+          "entry_precondition_status_counts": {
+            "Valid": 3
+          },
+          "wrapper_call_preconditions": [
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\\valid_read(interface)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "8",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\\valid_read(interface)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "12",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "15",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\\valid_read(interface)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "15",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "15",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "20",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\\valid_read(interface)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "20",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "20",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "21",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\\valid_read(interface)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "21",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "21",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\\valid_read(interface)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+            },
+            {
+              "directory": "proof/frama-c/codebase/out-ipv4-classification-registered/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+              "file": "entry.c",
+              "line": "26",
+              "function": "proofEvaGeneratedEntry",
+              "property kind": "precondition of ipv4IsTentativeAddr",
+              "status": "Valid",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+            }
+          ],
+          "wrapper_call_precondition_status_counts": {
+            "Valid": 18
+          },
+          "goals": {
+            "ipv4IsTentativeAddr": 9
+          },
+          "unproved_goals": []
+        }
+      },
+      "goals": [
+        {
+          "goal": "typed_ipv4IsTentativeAddr_ensures",
+          "property": "ipv4IsTentativeAddr_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 646,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0349,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0253,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_loop_invariant_bounds_established",
+          "property": "ipv4IsTentativeAddr_loop_invariant_bounds",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 659,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_loop_invariant_bounds_preserved",
+          "property": "ipv4IsTentativeAddr_loop_invariant_bounds",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 659,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_loop_invariant_exact_prefix_established",
+          "property": "ipv4IsTentativeAddr_loop_invariant_exact_prefix",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 660,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_loop_invariant_exact_prefix_preserved",
+          "property": "ipv4IsTentativeAddr_loop_invariant_exact_prefix",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 660,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0309,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0294,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 664,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_2",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 664,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_3",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_3",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 667,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_pointer_value",
+          "property": "ipv4IsTentativeAddr_assert_rte_pointer_value",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 667,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.00869,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0198,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_4",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_4",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 670,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_5",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_5",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 670,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_mem_access",
+          "property": "ipv4IsTentativeAddr_assert_rte_mem_access",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 670,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0117,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0209,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_6",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_6",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 674,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_7",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_7",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 674,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_mem_access_2",
+          "property": "ipv4IsTentativeAddr_assert_rte_mem_access_2",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 674,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0.0275,
+              "success": 0
+            },
+            {
+              "prover": "Alt-Ergo:2.4.3",
+              "time": 0.0243,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_8",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_8",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 664,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assert_rte_initialization_9",
+          "property": "ipv4IsTentativeAddr_assert_rte_initialization_9",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 682,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_loop_assigns",
+          "property": "ipv4IsTentativeAddr_loop_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 661,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assigns_part1",
+          "property": "ipv4IsTentativeAddr_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 648,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assigns_part2",
+          "property": "ipv4IsTentativeAddr_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 648,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_assigns_part3",
+          "property": "ipv4IsTentativeAddr_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 648,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_loop_variant_positive",
+          "property": "ipv4IsTentativeAddr_loop_variant",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 662,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4IsTentativeAddr_loop_variant_decrease",
+          "property": "ipv4IsTentativeAddr_loop_variant",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 662,
+          "function": "ipv4IsTentativeAddr",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        }
+      ],
+      "integrity": {
+        "wp_goals_valid": true,
+        "goals": {
+          "ipv4IsTentativeAddr": 23
+        },
+        "rte_goals": {
+          "ipv4IsTentativeAddr": 12
+        },
+        "unproved_goals": [],
+        "unproved_obligations": [],
+        "certificate": false,
+        "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+      },
+      "context": {
+        "goals": [
+          {
+            "goal": "typed_ipv4IsTentativeAddr_ensures",
+            "property": "ipv4IsTentativeAddr_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 646,
+            "function": "ipv4IsTentativeAddr",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0161,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0222,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4IsTentativeAddr_loop_invariant_exact_prefix_established",
+            "property": "ipv4IsTentativeAddr_loop_invariant_exact_prefix",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 660,
+            "function": "ipv4IsTentativeAddr",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4IsTentativeAddr_loop_invariant_exact_prefix_preserved",
+            "property": "ipv4IsTentativeAddr_loop_invariant_exact_prefix",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 660,
+            "function": "ipv4IsTentativeAddr",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.024,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0391,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4IsTentativeAddr_loop_assigns",
+            "property": "ipv4IsTentativeAddr_loop_assigns",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 661,
+            "function": "ipv4IsTentativeAddr",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4IsTentativeAddr_loop_variant_positive",
+            "property": "ipv4IsTentativeAddr_loop_variant",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 662,
+            "function": "ipv4IsTentativeAddr",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4IsTentativeAddr_loop_variant_decrease",
+            "property": "ipv4IsTentativeAddr_loop_variant",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 662,
+            "function": "ipv4IsTentativeAddr",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_terminates",
+            "property": "proofEvaGeneratedEntry_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr/entry.c",
+            "line": 5,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_exits",
+            "property": "proofEvaGeneratedEntry_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr/entry.c",
+            "line": 5,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_exact",
+            "property": "proofEvaGeneratedEntry_assert_exact",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr/entry.c",
+            "line": 22,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0.0772,
+                "success": 0
+              },
+              {
+                "prover": "Alt-Ergo:2.4.3",
+                "time": 0.0266,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_state_frame",
+            "property": "proofEvaGeneratedEntry_assert_state_frame",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr/entry.c",
+            "line": 23,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_address_frame",
+            "property": "proofEvaGeneratedEntry_assert_address_frame",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr/entry.c",
+            "line": 24,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_match",
+            "property": "proofEvaGeneratedEntry_assert_match",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr/entry.c",
+            "line": 27,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "checks": [
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "638",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(interface)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "639",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "640",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "641",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "642",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "643",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: interface), (indirect: ipAddr), (indirect: interface->ipv4Context.addrList[0 .. 1 - 1].state), (indirect: interface->ipv4Context.addrList[0 .. 1 - 1].addr);"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "646",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 ((\u2203 \u2124 k; 0 \u2264 k < 1 \u2227 \\old(interface)->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u2227 \\old(interface)->ipv4Context.addrList[k].addr \u2261 \\old(ipAddr)) ? 1 : 0)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "648",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns \\nothing;"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "659",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "loop invariant",
+            "status": "Valid",
+            "property": "0 \u2264 i \u2264 1"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "660",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "loop invariant",
+            "status": "Valid",
+            "property": "flag \u2261 ((\u2203 \u2124 k; 0 \u2264 k < i \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u2227 interface->ipv4Context.addrList[k].addr \u2261 ipAddr) ? 1 : 0)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "661",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns i, flag, entry;"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "664",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&i)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "664",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&flag)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "664",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&i)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "667",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&i)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "667",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "pointer_value",
+            "status": "Valid",
+            "property": "\\null \u2261 &interface->ipv4Context.addrList[i] \u2228 \\object_pointer(&interface->ipv4Context.addrList[i])"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "670",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&entry)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "670",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&entry->state)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "670",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&entry->state)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "674",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&entry)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "674",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&entry->addr)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "674",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&entry->addr)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "682",
+            "function": "ipv4IsTentativeAddr",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&flag)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "5",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "5",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "6",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&interface.ipv4Context.addrList[0].addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 0"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 (state \u2261 IPV4_ADDR_STATE_TENTATIVE \u2227 address \u2261 key ? 1 : 0)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "interface.ipv4Context.addrList[0].state \u2261 state"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "interface.ipv4Context.addrList[0].addr \u2261 address"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u21d2 \\initialized(&interface->ipv4Context.addrList[k].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv4IsTentativeAddr",
+            "status": "Valid",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < 1 \u2227 (\u2200 \u2124 j; 0 \u2264 j < k \u21d2 interface->ipv4Context.addrList[j].state \u2262 IPV4_ADDR_STATE_TENTATIVE \u2228 interface->ipv4Context.addrList[j].addr \u2262 ipAddr) \u2227 interface->ipv4Context.addrList[k].state \u2261 IPV4_ADDR_STATE_TENTATIVE \u21d2 \\initialized(&interface->ipv4Context.addrList[k].addr)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 1"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&interface.netContext)"
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "directory": "ipv4",
+          "file": "ipv4_misc.c",
+          "line": "643",
+          "function": "ipv4IsTentativeAddr",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: interface), (indirect: ipAddr), (indirect: interface->ipv4Context.addrList[0 .. 1 - 1].state), (indirect: interface->ipv4Context.addrList[0 .. 1 - 1].addr);"
+        }
+      ],
+      "eva_controls": [
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&interface.ipv4Context.addrList[0].addr)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "13",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "result \u2261 0"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "result \u2261 (state \u2261 IPV4_ADDR_STATE_TENTATIVE \u2227 address \u2261 key ? 1 : 0)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "interface.ipv4Context.addrList[0].state \u2261 state"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "interface.ipv4Context.addrList[0].addr \u2261 address"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "result \u2261 1"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4IsTentativeAddr/eva/ipv4IsTentativeAddr",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "\u00ac\\initialized(&interface.netContext)"
+        }
+      ]
+    },
+    {
+      "function": "ipv4GetAddrScope",
+      "ordinary": {
+        "status": "proved",
+        "exit_code": 0,
+        "log": "ipv4__ipv4_misc.c/ipv4GetAddrScope/proof.log",
+        "command": "ipv4__ipv4_misc.c/ipv4GetAddrScope/command.txt",
+        "attempt_scope": "function",
+        "string_model": {
+          "kind": "local-no-non-escaping",
+          "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+          "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+          "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+          "axiomatic": {
+            "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+            "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+            "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+            "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+          },
+          "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+        },
+        "eva": {
+          "ipv4GetAddrScope": {
+            "status": "completed",
+            "scope": "generated-entry-context",
+            "full_contract_certificate": false,
+            "context_depth": 1,
+            "context_width": 1,
+            "entry_kind": "constructed-storage",
+            "entry_context": {
+              "path": "proof/frama-c/codebase/contexts/ipv4_classification_ipv4GetAddrScope.c",
+              "units": [],
+              "lib_entry": true,
+              "coverage": "Actual IPv4 tentative lookup and address-scope classification. Default one-slot table, full uint32 state/key/address, unused address unwritten on non-tentative state, metadata frames. Scope caller spans full uint32 plus each classification boundary. No helper bodies."
+            },
+            "entry_context_sha256": "e8ecd177bd771ae6e76825dc64ddb23a1a7c9297df89f73d840f00f5ac0c1387",
+            "extra_units": [],
+            "exit_code": 0,
+            "copied_entry_contract": false,
+            "target_properties": 3,
+            "target_status_counts": {
+              "Unknown": 2,
+              "Valid": 1
+            },
+            "unproved_target_properties": [
+              {
+                "directory": "ipv4",
+                "file": "ipv4_misc.c",
+                "line": "814",
+                "function": "ipv4GetAddrScope",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\result \u2261 ((\\old(ipAddr) & (((255 | 0 << 8) | 0 << 16) | 0 << 24)) \u2261 (((127 | 0 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_INTERFACE_LOCAL : (\\old(ipAddr) \u2261 (((255 | 255 << 8) | 255 << 16) | 255 << 24) \u2228 (\\old(ipAddr) & (((255 | 255 << 8) | 255 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24) \u2228 (\\old(ipAddr) & (((255 | 255 << 8) | 0 << 16) | 0 << 24)) \u2261 (((169 | 254 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_LINK_LOCAL : IPV4_ADDR_SCOPE_GLOBAL))"
+              },
+              {
+                "directory": "ipv4",
+                "file": "ipv4_misc.c",
+                "line": "821",
+                "function": "ipv4GetAddrScope",
+                "property kind": "user assertion",
+                "status": "Unknown",
+                "property": "(ipAddr & (((255 | 255 << 8) | 255 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24) \u21d2 (ipAddr & (((240 | 0 << 8) | 0 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24)"
+              }
+            ],
+            "entry_preconditions": [],
+            "entry_precondition_status_counts": {},
+            "wrapper_call_preconditions": [],
+            "wrapper_call_precondition_status_counts": {}
+          }
+        },
+        "proof_scope": "full-contract-WP-independent-of-Eva",
+        "assumed_generated_assigns": false,
+        "report": "ipv4__ipv4_misc.c/ipv4GetAddrScope/report.json",
+        "report_sha256": "1d67eedfd304b966ec219fdc873649acaf0c6c5c398a629e5cf71c9cb373c82f",
+        "warnings": [],
+        "goals": {
+          "ipv4GetAddrScope": 19
+        },
+        "rte_subgoals": {
+          "ipv4GetAddrScope": 6
+        },
+        "unproved_goals": [],
+        "context_proof": {
+          "status": "context_proved",
+          "scope": "generated-entry-context",
+          "full_contract_certificate": false,
+          "exit_code": 0,
+          "warnings": [],
+          "target_properties": 6,
+          "target_status_counts": {
+            "Valid": 6
+          },
+          "unproved_target_properties": [],
+          "entry_preconditions": [],
+          "entry_precondition_status_counts": {},
+          "wrapper_call_preconditions": [],
+          "wrapper_call_precondition_status_counts": {},
+          "goals": {
+            "ipv4GetAddrScope": 13
+          },
+          "unproved_goals": []
+        }
+      },
+      "goals": [
+        {
+          "goal": "typed_ipv4GetAddrScope_ensures_part1",
+          "property": "ipv4GetAddrScope_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 814,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_ensures_part2",
+          "property": "ipv4GetAddrScope_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 814,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_ensures_part3",
+          "property": "ipv4GetAddrScope_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 814,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_ensures_part4",
+          "property": "ipv4GetAddrScope_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 814,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_ensures_part5",
+          "property": "ipv4GetAddrScope_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 814,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_ensures_part6",
+          "property": "ipv4GetAddrScope_ensures",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 814,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assert_scope_mask_partition",
+          "property": "ipv4GetAddrScope_assert_scope_mask_partition",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 821,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assert_rte_initialization_part1",
+          "property": "ipv4GetAddrScope_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 872,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assert_rte_initialization_part2",
+          "property": "ipv4GetAddrScope_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 872,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assert_rte_initialization_part3",
+          "property": "ipv4GetAddrScope_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 872,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assert_rte_initialization_part4",
+          "property": "ipv4GetAddrScope_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 872,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assert_rte_initialization_part5",
+          "property": "ipv4GetAddrScope_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 872,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assert_rte_initialization_part6",
+          "property": "ipv4GetAddrScope_assert_rte_initialization",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 872,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assigns_part1",
+          "property": "ipv4GetAddrScope_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 817,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assigns_part2",
+          "property": "ipv4GetAddrScope_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 817,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assigns_part3",
+          "property": "ipv4GetAddrScope_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 817,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assigns_part4",
+          "property": "ipv4GetAddrScope_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 817,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assigns_part5",
+          "property": "ipv4GetAddrScope_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 817,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        },
+        {
+          "goal": "typed_ipv4GetAddrScope_assigns_part6",
+          "property": "ipv4GetAddrScope_assigns",
+          "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+          "line": 817,
+          "function": "ipv4GetAddrScope",
+          "smoke": false,
+          "passed": true,
+          "verdict": "valid",
+          "provers": [
+            {
+              "prover": "qed",
+              "time": 0,
+              "success": 1
+            }
+          ],
+          "proved": 1
+        }
+      ],
+      "integrity": {
+        "wp_goals_valid": true,
+        "goals": {
+          "ipv4GetAddrScope": 19
+        },
+        "rte_goals": {
+          "ipv4GetAddrScope": 6
+        },
+        "unproved_goals": [],
+        "unproved_obligations": [],
+        "certificate": false,
+        "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+      },
+      "context": {
+        "goals": [
+          {
+            "goal": "typed_ipv4GetAddrScope_ensures_part1",
+            "property": "ipv4GetAddrScope_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 814,
+            "function": "ipv4GetAddrScope",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4GetAddrScope_ensures_part2",
+            "property": "ipv4GetAddrScope_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 814,
+            "function": "ipv4GetAddrScope",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4GetAddrScope_ensures_part3",
+            "property": "ipv4GetAddrScope_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 814,
+            "function": "ipv4GetAddrScope",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4GetAddrScope_ensures_part4",
+            "property": "ipv4GetAddrScope_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 814,
+            "function": "ipv4GetAddrScope",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4GetAddrScope_ensures_part5",
+            "property": "ipv4GetAddrScope_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 814,
+            "function": "ipv4GetAddrScope",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4GetAddrScope_ensures_part6",
+            "property": "ipv4GetAddrScope_ensures",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 814,
+            "function": "ipv4GetAddrScope",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_ipv4GetAddrScope_assert_scope_mask_partition",
+            "property": "ipv4GetAddrScope_assert_scope_mask_partition",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv4/ipv4_misc.c",
+            "line": 821,
+            "function": "ipv4GetAddrScope",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_terminates",
+            "property": "proofEvaGeneratedEntry_terminates",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope/entry.c",
+            "line": 4,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_exits",
+            "property": "proofEvaGeneratedEntry_exits",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope/entry.c",
+            "line": 4,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          },
+          {
+            "goal": "typed_proofEvaGeneratedEntry_assert_exact",
+            "property": "proofEvaGeneratedEntry_assert_exact",
+            "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope/entry.c",
+            "line": 7,
+            "function": "proofEvaGeneratedEntry",
+            "smoke": false,
+            "passed": true,
+            "verdict": "valid",
+            "provers": [
+              {
+                "prover": "qed",
+                "time": 0,
+                "success": 1
+              }
+            ],
+            "proved": 1
+          }
+        ],
+        "checks": [
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "811",
+            "function": "ipv4GetAddrScope",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "812",
+            "function": "ipv4GetAddrScope",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "813",
+            "function": "ipv4GetAddrScope",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: ipAddr);"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "814",
+            "function": "ipv4GetAddrScope",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\result \u2261 ((\\old(ipAddr) & (((255 | 0 << 8) | 0 << 16) | 0 << 24)) \u2261 (((127 | 0 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_INTERFACE_LOCAL : (\\old(ipAddr) \u2261 (((255 | 255 << 8) | 255 << 16) | 255 << 24) \u2228 (\\old(ipAddr) & (((255 | 255 << 8) | 255 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24) \u2228 (\\old(ipAddr) & (((255 | 255 << 8) | 0 << 16) | 0 << 24)) \u2261 (((169 | 254 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_LINK_LOCAL : IPV4_ADDR_SCOPE_GLOBAL))"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "817",
+            "function": "ipv4GetAddrScope",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns \\nothing;"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "821",
+            "function": "ipv4GetAddrScope",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "(ipAddr & (((255 | 255 << 8) | 255 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24) \u21d2 (ipAddr & (((240 | 0 << 8) | 0 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24)"
+          },
+          {
+            "directory": "ipv4",
+            "file": "ipv4_misc.c",
+            "line": "872",
+            "function": "ipv4GetAddrScope",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&scope)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "4",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "postcondition",
+            "status": "Valid",
+            "property": "\\false"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "4",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "termination clause",
+            "status": "Valid",
+            "property": "\\true"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "5",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "scope \u2261 ((address & (((255 | 0 << 8) | 0 << 16) | 0 << 24)) \u2261 (((127 | 0 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_INTERFACE_LOCAL : (address \u2261 (((255 | 255 << 8) | 255 << 16) | 255 << 24) \u2228 (address & (((255 | 255 << 8) | 255 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24) \u2228 (address & (((255 | 255 << 8) | 0 << 16) | 0 << 24)) \u2261 (((169 | 254 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_LINK_LOCAL : IPV4_ADDR_SCOPE_GLOBAL))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "IPV4_ADDR_SCOPE_INTERFACE_LOCAL \u2264 scope \u2264 IPV4_ADDR_SCOPE_GLOBAL"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "scope \u2261 IPV4_ADDR_SCOPE_INTERFACE_LOCAL"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "scope \u2261 IPV4_ADDR_SCOPE_LINK_LOCAL"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "scope \u2261 IPV4_ADDR_SCOPE_GLOBAL"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "scope \u2261 IPV4_ADDR_SCOPE_LINK_LOCAL"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "scope \u2261 IPV4_ADDR_SCOPE_LINK_LOCAL"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "scope \u2261 IPV4_ADDR_SCOPE_GLOBAL"
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "directory": "ipv4",
+          "file": "ipv4_misc.c",
+          "line": "813",
+          "function": "ipv4GetAddrScope",
+          "property kind": "from clause",
+          "status": "Valid",
+          "property": "assigns \\result \\from (indirect: ipAddr);"
+        }
+      ],
+      "eva_controls": [
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Unknown",
+          "property": "scope \u2261 ((address & (((255 | 0 << 8) | 0 << 16) | 0 << 24)) \u2261 (((127 | 0 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_INTERFACE_LOCAL : (address \u2261 (((255 | 255 << 8) | 255 << 16) | 255 << 24) \u2228 (address & (((255 | 255 << 8) | 255 << 16) | 0 << 24)) \u2261 (((224 | 0 << 8) | 0 << 16) | 0 << 24) \u2228 (address & (((255 | 255 << 8) | 0 << 16) | 0 << 24)) \u2261 (((169 | 254 << 8) | 0 << 16) | 0 << 24) ? IPV4_ADDR_SCOPE_LINK_LOCAL : IPV4_ADDR_SCOPE_GLOBAL))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "8",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "IPV4_ADDR_SCOPE_INTERFACE_LOCAL \u2264 scope \u2264 IPV4_ADDR_SCOPE_GLOBAL"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "scope \u2261 IPV4_ADDR_SCOPE_INTERFACE_LOCAL"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "12",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "scope \u2261 IPV4_ADDR_SCOPE_LINK_LOCAL"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "14",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "scope \u2261 IPV4_ADDR_SCOPE_GLOBAL"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "scope \u2261 IPV4_ADDR_SCOPE_LINK_LOCAL"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "18",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "scope \u2261 IPV4_ADDR_SCOPE_LINK_LOCAL"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv4-classification-second/ipv4__ipv4_misc.c/ipv4GetAddrScope/eva/ipv4GetAddrScope",
+          "file": "entry.c",
+          "line": "20",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "user assertion",
+          "status": "Valid",
+          "property": "scope \u2261 IPV4_ADDR_SCOPE_GLOBAL"
+        }
+      ]
+    }
+  ],
+  "native": {
+    "targets": [
+      {
+        "function": "ipv4IsTentativeAddr",
+        "actual_calls": 786432,
+        "inputs_unchanged": true
+      },
+      {
+        "function": "ipv4GetAddrScope",
+        "actual_calls": 1048576,
+        "inputs_unchanged": true
+      }
+    ],
+    "actual_calls": 1835008,
+    "scope": "Actual default-capacity C bodies. Tentative: three uint32 state partitions, equal/unequal keys, forced tentative controls and complete interface frames. Scope: each 16-bit pair combined with eight boundary pairs in both positions, independent octet oracle. ASan/UBSan. Native controls are bounded; partial initialization is checked separately by formal callers."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "ipv4/ipv4_misc.c",
+      "sha256": "b2adb02e57d7cd1dd99b1e998b369786c742eb29a2a77cd172ff471995ad4a7d"
+    },
+    {
+      "path": "ipv4/ipv4_misc.h",
+      "sha256": "baae824389f0c5445503fd5c464cfe65c0923f187c9cc2f57f6074ae2ac43011"
+    },
+    {
+      "path": "ipv4/ipv4.h",
+      "sha256": "f3165cd1ec8b226fd68b78efb76783c120aa2f6c66fb42fa120eb459b81aa772"
+    },
+    {
+      "path": "core/net.h",
+      "sha256": "0ee84267aeb25ad6cfa429be52dd3b126014d002dbbc38f7bfb8ec53e3d710ac"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv4_classification_dependencies.py",
+      "sha256": "65f1ed87f0a4571c6805979a5fc713373c3e0d018f668359c7c73f9ce9945829"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv4_classification_context.py",
+      "sha256": "5083bd3745dc448fecc5701d6a3775aa0088fd4c7119df701c37cc5569724596"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv4_classification_native.py",
+      "sha256": "686e450abdc49b956d27aeaf8153250783312a319b01d78ec84efa7b5ded3cea"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv4_classification_native_contexts.py",
+      "sha256": "b5708d81f2c67285366f9d8936b93611794b55e48085bcff60a4a718f5caea85"
+    },
+    {
+      "path": "proof/frama-c/codebase/ipv4-classification-contexts.json",
+      "sha256": "4b2a57167648404dbbc8df503692bd8828a1fc2ba8735df39c6e02d2898f3bf1"
+    },
+    {
+      "path": "proof/frama-c/codebase/ipv4-classification-selection.json",
+      "sha256": "27a9c3bc6e3ce8f4cdd89e1615355b719cd8b38390e00aabc89a8a543d4a5c71"
+    },
+    {
+      "path": "proof/frama-c/codebase/ipv4-classification-targets.json",
+      "sha256": "4f7e5da661c78841a5b786c088971dc87637196b03ce1afad03ab68c6b2aab4a"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/ipv4-classification-annotations.patch",
+    "sha256": "ef49658fbb1c1b52c7d2620a04fcc5178bac53862e256bda40a02888bcd9f901"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope/strategy.c",
+      "sha256": "ad5d8a97a044ab02d94fe5ee4662d90f4e432d8cac3929daf942aa912837e3c3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope/command.txt",
+      "sha256": "3a177018d378da10c3656772735348104a9553257c1be222551df4708eed99c6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope/command.json",
+      "sha256": "3505c5ee780cb5a0f3d304298153658f5138b30c3aebd5a203f098dc38b3d456"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope/command.log",
+      "sha256": "314fa6145dea155874a16b12d9098ad424a7c4bd9a2a3ce01a654206c8dc12a3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/result.json",
+      "sha256": "323420bf6e12284587a9e8dc19e3ef4d068bd8e2417b416991a27d94f18a69c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/run.txt",
+      "sha256": "ce2a2f4740d23e90350909bf7e7bd6bfa34e745ab01174a073da699cf85b8340"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/compile.txt",
+      "sha256": "5b7f7fa830e48a98fe54c3842c7fae748ade775f35fd576f54c0a2d045162aa6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/result.json",
+      "sha256": "6fa8d1739dd2f9bcb1c86fc99dbd826c85b24a79b77595e64554bfcd2b22fd4d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/inputs-after.json",
+      "sha256": "6bdd2123a192d9db10bf3cf731b1f35a45253072af552f0bb045c43db71caaa3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/control.c",
+      "sha256": "c1f4cb1620305a019e2874d74ca3c67b268656bcdf8a54f30880568d6c52623f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/compile.json",
+      "sha256": "448a33db28ef7c5f8df93742fc185c2e40d24f020fd4bc01dec0cd89264e91ab"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/run.log",
+      "sha256": "5f7123390c1f4baa801a13f20a543b5f42f151c6aaeab5454aca33c348f3de51"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/inputs-before.json",
+      "sha256": "6bdd2123a192d9db10bf3cf731b1f35a45253072af552f0bb045c43db71caaa3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4GetAddrScope/run.json",
+      "sha256": "205f54b2ec9ef31245a781b1d55ff505ba7876b2293df984c48c69a4d98ae14e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/run.txt",
+      "sha256": "c061a26f57fa7affa8ffc02f6db4e1c5787d0cfd9f753703ee58f972e706e739"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/compile.txt",
+      "sha256": "880bf9057a1c717ff53c1ba233daf3ec3f470c22a90e5c0020811b688ffac993"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/result.json",
+      "sha256": "a071162fb406d53974ffda2dce10cf0702d144cd89eb9b6068465277c3596a28"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/inputs-after.json",
+      "sha256": "1ae9b2eba026ef217160b11976e5f5667acd4b9ea0de9a0d9b8a077f361e012a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/control.c",
+      "sha256": "b0c2dc1d28e9adf294b167f8d00a31d52af71eb561f3474a4c100cfdf9630d70"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/compile.json",
+      "sha256": "6a1e65eb7ec18f1dc4ad82f5464797b3c13977c5bd2781ac92000d362e1f3345"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/run.log",
+      "sha256": "99f30da750d1592c1a5ee166f1167a5ab2e2d6f9f5c5055afe64ca8680da31c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/inputs-before.json",
+      "sha256": "1ae9b2eba026ef217160b11976e5f5667acd4b9ea0de9a0d9b8a077f361e012a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-second/ipv4IsTentativeAddr/run.json",
+      "sha256": "de7f13633202ab19516b6fb1de1eeb6374571f856efb817ea477849abcfc7d08"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/status.json",
+      "sha256": "09273abb8992e054222b8c971f52530f589a55d4343b460a3b35192a3ace91fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4GetAddrScope.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4GetAddrScope.txt",
+      "sha256": "d2a0f3d5b11fe54ef000a95524c3bb158797ec4cdbd1926b840c005587539634"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4IsTentativeAddr.c",
+      "sha256": "3b48d9049ef4cb284b8bca89eeb635bf4a1f6270a2a81e0bd1edb5a59d4cbb80"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4GetAddrScope.c",
+      "sha256": "0a5b68bb493fcddd6e4a685445886e9c309350a227f764861e3a0dfcbaeb067f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4GetAddrScope.json",
+      "sha256": "aa20625af27b6df966704c04bd1371eb462270cba19cc3a8f7a066941ad113ac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4IsTentativeAddr.txt",
+      "sha256": "d9c6acb5774258d34310e27c809f123d1172e4662d19e5a5d78a4f590a91f9cd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/inputs-after.json",
+      "sha256": "d7d5d0f76c59c9db2ed85897653e89e72ada8a29ba7a6645002caa7a3d8b4291"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4IsTentativeAddr.json",
+      "sha256": "58d913da40231dc1abfa504a3ba2d140042fc9c0757c73d4e9390d83e55bf243"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/ipv4IsTentativeAddr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-second/inputs-before.json",
+      "sha256": "d7d5d0f76c59c9db2ed85897653e89e72ada8a29ba7a6645002caa7a3d8b4291"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/positive-scope/strategy.c",
+      "sha256": "c0494a053941d984e430ad5159609969d2e20bfee0eb9e9ee76a20fafe77f994"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/positive-scope/report.json",
+      "sha256": "9ede365d697251f5031805310225db896ff23be1eee53a9c8b04ecef9b63b72a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/positive-scope/command.txt",
+      "sha256": "afbfc7a19514b10260f634651ea6cef18458d7ae3da0e45e082521d78da89435"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/positive-scope/scalar.c",
+      "sha256": "1af32680823b586dccff4d0bf02f014f0311ae5cff21493e05e1099aa980d77d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/positive-scope/command.json",
+      "sha256": "56cff621a721b2bfa2152e870fee5fb2e72b5902e8a49f6db352a94948c16d57"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/positive-scope/command.log",
+      "sha256": "779b0b750bb1b47273d772a81d3f2fbcf19a6ea73e11514d334dede1bbb401a5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/inspect-scope/report.json",
+      "sha256": "ef71387152eea7bcb2ac4e955e760f8b0316715f5878149bcf5c8a7a75200dfe"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/inspect-scope/command.txt",
+      "sha256": "c299ab7a5c7338e0b894096f5159aa28c152663cd50b8dbc792900dbbc07ef9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/inspect-scope/command.json",
+      "sha256": "c16790787e26e4366bcb2638549f4765696b036f7150f1cb8cd05c06cc70555a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/inspect-scope/command.log",
+      "sha256": "42df3986b10ba362079e7dd6f2d55c483150ae355471d4fa93b83627bdca4df0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope-second/strategy.c",
+      "sha256": "7846fb386c8f90bb378c67d96d21fe7e1c3089202c17e4af3562bc681baa592e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope-second/report.json",
+      "sha256": "48bfec2227750abe9b3dd06b749c6a8c3ab0f603a20e83304fa8fbd1ed890c9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope-second/command.txt",
+      "sha256": "c525210c1838710c64cb1999f871817fb90d88319a2f0b896f47f82a16360b2a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope-second/command.json",
+      "sha256": "77b686fe132734aabf26d7a930c6f82163a0e4d85a3a5818ac56c104eff8eef4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/bit-scope-second/command.log",
+      "sha256": "d45fa4e1dfd6a5841cd82c67effad993b7fc0cf624f695ba32afcd968c999c4e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/status.json",
+      "sha256": "09273abb8992e054222b8c971f52530f589a55d4343b460a3b35192a3ace91fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4GetAddrScope.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4GetAddrScope.txt",
+      "sha256": "286bee7e0f23012d38942a1b2503504d30dd2891835784ccb1f9c72d99f1a7ac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4IsTentativeAddr.c",
+      "sha256": "3b48d9049ef4cb284b8bca89eeb635bf4a1f6270a2a81e0bd1edb5a59d4cbb80"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4GetAddrScope.c",
+      "sha256": "0a5b68bb493fcddd6e4a685445886e9c309350a227f764861e3a0dfcbaeb067f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4GetAddrScope.json",
+      "sha256": "8f8d08ea9f211adb37ca697e1dd5d426c1e47d9e4aab636d3e377c4d1e43ac61"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4IsTentativeAddr.txt",
+      "sha256": "f3b8e12d725ad6cc666fcbe54302fcae0446b246c2e7e29907d29088eb0b9006"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/inputs-after.json",
+      "sha256": "a5a6e8b11605b21b768eba722289e44bfc7df42ee3ae32f7f52e6547b00fe566"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4IsTentativeAddr.json",
+      "sha256": "a549bec35c412007f3f969244fb5f99e96cb441ba567d9d52f561a3902e01334"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/ipv4IsTentativeAddr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native_contexts-first/inputs-before.json",
+      "sha256": "a5a6e8b11605b21b768eba722289e44bfc7df42ee3ae32f7f52e6547b00fe566"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/native.json",
+      "sha256": "87e2c5eaa443741e07134bc33f3abc0af0b3548fd90b42ebf3a4d458d870a06e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/command.txt",
+      "sha256": "82d51eb759fc7784fa4e47cd393561552dbbc29043426d407a2ff103d478149f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/properties.csv",
+      "sha256": "f07ca3e46d90e2099647bfa1f0717f66cde8b5c0d742e0f540284bf014c57bc8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/inputs-after.json",
+      "sha256": "7ec3efcf967673ca73ea56737d5447bd60f12f4f9e0d9cece4c0cc2d527fab0d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/command.json",
+      "sha256": "db77bff0570200087f836b671650b8750a2cfaa1c589451c7351a6152aedef50"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/inputs-before.json",
+      "sha256": "7ec3efcf967673ca73ea56737d5447bd60f12f4f9e0d9cece4c0cc2d527fab0d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/eva.sav",
+      "sha256": "1f8d9562462dcb6e0ed52d59f02058eaaf9d096daf495f55b9deba15dbc43f05"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4GetAddrScope/command.log",
+      "sha256": "29cefcbf8c7967e3dcf4b4266acb1e0cf92d1e5fcad9a56752c6ee2837bf71db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/native.json",
+      "sha256": "87e2c5eaa443741e07134bc33f3abc0af0b3548fd90b42ebf3a4d458d870a06e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/command.txt",
+      "sha256": "1fb3ce34746098d9a480d0d0da924d33b281a21c37ed07316295b9729d28952d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/properties.csv",
+      "sha256": "ad4d7ba16c9cfa8469deb2dcd533bfda6328e21f9068119174395296ed8153dd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/inputs-after.json",
+      "sha256": "39d06b390bcab51b1e40661572807e2da92cdf60f45254e6a551fb91a7ad0c2c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/command.json",
+      "sha256": "38ba8272558bef1755502d1c9606b6e2e71e5d2368a71f93d096794b653a15dd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/inputs-before.json",
+      "sha256": "39d06b390bcab51b1e40661572807e2da92cdf60f45254e6a551fb91a7ad0c2c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/eva.sav",
+      "sha256": "d39308b930b5d8b8df1730de82b2efa2e7d853635a05bbc5ef27ae1734412617"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-second/ipv4IsTentativeAddr/command.log",
+      "sha256": "39a9e52de81d092edf123cde722bbedb263483f759cdf72d7438df3382c95b13"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/report.json",
+      "sha256": "fbd86de640cfcd76495b7e37ca155bf7b02873fce2fb2e2244ffdbe430672baf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/command.txt",
+      "sha256": "ff48a9b67b555fab449273824cc71df51b728c582be52c2cf2dbb88d716c0f87"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/properties.csv",
+      "sha256": "9daa2650a28f7271e61831583ce036a990c3051f36bf6fc1564a06d17f885075"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/eva-properties.csv",
+      "sha256": "f07ca3e46d90e2099647bfa1f0717f66cde8b5c0d742e0f540284bf014c57bc8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/result.json",
+      "sha256": "a0c4f431571139afe04796a840d8b8bc361e173933d92ea8bcc12ea68337f480"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/inputs-after.json",
+      "sha256": "e5e4754999e02e4b8e5aa4a2044f465826a0809d9eb19b9dd6cf57f8716b68fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/command.json",
+      "sha256": "36cd6c38c54f8b034a2c06f630f2fc5bba527f4912b5be6846df542c05649861"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/inputs-before.json",
+      "sha256": "e5e4754999e02e4b8e5aa4a2044f465826a0809d9eb19b9dd6cf57f8716b68fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/eva.sav",
+      "sha256": "9bbef0eb3381764d324859e885b1d9f762603af185f5e29c45b32d1ab8d7cc06"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4GetAddrScope/command.log",
+      "sha256": "f003b90b8b0e596631dc82cd4f6b8fca9f593deb680c584e8606e3ac67783c94"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/report.json",
+      "sha256": "0d0fd5bf46a048dee077301f9d8707cfc8d4311a93de5bee5eb3deb807875f25"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/command.txt",
+      "sha256": "2d42d7a3917bc68e3a1cb1be89efce11391a01b4aeed4d1a9ac502bf056181d4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/properties.csv",
+      "sha256": "3c5f6fe2621aeca74b969a76372437c123c6fe48adb8c0942efefafc9627645b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/eva-properties.csv",
+      "sha256": "ad4d7ba16c9cfa8469deb2dcd533bfda6328e21f9068119174395296ed8153dd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/result.json",
+      "sha256": "0ff7c5a35e1c1f6b18406a9c8b1db3f3fde16f9ddc1c0f7dc24022932f76edb4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/inputs-after.json",
+      "sha256": "ccaf071dc3c21de249c37b767d770b7ee7b1821c06c1b9b20489328c8311574e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/command.json",
+      "sha256": "8d5422a68d85eb51ef38103c30dd879d44587e9230317e14caae9f10585e0944"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/inputs-before.json",
+      "sha256": "ccaf071dc3c21de249c37b767d770b7ee7b1821c06c1b9b20489328c8311574e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/eva.sav",
+      "sha256": "5dfba10d5aeda5c8d24b01f5ee616e2792574544e125155e8e9854a367a35502"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-second/ipv4IsTentativeAddr/command.log",
+      "sha256": "8f79c9966f1bdf368752c7c9daaee3ea7f7cc50a8e556c49897147a1731dba68"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/split-scope/report.json",
+      "sha256": "1009723851c489373ac48a46b21d824dbf72ee6b6813c586d1505423da2fbd61"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/split-scope/command.txt",
+      "sha256": "8ecf9c2b92b0e24424771f1bef6b41d165992c5d7f9d681c330c88cf48074149"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/split-scope/command.json",
+      "sha256": "1de87de9403dd34063b69af801b9bda253331325f246b4dccb5fda51ba11345f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/split-scope/command.log",
+      "sha256": "edea1f61abe9f7eca0a3fb6ad43480c4040ba8d70e869e4913e1699b399baf7d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/summary.json",
+      "sha256": "9fc52ed6de4e008ea01f6c81baf594cc08dabecb3d9bd2ec08e44ef9596e1223"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/report.json",
+      "sha256": "11f429cdd4cc08320c5c44e64baee36373c9d06ec4ac2d6da5582d0caa2b5323"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/command.txt",
+      "sha256": "54e4b16217e0a3997709839a49f98effe34c98d3f2e072c7ba4001fbe70aaa04"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/properties.csv",
+      "sha256": "a2d9438735b0e4a3380a08a85e5736c5fd88f212f55b38f30bc7fe8da3b58fe0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/eva-properties.csv",
+      "sha256": "8ff55345f43ea726c2434fb3589f0b836a82eea4e28832b7e4a9318ae4bab732"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/result.json",
+      "sha256": "92e130cf8db0c6c53499b33690a95c4248e8396e0c8e112da8a89909e304b391"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/inputs-after.json",
+      "sha256": "b3eb42fe96362759f663ebe403cf36eea20dcdc742c69a5dbc22732be71d7f9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/command.json",
+      "sha256": "3f5c07a95bbd94d0b5ffe25fe3972a6ae8769865d3de9019bd62162d46b081c1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/inputs-before.json",
+      "sha256": "b3eb42fe96362759f663ebe403cf36eea20dcdc742c69a5dbc22732be71d7f9d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/eva.sav",
+      "sha256": "88a68c8ba61c1f398aa99a0a5110036319f09a7c4c1fd32e71ebb0382ec2d62c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/command.log",
+      "sha256": "1db77e2d8c9f3864dfe9258ecbdcfdfa41d2379757157e07d711510e5156c611"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4GetAddrScope/session/script/ipv4GetAddrScope_ensures.json",
+      "sha256": "b199b6f56531a0f0462216c091e67c6b16a6de862b40715aa3b39ec0abf4b82c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/report.json",
+      "sha256": "ce6697368bb18bbc3d374498395ebc68db45f700309496d1951f346d3c26ddc0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/command.txt",
+      "sha256": "fac1548a741724391b5af430cb72cf77a207de1bbc713010207c5cdacb04e0dd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/properties.csv",
+      "sha256": "d2852042f94d6797b5e65132b5a66a7766465227e17a3271fbb8afe98d43601a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/eva-properties.csv",
+      "sha256": "e128f7f76c455dea2b675823c889fd5d2a5027f0f851cb44ef6e1e6b14ed65d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/result.json",
+      "sha256": "feae545b379460052a2c1fe42079a3daa5a0f1ad0515109652f660ebf69c953a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/inputs-after.json",
+      "sha256": "e4cd2f613d56bf13a06f50e1ef1a621e64704599d64be59153383eaa8b9b500b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/command.json",
+      "sha256": "6788f89704228110c2cced20261ef392c2983d3df2741320b2d5d669bd2f52d1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/inputs-before.json",
+      "sha256": "e4cd2f613d56bf13a06f50e1ef1a621e64704599d64be59153383eaa8b9b500b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/eva.sav",
+      "sha256": "bdbf2ada124e90dcbccd93ea98a02d3c0f24e09f64ee51b0cdf997ec1da9ec1b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/context-first/ipv4IsTentativeAddr/command.log",
+      "sha256": "64bc400a76a521d8af0dc98acdac70fd3eb26487f83473ce11fddd60c465b08e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/result.json",
+      "sha256": "323420bf6e12284587a9e8dc19e3ef4d068bd8e2417b416991a27d94f18a69c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/run.txt",
+      "sha256": "1d0aa454c4f78ea2cbc53fd9f080bf683493dfb6f71c388a79a6ce721baa0bce"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/compile.txt",
+      "sha256": "76efcb5ef06b45cc1c72ff1b2c87083356f82d4363c53b03c4df871059f7bfcc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/result.json",
+      "sha256": "6fa8d1739dd2f9bcb1c86fc99dbd826c85b24a79b77595e64554bfcd2b22fd4d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/inputs-after.json",
+      "sha256": "51d7edbf29bc2e2696da3ea83e95550cec0cb0ff74c25d2ceb2474c28252f2e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/control.c",
+      "sha256": "c1f4cb1620305a019e2874d74ca3c67b268656bcdf8a54f30880568d6c52623f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/compile.json",
+      "sha256": "37a4dba2586ba8223e11b80c00d4e7290a3d71fba7979264e561754e27d0ec87"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/run.log",
+      "sha256": "5f7123390c1f4baa801a13f20a543b5f42f151c6aaeab5454aca33c348f3de51"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/inputs-before.json",
+      "sha256": "51d7edbf29bc2e2696da3ea83e95550cec0cb0ff74c25d2ceb2474c28252f2e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4GetAddrScope/run.json",
+      "sha256": "49b509e860ee618285337ae9b7a23db86502e755e9751fc63a7ff57cba2412c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/run.txt",
+      "sha256": "a319cdc1e831a2bf1b149a12d0425c2a21b311072f4a9ff7c6fd38e934a824e3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/compile.txt",
+      "sha256": "b66403188313507f7c6096322acae5c37922b4b5cb3977817a3c0d3431c08dbc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/result.json",
+      "sha256": "a071162fb406d53974ffda2dce10cf0702d144cd89eb9b6068465277c3596a28"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/inputs-after.json",
+      "sha256": "94bf2d99e477fa8b434a2f307417ab99fb35ba21df732156953add94e535a684"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/control.c",
+      "sha256": "b0c2dc1d28e9adf294b167f8d00a31d52af71eb561f3474a4c100cfdf9630d70"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/compile.json",
+      "sha256": "f22852c840089d44b7ab45138b700c84c0a131111d4fe886714915c4b6afbfdf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/run.log",
+      "sha256": "99f30da750d1592c1a5ee166f1167a5ab2e2d6f9f5c5055afe64ca8680da31c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/inputs-before.json",
+      "sha256": "94bf2d99e477fa8b434a2f307417ab99fb35ba21df732156953add94e535a684"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/native-first/ipv4IsTentativeAddr/run.json",
+      "sha256": "254713ce726f1c64b9b3ab2598af336348f0faba9abf38590a4d72ad71298aed"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/validation/policy.log",
+      "sha256": "92842b74bf0b694a9333377edb88a2597a6b62196e0dd3d194b39d9322485dfa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/validation/inputs-after.json",
+      "sha256": "2dcb14b137915ade7013128ac1ab9cd3f94eaa68b061c6fe57dd97ea7570dfb3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/validation/inputs-before.json",
+      "sha256": "2dcb14b137915ade7013128ac1ab9cd3f94eaa68b061c6fe57dd97ea7570dfb3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/validation/features.log",
+      "sha256": "52371b1acdcc4ddf39c28f63f13aa12a019274e8a6707d3d85ae163550229c8b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/native.json",
+      "sha256": "488cbfc03d7939c02b752a5d3f9c3f95e4c200c1735008a1ecedc8e7948c3c0e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/command.txt",
+      "sha256": "704e5493b8fac39d149edcea41fbd2808a3b52ae2807003706fd9de575c6115f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/properties.csv",
+      "sha256": "8ff55345f43ea726c2434fb3589f0b836a82eea4e28832b7e4a9318ae4bab732"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/inputs-after.json",
+      "sha256": "7ac471e0303564b19644beb27da175a0dad2963134fe35a0525d9ecfbf866315"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/command.json",
+      "sha256": "f519c47eeb99047c3ab6541dce8eac1ef75adf4088286b844c1f82d2f0892020"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/inputs-before.json",
+      "sha256": "7ac471e0303564b19644beb27da175a0dad2963134fe35a0525d9ecfbf866315"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/eva.sav",
+      "sha256": "3e7ebbc3fadfe75129988131197110034747c520b03ca48b6270812fc5ad86c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4GetAddrScope/command.log",
+      "sha256": "3574cb1054fb9a4a04f987c96c6b2c911ba48b88c51a9ed901a0719774688e71"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/native.json",
+      "sha256": "488cbfc03d7939c02b752a5d3f9c3f95e4c200c1735008a1ecedc8e7948c3c0e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/command.txt",
+      "sha256": "940a2130ae0da2103b1700e8f4d3f4dd510eba93b9b4ab5d1fc5eab5a36e917b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/properties.csv",
+      "sha256": "e128f7f76c455dea2b675823c889fd5d2a5027f0f851cb44ef6e1e6b14ed65d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/inputs-after.json",
+      "sha256": "072400ee7ba198d1e0e2ee202f77811f92f766fd56da3bae1564bc19a752fb0f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/command.json",
+      "sha256": "a4c13081c00fe342105ef5eaba221202cec87099fc59dd019a4e6d089bfa4099"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/inputs-before.json",
+      "sha256": "072400ee7ba198d1e0e2ee202f77811f92f766fd56da3bae1564bc19a752fb0f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/eva.sav",
+      "sha256": "ce8ccda21af6a76feedf43dbf9e37c0a26a2650198f1fb6704cfe60719f47de3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-next/dependencies-first/ipv4IsTentativeAddr/command.log",
+      "sha256": "c2b6f2928ca1a9717d8df3955d5fe2fd66250a2afd4f3938700207c9d72eab15"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-first/run-inputs.json",
+      "sha256": "aa96685ad3588367c0ab1a5d2c9a016abdbaf4837e9661d41401b35c80aed453"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-second/run-inputs.json",
+      "sha256": "e14b799e85602b1641b5b6e729d15f3f67f74236dededac2d6c6c25472080992"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv4-classification-registered/run-inputs.json",
+      "sha256": "660ca07716b2ef413661f754bdbecaf57b21c731bcfe1e9c3a42f7480e1cb219"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 2,
+    "header_duplicates": 0,
+    "header_interface_notes": 2,
+    "requires": 3,
+    "ensures": 2,
+    "from_locations": 2,
+    "terminates": 2,
+    "exits": 2,
+    "loop_invariants": 2,
+    "loop_assigns": 1,
+    "loop_variants": 1,
+    "checked_body_assertions": 1,
+    "caller_assertions": 17
+  }
+}

@@ -1,0 +1,330 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10500,5 +10500,60 @@
+     "reviewed": true,
+     "inline": [],
+     "review_reason": "Actual one-byte response parser, exact result/value and frame, only accessed byte initialized, empty response permits NULL/one-past output, full size_t length including wrapped subtraction retained. Independent 28-goal WP, complete caller checks, From and exhaustive byte/position native controls pass. No whole-packet validity claim."
++  },
++  {
++    "file": "sntp/sntp_client.c",
++    "name": "sntpClientSetVersion",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "review_reason": "Actual scalar/pointer field operation: full uint32 enum/time/value domains, NULL context handling, invalid-version one-past context, initialized output and exact narrow frame. Interface pointers including NULL/one-past are stored without target access. Independent WP, caller closure, all From clauses and native full-object sanitizer checks pass."
++  },
++  {
++    "file": "sntp/sntp_client.c",
++    "name": "sntpClientSetTimeout",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "review_reason": "Actual scalar/pointer field operation: full uint32 enum/time/value domains, NULL context handling, invalid-version one-past context, initialized output and exact narrow frame. Interface pointers including NULL/one-past are stored without target access. Independent WP, caller closure, all From clauses and native full-object sanitizer checks pass."
++  },
++  {
++    "file": "sntp/sntp_client.c",
++    "name": "sntpClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "review_reason": "Actual scalar/pointer field operation: full uint32 enum/time/value domains, NULL context handling, invalid-version one-past context, initialized output and exact narrow frame. Interface pointers including NULL/one-past are stored without target access. Independent WP, caller closure, all From clauses and native full-object sanitizer checks pass."
++  },
++  {
++    "file": "sntp/sntp_client.c",
++    "name": "sntpClientGetKissCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "review_reason": "Actual scalar/pointer field operation: full uint32 enum/time/value domains, NULL context handling, invalid-version one-past context, initialized output and exact narrow frame. Interface pointers including NULL/one-past are stored without target access. Independent WP, caller closure, all From clauses and native full-object sanitizer checks pass."
++  },
++  {
++    "file": "tftp/tftp_client.c",
++    "name": "tftpClientBindToInterface",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "review_reason": "Actual scalar/pointer field operation: full uint32 enum/time/value domains, NULL context handling, invalid-version one-past context, initialized output and exact narrow frame. Interface pointers including NULL/one-past are stored without target access. Independent WP, caller closure, all From clauses and native full-object sanitizer checks pass."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2595,3 +2595,13 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParseWillTopicResp')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_will_response_mqttSnParseWillTopicResp.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual byte response parser. Empty data permits NULL/one-past output, one-past input pointer formation; only accessed byte initialized. Full uint8 payload and size_t declared length including length<pos wrapping subtraction; separate and uninitialized outputs, final buffer byte and error preservation. No claim that length metadata validates an entire packet.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParseWillMsgResp')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_will_response_mqttSnParseWillMsgResp.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual byte response parser. Empty data permits NULL/one-past output, one-past input pointer formation; only accessed byte initialized. Full uint8 payload and size_t declared length including length<pos wrapping subtraction; separate and uninitialized outputs, final buffer byte and error preservation. No claim that length metadata validates an entire packet.'}
++
++EVA_CONTEXTS[('sntp/sntp_client.c', 'sntpClientSetVersion')] = {'path': 'proof/frama-c/codebase/contexts/sntp_tftp_field_sntpClientSetVersion.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual SNTP/TFTP scalar and pointer field access. Full uint32 values, NULL context, invalid-version one-past context, unwritten destination fields, NULL/live/one-past interface pointers stored without dereference. Unrelated socket/network/payload fields remain unwritten.'}
++
++EVA_CONTEXTS[('sntp/sntp_client.c', 'sntpClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/sntp_tftp_field_sntpClientSetTimeout.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual SNTP/TFTP scalar and pointer field access. Full uint32 values, NULL context, invalid-version one-past context, unwritten destination fields, NULL/live/one-past interface pointers stored without dereference. Unrelated socket/network/payload fields remain unwritten.'}
++
++EVA_CONTEXTS[('sntp/sntp_client.c', 'sntpClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/sntp_tftp_field_sntpClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual SNTP/TFTP scalar and pointer field access. Full uint32 values, NULL context, invalid-version one-past context, unwritten destination fields, NULL/live/one-past interface pointers stored without dereference. Unrelated socket/network/payload fields remain unwritten.'}
++
++EVA_CONTEXTS[('sntp/sntp_client.c', 'sntpClientGetKissCode')] = {'path': 'proof/frama-c/codebase/contexts/sntp_tftp_field_sntpClientGetKissCode.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual SNTP/TFTP scalar and pointer field access. Full uint32 values, NULL context, invalid-version one-past context, unwritten destination fields, NULL/live/one-past interface pointers stored without dereference. Unrelated socket/network/payload fields remain unwritten.'}
++
++EVA_CONTEXTS[('tftp/tftp_client.c', 'tftpClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/sntp_tftp_field_tftpClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual SNTP/TFTP scalar and pointer field access. Full uint32 values, NULL context, invalid-version one-past context, unwritten destination fields, NULL/live/one-past interface pointers stored without dereference. Unrelated socket/network/payload fields remain unwritten.'}
+--- a/sntp/sntp_client.c
++++ b/sntp/sntp_client.c
+@@ -93,10 +93,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4) ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->version;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior unsupported:
++      assumes context != \null && version != NTP_VERSION_3 && version != NTP_VERSION_4;
++      assigns \result \from indirect:context, indirect:version;
++      ensures \result == ERROR_INVALID_VERSION;
++   behavior supported:
++      assumes context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4);
++      assigns context->version \from version, indirect:context, indirect:version;
++      assigns \result \from indirect:context, indirect:version;
++      ensures \result == NO_ERROR;
++      ensures context->version == version;
++      ensures \initialized(&context->version);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t sntpClientSetVersion(SntpClientContext *context, NtpVersion version)
+ {
+@@ -128,10 +144,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->timeout;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t sntpClientSetTimeout(SntpClientContext *context, systime_t timeout)
+ {
+@@ -157,10 +185,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->interface;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t sntpClientBindToInterface(SntpClientContext *context,
+    NetInterface *interface)
+@@ -309,10 +349,20 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->kissCode);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior read:
++      assumes context != \null;
++      assigns \result \from context->kissCode,indirect:context;
++      ensures \result == context->kissCode;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ uint32_t sntpClientGetKissCode(SntpClientContext *context)
+ {
+--- a/sntp/sntp_client.h
++++ b/sntp/sntp_client.h
+@@ -122,9 +122,67 @@
+ //SNTP client related functions
+ error_t sntpClientInit(SntpClientContext *context);
+ 
++/*@
++   requires context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4) ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior unsupported:
++      assumes context != \null && version != NTP_VERSION_3 && version != NTP_VERSION_4;
++      assigns \result \from indirect:context, indirect:version;
++      ensures \result == ERROR_INVALID_VERSION;
++   behavior supported:
++      assumes context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4);
++      assigns context->version \from version, indirect:context, indirect:version;
++      assigns \result \from indirect:context, indirect:version;
++      ensures \result == NO_ERROR;
++      ensures context->version == version;
++      ensures \initialized(&context->version);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t sntpClientSetVersion(SntpClientContext *context, NtpVersion version);
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t sntpClientSetTimeout(SntpClientContext *context, systime_t timeout);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t sntpClientBindToInterface(SntpClientContext *context,
+    NetInterface *interface);
+ 
+@@ -134,6 +192,22 @@
+ error_t sntpClientGetTimestamp(SntpClientContext *context,
+    NtpTimestamp *timestamp);
+ 
++/*@
++   requires context != \null ==> \valid_read(context);
++   requires context != \null ==> \initialized(&context->kissCode);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == 0;
++   behavior read:
++      assumes context != \null;
++      assigns \result \from context->kissCode,indirect:context;
++      ensures \result == context->kissCode;
++   complete behaviors;
++   disjoint behaviors;
++*/
+ uint32_t sntpClientGetKissCode(SntpClientContext *context);
+ 
+ void sntpClientDeinit(SntpClientContext *context);
+--- a/tftp/tftp_client.c
++++ b/tftp/tftp_client.c
+@@ -93,10 +93,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context != \null ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->interface;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t tftpClientBindToInterface(TftpClientContext *context,
+    NetInterface *interface)
+--- a/tftp/tftp_client.h
++++ b/tftp/tftp_client.h
+@@ -146,6 +146,24 @@
+ //TFTP client related functions
+ error_t tftpClientInit(TftpClientContext *context);
+ 
++/*@
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t tftpClientBindToInterface(TftpClientContext *context,
+    NetInterface *interface);
+ 

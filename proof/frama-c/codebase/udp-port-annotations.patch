@@ -1,0 +1,97 @@
+--- a/core/udp.c
++++ b/core/udp.c
+@@ -125,10 +125,20 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==> \initialized(&context->socketTable[j].type);
++   requires \forall integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM ==> \initialized(&context->socketTable[j].localPort);
++   requires \forall integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE ==> \initialized(&context->udpCallbackTable[j].callback);
++   requires \forall integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE && context->udpCallbackTable[j].callback != \null ==> \initialized(&context->udpCallbackTable[j].port);
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from indirect:context, indirect:port,
++      indirect:context->socketTable[0 .. SOCKET_MAX_COUNT-1].type,
++      indirect:context->socketTable[0 .. SOCKET_MAX_COUNT-1].localPort,
++      indirect:context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback,
++      indirect:context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].port;
++   ensures \result == FALSE || \result == TRUE;
++   ensures (\result != FALSE) <==> ((\exists integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port) || (\exists integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE && context->udpCallbackTable[j].callback != \null && context->udpCallbackTable[j].port == port));
+ */
+ bool_t udpIsPortInUse(NetContext *context, uint16_t port)
+ {
+@@ -141,6 +151,14 @@
+    used = FALSE;
+ 
+    //Loop through opened sockets
++   /*@
++      loop invariant bounds: 0 <= i <= SOCKET_MAX_COUNT;
++      loop invariant boolean: used == FALSE || used == TRUE;
++      loop invariant initialized: \initialized(&used);
++      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < i && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port));
++      loop assigns i, used, socket, entry;
++      loop variant SOCKET_MAX_COUNT - i;
++   */
+    for(i = 0; i < SOCKET_MAX_COUNT && !used; i++)
+    {
+       //Point to the current socket
+@@ -154,6 +172,14 @@
+    }
+ 
+    //Loop through the callback table
++   /*@
++      loop invariant bounds: 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
++      loop invariant boolean: used == FALSE || used == TRUE;
++      loop invariant initialized: \initialized(&used);
++      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port) || (\exists integer j; 0 <= j < i && context->udpCallbackTable[j].callback != \null && context->udpCallbackTable[j].port == port));
++      loop assigns i, used, socket, entry;
++      loop variant UDP_CALLBACK_TABLE_SIZE - i;
++   */
+    for(i = 0; i < UDP_CALLBACK_TABLE_SIZE && !used; i++)
+    {
+       //Point to the current entry
+--- a/core/udp.h
++++ b/core/udp.h
+@@ -126,12 +126,6 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ uint16_t udpGetDynamicPort(NetContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
+ bool_t udpIsPortInUse(NetContext *context, uint16_t port);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2509,3 +2509,5 @@
+ EVA_CONTEXTS[('lldp/lldp.c', 'lldpGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/task_defaults_lldpGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
+ 
+ EVA_CONTEXTS[('tftp/tftp_server.c', 'tftpServerGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/task_defaults_tftpServerGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
++
++EVA_CONTEXTS[('core/udp.c','udpIsPortInUse')] = {'path': 'proof/frama-c/codebase/contexts/udp_port.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint16 empty-table and matching-port queries. Empty-table calls preserve unwritten port fields; subsequent active-entry cases initialize all ports to avoid quantified-initialization reachability loss. Matches at all 16 socket and 20 callback indices; misses use stored port 53/query 54. Earlier symbolic misses and partially initialized active-table probes are retained as unresolved diagnostics. Compatible callback stored but never called; preserved sentinels and unrelated unwritten metadata. Default table capacities checked explicitly.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10102,5 +10102,15 @@
+     "alias_vars": [
+       "OS_TASK_DEFAULT_PARAMS"
+     ]
++  },
++  {
++    "file": "core/udp.c",
++    "name": "udpIsPortInUse",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]

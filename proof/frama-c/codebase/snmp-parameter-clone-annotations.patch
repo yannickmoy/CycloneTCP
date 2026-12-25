@@ -1,0 +1,146 @@
+--- a/snmp/snmp_agent_usm.c
++++ b/snmp/snmp_agent_usm.c
+@@ -384,10 +384,42 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(user);
++   requires \valid_read(cloneFromUser);
++   requires \initialized(&cloneFromUser->mode);
++   requires \initialized(&cloneFromUser->authProtocol);
++   requires \initialized(&cloneFromUser->rawAuthKey);
++   requires \initialized(&cloneFromUser->localizedAuthKey);
++   requires \initialized(&cloneFromUser->privProtocol);
++   requires \initialized(&cloneFromUser->rawPrivKey);
++   requires \initialized(&cloneFromUser->localizedPrivKey);
++   requires &user->rawAuthKey == &cloneFromUser->rawAuthKey || \separated(&user->rawAuthKey, &cloneFromUser->rawAuthKey);
++   requires &user->localizedAuthKey == &cloneFromUser->localizedAuthKey || \separated(&user->localizedAuthKey, &cloneFromUser->localizedAuthKey);
++   requires &user->rawPrivKey == &cloneFromUser->rawPrivKey || \separated(&user->rawPrivKey, &cloneFromUser->rawPrivKey);
++   requires &user->localizedPrivKey == &cloneFromUser->localizedPrivKey || \separated(&user->localizedPrivKey, &cloneFromUser->localizedPrivKey);
+    terminates \true;
+    exits \false;
+-   assigns user->authProtocol, user->localizedAuthKey, user->localizedPrivKey, user->mode, user->privProtocol, user->rawAuthKey, user->rawPrivKey;
++   assigns user->mode \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->authProtocol \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->rawAuthKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->localizedAuthKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->privProtocol \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->rawPrivKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->localizedPrivKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   ensures \initialized(&user->mode);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->mode == \old(cloneFromUser->mode);
++   ensures \initialized(&user->authProtocol);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->authProtocol == \old(cloneFromUser->authProtocol);
++   ensures \initialized(&user->rawAuthKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->rawAuthKey == \old(cloneFromUser->rawAuthKey);
++   ensures \initialized(&user->localizedAuthKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->localizedAuthKey == \old(cloneFromUser->localizedAuthKey);
++   ensures \initialized(&user->privProtocol);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->privProtocol == \old(cloneFromUser->privProtocol);
++   ensures \initialized(&user->rawPrivKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->rawPrivKey == \old(cloneFromUser->rawPrivKey);
++   ensures \initialized(&user->localizedPrivKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->localizedPrivKey == \old(cloneFromUser->localizedPrivKey);
+ */
+ void snmpCloneSecurityParameters(SnmpUserEntry *user,
+    const SnmpUserEntry *cloneFromUser)
+--- a/snmp/snmp_agent_usm.h
++++ b/snmp/snmp_agent_usm.h
+@@ -358,10 +358,42 @@
+    const uint8_t *delta, SnmpKey *key);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(user);
++   requires \valid_read(cloneFromUser);
++   requires \initialized(&cloneFromUser->mode);
++   requires \initialized(&cloneFromUser->authProtocol);
++   requires \initialized(&cloneFromUser->rawAuthKey);
++   requires \initialized(&cloneFromUser->localizedAuthKey);
++   requires \initialized(&cloneFromUser->privProtocol);
++   requires \initialized(&cloneFromUser->rawPrivKey);
++   requires \initialized(&cloneFromUser->localizedPrivKey);
++   requires &user->rawAuthKey == &cloneFromUser->rawAuthKey || \separated(&user->rawAuthKey, &cloneFromUser->rawAuthKey);
++   requires &user->localizedAuthKey == &cloneFromUser->localizedAuthKey || \separated(&user->localizedAuthKey, &cloneFromUser->localizedAuthKey);
++   requires &user->rawPrivKey == &cloneFromUser->rawPrivKey || \separated(&user->rawPrivKey, &cloneFromUser->rawPrivKey);
++   requires &user->localizedPrivKey == &cloneFromUser->localizedPrivKey || \separated(&user->localizedPrivKey, &cloneFromUser->localizedPrivKey);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)user)[..];
++   assigns user->mode \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->authProtocol \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->rawAuthKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->localizedAuthKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->privProtocol \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->rawPrivKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   assigns user->localizedPrivKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
++   ensures \initialized(&user->mode);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->mode == \old(cloneFromUser->mode);
++   ensures \initialized(&user->authProtocol);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->authProtocol == \old(cloneFromUser->authProtocol);
++   ensures \initialized(&user->rawAuthKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->rawAuthKey == \old(cloneFromUser->rawAuthKey);
++   ensures \initialized(&user->localizedAuthKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->localizedAuthKey == \old(cloneFromUser->localizedAuthKey);
++   ensures \initialized(&user->privProtocol);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->privProtocol == \old(cloneFromUser->privProtocol);
++   ensures \initialized(&user->rawPrivKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->rawPrivKey == \old(cloneFromUser->rawPrivKey);
++   ensures \initialized(&user->localizedPrivKey);
++   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->localizedPrivKey == \old(cloneFromUser->localizedPrivKey);
+ */
+ void snmpCloneSecurityParameters(SnmpUserEntry *user,
+    const SnmpUserEntry *cloneFromUser);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3047,3 +3047,5 @@
+ EVA_CONTEXTS[('mibs/mib2_impl.c', 'mib2InitTcpGroup')] = {'path': 'proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitTcpGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten group; independent full-int32 old default fields and full-uint32 untouched counters; repeat initialization. Arbitrary neighboring guards and untouched-field initialization status checked. No old-state initialization precondition.'}
+ 
+ EVA_CONTEXTS[('mibs/mib2_impl.c', 'mib2InitSnmpGroup')] = {'path': 'proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitSnmpGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten group; independent full-int32 old default fields and full-uint32 untouched counters; repeat initialization. Arbitrary neighboring guards and untouched-field initialization status checked. No old-state initialization precondition.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_usm.c', 'snmpCloneSecurityParameters')] = {'path': 'proof/frama-c/codebase/contexts/snmp_parameter_clone_snmpCloneSecurityParameters.c', 'units': [], 'lib_entry': True, 'coverage': 'Four arbitrary initialized SnmpKey globals under -lib-entry supply all256 unconstrained key bytes; scalar enums retain full uint32 nondeterminism. Only copied source fields initialized in local source; disjoint unwritten destination then exact self-copy. Source/destination status, names and public data remain unwritten. Other globals are not read by this leaf helper.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/snmp_parameter_clone_snmpCloneSecurityParameters.c
+@@ -0,0 +1,41 @@
++#include "snmp/snmp_agent_usm.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(SNMP_AGENT_SUPPORT==ENABLED && SNMP_V3_SUPPORT==ENABLED && SNMP_MAX_KEY_SIZE==64,"Reviewed active profile");
++_Static_assert(sizeof(SnmpAccess)==4 && (SnmpAccess)-1>0,"Reviewed enum representation");
++_Static_assert(sizeof(SnmpAuthProtocol)==4 && (SnmpAuthProtocol)-1>0,"Reviewed enum representation");
++_Static_assert(sizeof(SnmpPrivProtocol)==4 && (SnmpPrivProtocol)-1>0,"Reviewed enum representation");
++static SnmpKey proof_input_rawAuthKey;
++static SnmpKey proof_input_localizedAuthKey;
++static SnmpKey proof_input_rawPrivKey;
++static SnmpKey proof_input_localizedPrivKey;
++void proofEvaGeneratedEntry(void) {
++ SnmpUserEntry source,dest;
++ SnmpAccess old_mode=(SnmpAccess)Frama_C_unsigned_long_long_interval(0,UINT_MAX);source.mode=old_mode;
++ SnmpAuthProtocol old_authProtocol=(SnmpAuthProtocol)Frama_C_unsigned_long_long_interval(0,UINT_MAX);source.authProtocol=old_authProtocol;
++ SnmpPrivProtocol old_privProtocol=(SnmpPrivProtocol)Frama_C_unsigned_long_long_interval(0,UINT_MAX);source.privProtocol=old_privProtocol;
++ source.rawAuthKey=proof_input_rawAuthKey;
++ source.localizedAuthKey=proof_input_localizedAuthKey;
++ source.rawPrivKey=proof_input_rawPrivKey;
++ source.localizedPrivKey=proof_input_localizedPrivKey;
++ snmpCloneSecurityParameters(&dest,&source);
++ /*@ assert copied_fields: dest.mode==source.mode && dest.authProtocol==source.authProtocol && dest.rawAuthKey==source.rawAuthKey && dest.localizedAuthKey==source.localizedAuthKey && dest.privProtocol==source.privProtocol && dest.rawPrivKey==source.rawPrivKey && dest.localizedPrivKey==source.localizedPrivKey; */
++ /*@ assert output_initialized: \initialized(&dest.mode) && \initialized(&dest.authProtocol) && \initialized(&dest.rawAuthKey) && \initialized(&dest.localizedAuthKey) && \initialized(&dest.privProtocol) && \initialized(&dest.rawPrivKey) && \initialized(&dest.localizedPrivKey); */
++ /*@ assert source_scalar_frame: source.mode==old_mode && source.authProtocol==old_authProtocol && source.privProtocol==old_privProtocol; */
++ /*@ assert status_unwritten: !\initialized(&dest.status); */
++ /*@ assert name_unwritten: !\initialized(&dest.name[0]); */
++ /*@ assert public_value_unwritten: !\initialized(&dest.publicValue[0]) && !\initialized(&dest.publicValueLen); */
++ /*@ assert source_extras_unwritten: !\initialized(&source.status) && !\initialized(&source.name[0]) && !\initialized(&source.publicValueLen); */
++ SnmpKey saved_rawAuthKey=dest.rawAuthKey;
++ SnmpKey saved_localizedAuthKey=dest.localizedAuthKey;
++ SnmpKey saved_rawPrivKey=dest.rawPrivKey;
++ SnmpKey saved_localizedPrivKey=dest.localizedPrivKey;
++ SnmpAccess saved_mode=dest.mode;
++ SnmpAuthProtocol saved_authProtocol=dest.authProtocol;
++ SnmpPrivProtocol saved_privProtocol=dest.privProtocol;
++ snmpCloneSecurityParameters(&dest,&dest);
++ /*@ assert self_copy: dest.mode==saved_mode && dest.authProtocol==saved_authProtocol && dest.rawAuthKey==saved_rawAuthKey && dest.localizedAuthKey==saved_localizedAuthKey && dest.privProtocol==saved_privProtocol && dest.rawPrivKey==saved_rawPrivKey && dest.localizedPrivKey==saved_localizedPrivKey; */
++ /*@ assert self_initialized: \initialized(&dest.mode) && \initialized(&dest.authProtocol) && \initialized(&dest.rawAuthKey) && \initialized(&dest.localizedAuthKey) && \initialized(&dest.privProtocol) && \initialized(&dest.rawPrivKey) && \initialized(&dest.localizedPrivKey); */
++ /*@ assert self_frame: !\initialized(&dest.status) && !\initialized(&dest.name[0]) && !\initialized(&dest.publicValueLen); */
++}

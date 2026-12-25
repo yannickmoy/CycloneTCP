@@ -214,14 +214,86 @@ struct _NtsClientContext
 //NTS client related functions
 error_t ntsClientInit(NtsClientContext *context);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->tlsInitCallback \from callback,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+      ensures \initialized(&context->tlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
    NtsClientTlsInitCallback callback);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->randCallback \from callback,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->randCallback == callback;
+      ensures \initialized(&context->randCallback);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientRegisterRandCallback(NtsClientContext *context,
    NtsClientRandCallback callback);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout);
 
+/*@
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+*/
 error_t ntsClientBindToInterface(NtsClientContext *context,
    NetInterface *interface);
 
@@ -231,6 +303,22 @@ error_t ntsClientSetServerAddr(NtsClientContext *context,
 error_t ntsClientGetTimestamp(NtsClientContext *context,
    NtpTimestamp *timestamp);
 
+/*@
+   requires context != \null ==> \valid_read(context);
+   requires context != \null ==> \initialized(&context->kissCode);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == 0;
+   behavior read:
+      assumes context != \null;
+      assigns \result \from context->kissCode,indirect:context;
+      ensures \result == context->kissCode;
+   complete behaviors;
+   disjoint behaviors;
+*/
 uint32_t ntsClientGetKissCode(NtsClientContext *context);
 
 void ntsClientDeinit(NtsClientContext *context);

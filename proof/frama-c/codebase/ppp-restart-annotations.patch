@@ -1,0 +1,203 @@
+--- a/ppp/lcp.c
++++ b/ppp/lcp.c
+@@ -1153,10 +1153,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(context);
++   terminates \true;
++   exits \false;
++   assigns context->lcpFsm.restartCounter \from value, indirect:context;
++   ensures context->lcpFsm.restartCounter == value;
++   ensures \initialized(&context->lcpFsm.restartCounter);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void lcpInitRestartCount(PppContext *context, uint_t value)
+ {
+--- a/ppp/ipcp.c
++++ b/ppp/ipcp.c
+@@ -840,10 +840,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(context);
++   terminates \true;
++   exits \false;
++   assigns context->ipcpFsm.restartCounter \from value, indirect:context;
++   ensures context->ipcpFsm.restartCounter == value;
++   ensures \initialized(&context->ipcpFsm.restartCounter);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void ipcpInitRestartCount(PppContext *context, uint_t value)
+ {
+--- a/ppp/ipv6cp.c
++++ b/ppp/ipv6cp.c
+@@ -787,10 +787,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(context);
++   terminates \true;
++   exits \false;
++   assigns context->ipv6cpFsm.restartCounter \from value, indirect:context;
++   ensures context->ipv6cpFsm.restartCounter == value;
++   ensures \initialized(&context->ipv6cpFsm.restartCounter);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void ipv6cpInitRestartCount(PppContext *context, uint_t value)
+ {
+--- a/ppp/lcp.h
++++ b/ppp/lcp.h
+@@ -336,10 +336,17 @@
+ void lcpThisLayerFinished(PppContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(context);
++   terminates \true;
++   exits \false;
++   assigns context->lcpFsm.restartCounter \from value, indirect:context;
++   ensures context->lcpFsm.restartCounter == value;
++   ensures \initialized(&context->lcpFsm.restartCounter);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void lcpInitRestartCount(PppContext *context, uint_t value);
+ /*@
+--- a/ppp/ipcp.h
++++ b/ppp/ipcp.h
+@@ -296,10 +296,17 @@
+ void ipcpThisLayerFinished(PppContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(context);
++   terminates \true;
++   exits \false;
++   assigns context->ipcpFsm.restartCounter \from value, indirect:context;
++   ensures context->ipcpFsm.restartCounter == value;
++   ensures \initialized(&context->ipcpFsm.restartCounter);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void ipcpInitRestartCount(PppContext *context, uint_t value);
+ /*@
+--- a/ppp/ipv6cp.h
++++ b/ppp/ipv6cp.h
+@@ -227,10 +227,17 @@
+ void ipv6cpThisLayerFinished(PppContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   requires \valid(context);
++   terminates \true;
++   exits \false;
++   assigns context->ipv6cpFsm.restartCounter \from value, indirect:context;
++   ensures context->ipv6cpFsm.restartCounter == value;
++   ensures \initialized(&context->ipv6cpFsm.restartCounter);
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void ipv6cpInitRestartCount(PppContext *context, uint_t value);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2436,3 +2436,9 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttDeserializeByte')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_scalar_mqttDeserializeByte.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar values and positions zero through five, constant buffer lengths 0/1/2/4, unwritten outputs, frame controls, NULL and one-past failure inputs, and the maximum nonwrapping position. Byte decode includes output in the input array.'}
+ 
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttDeserializeShort')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_scalar_mqttDeserializeShort.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar values and positions zero through five, constant buffer lengths 0/1/2/4, unwritten outputs, frame controls, NULL and one-past failure inputs, and the maximum nonwrapping position. Byte decode includes output in the input array.'}
++
++EVA_CONTEXTS[('ppp/lcp.c', 'lcpInitRestartCount')] = {'path': 'proof/frama-c/codebase/contexts/ppp_restart_lcpInitRestartCount.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned 32-bit values; initially unwritten context, exact counter initialization, unrelated unwritten fields, repeated zero/maximum/arbitrary stores and adjacent guards. Existing tracing below INFO only.'}
++
++EVA_CONTEXTS[('ppp/ipcp.c', 'ipcpInitRestartCount')] = {'path': 'proof/frama-c/codebase/contexts/ppp_restart_ipcpInitRestartCount.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned 32-bit values; initially unwritten context, exact counter initialization, unrelated unwritten fields, repeated zero/maximum/arbitrary stores and adjacent guards. Existing tracing below INFO only.'}
++
++EVA_CONTEXTS[('ppp/ipv6cp.c', 'ipv6cpInitRestartCount')] = {'path': 'proof/frama-c/codebase/contexts/ppp_restart_ipv6cpInitRestartCount.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned 32-bit values; initially unwritten context, exact counter initialization, unrelated unwritten fields, repeated zero/maximum/arbitrary stores and adjacent guards. Existing tracing below INFO only.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9732,5 +9732,44 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "ppp/lcp.c",
++    "name": "lcpInitRestartCount",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "ppp/ipcp.c",
++    "name": "ipcpInitRestartCount",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "ppp/ipv6cp.c",
++    "name": "ipv6cpInitRestartCount",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

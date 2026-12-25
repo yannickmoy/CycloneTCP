@@ -1,0 +1,111 @@
+--- a/http/http_common.c
++++ b/http/http_common.c
+@@ -534,6 +534,19 @@
+  * @param[out] output NULL-terminated string resulting from the conversion
+  **/
+ 
++/*@
++   requires inputLen <= INT32_MAX/2+1;
++   requires \valid_read(input+(0 .. inputLen-1));
++   requires \initialized(input+(0 .. inputLen-1));
++   requires \valid(output+(0 .. 2*inputLen));
++   terminates \true;
++   exits \false;
++   assigns output[0 .. 2*inputLen] \from input[0 .. inputLen-1],indirect:input[0 .. inputLen-1],indirect:input,indirect:inputLen,indirect:output;
++   ensures output[2*inputLen]=='\0';
++   ensures \initialized(output+(0 .. 2*inputLen));
++   ensures \forall integer k;0<=k<2*inputLen ==> httpIsHexDigit(output[k]);
++   ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
++*/
+ void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output)
+ {
+    int_t i;
+@@ -546,17 +559,23 @@
+    };
+ 
+    //Process byte array
++   /*@ assert table_mapping: \forall integer n;0<=n<16 ==> hexDigit[n]==httpHexDigit(n); */
+    /*@
+-      loop invariant bounds: -1 <= i < inputLen;
+-      loop invariant initialized: \initialized(input + (0 .. inputLen - 1));
+-      loop assigns i, output[0 .. 2 * inputLen - 1];
+-      loop variant i + 1;
++      loop invariant -1<=i<inputLen;
++      loop invariant \initialized(input+(0 .. inputLen-1));
++      loop invariant \initialized(output+(2*(i+1) .. 2*inputLen-1));
++      loop invariant \forall integer k;2*(i+1)<=k<2*inputLen ==> httpIsHexDigit(output[k]);
++      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;i<k<inputLen ==> output[2*k]==httpHexDigit((\at(input[k],Pre)>>4)&15) && output[2*k+1]==httpHexDigit(\at(input[k],Pre)&15));
++      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<=i ==> input[k]==\at(input[k],Pre));
++      loop assigns i,output[0 .. 2*inputLen-1];
++      loop variant i+1;
+    */
+    for(i = inputLen - 1; i >= 0; i--)
+    {
+       /*@ assert lower_nibble: 0 <= (input[i] & 0x0F) <= 15; */
+       //Convert lower nibble
+       output[i * 2 + 1] = hexDigit[input[i] & 0x0F];
++      /*@ assert current_input_preserved: \let k = i; (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> input[k]==\at(input[k],Pre); */
+       /*@ assert upper_nibble: 0 <= ((input[i] >> 4) & 0x0F) <= 15; */
+       //Then convert upper nibble
+       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
+--- a/http/http_common.h
++++ b/http/http_common.h
+@@ -239,12 +239,22 @@
+    size_t maxLen);
+ 
+ /*@
+-   requires index_range: inputLen <= INT32_MAX / 2;
+-   requires readable: \valid_read(input + (0 .. inputLen - 1));
+-   requires initialized: \initialized(input + (0 .. inputLen - 1));
+-   requires writable: \valid(output + (0 .. 2 * inputLen));
+-   assigns output[0 .. 2 * inputLen];
+-   ensures terminated: output[2 * inputLen] == '\0';
++   logic integer httpHexDigit(integer n) = n<10 ? '0'+n : 'a'+n-10;
++   predicate httpIsHexDigit(integer c) = ('0'<=c<='9') || ('a'<=c<='f');
++*/
++
++/*@
++   requires inputLen <= INT32_MAX/2+1;
++   requires \valid_read(input+(0 .. inputLen-1));
++   requires \initialized(input+(0 .. inputLen-1));
++   requires \valid(output+(0 .. 2*inputLen));
++   terminates \true;
++   exits \false;
++   assigns output[0 .. 2*inputLen] \from input[0 .. inputLen-1],indirect:input[0 .. inputLen-1],indirect:input,indirect:inputLen,indirect:output;
++   ensures output[2*inputLen]=='\0';
++   ensures \initialized(output+(0 .. 2*inputLen));
++   ensures \forall integer k;0<=k<2*inputLen ==> httpIsHexDigit(output[k]);
++   ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
+ */
+ void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2426,3 +2426,5 @@
+ EVA_CONTEXTS[('dhcp/dhcp_server_misc.c', 'dhcpServerIsIpAddrInPool')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_pool.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Full uint32 addresses/states, valid/inactive host entries, equal and differing host addresses, arbitrary range tests, inverted range with one-past interface, below-minimum with unwritten maximum, and above-maximum with NULL interface.'}
+ 
+ EVA_CONTEXTS[('dhcp/dhcp_server_misc.c', 'dhcpServerGetNextIpAddr')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_next.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Arbitrary initial IPv4 address in a full unused pool, occupied/host-address skips, bounded exhaustion and wrap, inverted range, and output aliases with next-address, lower bound, binding address and host address. Inactive addresses and unrelated server fields unwritten.'}
++
++EVA_CONTEXTS[('http/http_common.c', 'httpEncodeHexString')] = {'path': 'proof/frama-c/codebase/contexts/http_hex.c', 'units': [], 'lib_entry': False, 'coverage': 'Every length zero through four at separate call sites, arbitrary input bytes, disjoint and in-place layouts, frame canaries, NULL/one-past empty inputs, unwritten unused storage, and an observed left-overlap result distinct from original-input encoding.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9678,5 +9678,19 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "http/http_common.c",
++    "name": "httpEncodeHexString",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true,
++    "alias_vars": [
++      "httpEncodeHexString_hexDigit"
++    ]
+   }
+ ]

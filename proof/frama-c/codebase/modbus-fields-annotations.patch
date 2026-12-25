@@ -1,0 +1,196 @@
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -149,16 +149,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->timeout;
++      assumes context != \null;
++      assigns context->timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -186,16 +190,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->unitId;
++      assumes context != \null;
++      assigns context->unitId \from unitId, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->unitId == unitId;
++      ensures \initialized(&context->unitId);
+    complete behaviors;
+    disjoint behaviors;
+ */
+@@ -223,16 +231,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null);
+-      assigns context->interface;
++      assumes context != \null;
++      assigns context->interface \from interface, indirect:context;
++      assigns \result \from indirect:context;
+       ensures \result == NO_ERROR;
+       ensures context->interface == interface;
++      ensures \initialized(&context->interface);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/modbus/modbus_client.h
++++ b/modbus/modbus_client.h
+@@ -161,9 +161,63 @@
+ 
+ #endif
+ 
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->timeout \from timeout, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->timeout == timeout;
++      ensures \initialized(&context->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout);
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->unitId \from unitId, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->unitId == unitId;
++      ensures \initialized(&context->unitId);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId);
+ 
++/*@
++   requires context == \null || \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null;
++      assigns context->interface \from interface, indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->interface == interface;
++      ensures \initialized(&context->interface);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientBindToInterface(ModbusClientContext *context,
+    NetInterface *interface);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2288,3 +2288,9 @@
+ EVA_CONTEXTS[('coap/coap_client_misc.c', 'coapClientGenerateMessageId')] = {'path': 'proof/frama-c/codebase/contexts/coap_message_id.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Actual byte-swap helper; arbitrary 16-bit identifier, zero and wraparound, exact overlap of identifier fields; unrelated context/header fields unwritten. No separation requirement; exact independent outputs conditional on separation.'}
+ 
+ EVA_CONTEXTS[('ipv6/ipv6_multicast.c', 'ipv6DeleteMulticastFilterEntry')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_filter_delete.c', 'units': ['ipv6/ipv6.c'], 'lib_entry': False, 'coverage': 'Actual unspecified-address global definition. Completely unwritten entry, or arbitrary address bytes and reference count; unrelated metadata and source bytes unwritten. Exact zero-address and preservation controls; no separation requirement.'}
++
++EVA_CONTEXTS[('modbus/modbus_client.c', 'modbusClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/modbus_fields_modbusClientSetTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary scalar values and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary transaction ID preserved and payload unwritten. No callees or pointee/separation requirements.'}
++
++EVA_CONTEXTS[('modbus/modbus_client.c', 'modbusClientSetUnitId')] = {'path': 'proof/frama-c/codebase/contexts/modbus_fields_modbusClientSetUnitId.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary scalar values and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary transaction ID preserved and payload unwritten. No callees or pointee/separation requirements.'}
++
++EVA_CONTEXTS[('modbus/modbus_client.c', 'modbusClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/modbus_fields_modbusClientBindToInterface.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL context, arbitrary scalar values and endpoints, or NULL/live/unwritten/one-past interface pointers. Target field initially unwritten; arbitrary transaction ID preserved and payload unwritten. No callees or pointee/separation requirements.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1406,7 +1406,12 @@
+   {
+     "file": "modbus/modbus_client.c",
+     "name": "modbusClientBindToInterface",
+-    "reviewed": true
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   },
+   {
+     "file": "modbus/modbus_client.c",
+@@ -1421,12 +1426,22 @@
+   {
+     "file": "modbus/modbus_client.c",
+     "name": "modbusClientSetTimeout",
+-    "reviewed": true
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   },
+   {
+     "file": "modbus/modbus_client.c",
+     "name": "modbusClientSetUnitId",
+-    "reviewed": true
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   },
+   {
+     "file": "modbus/modbus_server.c",

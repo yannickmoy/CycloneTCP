@@ -24,3 +24,11 @@
          \select(p), \children(ChecksumRangeSMT)),
       Memory;
 */
+
+/* Built-in checked tactic: normalize byte masks before the existing Memory strategy. */
+/*@ \wp::strategy PppFcsMask:
+  \tactic("Wp.modmask", \ingoal(x: (_ & 255)), \select(x), \children(Memory)),
+  Memory;
+*/
+
+/*@ \wp::strategy PppFcsChunks: ChecksumRange, PppFcsMask; */

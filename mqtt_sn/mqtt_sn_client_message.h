@@ -202,19 +202,95 @@ error_t mqttSnClientProcessDisconnect(MqttSnClientContext *context,
    const MqttSnMessage *message);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
+   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
+   requires message->length != message->pos ==> \valid_read(context);
+   requires message->length != message->pos ==> \initialized(&context->state);
+   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ ==> \initialized(&context->msgType);
+   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ==> \valid(context);
    terminates \true;
    exits \false;
-   assigns ((char *)context)[..];
+   assigns \result,
+      (&context->state)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
+      (&context->msgType)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
+      (&context->returnCode)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)],
+      (&context->keepAliveCounter)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD ? 0 : -1)];
+   behavior empty:
+      assumes message->length == message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior other_state:
+      assumes message->length != message->pos && context->state != MQTT_SN_CLIENT_STATE_SENDING_REQ;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+   behavior other_message:
+      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType != MQTT_SN_MSG_TYPE_WILLTOPICUPD;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+   behavior update:
+      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICUPD;
+      assigns context->state,context->msgType,context->keepAliveCounter
+         \from indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
+      assigns context->returnCode \from message->buffer[message->pos],indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+      ensures context->state == MQTT_SN_CLIENT_STATE_RESP_RECEIVED;
+      ensures context->msgType == MQTT_SN_MSG_TYPE_WILLTOPICRESP;
+      ensures context->keepAliveCounter == 0;
+      ensures context->returnCode == \old(message->buffer[message->pos]);
+      ensures \initialized(&context->state) && \initialized(&context->msgType) && \initialized(&context->keepAliveCounter) && \initialized(&context->returnCode);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnClientProcessWillTopicResp(MqttSnClientContext *context,
    const MqttSnMessage *message);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires message->length != message->pos ==> message->pos < sizeof(message->buffer);
+   requires message->length != message->pos ==> \initialized(&message->buffer[message->pos]);
+   requires message->length != message->pos ==> \valid_read(context);
+   requires message->length != message->pos ==> \initialized(&context->state);
+   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ ==> \initialized(&context->msgType);
+   requires message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ==> \valid(context);
    terminates \true;
    exits \false;
-   assigns ((char *)context)[..];
+   assigns \result,
+      (&context->state)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
+      (&context->msgType)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
+      (&context->returnCode)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)],
+      (&context->keepAliveCounter)[0 .. (message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD ? 0 : -1)];
+   behavior empty:
+      assumes message->length == message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior other_state:
+      assumes message->length != message->pos && context->state != MQTT_SN_CLIENT_STATE_SENDING_REQ;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+   behavior other_message:
+      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType != MQTT_SN_MSG_TYPE_WILLMSGUPD;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+   behavior update:
+      assumes message->length != message->pos && context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ && context->msgType == MQTT_SN_MSG_TYPE_WILLMSGUPD;
+      assigns context->state,context->msgType,context->keepAliveCounter
+         \from indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
+      assigns context->returnCode \from message->buffer[message->pos],indirect:context,indirect:context->state,indirect:context->msgType,indirect:message,indirect:message->length,indirect:message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result == NO_ERROR;
+      ensures context->state == MQTT_SN_CLIENT_STATE_RESP_RECEIVED;
+      ensures context->msgType == MQTT_SN_MSG_TYPE_WILLMSGRESP;
+      ensures context->keepAliveCounter == 0;
+      ensures context->returnCode == \old(message->buffer[message->pos]);
+      ensures \initialized(&context->state) && \initialized(&context->msgType) && \initialized(&context->keepAliveCounter) && \initialized(&context->returnCode);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnClientProcessWillMsgResp(MqttSnClientContext *context,
    const MqttSnMessage *message);

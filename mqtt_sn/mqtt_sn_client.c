@@ -109,16 +109,20 @@ error_t mqttSnClientInit(MqttSnClientContext *context)
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->transportProtocol;
+      assumes context != \null;
+      assigns context->transportProtocol \from transportProtocol,indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->transportProtocol == transportProtocol;
+      ensures \initialized(&context->transportProtocol);
    complete behaviors;
    disjoint behaviors;
 */
@@ -149,16 +153,20 @@ error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null && callback != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null || callback == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context, indirect:callback;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null || callback == \null);
-      assigns context->dtlsInitCallback;
+      assumes context != \null && callback != \null;
+      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
+      assigns \result \from indirect:context, indirect:callback;
       ensures \result == NO_ERROR;
       ensures context->dtlsInitCallback == callback;
+      ensures \initialized(&context->dtlsInitCallback);
    complete behaviors;
    disjoint behaviors;
 */
@@ -190,16 +198,20 @@ error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->publishCallback;
+      assumes context != \null;
+      assigns context->publishCallback \from callback,indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->publishCallback == callback;
+      ensures \initialized(&context->publishCallback);
    complete behaviors;
    disjoint behaviors;
 */
@@ -229,17 +241,23 @@ error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null && (predefinedTopics != \null || size == 0) ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null || (predefinedTopics == \null && size != 0);
-      assigns \nothing;
+      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null || (predefinedTopics == \null && size != 0));
-      assigns context->predefinedTopicTable, context->predefinedTopicTableSize;
+      assumes context != \null && (predefinedTopics != \null || size == 0);
+      assigns context->predefinedTopicTable \from predefinedTopics,indirect:context,indirect:predefinedTopics,indirect:size;
+      assigns context->predefinedTopicTableSize \from size,indirect:context,indirect:predefinedTopics,indirect:size;
+      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
       ensures \result == NO_ERROR;
       ensures context->predefinedTopicTable == predefinedTopics;
+      ensures \initialized(&context->predefinedTopicTable);
       ensures context->predefinedTopicTableSize == size;
+      ensures \initialized(&context->predefinedTopicTableSize);
    complete behaviors;
    disjoint behaviors;
 */
@@ -275,16 +293,20 @@ error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->timeout;
+      assumes context != \null;
+      assigns context->timeout \from timeout,indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
    complete behaviors;
    disjoint behaviors;
 */
@@ -312,16 +334,20 @@ error_t mqttSnClientSetTimeout(MqttSnClientContext *context, systime_t timeout)
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->keepAlive;
+      assumes context != \null;
+      assigns context->keepAlive \from keepAlive,indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->keepAlive == keepAlive;
+      ensures \initialized(&context->keepAlive);
    complete behaviors;
    disjoint behaviors;
 */
@@ -459,16 +485,20 @@ error_t mqttSnClientSetWillMessage(MqttSnClientContext *context,
  **/
 
 /*@
-   requires valid_context: context == \null || \valid(context);
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
    behavior invalid:
       assumes context == \null;
-      assigns \nothing;
+      assigns \result \from indirect:context;
       ensures \result == ERROR_INVALID_PARAMETER;
    behavior success:
-      assumes !(context == \null);
-      assigns context->interface;
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
       ensures \result == NO_ERROR;
       ensures context->interface == interface;
+      ensures \initialized(&context->interface);
    complete behaviors;
    disjoint behaviors;
 */
@@ -498,10 +528,29 @@ error_t mqttSnClientBindToInterface(MqttSnClientContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwIpAddr);
+   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwPort);
+   requires context!=\null && gwIpAddr!=\null ==> \valid_read(gwIpAddr);
+   requires context!=\null && gwIpAddr!=\null ==> \initialized(gwIpAddr);
+   requires context!=\null && gwIpAddr!=\null ==> (gwIpAddr==&context->gwIpAddr || \separated(gwIpAddr,&context->gwIpAddr));
    terminates \true;
    exits \false;
-   assigns context->gwIpAddr, context->gwPort;
+   behavior invalid:
+      assumes context==\null || gwIpAddr==\null;
+      assigns \result \from indirect:context,indirect:gwIpAddr;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context!=\null && gwIpAddr!=\null;
+      assigns context->gwIpAddr \from *gwIpAddr,indirect:context,indirect:gwIpAddr;
+      assigns context->gwPort \from gwPort,indirect:context,indirect:gwIpAddr;
+      assigns \result \from indirect:context,indirect:gwIpAddr;
+      ensures \result==NO_ERROR;
+      ensures context->gwIpAddr==\old(*gwIpAddr);
+      ensures context->gwPort==gwPort;
+      ensures \initialized(&context->gwIpAddr);
+      ensures \initialized(&context->gwPort);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnClientSetGateway(MqttSnClientContext *context,
    const IpAddr *gwIpAddr, uint16_t gwPort)
@@ -1565,12 +1614,24 @@ error_t mqttSnClientUpdateWillMessage(MqttSnClientContext *context,
  **/
 
 /*@
-   requires readable_context: context != \null && returnCode != \null ==> \valid_read(context);
-   requires initialized_value: context != \null && returnCode != \null ==> \initialized(&context->returnCode);
-   requires writable_value: context != \null && returnCode != \null ==> \valid(returnCode);
-   assigns *returnCode;
-   ensures result: \result == (context == \null || returnCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
-   ensures copied: \result == NO_ERROR ==> *returnCode == \old(context->returnCode);
+   requires context != \null && returnCode != \null ==> \valid_read(&context->returnCode);
+   requires context != \null && returnCode != \null ==> \initialized(&context->returnCode);
+   requires context != \null && returnCode != \null ==> \valid(returnCode);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || returnCode == \null;
+      assigns \result \from indirect:context,indirect:returnCode;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && returnCode != \null;
+      assigns *returnCode \from context->returnCode,indirect:context,indirect:returnCode;
+      assigns \result \from indirect:context,indirect:returnCode;
+      ensures \result == NO_ERROR;
+      ensures *returnCode == \old(context->returnCode);
+      ensures \initialized(returnCode);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnClientGetReturnCode(MqttSnClientContext *context,
    MqttSnReturnCode *returnCode)

@@ -430,10 +430,19 @@ void autoIpChangeState(AutoIpContext *context, AutoIpState newState,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(context);
+   requires \initialized(&context->netContext);
+   requires \valid(context->netContext);
+   requires \initialized(context->netContext->randState.s + (0 .. 35));
+   requires \initialized(&context->netContext->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->linkLocalAddr, context->netContext->randState.s[0 .. 35]
+      \from context->netContext->randState.s[0 .. 35], context->netContext->entropy,
+         indirect:context, indirect:context->netContext;
+   ensures \initialized(&context->linkLocalAddr);
+   ensures \initialized(\old(context->netContext)->randState.s + (0 .. 35));
+   ensures NTOHL(AUTO_IP_ADDR_MIN) <= NTOHL(context->linkLocalAddr) <= NTOHL(AUTO_IP_ADDR_MAX);
 */
 void autoIpGenerateAddr(AutoIpContext *context)
 {
@@ -443,6 +452,9 @@ void autoIpGenerateAddr(AutoIpContext *context)
    n = netGenerateRand(context->netContext) % (NTOHL(AUTO_IP_ADDR_MAX - AUTO_IP_ADDR_MIN) + 1);
    n += NTOHL(AUTO_IP_ADDR_MIN);
 
+   /*@ assert generated_host_bounds:
+      NTOHL(AUTO_IP_ADDR_MIN) <= n <= NTOHL(AUTO_IP_ADDR_MAX);
+   */
    //Convert the resulting address to network byte order
    context->linkLocalAddr = htonl(n);
 }

@@ -518,6 +518,8 @@ error_t netInit(NetContext *context, const NetSettings *settings);
 #if defined(_OS_PORT_NONE_H)
 /*@
    requires \valid(context);
+   terminates \true;
+   exits \false;
    assigns \nothing;
 */
 #endif
@@ -525,6 +527,8 @@ void netLock(NetContext *context);
 #if defined(_OS_PORT_NONE_H)
 /*@
    requires \valid(context);
+   terminates \true;
+   exits \false;
    assigns \nothing;
 */
 #endif
@@ -546,24 +550,68 @@ error_t netStart(NetContext *context);
 */
 error_t netSeedRand(NetContext *context, const uint8_t *seed, size_t length);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires \valid(context);
+   requires \initialized(&context->running);
+   requires \initialized(context->randState.s + (0 .. 35));
+   requires \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. 35] \from context->randState.s[0 .. 35],indirect:context;
+   assigns \result \from context->randState.s[0 .. 35],context->entropy,indirect:context;
+   ensures \initialized(context->randState.s + (0 .. 35));
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint32_t netGetRand(NetContext *context);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires \valid(context);
+   requires \initialized(&context->running);
+   requires max > min ==> \initialized(context->randState.s + (0 .. 35));
+   requires max > min ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   behavior fallback:
+      assumes max <= min;
+      assigns \result \from min,indirect:min,indirect:max;
+      ensures \result == min;
+   behavior generated:
+      assumes max > min;
+      assigns context->randState.s[0 .. 35] \from context->randState.s[0 .. 35],indirect:context,indirect:min,indirect:max;
+      assigns \result \from context->randState.s[0 .. 35],context->entropy,min,max,indirect:context,indirect:min,indirect:max;
+      ensures min <= \result <= max;
+      ensures \initialized(context->randState.s + (0 .. 35));
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 uint32_t netGetRandRange(NetContext *context, uint32_t min, uint32_t max);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires \valid(context);
+   requires \initialized(&context->running);
+   requires length > 0 ==> \valid(context);
+   requires length > 0 ==> \valid(data + (0 .. length - 1));
+   requires length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+   requires length > 0 ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. (length > 0 ? 35 : -1)], data[0 .. length - 1]
+      \from context->randState.s[0 .. (length > 0 ? 35 : -1)],
+         (&context->entropy)[0 .. (length > 0 ? 0 : -1)],
+         indirect:context, indirect:data, indirect:length;
+   ensures length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+   ensures \initialized(data + (0 .. length - 1));
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void netGetRandData(NetContext *context, uint8_t *data, size_t length);
 
@@ -594,45 +642,443 @@ error_t netSetEui64(NetInterface *interface, const Eui64 *eui64);
 */
 error_t netGetEui64(NetInterface *interface, Eui64 *eui64);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface != \null ==> \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext);
+   requires interface != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->id \from id, indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->id == id;
+      ensures \initialized(&interface->id);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t netSetInterfaceId(NetInterface *interface, uint32_t id);
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires interface != \null && name != \null ==> valid_read_string(name);
+   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface);
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \initialized(&interface->netContext);
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface->netContext);
+   //strcpy requires disjoint source/destination regions on the copying path.
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->name + (0 .. strlen(name)));
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || name == \null;
+      assigns \result \from indirect:interface, indirect:name;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior too_long:
+      assumes interface != \null && name != \null && strlen(name) > NET_MAX_IF_NAME_LEN;
+      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior copy:
+      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN;
+      assigns { interface->name[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
+      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
+      ensures \result == NO_ERROR;
+      ensures \initialized(interface->name + (0 .. \old(strlen(name))));
+      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->name[k] == \old(name[k]);
+      ensures interface->name[\old(strlen(name))] == 0;
+   complete behaviors;
+   disjoint behaviors;
 */
+#endif
 error_t netSetInterfaceName(NetInterface *interface, const char_t *name);
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires interface != \null && name != \null ==> valid_read_string(name);
+   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface);
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \initialized(&interface->netContext);
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface->netContext);
+   //strcpy requires disjoint source/destination regions on the copying path.
+   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->hostname + (0 .. strlen(name)));
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || name == \null;
+      assigns \result \from indirect:interface, indirect:name;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior too_long:
+      assumes interface != \null && name != \null && strlen(name) > NET_MAX_HOSTNAME_LEN;
+      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
+      ensures \result == ERROR_INVALID_LENGTH;
+   behavior copy:
+      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN;
+      assigns { interface->hostname[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
+      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
+      ensures \result == NO_ERROR;
+      ensures \initialized(interface->hostname + (0 .. \old(strlen(name))));
+      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->hostname[k] == \old(name[k]);
+      ensures interface->hostname[\old(strlen(name))] == 0;
+   complete behaviors;
+   disjoint behaviors;
 */
+#endif
 error_t netSetHostname(NetInterface *interface, const char_t *name);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   requires interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface);
+   requires interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \initialized(&interface->netContext);
+   requires interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface, indirect:vlanId;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior rejected_value:
+      assumes interface != \null && ((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK);
+      assigns \result \from indirect:interface, indirect:vlanId;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK);
+      assigns interface->vlanId \from vlanId, indirect:interface, indirect:vlanId;
+      assigns \result \from indirect:interface, indirect:vlanId;
+      ensures \result == NO_ERROR;
+      ensures interface->vlanId == vlanId;
+      ensures \initialized(&interface->vlanId);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
+#endif
 error_t netSetVlanId(NetInterface *interface, uint16_t vlanId);
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_VMAN_SUPPORT == ENABLED)
+   requires interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface);
+   requires interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \initialized(&interface->netContext);
+   requires interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface, indirect:vmanId;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior rejected_value:
+      assumes interface != \null && ((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK);
+      assigns \result \from indirect:interface, indirect:vmanId;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK);
+      assigns interface->vmanId \from vmanId, indirect:interface, indirect:vmanId;
+      assigns \result \from indirect:interface, indirect:vmanId;
+      ensures \result == NO_ERROR;
+      ensures interface->vmanId == vmanId;
+      ensures \initialized(&interface->vmanId);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
+#endif
 error_t netSetVmanId(NetInterface *interface, uint16_t vmanId);
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires interface != \null ==> \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext);
+   requires interface != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->parent \from physicalInterface, indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->parent == physicalInterface;
+      ensures \initialized(&interface->parent);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
 */
+#endif
 error_t netSetParentInterface(NetInterface *interface,
    NetInterface *physicalInterface);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface != \null && driver != \null ==> \valid(interface);
+   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && driver != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || driver == \null;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && driver != \null;
+      assigns interface->nicDriver \from driver, indirect:interface, indirect:driver;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == NO_ERROR;
+      ensures interface->nicDriver == driver;
+      ensures \initialized(&interface->nicDriver);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t netSetDriver(NetInterface *interface, const NicDriver *driver);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_SUPPORT == ENABLED)
+   requires interface != \null && driver != \null ==> \valid(interface);
+   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && driver != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || driver == \null;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && driver != \null;
+      assigns interface->phyDriver \from driver, indirect:interface, indirect:driver;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == NO_ERROR;
+      ensures interface->phyDriver == driver;
+      ensures \initialized(&interface->phyDriver);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
+#endif
 error_t netSetPhyDriver(NetInterface *interface, const PhyDriver *driver);
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_SUPPORT == ENABLED)
+   requires interface != \null && !(phyAddr >= 32) ==> \valid(interface);
+   requires interface != \null && !(phyAddr >= 32) ==> \initialized(&interface->netContext);
+   requires interface != \null && !(phyAddr >= 32) ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface, indirect:phyAddr;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior rejected_value:
+      assumes interface != \null && (phyAddr >= 32);
+      assigns \result \from indirect:interface, indirect:phyAddr;
+      ensures \result == ERROR_OUT_OF_RANGE;
+   behavior success:
+      assumes interface != \null && !(phyAddr >= 32);
+      assigns interface->phyAddr \from phyAddr, indirect:interface, indirect:phyAddr;
+      assigns \result \from indirect:interface, indirect:phyAddr;
+      ensures \result == NO_ERROR;
+      ensures interface->phyAddr == phyAddr;
+      ensures \initialized(&interface->phyAddr);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
+#endif
 error_t netSetPhyAddr(NetInterface *interface, uint8_t phyAddr);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_SUPPORT == ENABLED)
+   requires interface != \null && driver != \null ==> \valid(interface);
+   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && driver != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || driver == \null;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && driver != \null;
+      assigns interface->switchDriver \from driver, indirect:interface, indirect:driver;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == NO_ERROR;
+      ensures interface->switchDriver == driver;
+      ensures \initialized(&interface->switchDriver);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
+#endif
 error_t netSetSwitchDriver(NetInterface *interface, const SwitchDriver *driver);
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires interface != \null ==> \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext);
+   requires interface != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->port \from port, indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->port == port;
+      ensures \initialized(&interface->port);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
+#endif
 error_t netSetSwitchPort(NetInterface *interface, uint8_t port);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_SUPPORT == ENABLED)
+   requires interface != \null && driver != \null ==> \valid(interface);
+   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && driver != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || driver == \null;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && driver != \null;
+      assigns interface->smiDriver \from driver, indirect:interface, indirect:driver;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == NO_ERROR;
+      ensures interface->smiDriver == driver;
+      ensures \initialized(&interface->smiDriver);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+*/
+#endif
 error_t netSetSmiDriver(NetInterface *interface, const SmiDriver *driver);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface != \null && driver != \null ==> \valid(interface);
+   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && driver != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || driver == \null;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && driver != \null;
+      assigns interface->spiDriver \from driver, indirect:interface, indirect:driver;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == NO_ERROR;
+      ensures interface->spiDriver == driver;
+      ensures \initialized(&interface->spiDriver);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t netSetSpiDriver(NetInterface *interface, const SpiDriver *driver);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface != \null && driver != \null ==> \valid(interface);
+   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && driver != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || driver == \null;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && driver != \null;
+      assigns interface->uartDriver \from driver, indirect:interface, indirect:driver;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == NO_ERROR;
+      ensures interface->uartDriver == driver;
+      ensures \initialized(&interface->uartDriver);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t netSetUartDriver(NetInterface *interface, const UartDriver *driver);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface != \null && driver != \null ==> \valid(interface);
+   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && driver != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || driver == \null;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && driver != \null;
+      assigns interface->extIntDriver \from driver, indirect:interface, indirect:driver;
+      assigns \result \from indirect:interface, indirect:driver;
+      ensures \result == NO_ERROR;
+      ensures interface->extIntDriver == driver;
+      ensures \initialized(&interface->extIntDriver);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 error_t netSetExtIntDriver(NetInterface *interface, const ExtIntDriver *driver);
 
 /*@
@@ -642,11 +1088,100 @@ error_t netSetExtIntDriver(NetInterface *interface, const ExtIntDriver *driver);
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 error_t netSetLinkState(NetInterface *interface, bool_t linkState);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid_read(interface);
+   requires interface != \null ==> \initialized(&interface->netContext);
+   requires interface != \null ==> \valid(interface->netContext);
+   requires interface != \null ==> \initialized(&interface->linkState);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == FALSE;
+   behavior success:
+      assumes interface != \null;
+      assigns \result \from interface->linkState, indirect:interface;
+      ensures \result == \old(interface->linkState);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 bool_t netGetLinkState(NetInterface *interface);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid_read(interface);
+   requires interface != \null ==> \initialized(&interface->netContext);
+   requires interface != \null ==> \valid(interface->netContext);
+   requires interface != \null ==> \initialized(&interface->linkSpeed);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == NIC_LINK_SPEED_UNKNOWN;
+   behavior success:
+      assumes interface != \null;
+      assigns \result \from interface->linkSpeed, indirect:interface;
+      ensures \result == \old(interface->linkSpeed);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 uint_t netGetLinkSpeed(NetInterface *interface);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires interface == \null || \valid_read(interface);
+   requires interface != \null ==> \initialized(&interface->netContext);
+   requires interface != \null ==> \valid(interface->netContext);
+   requires interface != \null ==> \initialized(&interface->duplexMode);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == NIC_UNKNOWN_DUPLEX_MODE;
+   behavior success:
+      assumes interface != \null;
+      assigns \result \from interface->duplexMode, indirect:interface;
+      ensures \result == \old(interface->duplexMode);
+   complete behaviors;
+   disjoint behaviors;
+*/
+#endif
 NicDuplexMode netGetDuplexMode(NetInterface *interface);
 
+#if defined(_OS_PORT_NONE_H)
+/*@
+#if (ETH_SUPPORT == ENABLED)
+   requires interface != \null ==> \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext);
+   requires interface != \null ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior null_interface:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->promiscuous \from enable, indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->promiscuous == enable;
+      ensures \initialized(&interface->promiscuous);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface;
+   ensures \result == (interface == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+#endif
+*/
+#endif
 error_t netEnablePromiscuousMode(NetInterface *interface, bool_t enable);
 
 /*@

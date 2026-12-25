@@ -1,0 +1,167 @@
+--- a/nat/nat_misc.c
++++ b/nat/nat_misc.c
+@@ -842,10 +842,41 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \valid_read(packet);
++   requires \initialized(&context->publicInterface);
++   requires \initialized(&context->numSessions);
++   requires \initialized(&packet->interface);
++   requires context->publicInterface == \null || \object_pointer(context->publicInterface);
++   requires packet->interface == \null || \object_pointer(packet->interface);
++   requires context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires packet->interface == context->publicInterface && context->numSessions > 0 ==> \initialized(&packet->protocol);
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) ==> \valid_read(context->sessions+j));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) ==> \initialized(&context->sessions[j].protocol));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol ==> \initialized(&context->sessions[j].remoteIpAddr) && \initialized(&packet->srcIpAddr));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr ==> \initialized(&context->sessions[j].publicIpAddr) && \initialized(&packet->destIpAddr));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->sessions[j].remotePort) && \initialized(&packet->srcPort));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) && context->sessions[j].remotePort == packet->srcPort ==> \initialized(&context->sessions[j].publicPort) && \initialized(&packet->destPort));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP ==> \initialized(&context->sessions[j].publicIcmpQueryId) && \initialized(&packet->icmpQueryId));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP && context->sessions[j].publicIcmpQueryId == packet->icmpQueryId ==> \initialized(&packet->icmpType));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> \valid_read(context->sessions+j));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> \initialized(&context->sessions[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> context->sessions[j].privateInterface == \null || \object_pointer(context->sessions[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface ==> \initialized(&context->sessions[j].protocol) && \initialized(&packet->protocol));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol ==> \initialized(&context->sessions[j].privateIpAddr) && \initialized(&packet->srcIpAddr));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr ==> \initialized(&context->sessions[j].remoteIpAddr) && \initialized(&packet->destIpAddr));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->sessions[j].privatePort) && \initialized(&packet->srcPort));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) && context->sessions[j].privatePort == packet->srcPort ==> \initialized(&context->sessions[j].remotePort) && \initialized(&packet->destPort));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP ==> \initialized(&context->sessions[j].privateIcmpQueryId) && \initialized(&packet->icmpQueryId));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP && context->sessions[j].privateIcmpQueryId == packet->icmpQueryId ==> \initialized(&packet->icmpType));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context->sessions,indirect:context->sessions,indirect:context,indirect:packet,indirect:context->publicInterface,indirect:context->numSessions,indirect:packet->interface,indirect:packet->protocol,indirect:packet->srcIpAddr,indirect:packet->destIpAddr,indirect:packet->srcPort,indirect:packet->destPort,indirect:packet->icmpQueryId,indirect:packet->icmpType,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].remoteIpAddr,indirect:context->sessions[0 .. context->numSessions-1].publicIpAddr,indirect:context->sessions[0 .. context->numSessions-1].privateIpAddr,indirect:context->sessions[0 .. context->numSessions-1].privateInterface,indirect:context->sessions[0 .. context->numSessions-1].remotePort,indirect:context->sessions[0 .. context->numSessions-1].publicPort,indirect:context->sessions[0 .. context->numSessions-1].privatePort,indirect:context->sessions[0 .. context->numSessions-1].publicIcmpQueryId,indirect:context->sessions[0 .. context->numSessions-1].privateIcmpQueryId;
++   ensures packet->interface == context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numSessions ==> !proofNatInboundSessionMatch(context->sessions+j, packet));
++   ensures packet->interface == context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j && proofNatInboundSessionMatch(context->sessions+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet)));
++   ensures packet->interface != context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numSessions ==> !proofNatOutboundSessionMatch(context->sessions+j, packet));
++   ensures packet->interface != context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j && proofNatOutboundSessionMatch(context->sessions+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet)));
++   ensures \result != \null ==> \valid_read(\result);
+ */
+ NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet)
+ {
+@@ -856,6 +887,12 @@
+    if(packet->interface == context->publicInterface)
+    {
+       //Loop through the NAT sessions
++      /*@
++         loop invariant 0 <= i <= context->numSessions;
++         loop invariant \forall integer j; 0 <= j < i ==> !proofNatInboundSessionMatch(context->sessions+j, packet);
++         loop assigns i, session;
++         loop variant context->numSessions - i;
++      */
+       for(i = 0; i < context->numSessions; i++)
+       {
+          //Point to the current session
+@@ -899,6 +936,12 @@
+    else
+    {
+       //Loop through the NAT sessions
++      /*@
++         loop invariant 0 <= i <= context->numSessions;
++         loop invariant \forall integer j; 0 <= j < i ==> !proofNatOutboundSessionMatch(context->sessions+j, packet);
++         loop assigns i, session;
++         loop variant context->numSessions - i;
++      */
+       for(i = 0; i < context->numSessions; i++)
+       {
+          //Point to the current session
+--- a/nat/nat_misc.h
++++ b/nat/nat_misc.h
+@@ -41,6 +41,17 @@
+    predicate proofNatOutboundRuleMatch{L}(NatPortForwardingRule *rule, NatIpPacket *packet) =
+       rule->privateInterface == packet->interface && rule->protocol == packet->protocol && rule->privateIpAddr == packet->srcIpAddr &&
+       packet->srcPort >= rule->privatePortMin && packet->srcPort <= rule->privatePortMax;
++*/
++
++/*@
++   predicate proofNatInboundSessionMatch{L}(NatSession *session, NatIpPacket *packet) =
++      session->protocol == packet->protocol && session->remoteIpAddr == packet->srcIpAddr && session->publicIpAddr == packet->destIpAddr &&
++      (((session->protocol == IPV4_PROTOCOL_TCP || session->protocol == IPV4_PROTOCOL_UDP) && session->remotePort == packet->srcPort && session->publicPort == packet->destPort) ||
++       (session->protocol == IPV4_PROTOCOL_ICMP && session->publicIcmpQueryId == packet->icmpQueryId && (packet->icmpType == 0 || packet->icmpType == 14 || packet->icmpType == 18)));
++   predicate proofNatOutboundSessionMatch{L}(NatSession *session, NatIpPacket *packet) =
++      session->privateInterface == packet->interface && session->protocol == packet->protocol && session->privateIpAddr == packet->srcIpAddr && session->remoteIpAddr == packet->destIpAddr &&
++      (((session->protocol == IPV4_PROTOCOL_TCP || session->protocol == IPV4_PROTOCOL_UDP) && session->privatePort == packet->srcPort && session->remotePort == packet->destPort) ||
++       (session->protocol == IPV4_PROTOCOL_ICMP && session->privateIcmpQueryId == packet->icmpQueryId && (packet->icmpType == 8 || packet->icmpType == 13 || packet->icmpType == 17)));
+ */
+ 
+ //C++ guard
+@@ -193,10 +204,41 @@
+    const NatIpPacket *packet);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(context);
++   requires \valid_read(packet);
++   requires \initialized(&context->publicInterface);
++   requires \initialized(&context->numSessions);
++   requires \initialized(&packet->interface);
++   requires context->publicInterface == \null || \object_pointer(context->publicInterface);
++   requires packet->interface == \null || \object_pointer(packet->interface);
++   requires context->numSessions > 0 ==> \initialized(&context->sessions);
++   requires packet->interface == context->publicInterface && context->numSessions > 0 ==> \initialized(&packet->protocol);
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) ==> \valid_read(context->sessions+j));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) ==> \initialized(&context->sessions[j].protocol));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol ==> \initialized(&context->sessions[j].remoteIpAddr) && \initialized(&packet->srcIpAddr));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr ==> \initialized(&context->sessions[j].publicIpAddr) && \initialized(&packet->destIpAddr));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->sessions[j].remotePort) && \initialized(&packet->srcPort));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) && context->sessions[j].remotePort == packet->srcPort ==> \initialized(&context->sessions[j].publicPort) && \initialized(&packet->destPort));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP ==> \initialized(&context->sessions[j].publicIcmpQueryId) && \initialized(&packet->icmpQueryId));
++   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP && context->sessions[j].publicIcmpQueryId == packet->icmpQueryId ==> \initialized(&packet->icmpType));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> \valid_read(context->sessions+j));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> \initialized(&context->sessions[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> context->sessions[j].privateInterface == \null || \object_pointer(context->sessions[j].privateInterface));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface ==> \initialized(&context->sessions[j].protocol) && \initialized(&packet->protocol));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol ==> \initialized(&context->sessions[j].privateIpAddr) && \initialized(&packet->srcIpAddr));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr ==> \initialized(&context->sessions[j].remoteIpAddr) && \initialized(&packet->destIpAddr));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->sessions[j].privatePort) && \initialized(&packet->srcPort));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) && context->sessions[j].privatePort == packet->srcPort ==> \initialized(&context->sessions[j].remotePort) && \initialized(&packet->destPort));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP ==> \initialized(&context->sessions[j].privateIcmpQueryId) && \initialized(&packet->icmpQueryId));
++   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP && context->sessions[j].privateIcmpQueryId == packet->icmpQueryId ==> \initialized(&packet->icmpType));
++   terminates \true;
++   exits \false;
++   assigns \result \from context->sessions,indirect:context->sessions,indirect:context,indirect:packet,indirect:context->publicInterface,indirect:context->numSessions,indirect:packet->interface,indirect:packet->protocol,indirect:packet->srcIpAddr,indirect:packet->destIpAddr,indirect:packet->srcPort,indirect:packet->destPort,indirect:packet->icmpQueryId,indirect:packet->icmpType,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].remoteIpAddr,indirect:context->sessions[0 .. context->numSessions-1].publicIpAddr,indirect:context->sessions[0 .. context->numSessions-1].privateIpAddr,indirect:context->sessions[0 .. context->numSessions-1].privateInterface,indirect:context->sessions[0 .. context->numSessions-1].remotePort,indirect:context->sessions[0 .. context->numSessions-1].publicPort,indirect:context->sessions[0 .. context->numSessions-1].privatePort,indirect:context->sessions[0 .. context->numSessions-1].publicIcmpQueryId,indirect:context->sessions[0 .. context->numSessions-1].privateIcmpQueryId;
++   ensures packet->interface == context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numSessions ==> !proofNatInboundSessionMatch(context->sessions+j, packet));
++   ensures packet->interface == context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j && proofNatInboundSessionMatch(context->sessions+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet)));
++   ensures packet->interface != context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numSessions ==> !proofNatOutboundSessionMatch(context->sessions+j, packet));
++   ensures packet->interface != context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j && proofNatOutboundSessionMatch(context->sessions+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet)));
++   ensures \result != \null ==> \valid_read(\result);
+ */
+ NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11337,5 +11337,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "nat/nat_misc.c",
++    "name": "natMatchSession",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2763,3 +2763,7 @@
+ EVA_CONTEXTS[('ppp/ipv6cp.c', 'ipv6cpZeroRestartCount')] = {'path': 'proof/frama-c/codebase/contexts/ppp_zero_clock_ipv6cpZeroRestartCount.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 ticks, initially unwritten counter/timestamp and unrelated local/other-FSM fields, zero/init/frame checks; repeat with full uint32 metadata marker and prior counter. Actual no-RTOS clock below INFO tracing; no exact volatile-time postcondition.'}
+ 
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natMatchPortForwardingRule')] = {'path': 'proof/frama-c/codebase/contexts/nat_rule_match_natMatchPortForwardingRule.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty table with pointer/protocol unwritten; inbound protocol/lower-bound short circuits; NONE protocol first match with UINT32_MAX declared count and unread suffix; outbound interface/protocol/IP/lower-bound short circuits and prefix-only storage; two-entry full uint32 protocol/IP and all uint16 ports/ranges with exact first-match assertions; NULL/live/one-past opaque interfaces, no pointee reads.'}
++
++EVA_CONTEXTS[('nat/nat_misc.c', 'natMatchSession')] = {'path': 'proof/frama-c/codebase/contexts/nat_session_match_natMatchSession.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty table with pointer/protocol unwritten; inbound/outbound interface, protocol, each IP, first port and ICMP ID short circuits; UINT32_MAX declared count with first matching entry and unread suffix/timestamp; full uint16 ICMP types per direction; NONE and unknown protocols; two-entry full uint32 protocol/IP and uint16 port/query/type symbolic earliest-match checks; NULL/live/one-past opaque interfaces; no interface or lock pointee reads.'}
++
++# NAT session caller scenarios are separate checked void helpers to limit WP formula growth.

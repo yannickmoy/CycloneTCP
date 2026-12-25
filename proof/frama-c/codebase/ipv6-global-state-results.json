@@ -1,0 +1,1645 @@
+{
+  "schema_version": 1,
+  "accepted_independent": true,
+  "scope": "Actual getter semantics with unsigned index+1 wrapping, IPV6_SUPPORT enabled and default three-slot address table. Full uint32 index and enum-state domains. Validity/initialization only for the selected readable branch.",
+  "semantic_observation": "UINT_MAX wraps to slot zero, also used by ipv6GetLinkLocalAddrState. The expectation that every oversized global-address index returns INVALID is false; no production fix was made.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-ipv6-global-state-registered/run-inputs.json",
+    "sha256": "0fd694a0ec9a00e2a286dc3b5be6f14fcca6d334f2d6dc5a5e9e9e54dcb7ae64"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-ipv6-global-state-registered/summary.json",
+    "sha256": "5b190612322a82f8e887f4063e9caca88a3d3b675ec092713e4ebccb94108df4"
+  },
+  "function": "ipv6GetGlobalAddrState",
+  "ordinary": {
+    "status": "proved",
+    "exit_code": 0,
+    "log": "ipv6__ipv6.c/ipv6GetGlobalAddrState/proof.log",
+    "command": "ipv6__ipv6.c/ipv6GetGlobalAddrState/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "ipv6GetGlobalAddrState": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/ipv6_global_state_ipv6GetGlobalAddrState.c",
+          "units": [],
+          "lib_entry": true,
+          "coverage": "Actual IPv6 global-address state getter, default three slots, full uint32 indices and enum states. Explicit unsigned increment wrap: UINT_MAX selects slot zero. NULL and one-past invalid-index interfaces; only selected state initialized on the wrap control. No interface writes."
+        },
+        "entry_context_sha256": "b5df4dbc65ab580649c23ba79eb4ee6b6a4b491be2ca166e819330dd140c4583",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 6,
+        "target_status_counts": {
+          "Valid": 5,
+          "Unknown": 1
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "ipv6",
+            "file": "ipv6.c",
+            "line": "592",
+            "function": "ipv6GetGlobalAddrState",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\result \u2261 \\old(interface)->ipv6Context.addrList[(uint_t)(\\old(index) + 1)].state"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "ipv6",
+            "file": "ipv6.c",
+            "line": "581",
+            "function": "ipv6GetGlobalAddrState",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "ipv6",
+            "file": "ipv6.c",
+            "line": "582",
+            "function": "ipv6GetGlobalAddrState",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 2
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of ipv6GetGlobalAddrState",
+            "status": "Valid",
+            "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 16
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "ipv6__ipv6.c/ipv6GetGlobalAddrState/report.json",
+    "report_sha256": "f04c528907c270ee7423c0ee1a420ceaa8256909bca56dce3171f949fe8ac8c6",
+    "warnings": [],
+    "goals": {
+      "ipv6GetGlobalAddrState": 12
+    },
+    "rte_subgoals": {
+      "ipv6GetGlobalAddrState": 4
+    },
+    "unproved_goals": [],
+    "context_proof": {
+      "status": "context_proved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 11,
+      "target_status_counts": {
+        "Valid": 11
+      },
+      "unproved_target_properties": [],
+      "entry_preconditions": [
+        {
+          "directory": "ipv6",
+          "file": "ipv6.c",
+          "line": "581",
+          "function": "ipv6GetGlobalAddrState",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "ipv6",
+          "file": "ipv6.c",
+          "line": "582",
+          "function": "ipv6GetGlobalAddrState",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 2
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "9",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "22",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "23",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-ipv6-global-state-registered/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of ipv6GetGlobalAddrState",
+          "status": "Valid",
+          "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 16
+      },
+      "goals": {
+        "ipv6GetGlobalAddrState": 7
+      },
+      "unproved_goals": []
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_complete_invalid_read",
+      "property": "ipv6GetGlobalAddrState_complete_invalid_read",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 596,
+      "function": "ipv6GetGlobalAddrState",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00154,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0112,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_disjoint_invalid_read",
+      "property": "ipv6GetGlobalAddrState_disjoint_invalid_read",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 596,
+      "function": "ipv6GetGlobalAddrState",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00193,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.00943,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_assert_rte_index_bound",
+      "property": "ipv6GetGlobalAddrState_assert_rte_index_bound",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 603,
+      "function": "ipv6GetGlobalAddrState",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_assert_rte_initialization",
+      "property": "ipv6GetGlobalAddrState_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 603,
+      "function": "ipv6GetGlobalAddrState",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_assert_rte_mem_access",
+      "property": "ipv6GetGlobalAddrState_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 603,
+      "function": "ipv6GetGlobalAddrState",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00344,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0496,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_assert_rte_initialization_2",
+      "property": "ipv6GetGlobalAddrState_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 611,
+      "function": "ipv6GetGlobalAddrState",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_invalid_ensures",
+      "property": "ipv6GetGlobalAddrState_invalid_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 588,
+      "function": "ipv6GetGlobalAddrState",
+      "behavior": "invalid",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_invalid_assigns_part1",
+      "property": "ipv6GetGlobalAddrState_invalid_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 596,
+      "function": "ipv6GetGlobalAddrState",
+      "behavior": "invalid",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_invalid_assigns_part2",
+      "property": "ipv6GetGlobalAddrState_invalid_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 596,
+      "function": "ipv6GetGlobalAddrState",
+      "behavior": "invalid",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_read_ensures",
+      "property": "ipv6GetGlobalAddrState_read_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 592,
+      "function": "ipv6GetGlobalAddrState",
+      "behavior": "read",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_read_assigns_part1",
+      "property": "ipv6GetGlobalAddrState_read_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 596,
+      "function": "ipv6GetGlobalAddrState",
+      "behavior": "read",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_ipv6GetGlobalAddrState_read_assigns_part2",
+      "property": "ipv6GetGlobalAddrState_read_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+      "line": 596,
+      "function": "ipv6GetGlobalAddrState",
+      "behavior": "read",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "integrity": {
+    "wp_goals_valid": true,
+    "goals": {
+      "ipv6GetGlobalAddrState": 12
+    },
+    "rte_goals": {
+      "ipv6GetGlobalAddrState": 4
+    },
+    "unproved_goals": [],
+    "unproved_obligations": [],
+    "certificate": false,
+    "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+  },
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_ipv6GetGlobalAddrState_complete_invalid_read",
+        "property": "ipv6GetGlobalAddrState_complete_invalid_read",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+        "line": 596,
+        "function": "ipv6GetGlobalAddrState",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.000991,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.00948,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_ipv6GetGlobalAddrState_disjoint_invalid_read",
+        "property": "ipv6GetGlobalAddrState_disjoint_invalid_read",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+        "line": 596,
+        "function": "ipv6GetGlobalAddrState",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00122,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.014,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_ipv6GetGlobalAddrState_read_ensures",
+        "property": "ipv6GetGlobalAddrState_read_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/ipv6/ipv6.c",
+        "line": 592,
+        "function": "ipv6GetGlobalAddrState",
+        "behavior": "read",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState/entry.c",
+        "line": 7,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState/entry.c",
+        "line": 7,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_wrapped_slot",
+        "property": "proofEvaGeneratedEntry_assert_wrapped_slot",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState/entry.c",
+        "line": 16,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00848,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0119,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_exact",
+        "property": "proofEvaGeneratedEntry_assert_exact",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState/entry.c",
+        "line": 25,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.118,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.124,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_preserved",
+        "property": "proofEvaGeneratedEntry_assert_preserved",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState/entry.c",
+        "line": 26,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "581",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "582",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "583",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "584",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "587",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: interface), (indirect: index);"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "588",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 IPV6_ADDR_STATE_INVALID"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "591",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from interface->ipv6Context.addrList[(uint_t)(index + 1)].state, (indirect: interface), (indirect: index);"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "592",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 \\old(interface)->ipv6Context.addrList[(uint_t)(\\old(index) + 1)].state"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "596",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "596",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "complete behaviors",
+        "status": "Valid",
+        "property": "complete"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "596",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "disjoint behaviors",
+        "status": "Valid",
+        "property": "disjoint"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "603",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "603",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "603",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "index_bound",
+        "status": "Valid",
+        "property": "(uint_t)(index + 1) < 3"
+      },
+      {
+        "directory": "ipv6",
+        "file": "ipv6.c",
+        "line": "611",
+        "function": "ipv6GetGlobalAddrState",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 IPV6_ADDR_STATE_INVALID"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 IPV6_ADDR_STATE_INVALID"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 value0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&interface.ipv6Context.addrList[1].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 (slot \u2261 0 ? value0 : (slot \u2261 1 ? value1 : (slot \u2261 2 ? value2 : IPV6_ADDR_STATE_INVALID)))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "interface.ipv6Context.addrList[0].state \u2261 value0 \u2227 interface.ipv6Context.addrList[1].state \u2261 value1 \u2227 interface.ipv6Context.addrList[2].state \u2261 value2"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\initialized(&interface->ipv6Context.addrList[(uint_t)(index + 1)].state)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of ipv6GetGlobalAddrState",
+        "status": "Valid",
+        "property": "interface \u2262 \\null \u2227 (uint_t)(index + 1) < 3 \u21d2 \\valid_read(interface)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 IPV6_ADDR_STATE_PREFERRED \u2227 result \u2262 IPV6_ADDR_STATE_INVALID"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&interface.netContext)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&interface.linkState)"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "ipv6",
+      "file": "ipv6.c",
+      "line": "587",
+      "function": "ipv6GetGlobalAddrState",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: interface), (indirect: index);"
+    },
+    {
+      "directory": "ipv6",
+      "file": "ipv6.c",
+      "line": "591",
+      "function": "ipv6GetGlobalAddrState",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from interface->ipv6Context.addrList[(uint_t)(index + 1)].state, (indirect: interface), (indirect: index);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "10",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 IPV6_ADDR_STATE_INVALID"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "12",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 IPV6_ADDR_STATE_INVALID"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "16",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "result \u2261 value0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "17",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&interface.ipv6Context.addrList[1].state)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "25",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "result \u2261 (slot \u2261 0 ? value0 : (slot \u2261 1 ? value1 : (slot \u2261 2 ? value2 : IPV6_ADDR_STATE_INVALID)))"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "26",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "interface.ipv6Context.addrList[0].state \u2261 value0 \u2227 interface.ipv6Context.addrList[1].state \u2261 value1 \u2227 interface.ipv6Context.addrList[2].state \u2261 value2"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "29",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 IPV6_ADDR_STATE_PREFERRED \u2227 result \u2262 IPV6_ADDR_STATE_INVALID"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "30",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&interface.netContext)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-ipv6-global-state-first/ipv6__ipv6.c/ipv6GetGlobalAddrState/eva/ipv6GetGlobalAddrState",
+      "file": "entry.c",
+      "line": "31",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&interface.linkState)"
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 1179651,
+    "wrap_observations": 3,
+    "scope": "Actual enabled three-slot getter, three uint32 index partitions over three complete object patterns, NULL companions and one-past invalid-index interfaces. Widened arithmetic oracle preserves uint_t wrap. UINT_MAX returns the nonzero state in slot zero in all three controls."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "ipv6/ipv6.c",
+      "sha256": "3334983ff804b0aad24e14d33822258053c41ed4492a7fb63cd2c64c807b6187"
+    },
+    {
+      "path": "ipv6/ipv6.h",
+      "sha256": "28286fc9718a7c0dcbe93aac318fe789596dd424dac1501fbf0f21de92a6136b"
+    },
+    {
+      "path": "core/net.h",
+      "sha256": "0ee84267aeb25ad6cfa429be52dd3b126014d002dbbc38f7bfb8ec53e3d710ac"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv6_global_state_dependencies.py",
+      "sha256": "7dc7ec085b3b779ba3bea06a6323593f61d535f60cb141c416bc9c33a132489f"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv6_global_state_context.py",
+      "sha256": "5487f7ce0af1b456b9d7a8b5bbfc669a5577631d3a92fdd2ac36c6c024fdd4c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv6_global_state_native_contexts.py",
+      "sha256": "91de543938392410a54a88cc5a7c02153facec3328ada6aad05b53ed69b6284d"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_ipv6_global_state_native.py",
+      "sha256": "f951014110c4a821d1946bab0119bd4d5fe206e140128f1a86049e40abc51713"
+    },
+    {
+      "path": "proof/frama-c/codebase/ipv6-global-state-contexts.json",
+      "sha256": "c1e1fb8bd369c589e5c468d8ff09a1dc87a507ea4b6e6eba703bf96db2f2268f"
+    },
+    {
+      "path": "proof/frama-c/codebase/ipv6-global-state-targets.json",
+      "sha256": "e8a6b2f79ccf6a65fdc0f658adcac20faa503a2795475f8d7f55c5aaf0a8a456"
+    },
+    {
+      "path": "proof/frama-c/codebase/ipv6-global-state-selection.json",
+      "sha256": "a4c945a1bc4c62021d688711559703d3517b32f1713d60b4cb71ddc1ca1843ad"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/ipv6-global-state-annotations.patch",
+    "sha256": "8afbdb7eae63ddf2313cf3cec99d0998cb7a63de310d1b973ac12a5bf8298a46"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native_contexts-first/status.json",
+      "sha256": "826ad15b62bcdbf6083d6a9758ab5ea0982237454eef34b6ecc11736bff19fc8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native_contexts-first/ipv6GetGlobalAddrState.json",
+      "sha256": "3f1ccfee12de6191324bb7d293a0fd29b918fa88077f0a0950265b00ec3bde1f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native_contexts-first/ipv6GetGlobalAddrState.txt",
+      "sha256": "f6ea124c5a27900e471d3fcafd72f9d5c0e692a0c6b1dd4055278eb0bb130448"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native_contexts-first/ipv6GetGlobalAddrState.c",
+      "sha256": "e62100a18e71974d4fc44f725ede7f6e8b177600e8d7c361196053c7f26f5a65"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native_contexts-first/inputs-after.json",
+      "sha256": "7b4ab86830544e200753f84a415d17457ee89e758c4e20735a20ab6f489b1675"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native_contexts-first/inputs-before.json",
+      "sha256": "7b4ab86830544e200753f84a415d17457ee89e758c4e20735a20ab6f489b1675"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native_contexts-first/ipv6GetGlobalAddrState.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/report.json",
+      "sha256": "70d512e04edc7262397d81fc606bd446676ce54f9891663c14761e419421ff5a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/command.txt",
+      "sha256": "8f914891a69845df2b130370f781cdc34b885402057c0ee73273d342acc4823e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/properties.csv",
+      "sha256": "987da65f8cc349e3879c7c2347cd5558da37e5f623a63e3e8bb3db5976bdb015"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/eva-properties.csv",
+      "sha256": "1c7ffa83f3963de6a492cd379430b5a96045a3570a723c439bde6d83821815d1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/result.json",
+      "sha256": "f8f7c982b374a01ec7c4d649c9dbad99b195868f01cc3bdde59e86db765a9e3d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/inputs-after.json",
+      "sha256": "6119f93836319e4a8c7f18b31426ebbb2596823b28cfdc3bd020dd107e994917"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/command.json",
+      "sha256": "81a29d7af60aebdba16d4d678244ee07a0d171b4cc47e427606d684ef020ea7d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/inputs-before.json",
+      "sha256": "6119f93836319e4a8c7f18b31426ebbb2596823b28cfdc3bd020dd107e994917"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/eva.sav",
+      "sha256": "6d544b1917d68474705b34c88f9e7b1ec5ce9aaf1cac59d8b5af3aff02930f6a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/context-first/ipv6GetGlobalAddrState/command.log",
+      "sha256": "84954a6b3a4ca4ccea0a8aefeb1253deea083a6a9166e620eb819b517d4a8f6d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/run.txt",
+      "sha256": "c131a04f3298940adffeb1c5a53a6baece8201d72248929fdf501faa0abdb0b0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/compile.txt",
+      "sha256": "b836af3b68cd6666ad86249a4baf6b92a6da7d081ed86952341b7376a6c8c3d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/result.json",
+      "sha256": "cfe137b7b4f2556ef11753002504b911d52a1b653ae7337750fb417fe7f402b8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/inputs-after.json",
+      "sha256": "b09f44a35fe3d082db00fe55ef9f33bd4b0ef7f7ee32b48521b5a3cd647abb5a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/control.c",
+      "sha256": "9c0d841e4359504e13db0ad4727e1c0627a15aea82ca2d6d89d97bd3167e2095"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/compile.json",
+      "sha256": "87b0dd51460cd0b35297934cc172718dabefd0a6873e4019315ef3020fcf1aac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/run.log",
+      "sha256": "fed67d5dc1dfff207fb7264688a62ad89f45b60c02fb09fe26cc1b63a1418635"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/inputs-before.json",
+      "sha256": "b09f44a35fe3d082db00fe55ef9f33bd4b0ef7f7ee32b48521b5a3cd647abb5a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/native-first/run.json",
+      "sha256": "c835fc918f6001382803893d0843819f8453e5acc4536125f7d581d9730e80da"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/validation/policy.log",
+      "sha256": "a6ae5df7fc24d744d4b7310b4bb0362feed46220a7a2e471be7e85f777f70de8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/validation/inputs-after.json",
+      "sha256": "85cefd40143d36f601d5dd9ce829f7614272567a18d07889fab6530b492e79a2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/validation/inputs-before.json",
+      "sha256": "85cefd40143d36f601d5dd9ce829f7614272567a18d07889fab6530b492e79a2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/validation/features.log",
+      "sha256": "b7732693096164ab8f6ea4dd9ae8c5833d32ac76459b570066af840490804c34"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/native.json",
+      "sha256": "0c7afb7a4dd042c9316cc4d36e152aedb23d47f98646cb7a8865d8b164ca4be5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/command.txt",
+      "sha256": "d9be0ab054b380df0ff424d30d146ddd8a47e17af4d78c5fb5f8d10a7092bbd9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/properties.csv",
+      "sha256": "1c7ffa83f3963de6a492cd379430b5a96045a3570a723c439bde6d83821815d1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/inputs-after.json",
+      "sha256": "9ac71fd8ca1202ba405ee21ddf30725c1802e89780f278cc7ba5d712c08122d2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/command.json",
+      "sha256": "d2509f1a857d9814378b45f676f08a40af6293b4af400116bfdd4a4fb366d9fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/inputs-before.json",
+      "sha256": "9ac71fd8ca1202ba405ee21ddf30725c1802e89780f278cc7ba5d712c08122d2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/eva.sav",
+      "sha256": "6fefbb2ce9d5a47914903353d7a12a160821d5c97b575b52d2a0d8e1a34e89c7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-next/dependencies-first/ipv6GetGlobalAddrState/command.log",
+      "sha256": "f92c461687969658e68606238d373047e31aecfa9ff8c5ac58a3027694553bda"
+    }
+  ],
+  "history_manifests": [
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-first/run-inputs.json",
+      "sha256": "66f30f641d9c45776900539aab0d4fb442ef882445e7dbe8431f637519c3fde9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-ipv6-global-state-registered/run-inputs.json",
+      "sha256": "0fd694a0ec9a00e2a286dc3b5be6f14fcca6d334f2d6dc5a5e9e9e54dcb7ae64"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 0,
+    "header_interface_notes": 1,
+    "requires": 2,
+    "ensures": 2,
+    "from_locations": 2,
+    "behaviors": 2,
+    "terminates": 1,
+    "exits": 1,
+    "body_hints": 0,
+    "caller_assertions": 9
+  }
+}

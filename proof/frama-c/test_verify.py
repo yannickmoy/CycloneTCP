@@ -61,6 +61,23 @@ class ReportGate(unittest.TestCase):
                             verify.tokens('puts("/* b */");'))
         self.assertNotEqual(verify.tokens('x++;'), verify.tokens('x--;'))
 
+    def test_feature_contract_guards_strip_comments_only(self):
+        for feature in ['NDP_SUPPORT', 'ETH_LLC_SUPPORT']:
+            guard = ('#if (' + feature + ' == ENABLED)\n'
+                     '/*@ assigns x; */\n#else\n'
+                     '/*@ assigns \\nothing; */\n#endif\n')
+            self.assertEqual(verify.tokens(guard + 'int x;'),
+                             verify.tokens('int x;'))
+
+    def test_feature_contract_guards_keep_executable_and_unknown_branches(self):
+        guard = ('#if (ETH_LLC_SUPPORT == ENABLED)\n'
+                 '/*@ assigns x; */\n#else\n'
+                 '/*@ assigns \\nothing; */\n#endif\n')
+        for changed in [guard.replace('#else\n', '#else\nx++;\n'),
+                        guard.replace('/*@ assigns x; */', 'int x;'),
+                        guard.replace('ETH_LLC_SUPPORT', 'UNKNOWN_SUPPORT')]:
+            self.assertNotEqual(verify.tokens(changed), [])
+
 
 class RetryGate(unittest.TestCase):
     def setUp(self):

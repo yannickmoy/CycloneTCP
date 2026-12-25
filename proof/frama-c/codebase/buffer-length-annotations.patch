@@ -1,0 +1,104 @@
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -370,12 +370,16 @@
+  **/
+ 
+ /*@
+-   requires header: \valid_read(&buffer->chunkCount) && \initialized(&buffer->chunkCount);
+-   requires chunks: \valid_read(buffer->chunk + (0 .. buffer->chunkCount - 1));
+-   requires initialized: \forall integer k; 0 <= k < buffer->chunkCount ==>
+-      \initialized(&buffer->chunk[k].length);
+-   assigns \result \from buffer->chunkCount,
+-      buffer->chunk[0 .. buffer->chunkCount - 1].length, indirect:buffer;
++   requires \valid_read(&buffer->chunkCount);
++   requires \initialized(&buffer->chunkCount);
++   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires \forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length);
++   terminates \true;
++   exits \false;
++   assigns \result \from buffer->chunkCount,buffer->chunk[0 .. buffer->chunkCount-1].length,
++      indirect:buffer,indirect:buffer->chunkCount;
++   ensures \result == netBufferLengthSum(&buffer->chunk[0],buffer->chunkCount);
++   ensures 0 <= \result <= 65535 * (integer)buffer->chunkCount;
+ */
+ size_t netBufferGetLength(const NetBuffer *buffer)
+ {
+@@ -387,6 +391,8 @@
+    //Loop through data chunks
+    /*@
+       loop invariant bounds: 0 <= i <= buffer->chunkCount;
++      loop invariant exact_sum: length == netBufferLengthSum(&buffer->chunk[0],i);
++      loop invariant sum_bound: 0 <= length <= 65535 * (integer)i;
+       loop invariant initialized: \initialized(&i) && \initialized(&length);
+       loop assigns i, length;
+       loop variant buffer->chunkCount - i;
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -86,6 +86,9 @@
+    //describe read-only storage or storage whose contents are not initialized.
+    //Keep validity and initialization in separate predicates so WP can use
+    //the validity fact in obligations that do not track initialization.
++   logic integer netBufferLengthSum{L}(ChunkDesc *chunks, integer count) =
++      count <= 0 ? 0 : netBufferLengthSum(chunks,count-1) + chunks[count-1].length;
++
+    predicate netBufferChunkMetadataReadable{L}(ChunkDesc *chunks, integer count) =
+       0 <= count && \valid_read(chunks + (0 .. count-1));
+ 
+@@ -210,6 +213,18 @@
+ */
+ void netBufferFree(NetBuffer *buffer);
+ 
++/*@
++   requires \valid_read(&buffer->chunkCount);
++   requires \initialized(&buffer->chunkCount);
++   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
++   requires \forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length);
++   terminates \true;
++   exits \false;
++   assigns \result \from buffer->chunkCount,buffer->chunk[0 .. buffer->chunkCount-1].length,
++      indirect:buffer,indirect:buffer->chunkCount;
++   ensures \result == netBufferLengthSum(&buffer->chunk[0],buffer->chunkCount);
++   ensures 0 <= \result <= 65535 * (integer)buffer->chunkCount;
++*/
+ size_t netBufferGetLength(const NetBuffer *buffer);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2450,3 +2450,5 @@
+ EVA_CONTEXTS[('ppp/ppp.c', 'pppCalcFcs')] = {'path': 'proof/frama-c/codebase/contexts/ppp_fcs.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary four-byte contents at constant prefix lengths 0..4, exact recursively defined table fold, preserved input bytes, NULL/one-past zero length, and 123456789 check vector.'}
+ 
+ EVA_CONTEXTS[('ppp/ppp.c', 'pppCalcFcsEx')] = {'path': 'proof/frama-c/codebase/contexts/ppp_fcs_chunks.c', 'units': [], 'lib_entry': False, 'coverage': 'Allocated genuine flexible-array buffer under the standard malloc/free model; empty length with maximum count and unwritten metadata, empty count with maximum offset/length, empty chunks, selected initialized slices with unwritten prefixes, and oversized tail/beyond-end requests. No descriptor-layout cast.'}
++
++EVA_CONTEXTS[('core/net_mem.c', 'netBufferGetLength')] = {'path': 'proof/frama-c/codebase/contexts/buffer_length.c', 'units': [], 'lib_entry': False, 'coverage': 'Genuine allocated flexible-array metadata under standard malloc/free model; counts zero through four, arbitrary full uint16 lengths, exact sums and frame checks, all payload addresses/sizes and maxChunkCount unwritten, repeated maximum lengths. x86_64 size_t/uint_t widths checked.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -4067,12 +4067,6 @@
+   },
+   {
+     "file": "core/net_mem.c",
+-    "name": "netBufferGetLength",
+-    "model": "Bytes",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "core/net_mem.c",
+     "name": "netBufferFree",
+     "reviewed": false,
+     "model": "Bytes",
+@@ -9825,5 +9819,15 @@
+     "alias_vars": [
+       "fcsTable"
+     ]
++  },
++  {
++    "file": "core/net_mem.c",
++    "name": "netBufferGetLength",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

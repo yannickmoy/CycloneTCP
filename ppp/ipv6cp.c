@@ -750,10 +750,16 @@ void ipv6cpThisLayerDown(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   //The compiled callback is empty; context is never dereferenced.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipv6cpThisLayerStarted(PppContext *context)
 {
@@ -768,10 +774,16 @@ void ipv6cpThisLayerStarted(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   //The compiled callback is empty; context is never dereferenced.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipv6cpThisLayerFinished(PppContext *context)
 {
@@ -787,10 +799,17 @@ void ipv6cpThisLayerFinished(PppContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (PPP_TRACE_LEVEL < 4)
+   requires \valid(context);
+   terminates \true;
+   exits \false;
+   assigns context->ipv6cpFsm.restartCounter \from value, indirect:context;
+   ensures context->ipv6cpFsm.restartCounter == value;
+   ensures \initialized(&context->ipv6cpFsm.restartCounter);
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipv6cpInitRestartCount(PppContext *context, uint_t value)
 {
@@ -808,10 +827,20 @@ void ipv6cpInitRestartCount(PppContext *context, uint_t value)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H) && (PPP_TRACE_LEVEL < 4)
+   requires \valid(context);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns context->ipv6cpFsm.restartCounter \from indirect:context;
+   assigns context->ipv6cpFsm.timestamp \from systemTicks,indirect:context;
+   ensures context->ipv6cpFsm.restartCounter == 0;
+   ensures \initialized(&context->ipv6cpFsm.restartCounter);
+   ensures \initialized(&context->ipv6cpFsm.timestamp);
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void ipv6cpZeroRestartCount(PppContext *context)
 {

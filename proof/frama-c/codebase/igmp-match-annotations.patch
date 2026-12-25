@@ -1,0 +1,70 @@
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -1513,10 +1513,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(group);
++   requires \initialized(&group->state);
++   requires group->state != IGMP_HOST_GROUP_STATE_NON_MEMBER && multicastAddr != IPV4_UNSPECIFIED_ADDR ==>
++      \initialized(&group->addr);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from indirect: group, indirect: group->state,
++      indirect: group->addr, indirect: multicastAddr;
++   ensures \result ==
++      (group->state != IGMP_HOST_GROUP_STATE_NON_MEMBER &&
++       (multicastAddr == IPV4_UNSPECIFIED_ADDR || multicastAddr == group->addr) ? TRUE : FALSE);
+ */
+ bool_t igmpHostMatchGroup(IgmpHostGroup *group, Ipv4Addr multicastAddr)
+ {
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -181,10 +181,17 @@
+ */
+ IgmpHostGroup *igmpHostFindGroup(IgmpHostContext *context, Ipv4Addr groupAddr);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(group);
++   requires \initialized(&group->state);
++   requires group->state != IGMP_HOST_GROUP_STATE_NON_MEMBER && multicastAddr != IPV4_UNSPECIFIED_ADDR ==>
++      \initialized(&group->addr);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from indirect: group, indirect: group->state,
++      indirect: group->addr, indirect: multicastAddr;
++   ensures \result ==
++      (group->state != IGMP_HOST_GROUP_STATE_NON_MEMBER &&
++       (multicastAddr == IPV4_UNSPECIFIED_ADDR || multicastAddr == group->addr) ? TRUE : FALSE);
+ */
+ bool_t igmpHostMatchGroup(IgmpHostGroup *group, Ipv4Addr multicastAddr);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8666,5 +8666,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual guarded flood-port mask computation; all uint port counts and ingress values retained, only count initialized. Exact clipped 32-bit mask in four exhaustive cases; no writes/callees. Independent 19-goal WP, From and context boundary controls close. Separate router-port helper has a reproduced out-of-range shift and is not certified by this entry."
++  },
++  {
++    "file": "igmp/igmp_host_misc.c",
++    "name": "igmpHostMatchGroup",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual IGMP group predicate: exact nonmember/wildcard/address-match semantics for all state/address representations, no writes or callees. Stored address initialization required only when actually read; unwritten nonmember/wildcard addresses retained. Independent WP, From and actual-body context checks close."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2164,3 +2164,5 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetMsgTxHold')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notify_lldpMgmtSetMsgTxHold.c', 'units': ['lldp/lldp_misc.c'], 'lib_entry': False, 'coverage': 'Actual local-change callee. All unsigned inputs and bool_t representations, separated per range and commit sign. Three ports with unwritten flags; empty context with unwritten table pointer; null and one-past error/validation paths; valid endpoints and preservation controls. Explicit table/control/updated-field separation. Other counts and heaps covered by independent contracts.'}
+ 
+ EVA_CONTEXTS[('igmp/igmp_snooping_misc.c', 'igmpSnoopingGetFloodPorts')] = {'path': 'proof/frama-c/codebase/contexts/igmp_flood_ports.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint count and ingress-port values; only numPorts initialized. Boundaries 0/31/32/UINT_MAX, ingress 0/1/32/33 and untouched table/group pointers. Other heaps covered by independent contract.'}
++
++EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostMatchGroup')] = {'path': 'proof/frama-c/codebase/contexts/igmp_host_match.c', 'units': [], 'lib_entry': False, 'coverage': 'All enum state representations and IPv4 address bit patterns; nonmember and wildcard cases with unwritten stored address, explicit matching/different addresses, unrelated flag/timer untouched. Other heaps covered by independent contract.'}

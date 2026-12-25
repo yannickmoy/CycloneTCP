@@ -247,19 +247,7 @@ error_t mqttSnDumpWillMsgResp(const MqttSnWillMsgResp *message, size_t length);
 */
 void mqttSnDumpFlags(MqttSnFlags flags);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 const char_t *mqttSnGetMessageName(uint16_t msgType);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 const char_t *mqttSnGetReturnCodeDesc(uint16_t returnCode);
 
 //C++ guard

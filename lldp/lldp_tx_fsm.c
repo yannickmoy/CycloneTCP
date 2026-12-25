@@ -59,10 +59,35 @@ const LldpParamName lldpTxStates[] =
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if LLDP_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   requires \valid(port);
+   requires \initialized(&port->context);
+   requires port->context == \null || \object_pointer(port->context);
+   requires \initialized(&port->txState);
+   requires \initialized(&port->portEnabled);
+   requires port->portEnabled != 0 ==> \valid(&port->context->busy);
+   requires port->portEnabled != 0 ==> \separated(&port->somethingChangedLocal,&port->context->busy);
+   terminates \true;
+   exits \false;
+   ensures port->txState == LLDP_STATE_TX_LLDP_INITIALIZE;
+   ensures \initialized(&port->txState);
+   ensures port->somethingChangedLocal == FALSE;
+   ensures \initialized(&port->somethingChangedLocal);
+   behavior inactive:
+      assumes port->portEnabled == 0;
+      assigns port->txState, port->somethingChangedLocal \from indirect:port,indirect:port->portEnabled;
+   behavior active:
+      assumes port->portEnabled != 0;
+      assigns port->txState, port->somethingChangedLocal \from indirect:port,indirect:port->portEnabled;
+      assigns port->context->busy \from port->context->busy,indirect:port,indirect:port->context,indirect:port->portEnabled;
+      ensures \at(port->context,Pre)->busy == TRUE;
+      ensures \initialized(&\at(port->context,Pre)->busy);
+   complete behaviors;
+   disjoint behaviors;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lldpInitTxFsm(LldpPortEntry *port)
 {

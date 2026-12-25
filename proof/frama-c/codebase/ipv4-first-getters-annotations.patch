@@ -1,0 +1,271 @@
+--- a/ipv4/ipv4.c
++++ b/ipv4/ipv4.c
+@@ -262,13 +262,36 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires addr == \null || \valid(addr);
+-   requires interface != \null && addr != \null ==> \separated(interface, addr);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+-   assigns *addr;
++   requires interface != \null && addr != \null ==> \valid(addr);
++   requires interface != \null && addr != \null ==> \valid_read(interface);
++   requires interface != \null && addr != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && addr != \null ==> \valid(interface->netContext);
++   requires interface != \null && addr != \null ==> \separated(addr, &interface->netContext);
++   requires interface != \null && addr != \null ==> \initialized(&interface->ipv4Context.addrList[0].state);
++   requires interface != \null && addr != \null && interface->ipv4Context.addrList[0].state == IPV4_ADDR_STATE_VALID ==> \initialized(&interface->ipv4Context.addrList[0].addr);
++   terminates \true;
++   exits \false;
++   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
++   behavior null_argument:
++      assumes interface == \null || addr == \null;
++      assigns \result \from indirect:interface, indirect:addr;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior valid_address:
++      assumes interface != \null && addr != \null && interface->ipv4Context.addrList[0].state == IPV4_ADDR_STATE_VALID;
++      assigns *addr \from interface->ipv4Context.addrList[0].addr, indirect:interface->ipv4Context.addrList[0].state, indirect:interface, indirect:addr;
++      assigns \result \from indirect:interface, indirect:addr;
++      ensures \result == NO_ERROR;
++      ensures *addr == \old(interface->ipv4Context.addrList[0].addr);
++      ensures \initialized(addr);
++   behavior inactive_address:
++      assumes interface != \null && addr != \null && interface->ipv4Context.addrList[0].state != IPV4_ADDR_STATE_VALID;
++      assigns *addr \from indirect:interface->ipv4Context.addrList[0].state, indirect:interface, indirect:addr;
++      assigns \result \from indirect:interface, indirect:addr;
++      ensures \result == NO_ERROR;
++      ensures *addr == IPV4_UNSPECIFIED_ADDR;
++      ensures \initialized(addr);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t ipv4GetHostAddr(NetInterface *interface, Ipv4Addr *addr)
+@@ -297,6 +320,7 @@
+    requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[index].state == IPV4_ADDR_STATE_VALID ==> \initialized(&interface->ipv4Context.addrList[index].addr);
+    terminates \true;
+    exits \false;
++   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
+    behavior null_argument:
+       assumes interface == \null || addr == \null;
+       assigns \result \from indirect:interface, indirect:addr, indirect:index;
+@@ -463,12 +487,28 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires mask == \null || \valid(mask);
+-   requires interface != \null && mask != \null ==> \separated(interface, mask);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+-   assigns *mask;
++   requires interface != \null && mask != \null ==> \valid(mask);
++   requires interface != \null && mask != \null ==> \valid_read(interface);
++   requires interface != \null && mask != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && mask != \null ==> \valid(interface->netContext);
++   requires interface != \null && mask != \null ==> \separated(mask, &interface->netContext);
++   requires interface != \null && mask != \null ==> \initialized(&interface->ipv4Context.addrList[0].subnetMask);
++   terminates \true;
++   exits \false;
++   assigns \result,mask[0 .. (interface==\null || mask==\null ? -1 : 0)];
++   behavior null_argument:
++      assumes interface == \null || mask == \null;
++      assigns \result \from indirect:interface, indirect:mask;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && mask != \null;
++      assigns *mask \from interface->ipv4Context.addrList[0].subnetMask, indirect:interface, indirect:mask;
++      assigns \result \from indirect:interface, indirect:mask;
++      ensures \result == NO_ERROR;
++      ensures *mask == \old(interface->ipv4Context.addrList[0].subnetMask);
++      ensures \initialized(mask);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t ipv4GetSubnetMask(NetInterface *interface, Ipv4Addr *mask)
+@@ -496,6 +536,7 @@
+    requires interface != \null && mask != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[index].subnetMask);
+    terminates \true;
+    exits \false;
++   assigns \result,mask[0 .. (interface==\null || mask==\null ? -1 : 0)];
+    behavior null_argument:
+       assumes interface == \null || mask == \null;
+       assigns \result \from indirect:interface, indirect:mask, indirect:index;
+@@ -649,12 +690,28 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires addr == \null || \valid(addr);
+-   requires interface != \null && addr != \null ==> \separated(interface, addr);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].defaultGateway));
+-   assigns *addr;
++   requires interface != \null && addr != \null ==> \valid(addr);
++   requires interface != \null && addr != \null ==> \valid_read(interface);
++   requires interface != \null && addr != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && addr != \null ==> \valid(interface->netContext);
++   requires interface != \null && addr != \null ==> \separated(addr, &interface->netContext);
++   requires interface != \null && addr != \null ==> \initialized(&interface->ipv4Context.addrList[0].defaultGateway);
++   terminates \true;
++   exits \false;
++   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
++   behavior null_argument:
++      assumes interface == \null || addr == \null;
++      assigns \result \from indirect:interface, indirect:addr;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && addr != \null;
++      assigns *addr \from interface->ipv4Context.addrList[0].defaultGateway, indirect:interface, indirect:addr;
++      assigns \result \from indirect:interface, indirect:addr;
++      ensures \result == NO_ERROR;
++      ensures *addr == \old(interface->ipv4Context.addrList[0].defaultGateway);
++      ensures \initialized(addr);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t ipv4GetDefaultGateway(NetInterface *interface, Ipv4Addr *addr)
+@@ -682,6 +739,7 @@
+    requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[index].defaultGateway);
+    terminates \true;
+    exits \false;
++   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
+    behavior null_argument:
+       assumes interface == \null || addr == \null;
+       assigns \result \from indirect:interface, indirect:addr, indirect:index;
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2551,3 +2551,9 @@
+ EVA_CONTEXTS[('dns/dns_common.c', 'dnsEncodeName')] = {'path': 'proof/frama-c/codebase/contexts/dns_encode.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL-output measurement and encoding into separate initially unwritten bytes; empty/single-dot/single-label/two-label/trailing-dot/adjacent-dot inputs, 63/64-byte label boundary, initialization and partial oversized-label writes, source and surrounding markers preserved. Bounded caller checks only.'}
+ 
+ EVA_CONTEXTS[('http/http_server_misc.c', 'httpConvertArrayToHexString')] = {'path': 'proof/frama-c/codebase/contexts/http_hex_encode.c', 'units': [], 'lib_entry': True, 'coverage': 'Empty NULL and one-past input, full-domain 32 arbitrary octets, boundary nibbles, exact hexadecimal output and terminator, source and surrounding markers preserved. Separate buffers.'}
++
++EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4GetHostAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_first_getter_ipv4GetHostAddr.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual index-zero wrapper, indexed getter, core locks and no-RTOS mutex bodies. NULL-error paths permit one-past unused pointers; arbitrary uint32 data and host state; only selected fields initialized, self and cross-field output aliases, preserved metadata and unwritten unrelated fields. No RTOS/concurrency claim.'}
++
++EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4GetSubnetMask')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_first_getter_ipv4GetSubnetMask.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual index-zero wrapper, indexed getter, core locks and no-RTOS mutex bodies. NULL-error paths permit one-past unused pointers; arbitrary uint32 data and host state; only selected fields initialized, self and cross-field output aliases, preserved metadata and unwritten unrelated fields. No RTOS/concurrency claim.'}
++
++EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4GetDefaultGateway')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_first_getter_ipv4GetDefaultGateway.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual index-zero wrapper, indexed getter, core locks and no-RTOS mutex bodies. NULL-error paths permit one-past unused pointers; arbitrary uint32 data and host state; only selected fields initialized, self and cross-field output aliases, preserved metadata and unwritten unrelated fields. No RTOS/concurrency claim.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -169,22 +169,6 @@
+     ]
+   },
+   {
+-    "name": "ipv4GetSubnetMask",
+-    "file": "ipv4/ipv4.c",
+-    "inline": [
+-      "netLock",
+-      "netUnlock",
+-      "osAcquireMutex",
+-      "osReleaseMutex",
+-      "ipv4GetSubnetMaskEx"
+-    ],
+-    "units": [
+-      "core/net.c",
+-      "../Common/os_port_none.c"
+-    ],
+-    "reviewed": true
+-  },
+-  {
+     "file": "ipv4/ipv4.c",
+     "name": "ipv4SetDefaultGatewayEx",
+     "model": "Typed",
+@@ -227,22 +211,6 @@
+     ]
+   },
+   {
+-    "name": "ipv4GetDefaultGateway",
+-    "file": "ipv4/ipv4.c",
+-    "inline": [
+-      "netLock",
+-      "netUnlock",
+-      "osAcquireMutex",
+-      "osReleaseMutex",
+-      "ipv4GetDefaultGatewayEx"
+-    ],
+-    "units": [
+-      "core/net.c",
+-      "../Common/os_port_none.c"
+-    ],
+-    "reviewed": true
+-  },
+-  {
+     "file": "ipv4/ipv4.c",
+     "name": "ipv4GetHostAddrEx",
+     "model": "Typed",
+@@ -254,22 +222,6 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
+-  },
+-  {
+-    "name": "ipv4GetHostAddr",
+-    "file": "ipv4/ipv4.c",
+-    "inline": [
+-      "netLock",
+-      "netUnlock",
+-      "osAcquireMutex",
+-      "osReleaseMutex",
+-      "ipv4GetHostAddrEx"
+-    ],
+-    "units": [
+-      "core/net.c",
+-      "../Common/os_port_none.c"
+-    ],
+-    "reviewed": true
+   },
+   {
+     "file": "ipv4/ipv4.c",
+@@ -10266,5 +10218,47 @@
+     "units": [
+       "proof/frama-c/codebase/strategies/http_hex_encode.c"
+     ]
++  },
++  {
++    "file": "ipv4/ipv4.c",
++    "name": "ipv4GetHostAddr",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "ipv4/ipv4.c",
++    "name": "ipv4GetSubnetMask",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "ipv4/ipv4.c",
++    "name": "ipv4GetDefaultGateway",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "allow_no_rte": true,
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

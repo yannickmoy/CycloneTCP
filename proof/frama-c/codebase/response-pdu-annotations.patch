@@ -1,0 +1,80 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -549,9 +549,15 @@
+  **/
+ 
+ /*@
+-   requires readable_connection: \valid_read(connection);
+-   assigns \nothing;
+-   ensures pointer: \result == connection->responseAdu + sizeof(ModbusHeader);
++   requires \valid_read(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1));
++   terminates \true;
++   exits \false;
++   assigns \result \from connection;
++   ensures \result == connection->responseAdu + sizeof(ModbusHeader);
++   ensures \result != \null;
++   ensures \valid_read((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
++   ensures \valid{Pre}(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1)) ==>
++      \valid((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
+ */
+ void *modbusServerGetResponsePdu(ModbusClientConnection *connection)
+ {
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -86,6 +86,17 @@
+ void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
+    size_t *length);
+ 
++/*@
++   requires \valid_read(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1));
++   terminates \true;
++   exits \false;
++   assigns \result \from connection;
++   ensures \result == connection->responseAdu + sizeof(ModbusHeader);
++   ensures \result != \null;
++   ensures \valid_read((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
++   ensures \valid{Pre}(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1)) ==>
++      \valid((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
++*/
+ void *modbusServerGetResponsePdu(ModbusClientConnection *connection);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2525,3 +2525,5 @@
+ EVA_CONTEXTS[('snmp/snmp_agent.c', 'snmpAgentGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/server_defaults_snmpAgentGetDefaultSettings.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Every assigned field initially unwritten; exact defaults and initialization; repeated defaults after one-past interface and changed scalars; arbitrary neighboring sentinels and interface pointee preserved. Actual no-RTOS default task object supplied; stack size and priority overwritten with service constants.'}
+ 
+ EVA_CONTEXTS[('core/tcp_misc.c', 'tcpComputeWindowScaleFactor')] = {'path': 'proof/frama-c/codebase/contexts/tcp_scale.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled window scaling, full size_t capacity converted to uint32, exact fitting/minimal shift, 32-bit maximum and truncation at 2^32, scaling thresholds, unwritten output and unrelated socket type, arbitrary sentinels. No helpers.'}
++
++EVA_CONTEXTS[('modbus/modbus_server_misc.c', 'modbusServerGetResponsePdu')] = {'path': 'proof/frama-c/codebase/contexts/response_pdu.c', 'units': [], 'lib_entry': True, 'coverage': 'Initially unwritten connection object; exact 7-byte header offset and readable/writable 253-byte payload; repeat after arbitrary first/last byte writes; header, middle payload, request, length and context stay unwritten; arbitrary enclosing sentinels.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1366,12 +1366,6 @@
+   {
+     "file": "modbus/modbus_server_misc.c",
+     "name": "modbusServerGetRequestPdu",
+-    "reviewed": true,
+-    "model": "Bytes+raw"
+-  },
+-  {
+-    "file": "modbus/modbus_server_misc.c",
+-    "name": "modbusServerGetResponsePdu",
+     "reviewed": true,
+     "model": "Bytes+raw"
+   },
+@@ -10174,5 +10168,15 @@
+     "units": [
+       "proof/frama-c/codebase/strategies/tcp_scale.c"
+     ]
++  },
++  {
++    "file": "modbus/modbus_server_misc.c",
++    "name": "modbusServerGetResponsePdu",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]

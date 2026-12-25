@@ -46,12 +46,77 @@
  * @param[out] settings Structure that contains Modbus/TCP server settings
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   requires writable_settings: \valid(settings);
-   assigns *settings;
-   ensures default_port: settings->port == MODBUS_TCP_PORT;
-   ensures unbound: settings->interface == \null;
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
+   ensures settings->task.stackSize==MODBUS_SERVER_STACK_SIZE;
+   ensures \initialized(&settings->task.stackSize);
+   ensures settings->task.priority==MODBUS_SERVER_PRIORITY;
+   ensures \initialized(&settings->task.priority);
+   assigns settings->netContext \from indirect:settings;
+   ensures settings->netContext==\null;
+   ensures \initialized(&settings->netContext);
+   assigns settings->interface \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   assigns settings->port \from indirect:settings;
+   ensures settings->port==MODBUS_TCP_PORT;
+   ensures \initialized(&settings->port);
+   assigns settings->unitId \from indirect:settings;
+   ensures settings->unitId==MODBUS_DEFAULT_UNIT_ID;
+   ensures \initialized(&settings->unitId);
+   assigns settings->timeout \from indirect:settings;
+   ensures settings->timeout==MODBUS_SERVER_TIMEOUT;
+   ensures \initialized(&settings->timeout);
+   assigns settings->openCallback \from indirect:settings;
+   ensures settings->openCallback==\null;
+   ensures \initialized(&settings->openCallback);
+   assigns settings->closeCallback \from indirect:settings;
+   ensures settings->closeCallback==\null;
+   ensures \initialized(&settings->closeCallback);
+#if (MODBUS_SERVER_TLS_SUPPORT == ENABLED)
+   assigns settings->tlsInitCallback \from indirect:settings;
+   ensures settings->tlsInitCallback==\null;
+   ensures \initialized(&settings->tlsInitCallback);
+#endif
+   assigns settings->lockCallback \from indirect:settings;
+   ensures settings->lockCallback==\null;
+   ensures \initialized(&settings->lockCallback);
+   assigns settings->unlockCallback \from indirect:settings;
+   ensures settings->unlockCallback==\null;
+   ensures \initialized(&settings->unlockCallback);
+   assigns settings->readCoilCallback \from indirect:settings;
+   ensures settings->readCoilCallback==\null;
+   ensures \initialized(&settings->readCoilCallback);
+   assigns settings->readDiscreteInputCallback \from indirect:settings;
+   ensures settings->readDiscreteInputCallback==\null;
+   ensures \initialized(&settings->readDiscreteInputCallback);
+   assigns settings->writeCoilCallback \from indirect:settings;
+   ensures settings->writeCoilCallback==\null;
+   ensures \initialized(&settings->writeCoilCallback);
+   assigns settings->readRegCallback \from indirect:settings;
+   ensures settings->readRegCallback==\null;
+   ensures \initialized(&settings->readRegCallback);
+   assigns settings->readHoldingRegCallback \from indirect:settings;
+   ensures settings->readHoldingRegCallback==\null;
+   ensures \initialized(&settings->readHoldingRegCallback);
+   assigns settings->readInputRegCallback \from indirect:settings;
+   ensures settings->readInputRegCallback==\null;
+   ensures \initialized(&settings->readInputRegCallback);
+   assigns settings->writeRegCallback \from indirect:settings;
+   ensures settings->writeRegCallback==\null;
+   ensures \initialized(&settings->writeRegCallback);
+   assigns settings->processPduCallback \from indirect:settings;
+   ensures settings->processPduCallback==\null;
+   ensures \initialized(&settings->processPduCallback);
+   assigns settings->tickCallback \from indirect:settings;
+   ensures settings->tickCallback==\null;
+   ensures \initialized(&settings->tickCallback);
 */
+#endif
 void modbusServerGetDefaultSettings(ModbusServerSettings *settings)
 {
    //Default task parameters

@@ -1,0 +1,149 @@
+--- a/lldp/lldp_rx_fsm.c
++++ b/lldp/lldp_rx_fsm.c
+@@ -62,10 +62,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if LLDP_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid(port);
++   requires \initialized(&port->context);
++   requires port->context == \null || \object_pointer(port->context);
++   requires \initialized(&port->rxState);
++   requires \initialized(&port->portEnabled);
++   requires port->portEnabled != 0 ==> \valid(&port->context->busy);
++   terminates \true;
++   exits \false;
++   ensures port->rxState == LLDP_STATE_LLDP_WAIT_PORT_OPERATIONAL;
++   ensures \initialized(&port->rxState);
++   behavior inactive:
++      assumes port->portEnabled == 0;
++      assigns port->rxState \from indirect:port,indirect:port->portEnabled;
++   behavior active:
++      assumes port->portEnabled != 0;
++      assigns port->rxState \from indirect:port,indirect:port->portEnabled;
++      assigns port->context->busy \from port->context->busy,indirect:port,indirect:port->context,indirect:port->portEnabled;
++      ensures \at(port->context,Pre)->busy == TRUE;
++      ensures \initialized(&\at(port->context,Pre)->busy);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpInitRxFsm(LldpPortEntry *port)
+ {
+--- a/lldp/lldp_rx_fsm.h
++++ b/lldp/lldp_rx_fsm.h
+@@ -58,12 +58,6 @@
+ 
+ 
+ //LLDP related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void lldpInitRxFsm(LldpPortEntry *port);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/lldp/lldp_tx_fsm.c
++++ b/lldp/lldp_tx_fsm.c
+@@ -59,10 +59,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if LLDP_TRACE_LEVEL < TRACE_LEVEL_DEBUG
++   requires \valid(port);
++   requires \initialized(&port->context);
++   requires port->context == \null || \object_pointer(port->context);
++   requires \initialized(&port->txState);
++   requires \initialized(&port->portEnabled);
++   requires port->portEnabled != 0 ==> \valid(&port->context->busy);
++   requires port->portEnabled != 0 ==> \separated(&port->somethingChangedLocal,&port->context->busy);
++   terminates \true;
++   exits \false;
++   ensures port->txState == LLDP_STATE_TX_LLDP_INITIALIZE;
++   ensures \initialized(&port->txState);
++   ensures port->somethingChangedLocal == FALSE;
++   ensures \initialized(&port->somethingChangedLocal);
++   behavior inactive:
++      assumes port->portEnabled == 0;
++      assigns port->txState, port->somethingChangedLocal \from indirect:port,indirect:port->portEnabled;
++   behavior active:
++      assumes port->portEnabled != 0;
++      assigns port->txState, port->somethingChangedLocal \from indirect:port,indirect:port->portEnabled;
++      assigns port->context->busy \from port->context->busy,indirect:port,indirect:port->context,indirect:port->portEnabled;
++      ensures \at(port->context,Pre)->busy == TRUE;
++      ensures \initialized(&\at(port->context,Pre)->busy);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpInitTxFsm(LldpPortEntry *port)
+ {
+--- a/lldp/lldp_tx_fsm.h
++++ b/lldp/lldp_tx_fsm.h
+@@ -55,12 +55,6 @@
+ 
+ 
+ //LLDP related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void lldpInitTxFsm(LldpPortEntry *port);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10223,5 +10223,29 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "lldp/lldp_rx_fsm.c",
++    "name": "lldpInitRxFsm",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": []
++  },
++  {
++    "file": "lldp/lldp_tx_fsm.c",
++    "name": "lldpInitTxFsm",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "lldp/lldp_procedures.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2543,3 +2543,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientGetReturnCode')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientGetReturnCode.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_procedures.c', 'lldpTxInitializeLLDP')] = {'path': 'proof/frama-c/codebase/contexts/lldp_tx_init.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled transmit initializer; initially unwritten flag, full signed bool_t value and repeated clearing; arbitrary port index and enclosing uint32 sentinels preserved; context/state/enabled fields unwritten.'}
++
++EVA_CONTEXTS[('lldp/lldp_rx_fsm.c', 'lldpInitRxFsm')] = {'path': 'proof/frama-c/codebase/contexts/lldp_fsm_init_lldpInitRxFsm.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual initial-state paths with full uint32 previous state, inactive NULL/one-past context, active arbitrary nonzero signed enable and unwritten busy flag, repeated initialization, preserved sentinels/index/numPorts. LLDP debug output excluded explicitly.'}
++
++EVA_CONTEXTS[('lldp/lldp_tx_fsm.c', 'lldpInitTxFsm')] = {'path': 'proof/frama-c/codebase/contexts/lldp_fsm_init_lldpInitTxFsm.c', 'units': ['lldp/lldp_procedures.c'], 'lib_entry': True, 'coverage': 'Actual initial-state paths with full uint32 previous state, inactive NULL/one-past context, active arbitrary nonzero signed enable and unwritten busy flag, repeated initialization, preserved sentinels/index/numPorts. LLDP debug output excluded explicitly.'}

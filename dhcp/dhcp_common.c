@@ -136,10 +136,28 @@ error_t dhcpAddOption(DhcpMessage *message, size_t *messageLen,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires bounded_addition: length >= sizeof(DhcpMessage) ==> length-sizeof(DhcpMessage) <= SIZE_MAX-255;
+   requires readable_options: length > sizeof(DhcpMessage) ==> \valid_read(message->options+(0 .. length-sizeof(DhcpMessage)-1));
+   requires initialized_options: length > sizeof(DhcpMessage) ==> \initialized(message->options+(0 .. length-sizeof(DhcpMessage)-1));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   behavior short:
+      assumes length <= sizeof(DhcpMessage);
+      assigns \result \from indirect:length;
+      ensures \result == \null;
+   behavior parse:
+      assumes length > sizeof(DhcpMessage);
+      assigns \result \from message,message->options[0 .. length-sizeof(DhcpMessage)-1],indirect:message,indirect:message->options[0 .. length-sizeof(DhcpMessage)-1],indirect:length,indirect:optionCode;
+      ensures \result == \null || \valid_read((uint8_t *)\result+(0 .. 1));
+      ensures \result == \null || \initialized((uint8_t *)\result+(0 .. 1));
+      ensures \result != \null ==> (\exists integer j; 0 <= j && j+2 <= \old(length)-sizeof(DhcpMessage) && (uint8_t *)\result == message->options+j && message->options[j]==optionCode && optionCode!=DHCP_OPT_PAD && optionCode!=DHCP_OPT_END && j+2+message->options[j+1] <= \old(length)-sizeof(DhcpMessage));
+      ensures optionCode==DHCP_OPT_PAD || optionCode==DHCP_OPT_END ==> \result==\null;
+      ensures message->options[0]==DHCP_OPT_END ==> \result==\null;
+      ensures \old(length)==sizeof(DhcpMessage)+1 ==> \result==\null;
+      ensures \old(length)>=sizeof(DhcpMessage)+2 && message->options[0]!=DHCP_OPT_PAD && message->options[0]!=DHCP_OPT_END && 2+message->options[1]>\old(length)-sizeof(DhcpMessage) ==> \result==\null;
+      ensures \old(length)>=sizeof(DhcpMessage)+2 && message->options[0]==optionCode && optionCode!=DHCP_OPT_PAD && optionCode!=DHCP_OPT_END && 2+message->options[1]<=\old(length)-sizeof(DhcpMessage) ==> (uint8_t *)\result==&message->options[0];
+   complete behaviors;
+   disjoint behaviors;
 */
 DhcpOption *dhcpGetOption(const DhcpMessage *message, size_t length,
    uint8_t optionCode)
@@ -154,10 +172,20 @@ DhcpOption *dhcpGetOption(const DhcpMessage *message, size_t length,
       length -= sizeof(DhcpMessage);
 
       //Loop through the list of options
+      /*@
+         loop invariant 0 <= i <= length;
+         loop invariant length==\at(length,Pre)-sizeof(DhcpMessage);
+         loop invariant i==0 || message->options[0]!=DHCP_OPT_END;
+         loop invariant i==0 || message->options[0]==DHCP_OPT_PAD || (length>=2 && 2+message->options[1]<=length && message->options[0]!=optionCode);
+         loop assigns i,option;
+         loop variant length-i;
+      */
       for(i = 0; i < length; i++)
       {
          //Point to the current option
          option = (DhcpOption *) (message->options + i);
+         /*@ assert option_pointer: (uint8_t *)option==message->options+i; */
+         /*@ assert option_code_address: &option->code==message->options+i; */
 
          //Check option code
          if(option->code == DHCP_OPT_PAD)
@@ -179,6 +207,7 @@ DhcpOption *dhcpGetOption(const DhcpMessage *message, size_t length,
                break;
             }
 
+            /*@ assert option_length_address: &option->length==message->options+i+1; */
             //Check the length of the option
             if((i + sizeof(DhcpOption) + option->length) > length)
             {

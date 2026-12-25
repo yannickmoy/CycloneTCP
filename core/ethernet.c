@@ -61,8 +61,13 @@ const MacAddr MAC_BROADCAST_ADDR = {{{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}};
 
 /*@
    requires \valid(interface);
-   assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   terminates \true;
+   exits \false;
+   assigns ((unsigned char *)interface->macAddrFilter)[0 .. sizeof(interface->macAddrFilter)-1] \from indirect:interface;
+   assigns \result \from \nothing;
    ensures \result == NO_ERROR;
+   ensures \initialized(((unsigned char *)interface->macAddrFilter) + (0 .. sizeof(interface->macAddrFilter)-1));
+   ensures \forall integer i; 0 <= i < sizeof(interface->macAddrFilter) ==> ((unsigned char *)interface->macAddrFilter)[i] == 0;
 */
 error_t ethInit(NetInterface *interface)
 {
@@ -863,12 +868,35 @@ error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr)
  * @return Error code
  **/
 
+#if (ETH_LLC_SUPPORT == ENABLED)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires interface != \null ==> \valid(interface);
    terminates \true;
    exits \false;
-   assigns ((char *)interface)[..];
+   behavior invalid:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->llcRxCallback \from callback, indirect:interface;
+      assigns interface->llcRxParam \from param, indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->llcRxCallback == callback;
+      ensures interface->llcRxParam == param;
+      ensures \initialized(&interface->llcRxCallback);
+      ensures \initialized(&interface->llcRxParam);
+   complete behaviors;
+   disjoint behaviors;
 */
+#else
+/*@ terminates \true;
+    exits \false;
+    assigns \result \from \nothing;
+    ensures \result == ERROR_NOT_IMPLEMENTED;
+*/
+#endif
 error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
    void *param)
 {
@@ -899,12 +927,35 @@ error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
  * @return Error code
  **/
 
+#if (ETH_LLC_SUPPORT == ENABLED)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires interface != \null ==> \valid(interface);
    terminates \true;
    exits \false;
-   assigns ((char *)interface)[..];
+   behavior invalid:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->llcRxCallback \from indirect:interface;
+      assigns interface->llcRxParam \from indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->llcRxCallback == \null;
+      ensures interface->llcRxParam == \null;
+      ensures \initialized(&interface->llcRxCallback);
+      ensures \initialized(&interface->llcRxParam);
+   complete behaviors;
+   disjoint behaviors;
 */
+#else
+/*@ terminates \true;
+    exits \false;
+    assigns \result \from \nothing;
+    ensures \result == ERROR_NOT_IMPLEMENTED;
+*/
+#endif
 error_t ethDetachLlcRxCallback(NetInterface *interface)
 {
 #if (ETH_LLC_SUPPORT == ENABLED)

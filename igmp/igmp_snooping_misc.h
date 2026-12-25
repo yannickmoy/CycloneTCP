@@ -122,10 +122,32 @@ IgmpSnoopingGroup *igmpSnoopingCreateGroup(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr, uint8_t port);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \initialized(&context->numGroups);
+   requires context->numGroups > 0 ==> \initialized(&context->groups);
+   requires context->numGroups > 0 ==> \valid_read(context->groups + (0 .. context->numGroups-1));
+   requires \forall integer k; 0 <= k < context->numGroups ==> \initialized(&context->groups[k].state);
+   requires \forall integer k; 0 <= k < context->numGroups && context->groups[k].state != IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT ==> \initialized(&context->groups[k].addr);
+   requires \forall integer k; 0 <= k < context->numGroups && context->groups[k].state != IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[k].addr == groupAddr ==> \initialized(&context->groups[k].port);
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   behavior empty:
+      assumes context->numGroups == 0;
+      assigns \result \from indirect: context, indirect: context->numGroups;
+      ensures \result == \null;
+   behavior scan:
+      assumes context->numGroups > 0;
+      assigns \result \from context, groupAddr, port, context->groups, context->numGroups, context->groups[0 .. context->numGroups-1].state, context->groups[0 .. context->numGroups-1].addr, context->groups[0 .. context->numGroups-1].port,
+         indirect: context, indirect: groupAddr, indirect: port, indirect: context->groups, indirect: context->numGroups, indirect: context->groups[0 .. context->numGroups-1].state, indirect: context->groups[0 .. context->numGroups-1].addr, indirect: context->groups[0 .. context->numGroups-1].port;
+      ensures \result == \null <==> (\forall integer k; 0 <= k < context->numGroups ==> !(context->groups[k].state != IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[k].addr == groupAddr && context->groups[k].port == port));
+      ensures \result != \null ==> \valid_read(\result);
+      ensures \result != \null ==> \initialized(&\result->state);
+      ensures \result != \null ==> \initialized(&\result->addr);
+      ensures \result != \null ==> \initialized(&\result->port);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < context->numGroups && \result == &context->groups[k] &&
+         (context->groups[k].state != IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[k].addr == groupAddr && context->groups[k].port == port) && (\forall integer j; 0 <= j < k ==> !(context->groups[j].state != IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[j].addr == groupAddr && context->groups[j].port == port)));
+   complete behaviors;
+   disjoint behaviors;
 */
 IgmpSnoopingGroup *igmpSnoopingFindGroup(IgmpSnoopingContext *context,
    Ipv4Addr groupAddr, uint8_t port);
@@ -166,10 +188,31 @@ void igmpSnoopingSetUnknownMcastFwdPorts(IgmpSnoopingContext *context,
    bool_t enable, uint32_t forwardPorts);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(context);
+   requires \initialized(&context->numPorts);
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from context->numPorts, port, indirect: context,
+      indirect: context->numPorts, indirect: port;
+   behavior small_keep:
+      assumes context->numPorts < 32;
+      assumes port < 1 || port > 32 || port > context->numPorts;
+      ensures \result == (uint32_t) ((uint32_t) (1U << context->numPorts) - 1U);
+   behavior large_keep:
+      assumes context->numPorts >= 32;
+      assumes port < 1 || port > 32 || port > context->numPorts;
+      ensures \result == 0xFFFFFFFFU;
+   behavior small_exclude:
+      assumes context->numPorts < 32;
+      assumes 1 <= port <= 32 && port <= context->numPorts;
+      ensures \result == ((uint32_t) ((uint32_t) (1U << context->numPorts) - 1U) &
+         (uint32_t) ~(1U << (port-1)));
+   behavior large_exclude:
+      assumes context->numPorts >= 32;
+      assumes 1 <= port <= 32 && port <= context->numPorts;
+      ensures \result == (0xFFFFFFFFU & (uint32_t) ~(1U << (port-1)));
+   complete behaviors;
+   disjoint behaviors;
 */
 uint32_t igmpSnoopingGetFloodPorts(IgmpSnoopingContext *context, uint_t port);
 /*@

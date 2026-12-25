@@ -1,0 +1,72 @@
+--- a/lldp/lldp_procedures.c
++++ b/lldp/lldp_procedures.c
+@@ -290,10 +290,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires \valid(&port->somethingChangedLocal);
++#endif
+    terminates \true;
+    exits \false;
+-   assigns ((char *)port)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   assigns port->somethingChangedLocal \from indirect:port;
++   ensures port->somethingChangedLocal == FALSE;
++   ensures \initialized(&port->somethingChangedLocal);
++#else
++   assigns \nothing;
++#endif
+ */
+ void lldpTxInitializeLLDP(LldpPortEntry *port)
+ {
+--- a/lldp/lldp_procedures.h
++++ b/lldp/lldp_procedures.h
+@@ -63,10 +63,18 @@
+ */
+ void lldpTxFrame(LldpPortEntry *port);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires \valid(&port->somethingChangedLocal);
++#endif
+    terminates \true;
+    exits \false;
+-   assigns ((char *)port)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   assigns port->somethingChangedLocal \from indirect:port;
++   ensures port->somethingChangedLocal == FALSE;
++   ensures \initialized(&port->somethingChangedLocal);
++#else
++   assigns \nothing;
++#endif
+ */
+ void lldpTxInitializeLLDP(LldpPortEntry *port);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2541,3 +2541,5 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientBindToInterface')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientBindToInterface.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientGetReturnCode')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_fields_mqttSnClientGetReturnCode.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL/error guards, initially unwritten fields, full unsigned enum/time values, compatible callbacks including NULL, opaque live/one-past pointers, predefined-topic size edge cases, getter exact self-alias; arbitrary sentinels and msgId preserved, socket and identifier unwritten. No helpers or pointee reads.'}
++
++EVA_CONTEXTS[('lldp/lldp_procedures.c', 'lldpTxInitializeLLDP')] = {'path': 'proof/frama-c/codebase/contexts/lldp_tx_init.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled transmit initializer; initially unwritten flag, full signed bool_t value and repeated clearing; arbitrary port index and enclosing uint32 sentinels preserved; context/state/enabled fields unwritten.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10213,5 +10213,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "lldp/lldp_procedures.c",
++    "name": "lldpTxInitializeLLDP",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

@@ -1,0 +1,244 @@
+--- a/mdns/mdns_responder.c
++++ b/mdns/mdns_responder.c
+@@ -49,10 +49,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(settings);
+    terminates \true;
+    exits \false;
+-   assigns settings->interface, settings->numAnnouncements, settings->stateChangeEvent, settings->ttl;
++   assigns settings->interface, settings->numAnnouncements, settings->ttl, settings->stateChangeEvent \from indirect:settings;
++   ensures settings->interface == \null;
++   ensures settings->numAnnouncements == MDNS_ANNOUNCE_NUM;
++   ensures settings->ttl == MDNS_DEFAULT_RR_TTL;
++   ensures settings->stateChangeEvent == \null;
++   ensures \initialized(&settings->interface);
++   ensures \initialized(&settings->numAnnouncements);
++   ensures \initialized(&settings->ttl);
++   ensures \initialized(&settings->stateChangeEvent);
+ */
+ void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings)
+ {
+@@ -139,12 +147,35 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (MDNS_TRACE_LEVEL < 4)
++   requires context == \null || \valid(context);
++   requires context != \null ==> \initialized(&context->netContext);
++   requires context != \null ==> \valid(context->netContext);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior present:
++      assumes context != \null;
++      assigns context->state, context->running \from indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->state == MDNS_STATE_INIT;
++      ensures context->running == TRUE;
++      ensures \initialized(&context->state);
++      ensures \initialized(&context->running);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#endif
++*/
++#endif
+ error_t mdnsResponderStart(MdnsResponderContext *context)
+ {
+    //Make sure the mDNS responder context is valid
+@@ -178,12 +209,35 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (MDNS_TRACE_LEVEL < 4)
++   requires context == \null || \valid(context);
++   requires context != \null ==> \initialized(&context->netContext);
++   requires context != \null ==> \valid(context->netContext);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior present:
++      assumes context != \null;
++      assigns context->state, context->running \from indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->state == MDNS_STATE_INIT;
++      ensures context->running == FALSE;
++      ensures \initialized(&context->state);
++      ensures \initialized(&context->running);
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#endif
++*/
++#endif
+ error_t mdnsResponderStop(MdnsResponderContext *context)
+ {
+    //Make sure the mDNS responder context is valid
+@@ -217,12 +271,18 @@
+  * @return Current mDNS responder state
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(context);
++   requires \initialized(&context->netContext);
++   requires \valid(context->netContext);
++   requires \initialized(&context->state);
++   terminates \true;
++   exits \false;
++   assigns \result \from context->state, indirect:context;
++   ensures \result == context->state;
++*/
++#endif
+ MdnsState mdnsResponderGetState(MdnsResponderContext *context)
+ {
+    MdnsState state;
+--- a/mdns/mdns_responder.h
++++ b/mdns/mdns_responder.h
+@@ -230,12 +230,6 @@
+ 
+ 
+ //mDNS related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)settings)[..];
+-*/
+ void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings);
+ 
+ /*@
+@@ -247,26 +241,8 @@
+ error_t mdnsResponderInit(MdnsResponderContext *context,
+    const MdnsResponderSettings *settings);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mdnsResponderStart(MdnsResponderContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mdnsResponderStop(MdnsResponderContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ MdnsState mdnsResponderGetState(MdnsResponderContext *context);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2394,3 +2394,11 @@
+ EVA_CONTEXTS[('ftp/ftp_client.c', 'ftpClientSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_field_ftpClientSetTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
+ 
+ EVA_CONTEXTS[('ftp/ftp_client.c', 'ftpClientGetReplyCode')] = {'path': 'proof/frama-c/codebase/contexts/client_field_ftpClientGetReplyCode.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar domains, nullable contexts, exact status/timeout/version behavior. Callback addresses are compatible declarations only and never invoked; HTTP opaque parameters include NULL/live/one-past/self storage. Target fields may start unwritten, timestamp preserved and buffer/network pointer unwritten.'}
++
++EVA_CONTEXTS[('mdns/mdns_responder.c', 'mdnsResponderGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/mdns_control_mdnsResponderGetDefaultSettings.c', 'units': [], 'lib_entry': False, 'coverage': 'Default fields, adjacent guards and old settings overwrite, or full state/bool domains and selective initialization with actual no-RTOS locks. Start/stop use the existing profile below INFO trace level; no logging implementation is assumed.'}
++
++EVA_CONTEXTS[('mdns/mdns_responder.c', 'mdnsResponderStart')] = {'path': 'proof/frama-c/codebase/contexts/mdns_control_mdnsResponderStart.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Default fields, adjacent guards and old settings overwrite, or full state/bool domains and selective initialization with actual no-RTOS locks. Start/stop use the existing profile below INFO trace level; no logging implementation is assumed.'}
++
++EVA_CONTEXTS[('mdns/mdns_responder.c', 'mdnsResponderStop')] = {'path': 'proof/frama-c/codebase/contexts/mdns_control_mdnsResponderStop.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Default fields, adjacent guards and old settings overwrite, or full state/bool domains and selective initialization with actual no-RTOS locks. Start/stop use the existing profile below INFO trace level; no logging implementation is assumed.'}
++
++EVA_CONTEXTS[('mdns/mdns_responder.c', 'mdnsResponderGetState')] = {'path': 'proof/frama-c/codebase/contexts/mdns_control_mdnsResponderGetState.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Default fields, adjacent guards and old settings overwrite, or full state/bool domains and selective initialization with actual no-RTOS locks. Start/stop use the existing profile below INFO trace level; no logging implementation is assumed.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9495,5 +9495,57 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "mdns/mdns_responder.c",
++    "name": "mdnsResponderGetDefaultSettings",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "mdns/mdns_responder.c",
++    "name": "mdnsResponderStart",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "mdns/mdns_responder.c",
++    "name": "mdnsResponderStop",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "mdns/mdns_responder.c",
++    "name": "mdnsResponderGetState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

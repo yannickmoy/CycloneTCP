@@ -1,0 +1,81 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -880,13 +880,16 @@
+  **/
+ 
+ /*@
+-   assigns \nothing;
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:status;
+    ensures translation: \result ==
+       (status == ERROR_INVALID_FUNCTION_CODE ? MODBUS_EXCEPTION_ILLEGAL_FUNCTION :
+        status == ERROR_INVALID_ADDRESS ? MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS :
+        status == ERROR_INVALID_VALUE ? MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE :
+        status == ERROR_DEVICE_BUSY ? MODBUS_EXCEPTION_SLAVE_DEVICE_BUSY :
+        MODBUS_EXCEPTION_SLAVE_DEVICE_FAILURE);
++   ensures \result == 1 || \result == 2 || \result == 3 || \result == 4 || \result == 6;
+ */
+ ModbusExceptionCode modbusServerTranslateExceptionCode(error_t status)
+ {
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -157,6 +157,18 @@
+ error_t modbusServerWriteReg(ModbusClientConnection *connection,
+    uint16_t address, uint16_t value, bool_t commit);
+ 
++/*@
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:status;
++   ensures translation: \result ==
++      (status == ERROR_INVALID_FUNCTION_CODE ? MODBUS_EXCEPTION_ILLEGAL_FUNCTION :
++       status == ERROR_INVALID_ADDRESS ? MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS :
++       status == ERROR_INVALID_VALUE ? MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE :
++       status == ERROR_DEVICE_BUSY ? MODBUS_EXCEPTION_SLAVE_DEVICE_BUSY :
++       MODBUS_EXCEPTION_SLAVE_DEVICE_FAILURE);
++   ensures \result == 1 || \result == 2 || \result == 3 || \result == 4 || \result == 6;
++*/
+ ModbusExceptionCode modbusServerTranslateExceptionCode(error_t status);
+ 
+ //C++ guard
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2356,3 +2356,5 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client.c', 'mqttClientSetPacketId')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_packet_id.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual packet-ID update, not the desired next-ID guarantee. NULL context; one-past context with zero request; unwritten destination allowed on error; all old uint16 IDs and nonzero requested IDs. Old IDs 0/1 produce UINT16_MAX irrespective of request. Metadata and unwritten buffer/callback preserved. Native setter plus actual SUBSCRIBE formatter demonstrates next-ID mismatch separately.'}
+ 
+ EVA_CONTEXTS[('coap/coap_client_observe.c', 'coapClientCheckSequenceNumber')] = {'path': 'proof/frama-c/codebase/contexts/coap_sequence.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned 32-bit states, serials and timestamps. Non-observe states leave sequence/time fields unwritten; observe initializes only those two fields. Exact comparison and boolean result, 24-bit half-range boundaries, serial wrap, timestamp deadline and 32-bit wrap/half-range controls. Metadata and unwritten context/callback preserved; no callees.'}
++
++EVA_CONTEXTS[('modbus/modbus_server_misc.c', 'modbusServerTranslateExceptionCode')] = {'path': 'proof/frama-c/codebase/contexts/modbus_exception.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned 32-bit error_t values, including unnamed values; four distinguished statuses, NO_ERROR, another named status and UINT32_MAX. Exact five-way exception mapping and result set. No pointers, arithmetic, memory effects or callees.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1449,13 +1449,6 @@
+     "name": "modbusServerGetResponsePdu",
+     "reviewed": true,
+     "model": "Bytes+raw"
+-  },
+-  {
+-    "file": "modbus/modbus_server_misc.c",
+-    "name": "modbusServerTranslateExceptionCode",
+-    "reviewed": true,
+-    "allow_no_rte": true,
+-    "zero_rte_reason": "Reviewed body has no dereferenced parameter or unsafe arithmetic; nonempty functional/frame obligations are still required."
+   },
+   {
+     "file": "mqtt/mqtt_client.c",
+@@ -9350,5 +9343,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "modbus/modbus_server_misc.c",
++    "name": "modbusServerTranslateExceptionCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

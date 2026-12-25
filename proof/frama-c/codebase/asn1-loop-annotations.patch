@@ -1,0 +1,53 @@
+--- a/encoding/asn1.c
++++ b/encoding/asn1.c
+@@ -479,6 +479,12 @@
+          data[0] |= ASN1_TAG_NUMBER_MASK;
+ 
+          //The subsequent octets will encode the tag number
++         /*@
++            loop invariant 0 <= i <= m;
++            loop invariant 0 <= m <= 5;
++            loop assigns i, data[1 .. m];
++            loop variant m - i;
++         */
+          for(i = 0; i < m; i++)
+          {
+             //Bits 7 to 1 encode the tag number
+@@ -505,6 +511,12 @@
+          data[1 + m] = 0x80 | (n & 0x7F);
+ 
+          //The subsequent octets will encode the length field
++         /*@
++            loop invariant 0 <= i <= n;
++            loop invariant 0 <= n <= 4;
++            loop assigns i, data[m+2 .. m+n+1];
++            loop variant n - i;
++         */
+          for(i = 0; i < n; i++)
+          {
+             data[1 + m + n - i] = (tag->length >> (i * 8)) & 0xFF;
+@@ -831,6 +843,11 @@
+ 
+    //An integer value is always encoded in the smallest possible number of
+    //octets
++   /*@
++      loop invariant 1 <= n <= 4;
++      loop assigns n, msb;
++      loop variant n - 1;
++   */
+    for(n = 4; n > 1; n--)
+    {
+       //Retrieve the upper 9 bits
+@@ -858,6 +875,12 @@
+       data[1] = n & 0xFF;
+ 
+       //Write contents octets
++      /*@
++         loop invariant 0 <= i <= n;
++         loop invariant 1 <= n <= 4;
++         loop assigns i, data[2 .. n+1];
++         loop variant n - i;
++      */
+       for(i = 0; i < n; i++)
+       {
+          data[1 + n - i] = (value >> (i * 8)) & 0xFF;

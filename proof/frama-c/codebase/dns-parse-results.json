@@ -1,0 +1,4019 @@
+{
+  "schema_version": 1,
+  "accepted_independent": false,
+  "accepted_full_caller_replay": false,
+  "scope": "Recursive DNS parser with conditional termination: early-return guards or length <= SIZE_MAX-DNS_LABEL_MAX_SIZE. Full count/position/level domains remain allowed; Typed packed-header byte casts leave twelve obligations open.",
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-dns-parse-fourth/run-inputs.json",
+    "sha256": "5017db4dfff6068d0b7347ed435c82836c7893754a0cf9998f7ee34c9e4b40ce"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-dns-parse-fourth/summary.json",
+    "sha256": "7bbc54acd32d354ab19ebcd6cb18fd4ec01b5e82c0b2e31fc07518d48bf30593"
+  },
+  "ordinary": {
+    "status": "unproved",
+    "exit_code": 0,
+    "log": "dns__dns_common.c/dnsParseName/proof.log",
+    "command": "dns__dns_common.c/dnsParseName/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "dnsParseName": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/dns_parse.c",
+          "units": [],
+          "lib_entry": false,
+          "coverage": "Four arbitrary initialized post-header bytes, header unwritten, full size_t position and uint_t recursion level. Empty/null/one-past, root, one label, truncated pointer, self-compression cycle, compressed root and reserved tag. Recursive analysis and byte/packed-header casts require explicit review.",
+          "unroll_recursive_calls": 5
+        },
+        "entry_context_sha256": "b143aa499b418ba64cb46922b9f25a0ded700166781123da76c5acceee0a0972",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 44,
+        "target_status_counts": {
+          "Valid": 41,
+          "Unknown": 3
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "dns",
+            "file": "dns_common.c",
+            "line": "155",
+            "function": "dnsParseName",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(level) \u2265 4 \u2228 \\old(pos) < sizeof(DnsHeader) \u2228 \\old(pos) \u2265 \\old(length) \u21d2 \\result \u2261 0"
+          },
+          {
+            "directory": "dns",
+            "file": "dns_common.c",
+            "line": "175",
+            "function": "dnsParseName",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "pos \u2264 length \u2228 pos \u2261 \\at(pos,Pre)"
+          },
+          {
+            "directory": "dns",
+            "file": "dns_common.c",
+            "line": "176",
+            "function": "dnsParseName",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "\\at(pos,Pre) < sizeof(DnsHeader) \u2228 \\at(pos,Pre) \u2265 length \u21d2 pos \u2261 \\at(pos,Pre)"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "dns",
+            "file": "dns_common.c",
+            "line": "148",
+            "function": "dnsParseName",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "dns",
+            "file": "dns_common.c",
+            "line": "149",
+            "function": "dnsParseName",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 2
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of dnsParseName",
+            "status": "Valid",
+            "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 20
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "dns__dns_common.c/dnsParseName/report.json",
+    "report_sha256": "5bf398f477f43f48586f1229a001b5e2701b0326a98641b2af5635a4796a44a2",
+    "warnings": [],
+    "goals": {
+      "dnsParseName": 72
+    },
+    "rte_subgoals": {
+      "dnsParseName": 30
+    },
+    "unproved_goals": [
+      "typed_dnsParseName_loop_invariant_3_established",
+      "typed_dnsParseName_loop_invariant_3_preserved",
+      "typed_dnsParseName_loop_invariant_4_established",
+      "typed_dnsParseName_loop_invariant_4_preserved",
+      "typed_dnsParseName_assert_rte_initialization_2",
+      "typed_dnsParseName_assert_rte_mem_access",
+      "typed_dnsParseName_assert_rte_pointer_value",
+      "typed_dnsParseName_assert_rte_signed_overflow",
+      "typed_dnsParseName_assert_rte_initialization_9",
+      "typed_dnsParseName_assert_rte_mem_access_4",
+      "typed_dnsParseName_call_dnsParseName_requires",
+      "typed_dnsParseName_call_dnsParseName_requires_2"
+    ],
+    "context_proof": {
+      "status": "context_proved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 48,
+      "target_status_counts": {
+        "Valid": 48
+      },
+      "unproved_target_properties": [],
+      "entry_preconditions": [
+        {
+          "directory": "dns",
+          "file": "dns_common.c",
+          "line": "148",
+          "function": "dnsParseName",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "dns",
+          "file": "dns_common.c",
+          "line": "149",
+          "function": "dnsParseName",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 2
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "11",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "17",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "17",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "28",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "30",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of dnsParseName",
+          "status": "Valid",
+          "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 20
+      },
+      "goals": {
+        "dnsParseName": 35
+      },
+      "unproved_goals": []
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_dnsParseName_terminates_part1",
+      "property": "dnsParseName_terminates",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 150,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_terminates_part2",
+      "property": "dnsParseName_terminates",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 150,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0286,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0204,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_ensures",
+      "property": "dnsParseName_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 154,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.34,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.114,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_ensures_2",
+      "property": "dnsParseName_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 155,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_exits",
+      "property": "dnsParseName_exits",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 152,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_established",
+      "property": "dnsParseName_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 175,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_preserved",
+      "property": "dnsParseName_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 175,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_2_established",
+      "property": "dnsParseName_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 176,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_2_preserved",
+      "property": "dnsParseName_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 176,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_3_established",
+      "property": "dnsParseName_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 177,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00612,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_3_preserved",
+      "property": "dnsParseName_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 177,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0486,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_4_established",
+      "property": "dnsParseName_loop_invariant_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 178,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00647,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_invariant_4_preserved",
+      "property": "dnsParseName_loop_invariant_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 178,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0454,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization",
+      "property": "dnsParseName_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 185,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_2",
+      "property": "dnsParseName_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 185,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0274,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_mem_access",
+      "property": "dnsParseName_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 185,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0208,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_pointer_value",
+      "property": "dnsParseName_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 185,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0132,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_3",
+      "property": "dnsParseName_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 191,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_4",
+      "property": "dnsParseName_assert_rte_initialization_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 191,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_mem_access_2",
+      "property": "dnsParseName_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 191,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_pointer_value_2",
+      "property": "dnsParseName_assert_rte_pointer_value_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 191,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_5",
+      "property": "dnsParseName_assert_rte_initialization_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 200,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_6",
+      "property": "dnsParseName_assert_rte_initialization_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 200,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_mem_access_3",
+      "property": "dnsParseName_assert_rte_mem_access_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 200,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_pointer_value_3",
+      "property": "dnsParseName_assert_rte_pointer_value_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 200,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_shift",
+      "property": "dnsParseName_assert_rte_shift",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 200,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0234,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0975,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_signed_overflow",
+      "property": "dnsParseName_assert_rte_signed_overflow",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 200,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0213,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_7",
+      "property": "dnsParseName_assert_rte_initialization_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 202,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_8",
+      "property": "dnsParseName_assert_rte_initialization_8",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 202,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_9",
+      "property": "dnsParseName_assert_rte_initialization_9",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 202,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0194,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_mem_access_4",
+      "property": "dnsParseName_assert_rte_mem_access_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 202,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0261,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_pointer_value_4",
+      "property": "dnsParseName_assert_rte_pointer_value_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 202,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0301,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0509,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_10",
+      "property": "dnsParseName_assert_rte_initialization_10",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 205,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_11",
+      "property": "dnsParseName_assert_rte_initialization_11",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 215,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_12",
+      "property": "dnsParseName_assert_rte_initialization_12",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 215,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_mem_access_5",
+      "property": "dnsParseName_assert_rte_mem_access_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 215,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_pointer_value_5",
+      "property": "dnsParseName_assert_rte_pointer_value_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 215,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_13",
+      "property": "dnsParseName_assert_rte_initialization_13",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 218,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_14",
+      "property": "dnsParseName_assert_rte_initialization_14",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 218,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_mem_access_6",
+      "property": "dnsParseName_assert_rte_mem_access_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 218,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_pointer_value_6",
+      "property": "dnsParseName_assert_rte_pointer_value_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 218,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_15",
+      "property": "dnsParseName_assert_rte_initialization_15",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 221,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assert_rte_initialization_16",
+      "property": "dnsParseName_assert_rte_initialization_16",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 227,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_assigns_part1",
+      "property": "dnsParseName_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 179,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_assigns_part2",
+      "property": "dnsParseName_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 179,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part01",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part02",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part03",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part04",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part05",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part06",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part07",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part08",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part09",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part10",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part11",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part12",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part13",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part14",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part15",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part16",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_normal_part17",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_exit_part1",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_exit_part2",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_exit_part3",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_exit_part4",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_assigns_exit_part5",
+      "property": "dnsParseName_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 157,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_variant",
+      "property": "dnsParseName_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 151,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0278,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0467,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_variant_positive",
+      "property": "dnsParseName_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 180,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_loop_variant_decrease",
+      "property": "dnsParseName_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 180,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0371,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0429,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_dnsParseName_call_dnsParseName_requires",
+      "property": "dnsParseName_requires",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 205,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0275,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    },
+    {
+      "goal": "typed_dnsParseName_call_dnsParseName_requires_2",
+      "property": "dnsParseName_requires_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+      "line": 205,
+      "function": "dnsParseName",
+      "smoke": false,
+      "passed": false,
+      "verdict": "timeout",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0321,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0,
+          "success": 0
+        }
+      ],
+      "timeout": 1
+    }
+  ],
+  "caller": {
+    "goals": [
+      {
+        "goal": "typed_dnsParseName_terminates_part1",
+        "property": "dnsParseName_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 150,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_terminates_part2",
+        "property": "dnsParseName_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 150,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0221,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0184,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_ensures",
+        "property": "dnsParseName_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 155,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_exits",
+        "property": "dnsParseName_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 152,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_invariant_established",
+        "property": "dnsParseName_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 175,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_invariant_preserved",
+        "property": "dnsParseName_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 175,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_invariant_2_established",
+        "property": "dnsParseName_loop_invariant_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 176,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_invariant_2_preserved",
+        "property": "dnsParseName_loop_invariant_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 176,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_assigns_part1",
+        "property": "dnsParseName_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 179,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_assigns_part2",
+        "property": "dnsParseName_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 179,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_variant",
+        "property": "dnsParseName_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 151,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0199,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0543,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_variant_positive",
+        "property": "dnsParseName_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 180,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_dnsParseName_loop_variant_decrease",
+        "property": "dnsParseName_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/dns/dns_common.c",
+        "line": 180,
+        "function": "dnsParseName",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0225,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0416,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_input_frame",
+        "property": "proofEvaGeneratedEntry_assert_input_frame",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName/entry.c",
+        "line": 13,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "148",
+        "function": "dnsParseName",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "149",
+        "function": "dnsParseName",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "150",
+        "function": "dnsParseName",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "level \u2265 4 \u2228 pos < sizeof(DnsHeader) \u2228 pos \u2265 length \u2228 length \u2264 (size_t)(-1) - 63"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "152",
+        "function": "dnsParseName",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "153",
+        "function": "dnsParseName",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from pos, *((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1)), (indirect: message), (indirect: length), (indirect: pos), (indirect: level), (indirect: *((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1)));"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "154",
+        "function": "dnsParseName",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 0 \u2228 (sizeof(DnsHeader) < \\result \u2264 \\old(length))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "155",
+        "function": "dnsParseName",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(level) \u2265 4 \u2228 \\old(pos) < sizeof(DnsHeader) \u2228 \\old(pos) \u2265 \\old(length) \u21d2 \\result \u2261 0"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "157",
+        "function": "dnsParseName",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "175",
+        "function": "dnsParseName",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "pos \u2264 length \u2228 pos \u2261 \\at(pos,Pre)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "176",
+        "function": "dnsParseName",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "\\at(pos,Pre) < sizeof(DnsHeader) \u2228 \\at(pos,Pre) \u2265 length \u21d2 pos \u2261 \\at(pos,Pre)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "177",
+        "function": "dnsParseName",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "178",
+        "function": "dnsParseName",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "179",
+        "function": "dnsParseName",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns pos, n, pointer;"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "185",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&src)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "185",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "185",
+        "function": "dnsParseName",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "185",
+        "function": "dnsParseName",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(src + pos,alignof(uint8_t))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "185",
+        "function": "dnsParseName",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 src + pos \u2228 \\object_pointer(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "191",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&src)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "191",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "191",
+        "function": "dnsParseName",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "191",
+        "function": "dnsParseName",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(src + pos,alignof(uint8_t))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "191",
+        "function": "dnsParseName",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 src + pos \u2228 \\object_pointer(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "200",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&src)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "200",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "200",
+        "function": "dnsParseName",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "200",
+        "function": "dnsParseName",
+        "property kind": "signed_overflow",
+        "status": "Valid",
+        "property": "(int)((int)*(src + pos) & (int)(~0xC0)) << 8 \u2264 2147483647"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "200",
+        "function": "dnsParseName",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(src + pos,alignof(uint8_t))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "200",
+        "function": "dnsParseName",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 src + pos \u2228 \\object_pointer(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "200",
+        "function": "dnsParseName",
+        "property kind": "shift",
+        "status": "Valid",
+        "property": "0 \u2264 (int)((int)*(src + pos) & (int)(~0xC0))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "202",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&pointer)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "202",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&src)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "202",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(src + (size_t)(pos + 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "202",
+        "function": "dnsParseName",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(src + (size_t)(pos + 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "202",
+        "function": "dnsParseName",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(src + (size_t)(pos + 1),alignof(uint8_t))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "202",
+        "function": "dnsParseName",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 src + (size_t)(pos + 1) \u2228 \\object_pointer(src + (size_t)(pos + 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "205",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&pointer)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "205",
+        "function": "dnsParseName",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "205",
+        "function": "dnsParseName",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "215",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&src)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "215",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "215",
+        "function": "dnsParseName",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "215",
+        "function": "dnsParseName",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(src + pos,alignof(uint8_t))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "215",
+        "function": "dnsParseName",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 src + pos \u2228 \\object_pointer(src + pos)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "218",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&src)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "218",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(src + tmp_0)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "218",
+        "function": "dnsParseName",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(src + tmp_0)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "218",
+        "function": "dnsParseName",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(src + tmp_0,alignof(uint8_t))"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "218",
+        "function": "dnsParseName",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 src + tmp_0 \u2228 \\object_pointer(src + tmp_0)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "221",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&n)"
+      },
+      {
+        "directory": "dns",
+        "file": "dns_common.c",
+        "line": "227",
+        "function": "dnsParseName",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&n)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 0 \u2228 (12 < result \u2264 16)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "bytes[12] \u2261 b0 \u2227 bytes[13] \u2261 b1 \u2227 bytes[14] \u2261 b2 \u2227 bytes[15] \u2261 b3"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&(bytes[0]))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 13"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 15"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 0"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 14"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\initialized((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of dnsParseName",
+        "status": "Valid",
+        "property": "level < 4 \u2227 pos \u2265 sizeof(DnsHeader) \u2227 pos < length \u21d2 \\valid_read((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 0"
+      }
+    ]
+  },
+  "caller_limit": "All scheduled caller goals and properties Valid, but packed-header/byte-pointer casts remain unsupported; not accepted as a complete caller certificate.",
+  "dependencies": [
+    {
+      "directory": "dns",
+      "file": "dns_common.c",
+      "line": "153",
+      "function": "dnsParseName",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from pos, *((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1)), (indirect: message), (indirect: length), (indirect: pos), (indirect: level), (indirect: *((uint8_t const *)message + (sizeof(DnsHeader) .. length - 1)));"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "12",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 0 \u2228 (12 < result \u2264 16)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "13",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "bytes[12] \u2261 b0 \u2227 bytes[13] \u2261 b1 \u2227 bytes[14] \u2261 b2 \u2227 bytes[15] \u2261 b3"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "14",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&(bytes[0]))"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "16",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "18",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "20",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "22",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 13"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "25",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 15"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "27",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "29",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 0"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "31",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 14"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-dns-parse-fourth/dns__dns_common.c/dnsParseName/eva/dnsParseName",
+      "file": "entry.c",
+      "line": "33",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 0"
+    }
+  ],
+  "native": {
+    "parser_calls": 1179747,
+    "comparison_calls": 512,
+    "truncated_pointer_equal_results": 512,
+    "inputs_unchanged": true,
+    "scope": "Actual source; all two-byte prefixes, three lengths and six recursion levels, position/length/depth guards, empty/null/one-past cases. Separate comparison diagnostic is not a DNS comparator proof."
+  },
+  "wrap": {
+    "inputs_unchanged": true,
+    "goals": [
+      {
+        "goal": "typed_proofDnsLabelStep_ensures",
+        "property": "proofDnsLabelStep_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 8,
+        "function": "proofDnsLabelStep",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00173,
+            "success": 0
+          },
+          {
+            "prover": "CVC5:1.2.1",
+            "time": 0.095,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelStep_ensures_2",
+        "property": "proofDnsLabelStep_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 9,
+        "function": "proofDnsLabelStep",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00241,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0734,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelStep_assert_rte_initialization",
+        "property": "proofDnsLabelStep_assert_rte_initialization",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 14,
+        "function": "proofDnsLabelStep",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelStep_assigns_part1",
+        "property": "proofDnsLabelStep_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 11,
+        "function": "proofDnsLabelStep",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelStep_assigns_part2",
+        "property": "proofDnsLabelStep_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 11,
+        "function": "proofDnsLabelStep",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelWrap_ensures",
+        "property": "proofDnsLabelWrap_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 18,
+        "function": "proofDnsLabelWrap",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelWrap_assert_rte_initialization",
+        "property": "proofDnsLabelWrap_assert_rte_initialization",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 22,
+        "function": "proofDnsLabelWrap",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelWrap_assert_rte_initialization_2",
+        "property": "proofDnsLabelWrap_assert_rte_initialization_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 23,
+        "function": "proofDnsLabelWrap",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelWrap_assert_rte_initialization_3",
+        "property": "proofDnsLabelWrap_assert_rte_initialization_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 24,
+        "function": "proofDnsLabelWrap",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelWrap_assigns_part1",
+        "property": "proofDnsLabelWrap_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 20,
+        "function": "proofDnsLabelWrap",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsLabelWrap_assigns_part2",
+        "property": "proofDnsLabelWrap_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 20,
+        "function": "proofDnsLabelWrap",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsWrappedLengthCheck_ensures",
+        "property": "proofDnsWrappedLengthCheck_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 27,
+        "function": "proofDnsWrappedLengthCheck",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsWrappedLengthCheck_assert_rte_initialization",
+        "property": "proofDnsWrappedLengthCheck_assert_rte_initialization",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 32,
+        "function": "proofDnsWrappedLengthCheck",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsWrappedLengthCheck_assert_rte_initialization_2",
+        "property": "proofDnsWrappedLengthCheck_assert_rte_initialization_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 33,
+        "function": "proofDnsWrappedLengthCheck",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsWrappedLengthCheck_assert_rte_initialization_3",
+        "property": "proofDnsWrappedLengthCheck_assert_rte_initialization_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 33,
+        "function": "proofDnsWrappedLengthCheck",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsWrappedLengthCheck_assert_rte_initialization_4",
+        "property": "proofDnsWrappedLengthCheck_assert_rte_initialization_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 33,
+        "function": "proofDnsWrappedLengthCheck",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsWrappedLengthCheck_assigns_part1",
+        "property": "proofDnsWrappedLengthCheck_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 29,
+        "function": "proofDnsWrappedLengthCheck",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofDnsWrappedLengthCheck_assigns_part2",
+        "property": "proofDnsWrappedLengthCheck_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+        "line": 29,
+        "function": "proofDnsWrappedLengthCheck",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "native_scalar_calls": 7,
+    "huge_message_executed": false,
+    "scope": "Checked scalar projections only. Does not construct a valid huge C allocation or certify whole-function nontermination. No scalar theorem imported as a production assumption."
+  },
+  "scalar_integrity": {
+    "wp_goals_valid": true,
+    "goals": {
+      "proofDnsLabelStep": 5,
+      "proofDnsLabelWrap": 6,
+      "proofDnsWrappedLengthCheck": 7
+    },
+    "rte_goals": {
+      "proofDnsLabelStep": 1,
+      "proofDnsLabelWrap": 3,
+      "proofDnsWrappedLengthCheck": 4
+    },
+    "unproved_goals": [],
+    "unproved_obligations": [],
+    "certificate": false,
+    "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "dns/dns_common.c",
+      "sha256": "32571cefd312a32633d1c0db3387ec6c3b4e17fc2f48a4d14931276bda09e1e3"
+    },
+    {
+      "path": "dns/dns_common.h",
+      "sha256": "19ff15eeeedd8270c375e33c11ac1e007035c3ed66e028eba3fb95ae43fc18cd"
+    },
+    {
+      "path": "proof/frama-c/proof_policy.py",
+      "sha256": "21663d13bc535a2543544474f59107d07294cd40436af9613c3809b230fbf863"
+    },
+    {
+      "path": "proof/frama-c/test_proof_policy.py",
+      "sha256": "c4cc83d1197354f336a79606920260b0770e8b651bd46ae5cc4064f259d5cda5"
+    },
+    {
+      "path": "proof/frama-c/codebase/targets.json",
+      "sha256": "7e0682a3539001bf32cca9fd99bf51aaf26ff55a695a7ce3291f08604233c774"
+    },
+    {
+      "path": "proof/frama-c/codebase/dns-parse-targets.json",
+      "sha256": "d9ea9f9a2dd5277ae69eb4da8e6b4d958e2efe8d3532455660d57236ef816137"
+    },
+    {
+      "path": "proof/frama-c/codebase/strategies/dns_parse.c",
+      "sha256": "13c6a75fdf79fa54aae2ac786bce6aab78c5ef4c0e0b609d543d69fda0d29a46"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/dns_parse.c",
+      "sha256": "b143aa499b418ba64cb46922b9f25a0ded700166781123da76c5acceee0a0972"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dns_parse_native_contexts.py",
+      "sha256": "ae83ce86ffd87c2b20a9433410240bca4809322ec10a63818d2dd837f519a7f9"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dns_parse_dependencies.py",
+      "sha256": "19bee4162fc860e7a483f9114d9738f5207ff1052c6a3d1856c3fe329edeaa60"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dns_parse_context.py",
+      "sha256": "a2db8a2f31a54cf1fafbfa5ac5ac74d920008ef82355b092deded243c00d7d2a"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dns_parse_wrap.py",
+      "sha256": "e2ffd8e6d683ceba78c9aa7b398112d55b7f20b9627d52f9c715e9fd900e6fb1"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_dns_parse_native.py",
+      "sha256": "9ff03dec4ce596725b58b029e6cf984e6a703348dfd7b35c7ebcabe3f5df9a40"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/dns-parse-annotations.patch",
+    "sha256": "507f2d873a9d2f350abcad801f3ac6722f70823133b1bf7879a018f9cba4580d"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/summary.json",
+      "sha256": "6d87a6b92eb54df01f03888b67f4fb2520207e1b20ee0d90753b1502a5050dc1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/report.json",
+      "sha256": "96825f42e009a041258241d00230f539e137f6b83050a501c08a0f458ac1de8c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/command.txt",
+      "sha256": "431a6bc28fc9e075074b3befdc97409c51bc38044b40657cbadd6de8811adc1c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/properties.csv",
+      "sha256": "9ce3acaa348c5bf1f50a327f6efefe3976d4990f09769a7070845e2e23c3b470"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/eva-properties.csv",
+      "sha256": "329b620fb13a819e6d361c7fe67801610b7bbb4896fe25dc3246e751c974755a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/result.json",
+      "sha256": "889f4f4488e06a6a43e077d40995cb10c97e86e1c833aa755728b9e8f3f77ddd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/inputs-after.json",
+      "sha256": "821e46cddf1a50870dcd0df6c3b15d81a9d428f8b17f6309c7c03944b146097d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/command.json",
+      "sha256": "b6e3023004d722b18827d843e12904757d2e266646617bccc36642edf185915e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/inputs-before.json",
+      "sha256": "821e46cddf1a50870dcd0df6c3b15d81a9d428f8b17f6309c7c03944b146097d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/eva.sav",
+      "sha256": "285d443efe6c0e91dc49b9a42ddfb109819874ede22284bcd0f784fde993bbee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/context-fourth/dnsParseName/command.log",
+      "sha256": "8d0caba9990666fb6e6904ccc6bbbd46b8efe741eae579e44b39bcc8578b99de"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/native.json",
+      "sha256": "fc45809863113ed1c733366f73e8cfe5970487844ad0b69925876951becf570c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/command.txt",
+      "sha256": "8749b6fb6ecc9bab67681a853b7fe81cfee1f7ea773711189f06fdd595ff0e44"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/properties.csv",
+      "sha256": "329b620fb13a819e6d361c7fe67801610b7bbb4896fe25dc3246e751c974755a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/inputs-after.json",
+      "sha256": "6c5c33516f5bb2d0b1d76db3790ac6c30c134f4297f0dde33fb5eee007f8c59d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/command.json",
+      "sha256": "44a206d2c80c0408e94f22c3945ac9ad8dffc73c18cd66009c875f3692d14aa5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/inputs-before.json",
+      "sha256": "6c5c33516f5bb2d0b1d76db3790ac6c30c134f4297f0dde33fb5eee007f8c59d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/eva.sav",
+      "sha256": "4ee583776435a0a1a2d5bc1a7d81185536f90ccbca6ebb8b0bc6bcd76324b758"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/dependencies-fourth/dnsParseName/command.log",
+      "sha256": "8f12a1d6e39c0d4d760fe5cbe70c370e3e460dce906805d3fe92c700759e1426"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/run.txt",
+      "sha256": "7b12d7fb4725e2bd89296ea394ea22ec9c96f5c8bbb0eddd16f591e51ccc5a74"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/compile.txt",
+      "sha256": "51abf5f6134016ddfebc4c82573d635a248da12521887659ce1e924c9b74c4b0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/result.json",
+      "sha256": "9d19ed54f49e03a1a0eedc266c533328fc3b734a9fa4be05ba1cdfe368f8537a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/inputs-after.json",
+      "sha256": "ef2a6e6036ed2eb8fb12fb9d0f8f83eb093b705eeb5538c1de280869c86bb86f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/control.c",
+      "sha256": "40e24db51784d0a7eced247bfc3532d84542f20268550380c7ada9d0382727d7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/compile.json",
+      "sha256": "b9524934413cf4f568ac2056989d769261f769c5076b74b774ac61eca091a648"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/run.log",
+      "sha256": "4984d2767a950f6310f0412e35f4a1e739d57738cee21d8ec45e047ddccd215c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/control",
+      "sha256": "afd54fb67ffd78feaec29f95bd34bd0e044f0d4abf28100591dd0a2316ad2464"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/inputs-before.json",
+      "sha256": "ef2a6e6036ed2eb8fb12fb9d0f8f83eb093b705eeb5538c1de280869c86bb86f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-fourth/run.json",
+      "sha256": "b14c401b5fe3225d85eaf79630d0279a21a94451549f150bbe6368595c708869"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-context-fourth/status.json",
+      "sha256": "e6f5b7d85208759fe50c6eb261c643accb9057399e5ba1c02ea36e2e25a7ac42"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-context-fourth/dnsParseName.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-context-fourth/dnsParseName.txt",
+      "sha256": "83d6257c9d6bc61efb40c8e88cafdaf1bbde962a841841574817060595f4fb1e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-context-fourth/inputs-after.json",
+      "sha256": "5daaa5b7d97425f20ecf7299f8b764c11c79cc45c924eb58c885abebcefc4269"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-context-fourth/dnsParseName.c",
+      "sha256": "3f79f9763103c8b42b66c22868a22ce499eef06f2cf53b64f196678e35ec47db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-context-fourth/inputs-before.json",
+      "sha256": "5daaa5b7d97425f20ecf7299f8b764c11c79cc45c924eb58c885abebcefc4269"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/native-context-fourth/dnsParseName.json",
+      "sha256": "0e2f6f2757e49b8e8dfedc7af6aa4efa59aedfa1dda583db78465cf1a11fd099"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/native-compile.json",
+      "sha256": "9cf78c3ed49398392285e300df58efb5c4f5d52729793454464b5db9e0235853"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/native-compile.txt",
+      "sha256": "d619d5749b4349f7cc6b27205455f99fb887e30ef4c3bd31549707335ecfb5cf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/native-run.json",
+      "sha256": "e1dee0878b42d6de7cb791cbc39b404e98a7c2d45fe94a0c942816481d0aab57"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/report.json",
+      "sha256": "2c4d004e5464939cd4a35c0afdca51914b497847bba306c79d252007c11e8494"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/command.txt",
+      "sha256": "fd198c295a5c2e95ac1910fbe01e829c36bac0634951e510a429a058fc4d88e0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/native-run.txt",
+      "sha256": "714c23851b0ee952e214b5fb33ae19ef0d3e244f1bf62bd9dde1b8955cb0e6d5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/native-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/native-run.log",
+      "sha256": "79f471b7866d353b5387520f1646c8caae42f1dec9ba28c6b22417a98b44de04"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/result.json",
+      "sha256": "5d340c8c25a5d6046fadb6aa3401b5b69d19d7d2a21ad85403053e51d78828b1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar.c",
+      "sha256": "ab4612dfe18dcd66f50555c22482c111fd2ffb2f0ca19dba02712c056ab60362"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/source-link.json",
+      "sha256": "5746783af32d53fa7baea4a18c65bd236733c59fd7b4e2d434b7a3b6c8be10bf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/inputs-after.json",
+      "sha256": "59c74dc2d059e857386687eeab5137ac0de5dfa508b5bf7332dfa7b61974fbb7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/scalar",
+      "sha256": "b46782a59da810fff0e36552861bc67d293babcd534f640386f2f016371d5825"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/command.json",
+      "sha256": "e9c2ebaeb28b258d2e08f8bb58205f0901b2afe576feafe25533ae2e5ad0c88a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/inputs-before.json",
+      "sha256": "59c74dc2d059e857386687eeab5137ac0de5dfa508b5bf7332dfa7b61974fbb7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/wrap-fourth/command.log",
+      "sha256": "5ba7622e606b2e78ec8f4e794fbb332b4a6ea856d851dfb40d0bfef370d01519"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/validation/result.json",
+      "sha256": "5cb8e980f5015029f6786d5f3d3aaf6cc8a27e9f1f1a44fde80ce0911b818e01"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/validation/policy.log",
+      "sha256": "165037f3e0c4faa2a9eb4653055de2be8b5cc151207da7c43a41032d4c17705a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/validation/inputs-after.json",
+      "sha256": "b04e6b45e92fd6c31ceb13996c7478cbd7e75d06a34266f817ab33bdd90f1c62"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/validation/inputs-before.json",
+      "sha256": "b04e6b45e92fd6c31ceb13996c7478cbd7e75d06a34266f817ab33bdd90f1c62"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/validation/features.log",
+      "sha256": "e74e963093f9c841efb8f62d12942349e4ddb07a30514838ea63df7feb1c5a53"
+    }
+  ],
+  "diagnostics": [
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/qed-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/qed-first/report.json",
+      "sha256": "2b43b74fb98fb71407741d3fcd03d14da09dec965cb7b86f7a8e5a228adbe7d0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/qed-first/command.txt",
+      "sha256": "efb3410c5091c24f2725f33841dee6272c5f3c2ea890c698bb4212603b403323"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/qed-first/inputs-after.json",
+      "sha256": "7a976a33c312f9ec02d4546ca569b74873ec66e12f2b890e1e665308f73761b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/qed-first/command.json",
+      "sha256": "dfbecb811982450567192589ac6e261fc94f9a2e1fabae21cf4af861baff70fd"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/qed-first/inputs-before.json",
+      "sha256": "7a976a33c312f9ec02d4546ca569b74873ec66e12f2b890e1e665308f73761b6"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/qed-first/command.log",
+      "sha256": "28d5035e00b58e5d4a947a1d3d2a8586113d098033697aa7ed1ae00a1fde4d32"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/region-probe/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/region-probe/command.txt",
+      "sha256": "949734478ec7c5aef6af21521d696daaadefd2b5f0941004141db962a9a8bdb8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/region-probe/inputs-after.json",
+      "sha256": "81ef6de343023e6cb27169b729c36d3b41f045e8f9be9e116d505466dc52c603"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/region-probe/command.json",
+      "sha256": "dcc3e5d0b99e3d823d23905d3777b93ab7bd0f98d7d273212874cb8502cdc544"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/region-probe/inputs-before.json",
+      "sha256": "81ef6de343023e6cb27169b729c36d3b41f045e8f9be9e116d505466dc52c603"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/region-probe/command.log",
+      "sha256": "fcf6cf016fdb6ae2ecb2031e80944b69d18ed112b24ac00a34b1356af7e347b5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/status.json",
+      "sha256": "710aac6d166bfe2d17bbd24e4fd1bbfb59558f4c2e1ba1abd597fc1e203ef636"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/command.txt",
+      "sha256": "06840325be5a135df446f773a5631e6aa6ee0eccd8e01534ec361f4401669415"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/properties.csv",
+      "sha256": "a94a8f3b8f3e5256362efef5eeed5f031218c12490d5e32d477fe2b33252936d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/inputs-after.json",
+      "sha256": "2ac6bfb893312724a0a10baa636a39b400b08df5f10625a361ba4686c8e941db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/command.json",
+      "sha256": "01acfa51a4c1810633debc38e66987f69c0c27f24eedbdf1708850459e0adfcc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/inputs-before.json",
+      "sha256": "2ac6bfb893312724a0a10baa636a39b400b08df5f10625a361ba4686c8e941db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/eva.sav",
+      "sha256": "1bdd755b35dd6a0b8f497099942dae674e296934367a86cf76f59be540b51111"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-probe/command.log",
+      "sha256": "5d22239c5665533926b3d5f13156e18e2a918f69641694b6e7148722c41a7a5b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/status.json",
+      "sha256": "3c380bd2c2ae713637559a04db7a4807ac379ac7408db1dd72b29acf3f9098e8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/command.txt",
+      "sha256": "05cec9884b100979fb9f63c0be3cb1fc017bdf275a1262f9bc35c97c7db6308a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/properties.csv",
+      "sha256": "e34a89b203e945f6fcd6006c0b070e0d2735566e00c650fccb0a5c86847683ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/inputs-after.json",
+      "sha256": "1e176a8fbd43d62c288950ea65d8aad0e48136b2a6abea610cb9cef158192e4e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/command.json",
+      "sha256": "3043f96860a10dc37a92538137f0d15dcc475cf5b34be71e32a1244c89252505"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/inputs-before.json",
+      "sha256": "1e176a8fbd43d62c288950ea65d8aad0e48136b2a6abea610cb9cef158192e4e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/eva.sav",
+      "sha256": "2649c88b430b3c6acf2f6044d808c64755aff8968d832e29346ef6fca61e93c0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/recursive-eva-five/command.log",
+      "sha256": "fae3f4f577539da986563bd96d082904525fde35343629eb19c13083bb818df3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/before-conditional-termination/dns/dns_common.h",
+      "sha256": "b2659a7f5a2ab4fef9accd1e2b9973c2003ab85a26d1d3a727218804129449ca"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-next/before-conditional-termination/dns/dns_common.c",
+      "sha256": "df12ed8b852114a610909c5d58737c0cfb0643d538f5912f1b9908ec0246378b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-first/summary.json",
+      "sha256": "67491e1ca7b60e520d7ce54de23a8973c445395d2de009495af53fcd03cbe944"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-second/summary.json",
+      "sha256": "adaefde5da9b712d05f734ab632f360e337ea298707fb1019ef78e7ebee74ed0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-dns-parse-third/summary.json",
+      "sha256": "87b04202ba22110141b1fed1fff523f65a5a09cf9cc25cb430c84afb85da5578"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "duplicate_header_contracts": 1,
+    "primary_requires": 2,
+    "primary_ensures": 2,
+    "primary_assigns_from": 1,
+    "primary_conditional_terminates": 1,
+    "primary_decreases": 1,
+    "primary_exits": 1,
+    "loop_invariants": 4,
+    "loop_frames": 1,
+    "loop_variants": 1,
+    "body_assertions_or_lemmas": 0,
+    "caller_assertions": 12,
+    "caller_calls": 10
+  },
+  "comparison_diagnostic": {
+    "function": "dnsCompareName",
+    "accepted_proof": false,
+    "actual_truncated_pointer_calls": 512,
+    "equal_results": 512,
+    "scope": "Standalone malformed-input behavior; selected production callers parse and reject the malformed name before comparison. No network reachability claim or C fix."
+  }
+}

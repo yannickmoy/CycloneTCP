@@ -197,6 +197,35 @@ struct _DhcpServerContext
 
 
 //DHCP server related functions
+/*@
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->ipAddrIndex, settings->rapidCommit, settings->leaseTime, settings->ipAddrRangeMin, settings->ipAddrRangeMax, settings->subnetMask, settings->defaultGateway, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
+   assigns settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1] \from settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1], indirect:settings;
+   ensures settings->interface == \null;
+   ensures \initialized(&settings->interface);
+   ensures settings->ipAddrIndex == 0;
+   ensures \initialized(&settings->ipAddrIndex);
+   ensures settings->rapidCommit == FALSE;
+   ensures \initialized(&settings->rapidCommit);
+   ensures settings->leaseTime == DHCP_SERVER_DEFAULT_LEASE_TIME;
+   ensures \initialized(&settings->leaseTime);
+   ensures settings->ipAddrRangeMin == IPV4_UNSPECIFIED_ADDR;
+   ensures \initialized(&settings->ipAddrRangeMin);
+   ensures settings->ipAddrRangeMax == IPV4_UNSPECIFIED_ADDR;
+   ensures \initialized(&settings->ipAddrRangeMax);
+   ensures settings->subnetMask == IPV4_UNSPECIFIED_ADDR;
+   ensures \initialized(&settings->subnetMask);
+   ensures settings->defaultGateway == IPV4_UNSPECIFIED_ADDR;
+   ensures \initialized(&settings->defaultGateway);
+   ensures settings->addOptionsCallback == \null;
+   ensures \initialized(&settings->addOptionsCallback);
+   ensures settings->parseOptionsCallback == \null;
+   ensures \initialized(&settings->parseOptionsCallback);
+   ensures \forall integer k;0<=k<DHCP_SERVER_MAX_DNS_SERVERS ==> settings->dnsServer[k]==IPV4_UNSPECIFIED_ADDR;
+   ensures \initialized(settings->dnsServer + (0 .. DHCP_SERVER_MAX_DNS_SERVERS-1));
+*/
 void dhcpServerGetDefaultSettings(DhcpServerSettings *settings);
 
 error_t dhcpServerInit(DhcpServerContext *context,

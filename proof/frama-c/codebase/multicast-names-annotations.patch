@@ -1,0 +1,162 @@
+--- a/igmp/igmp_debug.c
++++ b/igmp/igmp_debug.c
+@@ -374,10 +374,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *igmpGetParamName(uint_t value, const IgmpParamName *paramList,
+    size_t paramListLen)
+@@ -388,6 +396,12 @@
+    static const char_t defaultName[] = "Unknown";
+ 
+    //Loop through the list of acceptable parameters
++   /*@
++      loop invariant 0 <= i <= paramListLen;
++      loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
++      loop assigns i;
++      loop variant paramListLen-i;
++   */
+    for(i = 0; i < paramListLen; i++)
+    {
+       if(paramList[i].value == value)
+--- a/igmp/igmp_debug.h
++++ b/igmp/igmp_debug.h
+@@ -94,10 +94,18 @@
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *igmpGetParamName(uint_t value, const IgmpParamName *paramList,
+    size_t paramListLen);
+--- a/mld/mld_debug.c
++++ b/mld/mld_debug.c
+@@ -385,10 +385,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *mldGetParamName(uint_t value, const MldParamName *paramList,
+    size_t paramListLen)
+@@ -399,6 +407,12 @@
+    static const char_t defaultName[] = "Unknown";
+ 
+    //Loop through the list of acceptable parameters
++   /*@
++      loop invariant 0 <= i <= paramListLen;
++      loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
++      loop assigns i;
++      loop variant paramListLen-i;
++   */
+    for(i = 0; i < paramListLen; i++)
+    {
+       if(paramList[i].value == value)
+--- a/mld/mld_debug.h
++++ b/mld/mld_debug.h
+@@ -91,10 +91,18 @@
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(paramList + (0 .. paramListLen-1));
++   requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
++   requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
++   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
++   terminates paramListLen <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
++   ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \valid_read(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> \initialized(\result + (0 .. 7));
++   ensures (\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
+ */
+ const char_t *mldGetParamName(uint_t value, const MldParamName *paramList,
+    size_t paramListLen);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9879,5 +9879,27 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "igmp/igmp_debug.c",
++    "name": "igmpGetParamName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true
++  },
++  {
++    "file": "mld/mld_debug.c",
++    "name": "mldGetParamName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2462,3 +2462,7 @@
+ EVA_CONTEXTS[('coap/coap_server_request.c', 'coapServerGetMethodCode')] = {'path': 'proof/frama-c/codebase/contexts/coap_code_coapServerGetMethodCode.c', 'units': ['coap/coap_message.c'], 'lib_entry': False, 'coverage': 'All code bytes and full size_t lengths, NULL guards and one-past ignored pointers where supported, malformed lengths 0..3 with unwritten code byte/output, exact success and output initialization, untouched header bytes/position and guards. Actual coapGetCode body included for wrappers.'}
+ 
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttDeserializeString')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_string_mqttDeserializeString.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary complete 16-bit prefixes; constant positions zero through two and capacities 0/1/2/3/4/8; only prefix bytes initialized; distinct unwritten metadata outputs; NULL/one-past early failures, full-length payload rejection and empty string returning one-past.'}
++
++EVA_CONTEXTS[('igmp/igmp_debug.c', 'igmpGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/multicast_name_igmpGetParamName.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned lookup value domain, first duplicate with skipped name unwritten, NULL/live/one-past names, empty NULL/one-past/unwritten tables, and UINT32_MAX key match. Conditional termination only; no upper bound added to input count.'}
++
++EVA_CONTEXTS[('mld/mld_debug.c', 'mldGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/multicast_name_mldGetParamName.c', 'units': [], 'lib_entry': False, 'coverage': 'Full unsigned lookup value domain, first duplicate with skipped name unwritten, NULL/live/one-past names, empty NULL/one-past/unwritten tables, and UINT32_MAX key match. Conditional termination only; no upper bound added to input count.'}

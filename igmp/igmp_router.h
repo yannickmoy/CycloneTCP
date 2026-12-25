@@ -146,10 +146,22 @@ struct _IgmpRouterContext
 
 //IGMP router related functions
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(settings);
    terminates \true;
    exits \false;
-   assigns ((char *)settings)[..];
+   assigns settings->interface, settings->version, settings->numGroups, settings->groups, settings->addMcastRouteCallback, settings->deleteMcastRouteCallback \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->version==IGMP_VERSION_2;
+   ensures \initialized(&settings->version);
+   ensures settings->numGroups==0;
+   ensures \initialized(&settings->numGroups);
+   ensures settings->groups==\null;
+   ensures \initialized(&settings->groups);
+   ensures settings->addMcastRouteCallback==\null;
+   ensures \initialized(&settings->addMcastRouteCallback);
+   ensures settings->deleteMcastRouteCallback==\null;
+   ensures \initialized(&settings->deleteMcastRouteCallback);
 */
 void igmpRouterGetDefaultSettings(IgmpRouterSettings *settings);
 

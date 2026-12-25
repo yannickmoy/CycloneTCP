@@ -158,10 +158,34 @@ void snmpUnlockMib(SnmpAgentContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
+   requires context != \null ==> \valid(context);
+   requires context != \null ==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> \initialized(&context->communityTable[k].status));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+      ensures \result == \null;
+   behavior scan:
+      assumes context != \null;
+      assigns \result \from context, indirect: context, indirect: context->communityTable[0 .. SNMP_AGENT_MAX_COMMUNITIES-1].status;
+      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
+      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==>
+         context->communityTable[k].status != MIB_ROW_STATUS_UNUSED && context->communityTable[k].status != MIB_ROW_STATUS_NOT_READY);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES &&
+         \result == &context->communityTable[k] &&
+         ((context->communityTable[k].status == MIB_ROW_STATUS_UNUSED &&
+           (\forall integer j; 0 <= j < k ==> context->communityTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
+          (context->communityTable[k].status == MIB_ROW_STATUS_NOT_READY &&
+           (\forall integer j; 0 <= j < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[j].status != MIB_ROW_STATUS_UNUSED) &&
+           (\forall integer j; 0 <= j < k ==> context->communityTable[j].status != MIB_ROW_STATUS_NOT_READY))));
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true; exits \false; assigns \nothing;
+   ensures \result == \null;
+#endif
 */
 SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context)
 {
@@ -177,6 +201,13 @@ SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context)
       uint_t i;
 
       //Loop through the list of community strings
+      /*@
+         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_COMMUNITIES;
+         loop invariant no_selection: entry == \null;
+         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED;
+         loop assigns i, entry;
+         loop variant SNMP_AGENT_MAX_COMMUNITIES - i;
+      */
       for(i = 0; i < SNMP_AGENT_MAX_COMMUNITIES; i++)
       {
          //Check current status
@@ -190,9 +221,19 @@ SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context)
       }
 
       //Check whether the table runs out of space
+      /*@ assert first_pass_exhausted: entry == \null ==>
+         (\forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED); */
       if(entry == NULL)
       {
          //Loop through the list of community strings
+         /*@
+            loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_COMMUNITIES;
+            loop invariant no_selection: entry == \null;
+            loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->communityTable[k].status != MIB_ROW_STATUS_NOT_READY;
+            loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED;
+            loop assigns i, entry;
+            loop variant SNMP_AGENT_MAX_COMMUNITIES - i;
+         */
          for(i = 0; i < SNMP_AGENT_MAX_COMMUNITIES; i++)
          {
             //Check current status
@@ -706,10 +747,90 @@ error_t snmpWriteTrapVarBindingList(SnmpAgentContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(message);
+   requires \initialized(&message->version);
+#if (MIB2_SUPPORT == ENABLED && MIB2_SNMP_GROUP_SUPPORT == ENABLED)
+   //The WP model and application layout place message storage outside the global MIB allocation.
+   requires \separated(message + (..), &mib2Base);
+   requires (status == ERROR_BUFFER_OVERFLOW) ==> \initialized(&mib2Base.snmpGroup.snmpOutTooBigs);
+   requires (message->version == SNMP_VERSION_1 && (status == ERROR_OBJECT_NOT_FOUND || status == ERROR_INSTANCE_NOT_FOUND || status == ERROR_ACCESS_DENIED || status == ERROR_AUTHORIZATION_FAILED)) ==> \initialized(&mib2Base.snmpGroup.snmpOutNoSuchNames);
+   requires (message->version == SNMP_VERSION_1 && (status == ERROR_WRONG_TYPE || status == ERROR_WRONG_LENGTH || status == ERROR_WRONG_ENCODING || status == ERROR_WRONG_VALUE || status == ERROR_INCONSISTENT_VALUE)) ==> \initialized(&mib2Base.snmpGroup.snmpOutBadValues);
+   requires (status == ERROR_READ_FAILED || status == ERROR_WRITE_FAILED || (message->version == SNMP_VERSION_1 && status == ERROR_NOT_WRITABLE)) ==> \initialized(&mib2Base.snmpGroup.snmpOutGenErrs);
+#endif
+   terminates \true;
+   exits \false;
+   behavior translate:
+      assumes status == NO_ERROR ||
+         status == ERROR_BUFFER_OVERFLOW ||
+         status == ERROR_OBJECT_NOT_FOUND ||
+         status == ERROR_INSTANCE_NOT_FOUND ||
+         status == ERROR_ACCESS_DENIED ||
+         status == ERROR_AUTHORIZATION_FAILED ||
+         status == ERROR_WRONG_TYPE ||
+         status == ERROR_WRONG_LENGTH ||
+         status == ERROR_WRONG_ENCODING ||
+         status == ERROR_WRONG_VALUE ||
+         status == ERROR_INCONSISTENT_VALUE ||
+         status == ERROR_READ_FAILED ||
+         status == ERROR_WRITE_FAILED ||
+         status == ERROR_NOT_WRITABLE;
+      assigns message->errorStatus \from indirect: status, indirect: message, indirect: message->version;
+      assigns message->errorIndex \from index, indirect: status, indirect: message, indirect: message->version;
+#if (MIB2_SUPPORT == ENABLED && MIB2_SNMP_GROUP_SUPPORT == ENABLED)
+      assigns mib2Base.snmpGroup.snmpOutTooBigs \from mib2Base.snmpGroup.snmpOutTooBigs, indirect: status, indirect: message, indirect: message->version;
+      assigns mib2Base.snmpGroup.snmpOutNoSuchNames \from mib2Base.snmpGroup.snmpOutNoSuchNames, indirect: status, indirect: message, indirect: message->version;
+      assigns mib2Base.snmpGroup.snmpOutBadValues \from mib2Base.snmpGroup.snmpOutBadValues, indirect: status, indirect: message, indirect: message->version;
+      assigns mib2Base.snmpGroup.snmpOutGenErrs \from mib2Base.snmpGroup.snmpOutGenErrs, indirect: status, indirect: message, indirect: message->version;
+#endif
+      assigns \result \from indirect: status, indirect: message, indirect: message->version;
+      ensures \result == NO_ERROR;
+      ensures \initialized(&message->errorStatus);
+      ensures \initialized(&message->errorIndex);
+      ensures status == NO_ERROR ==> message->errorStatus == SNMP_ERROR_NONE;
+      ensures status == ERROR_BUFFER_OVERFLOW ==> message->errorStatus == SNMP_ERROR_TOO_BIG;
+      ensures status == ERROR_READ_FAILED ==> message->errorStatus == SNMP_ERROR_GENERIC;
+      ensures status == ERROR_WRITE_FAILED ==> message->errorStatus == SNMP_ERROR_GENERIC;
+      ensures status == ERROR_NOT_WRITABLE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_GENERIC : SNMP_ERROR_NOT_WRITABLE);
+      ensures status == ERROR_AUTHORIZATION_FAILED ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_AUTHORIZATION);
+      ensures status == ERROR_OBJECT_NOT_FOUND ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_NO_ACCESS);
+      ensures status == ERROR_INSTANCE_NOT_FOUND ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_NO_ACCESS);
+      ensures status == ERROR_ACCESS_DENIED ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_NO_SUCH_NAME : SNMP_ERROR_NO_ACCESS);
+      ensures status == ERROR_WRONG_TYPE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_TYPE);
+      ensures status == ERROR_WRONG_LENGTH ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_LENGTH);
+      ensures status == ERROR_WRONG_ENCODING ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_ENCODING);
+      ensures status == ERROR_WRONG_VALUE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_WRONG_VALUE);
+      ensures status == ERROR_INCONSISTENT_VALUE ==> message->errorStatus == (message->version == SNMP_VERSION_1 ? SNMP_ERROR_BAD_VALUE : SNMP_ERROR_INCONSISTENT_VALUE);
+      ensures message->errorIndex == ((status == NO_ERROR || status == ERROR_BUFFER_OVERFLOW ||
+         (status == ERROR_AUTHORIZATION_FAILED && message->version != SNMP_VERSION_1)) ? 0 : (int32_t) index);
+#if (MIB2_SUPPORT == ENABLED && MIB2_SNMP_GROUP_SUPPORT == ENABLED)
+      ensures (status == ERROR_BUFFER_OVERFLOW) ==> mib2Base.snmpGroup.snmpOutTooBigs == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutTooBigs) + 1);
+      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutTooBigs) && !(status == ERROR_BUFFER_OVERFLOW) ==> mib2Base.snmpGroup.snmpOutTooBigs == \old(mib2Base.snmpGroup.snmpOutTooBigs);
+      ensures (message->version == SNMP_VERSION_1 && (status == ERROR_OBJECT_NOT_FOUND || status == ERROR_INSTANCE_NOT_FOUND || status == ERROR_ACCESS_DENIED || status == ERROR_AUTHORIZATION_FAILED)) ==> mib2Base.snmpGroup.snmpOutNoSuchNames == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutNoSuchNames) + 1);
+      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutNoSuchNames) && !(message->version == SNMP_VERSION_1 && (status == ERROR_OBJECT_NOT_FOUND || status == ERROR_INSTANCE_NOT_FOUND || status == ERROR_ACCESS_DENIED || status == ERROR_AUTHORIZATION_FAILED)) ==> mib2Base.snmpGroup.snmpOutNoSuchNames == \old(mib2Base.snmpGroup.snmpOutNoSuchNames);
+      ensures (message->version == SNMP_VERSION_1 && (status == ERROR_WRONG_TYPE || status == ERROR_WRONG_LENGTH || status == ERROR_WRONG_ENCODING || status == ERROR_WRONG_VALUE || status == ERROR_INCONSISTENT_VALUE)) ==> mib2Base.snmpGroup.snmpOutBadValues == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutBadValues) + 1);
+      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutBadValues) && !(message->version == SNMP_VERSION_1 && (status == ERROR_WRONG_TYPE || status == ERROR_WRONG_LENGTH || status == ERROR_WRONG_ENCODING || status == ERROR_WRONG_VALUE || status == ERROR_INCONSISTENT_VALUE)) ==> mib2Base.snmpGroup.snmpOutBadValues == \old(mib2Base.snmpGroup.snmpOutBadValues);
+      ensures (status == ERROR_READ_FAILED || status == ERROR_WRITE_FAILED || (message->version == SNMP_VERSION_1 && status == ERROR_NOT_WRITABLE)) ==> mib2Base.snmpGroup.snmpOutGenErrs == (uint32_t)(\old(mib2Base.snmpGroup.snmpOutGenErrs) + 1);
+      ensures \initialized{Pre}(&mib2Base.snmpGroup.snmpOutGenErrs) && !(status == ERROR_READ_FAILED || status == ERROR_WRITE_FAILED || (message->version == SNMP_VERSION_1 && status == ERROR_NOT_WRITABLE)) ==> mib2Base.snmpGroup.snmpOutGenErrs == \old(mib2Base.snmpGroup.snmpOutGenErrs);
+#endif
+   behavior discard:
+      assumes !(status == NO_ERROR ||
+         status == ERROR_BUFFER_OVERFLOW ||
+         status == ERROR_OBJECT_NOT_FOUND ||
+         status == ERROR_INSTANCE_NOT_FOUND ||
+         status == ERROR_ACCESS_DENIED ||
+         status == ERROR_AUTHORIZATION_FAILED ||
+         status == ERROR_WRONG_TYPE ||
+         status == ERROR_WRONG_LENGTH ||
+         status == ERROR_WRONG_ENCODING ||
+         status == ERROR_WRONG_VALUE ||
+         status == ERROR_INCONSISTENT_VALUE ||
+         status == ERROR_READ_FAILED ||
+         status == ERROR_WRITE_FAILED ||
+         status == ERROR_NOT_WRITABLE);
+      assigns \nothing;
+      ensures \result == status;
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t snmpTranslateStatusCode(SnmpMessage *message, error_t status, uint_t index)
 {

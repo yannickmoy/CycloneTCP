@@ -1,0 +1,116 @@
+--- a/nts/nts_client_misc.c
++++ b/nts/nts_client_misc.c
+@@ -847,10 +847,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires writable_port: length==sizeof(uint16_t) ==> \valid(&context->ntpServerPort);
++   requires readable_body: length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
++   requires initialized_body: length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
+    terminates \true;
+    exits \false;
+-   assigns context->ntpServerPort;
++   behavior wrong_length:
++      assumes length!=sizeof(uint16_t);
++      assigns \result \from indirect:length;
++      ensures \result==ERROR_INVALID_SYNTAX;
++   behavior success:
++      assumes length==sizeof(uint16_t);
++      assigns context->ntpServerPort \from body[0 .. 1],indirect:body,indirect:context,indirect:length;
++      assigns \result \from indirect:length;
++      ensures \result==NO_ERROR;
++      ensures context->ntpServerPort==256*\old(body[0])+\old(body[1]);
++      ensures \initialized(&context->ntpServerPort);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ntsClientParseNtpv4PortRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length)
+@@ -863,6 +877,11 @@
+ 
+    //The body consists of a 16-bit unsigned integer in network byte order,
+    //denoting a UDP port number (refer to RFC 8915, section 4.1.8)
++   /*@ assert port_high_shift: (body[0]<<8)==256*body[0]; */
++   /*@ assert port_high_mask: ((body[0]<<8)&255)==0; */
++   /*@ assert port_low_mask: (body[1]&255)==body[1]; */
++   /*@ assert port_disjoint: ((body[0]<<8)&body[1])==0; */
++   /*@ assert port_value: ((body[0]<<8)|body[1])==256*body[0]+body[1]; */
+    context->ntpServerPort = LOAD16BE(body);
+ 
+    //Successful processing
+--- a/nts/nts_client_misc.h
++++ b/nts/nts_client_misc.h
+@@ -133,10 +133,24 @@
+    const uint8_t *body, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++   requires writable_port: length==sizeof(uint16_t) ==> \valid(&context->ntpServerPort);
++   requires readable_body: length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
++   requires initialized_body: length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
++   terminates \true;
++   exits \false;
++   behavior wrong_length:
++      assumes length!=sizeof(uint16_t);
++      assigns \result \from indirect:length;
++      ensures \result==ERROR_INVALID_SYNTAX;
++   behavior success:
++      assumes length==sizeof(uint16_t);
++      assigns context->ntpServerPort \from body[0 .. 1],indirect:body,indirect:context,indirect:length;
++      assigns \result \from indirect:length;
++      ensures \result==NO_ERROR;
++      ensures context->ntpServerPort==256*\old(body[0])+\old(body[1]);
++      ensures \initialized(&context->ntpServerPort);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ntsClientParseNtpv4PortRecord(NtsClientContext *context,
+    const uint8_t *body, size_t length);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11492,5 +11492,18 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "nts/nts_client_misc.c",
++    "name": "ntsClientParseNtpv4PortRecord",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "proof/frama-c/codebase/strategies/nts_port_record.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2797,3 +2797,7 @@
+ EVA_CONTEXTS[('dhcpv6/dhcpv6_relay.c', 'dhcpv6RelayGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/dhcpv6_relay_defaults_dhcpv6RelayGetDefaultSettings.c', 'units': ['../Common/os_port_none.c', 'dhcpv6/dhcpv6_common.c'], 'lib_entry': False, 'coverage': 'Initially unwritten settings; exact task/scalar/array/address defaults and initialization; repeated defaults after live/one-past interfaces and changed full-width scalars; arbitrary neighboring markers and unwritten pointee. Actual no-RTOS task and DHCPv6 multicast constants included.'}
+ 
+ EVA_CONTEXTS[('core/net_mem.c', 'netBufferAt')] = {'path': 'proof/frama-c/codebase/contexts/buffer_at_netBufferAt.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual flexible-array allocation using existing malloc/free models; counts 0,1,3; unwritten payload, empty chunks, exact first/later slices, crossing and one-past-end NULL results, SIZE_MAX offsets/lengths under existing nonwrap requirement, payload aliasing descriptor metadata and no-write markers. Existing metadata requirements retained.'}
++
++EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientParseNtpv4PortRecord')] = {'path': 'proof/frama-c/codebase/contexts/nts_port_record_ntsClientParseNtpv4PortRecord.c', 'units': [], 'lib_entry': True, 'coverage': 'Full size_t wrong lengths with NULL/unwritten/one-past arguments, arbitrary two-octet unaligned input, exact unsigned big-endian value including port zero, readonly input, maximum value, input/output alias and neighboring scalar frame. No separation requirement; no crypto operations selected.'}
++
++EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientParseNtpv4PortRecord')]["coverage"] += " Wrong lengths are split into separate 0..1 and 3..SIZE_MAX call sites, retaining the entire domain without interval merging across length 2."
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/nts_port_record.c
+@@ -0,0 +1,10 @@
++/* Checked arithmetic identities, without additional assumptions. */
++/*@ \wp::strategy NtsPortSMT: \prover("alt-ergo","z3","cvc5",3);
++    \wp::strategy NtsPortShift:
++      \tactic("Wp.range", \ingoal((x << 8)), \select(x), \param("inf",0), \param("sup",255), \children(NtsPortSMT)),
++      \tactic("Wp.range", \ingoal((256*x)), \select(x), \param("inf",0), \param("sup",255), \children(NtsPortSMT)), Memory;
++    \wp::strategy NtsPortMask:
++      \tactic("Wp.modmask", \ingoal(x: (_ & 255)), \select(x), \children(Memory)), Memory;
++    \wp::proof NtsPortShift: port_high_shift, port_high_mask;
++    \wp::proof NtsPortMask: port_low_mask;
++*/

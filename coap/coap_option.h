@@ -359,12 +359,6 @@ error_t coapSplitRepeatableOption(CoapMessage *message, uint16_t optionNum,
 error_t coapJoinRepeatableOption(const CoapMessage *message,
    uint16_t optionNum, char_t *optionValue, size_t maxLen, char_t separator);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 const CoapOptionParameters *coapGetOptionParameters(uint16_t optionNum);
 
 //C++ guard

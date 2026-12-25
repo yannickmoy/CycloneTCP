@@ -1,0 +1,19 @@
+"""Replay group flushing, actual helper bodies, caller requirements and controls.
+
+The MLD harness has two union initialization controls that Eva proves. A second,
+C-identical view omits only those controls for Typed WP; no production contract,
+RTE check or caller requirement is omitted. Both original and view runs are kept.
+"""
+import argparse,collections,csv,json,pathlib,re,shlex,sys
+r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir()
+for item in json.load((b/'group-flush-targets.json').open()):
+ file,fn=item['file'],item['name'];helper=fn.replace('FlushUnusedGroups','GetGroupRetransmitStatus');delete=fn.replace('FlushUnusedGroups','DeleteGroup');names=[fn,helper,delete,'proofEvaGeneratedEntry'];out=w/fn;out.mkdir();base=run/file.replace('/','__')/fn;src=base/'eva'/fn/'command.txt';wp=base/'command.txt';entry=base/'eva'/fn/'entry.c';extra={src,wp,entry};view=None
+ if fn.startswith('mld'):
+  original=entry.read_text();modified,n=re.subn(r'/\*@ assert (?:address_unwritten|source_array_unwritten):.*?\*/','',original,flags=re.S);assert n==2 and v.verify.tokens(original)==v.verify.tokens(modified);view=out/'scalar-entry.c';view.write_text(modified);extra.add(view);v.write_json(out/'view.json',{'c_tokens_identical':True,'omitted_only':['address_unwritten','source_array_unwritten'],'reason':'Original Eva proves these union initialization controls; Typed WP view retains every production contract, RTE check and caller requirement.'})
+ before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
+ a=shlex.split(src.read_text());a[a.index('-rte-select')+1]=','.join(names[:3]);a[a.index('-rte-initialized')+1]=','.join(names[:3]);a[a.index('-report-csv')+1]=str(out/'original-properties.csv');a[a.index('-save')+1]=str(out/'original-eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];v.command_run(a,out,'original-eva')
+ original_rows=list(csv.DictReader((out/'original-properties.csv').open(),delimiter='\t'));controls=[x for x in original_rows if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];assert len(controls)==17 and all(x['status']=='Valid' for x in controls)
+ if view is not None:a[a.index(str(entry))]=str(view)
+ a[a.index('-report-csv')+1]=str(out/'eva-properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');c=shlex.split(wp.read_text());c=['-no-eva']+c[c.index('-wp'):];c.remove('-wp-rte');c[c.index('-wp-fct')+1]=','.join(names);c[c.index('-wp-prover')+1]='tip,alt-ergo,z3,cvc5';c[c.index('-wp-script')+1]='init';c[c.index('-wp-strategy')+1]='Memory';c[c.index('-wp-report-json')+1]=str(out/'report.json');c[c.index('-wp-session')+1]=str(out/'session');c+=['-then','-report','-report-csv',str(out/'properties.csv')];v.command_run(a+['-then']+c,out)
+ goals=json.load((out/'report.json').open());checks=[x for x in csv.DictReader((out/'properties.csv').open(),delimiter='\t') if x['function'] in names];assert goals and all(x['passed'] for x in goals);assert len({(x['goal'],x.get('behavior')) for x in goals})==len(goals);assert checks and all(x['status']=='Valid' for x in checks);assert '[wp:union]' not in (out/'command.log').read_text();after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after});assert before==after;v.write_json(out/'result.json',{'goals':goals,'properties':checks,'original_eva_controls':controls});print(fn,len(goals),'goals passed;',len(checks),'Valid properties;',len(controls),'original Eva controls Valid',flush=True)

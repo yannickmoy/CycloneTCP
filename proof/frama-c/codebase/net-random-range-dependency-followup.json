@@ -1,0 +1,1945 @@
+{
+  "schema_version": 1,
+  "accepted": false,
+  "scope": "Follow-up dependency diagnostics after range-helper min/max indirect dependencies were corrected for multicast callers. General range-wrapper proof remains open.",
+  "production_candidate_adopted": false,
+  "source_sha256": {
+    "core/net.c": "54aaea0f622825f8848677d8cc6b766c500678c9d9c3d00932bc5b4901235d68",
+    "core/net.h": "ea17f921d00f1d8cb540c20de91ab6cdbe794c2fa06fc68e655fdc4deb008586",
+    "core/net_misc.c": "71f62b52db9ec9a9ea955b4d5903dfbcc6ab7673824d599b54e2caaddd230325"
+  },
+  "results": [
+    {
+      "path": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-current/helper-correction-only/result.json",
+      "sha256": "e40401bc4294e1191ce1e51f3ecd1fa86bd07cdea61dbd7255e763922e26d7fe",
+      "data": {
+        "dependencies": [
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "579",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from min, (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "583",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. 35] \\from context->randState.s[0 .. 35], (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "584",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from context->randState.s[0 .. 35], context->entropy, min, max, (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1164",
+            "function": "netGenerateRand",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. 35] \\from context->randState.s[0 .. 35], context->entropy, (indirect: context);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1164",
+            "function": "netGenerateRand",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from context->randState.s[0 .. 35], context->entropy, (indirect: context);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1207",
+            "function": "netGenerateRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. max > min ? 35 : -1] \\from min, max, context->randState.s[0 .. max > min ? 35 : -1], *(&context->entropy + (0 .. max > min ? 0 : -1)), (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1207",
+            "function": "netGenerateRandRange",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from min, max, context->randState.s[0 .. max > min ? 35 : -1], *(&context->entropy + (0 .. max > min ? 0 : -1)), (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1319",
+            "function": "netGenerateRandBit",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns state->s[0 .. 35] \\from state->s[0 .. 35], (indirect: state);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1319",
+            "function": "netGenerateRandBit",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from state->s[0 .. 35], (indirect: state);"
+          }
+        ],
+        "checks": [
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "578",
+            "function": "netGetRandRange",
+            "property kind": "assigns clause",
+            "status": "Unknown",
+            "property": "assigns \\nothing;"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "583",
+            "function": "netGetRandRange",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "583",
+            "function": "netGetRandRange",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->running)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "585",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netLock",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "589",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netGenerateRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "589",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netGenerateRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "589",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netGenerateRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\valid(context)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "592",
+            "function": "netGetRandRange",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "592",
+            "function": "netGetRandRange",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->running)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "594",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netUnlock",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "core",
+            "file": "net.c",
+            "line": "598",
+            "function": "netGetRandRange",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&value)"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "571",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "572",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "573",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "574",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "579",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from min, (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "580",
+            "function": "netGetRandRange",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\result \u2261 \\old(min)"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "583",
+            "function": "netGetRandRange",
+            "property kind": "assigns clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. 35], \\result;"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "583",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. 35] \\from context->randState.s[0 .. 35], (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "584",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from context->randState.s[0 .. 35], context->entropy, min, max, (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "585",
+            "function": "netGetRandRange",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(min) \u2264 \\result \u2264 \\old(max)"
+          },
+          {
+            "directory": "core",
+            "file": "net.h",
+            "line": "586",
+            "function": "netGetRandRange",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\initialized(&\\old(context)->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "result \u2261 minimum"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.randState.s[0]) \u2227 \u00ac\\initialized(&context.entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 4294967295U"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.randState.s[35]) \u2227 \u00ac\\initialized(&context.entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "35",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "37",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "39",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "41",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "42",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "44",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "45",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "46",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "47",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "48",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "49",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "50",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "51",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "52",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "53",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "58",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "maximum \u2264 minimum \u21d2 result \u2261 minimum"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "59",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "maximum > minimum \u21d2 minimum \u2264 result \u2264 maximum"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "60",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&result)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "61",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&context.randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "62",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "context.entropy \u2261 entropy"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "63",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "context.running \u2261 running"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "64",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.interfaces)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-third/core__net.c/netGetRandRange/eva/netGetRandRange",
+            "file": "entry.c",
+            "line": "65",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.mutex)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-current/selection-audit.json",
+      "sha256": "7f086ae0c12a293568e75251a93c5c270a5367d3fa4fac82294927f107e4a73d",
+      "data": {
+        "candidate_applied": false,
+        "reason": "The global candidate still reports the original three behavior-specific From clauses. Include search chose original core/net.c/core/net.h; only helper-correction-only is evidence about the intended source."
+      }
+    },
+    {
+      "path": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global/result.json",
+      "sha256": "c099c605f9b5d27597c5a2970e7b5667430180fe17543e4db18f3aa47af8f729",
+      "data": {
+        "dependencies": [
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1164",
+            "function": "netGenerateRand",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. 35] \\from context->randState.s[0 .. 35], context->entropy, (indirect: context);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1164",
+            "function": "netGenerateRand",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from context->randState.s[0 .. 35], context->entropy, (indirect: context);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1207",
+            "function": "netGenerateRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. max > min ? 35 : -1] \\from min, max, context->randState.s[0 .. max > min ? 35 : -1], *(&context->entropy + (0 .. max > min ? 0 : -1)), (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1207",
+            "function": "netGenerateRandRange",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from min, max, context->randState.s[0 .. max > min ? 35 : -1], *(&context->entropy + (0 .. max > min ? 0 : -1)), (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1319",
+            "function": "netGenerateRandBit",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns state->s[0 .. 35] \\from state->s[0 .. 35], (indirect: state);"
+          },
+          {
+            "directory": "core",
+            "file": "net_misc.c",
+            "line": "1319",
+            "function": "netGenerateRandBit",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from state->s[0 .. 35], (indirect: state);"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "577",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. max > min ? 35 : -1] \\from context->randState.s[0 .. max > min ? 35 : -1], (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "580",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from min, max, context->randState.s[0 .. max > min ? 35 : -1], *(&context->entropy + (0 .. max > min ? 0 : -1)), (indirect: context), (indirect: min), (indirect: max);"
+          }
+        ],
+        "checks": [
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "8",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "9",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "11",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "result \u2261 minimum"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "13",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.randState.s[0]) \u2227 \u00ac\\initialized(&context.entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "14",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "result \u2261 4294967295U"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.randState.s[35]) \u2227 \u00ac\\initialized(&context.entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "17",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "20",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "22",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "23",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "25",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "28",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "30",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "31",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "33",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "35",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "36",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "37",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "38",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "39",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "41",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "42",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "44",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "45",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "46",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "47",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "48",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "49",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "50",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "51",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "52",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "53",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+            "status": "Valid",
+            "property": "order: min \u2264 max"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "54",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "55",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "56",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "57",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of netGetRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "58",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "maximum \u2264 minimum \u21d2 result \u2261 minimum"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "59",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "maximum > minimum \u21d2 minimum \u2264 result \u2264 maximum"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "60",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&result)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "61",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\\initialized(&context.randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "62",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "context.entropy \u2261 entropy"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "63",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Unknown",
+            "property": "context.running \u2261 running"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "64",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.interfaces)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/global",
+            "file": "entry.c",
+            "line": "65",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "user assertion",
+            "status": "Valid",
+            "property": "\u00ac\\initialized(&context.mutex)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "581",
+            "function": "netGetRandRange",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "581",
+            "function": "netGetRandRange",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "583",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netLock",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "587",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netGenerateRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "587",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netGenerateRandRange",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "587",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netGenerateRandRange",
+            "status": "Valid",
+            "property": "max > min \u21d2 \\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "590",
+            "function": "netGetRandRange",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "590",
+            "function": "netGetRandRange",
+            "property kind": "mem_access",
+            "status": "Valid",
+            "property": "\\valid_read(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "592",
+            "function": "netGetRandRange",
+            "property kind": "precondition of netUnlock",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.c",
+            "line": "596",
+            "function": "netGetRandRange",
+            "property kind": "initialization",
+            "status": "Valid",
+            "property": "\\initialized(&value)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "571",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid(context)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "572",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(&context->running)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "573",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->randState.s[0 .. 35])"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "574",
+            "function": "netGetRandRange",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "max > min \u21d2 \\initialized(&context->entropy)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "577",
+            "function": "netGetRandRange",
+            "property kind": "assigns clause",
+            "status": "Unknown",
+            "property": "assigns context->randState.s[0 .. max > min ? 35 : -1], \\result;"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "577",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns context->randState.s[0 .. max > min ? 35 : -1] \\from context->randState.s[0 .. max > min ? 35 : -1], (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "580",
+            "function": "netGetRandRange",
+            "property kind": "from clause",
+            "status": "Unknown",
+            "property": "assigns \\result \\from min, max, context->randState.s[0 .. max > min ? 35 : -1], *(&context->entropy + (0 .. max > min ? 0 : -1)), (indirect: context), (indirect: min), (indirect: max);"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "584",
+            "function": "netGetRandRange",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(max) \u2264 \\old(min) \u21d2 \\result \u2261 \\old(min)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "585",
+            "function": "netGetRandRange",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(max) > \\old(min) \u21d2 \\old(min) \u2264 \\result \u2264 \\old(max)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-net-random-wrappers-next/range-global-frame-selected-current/view/core",
+            "file": "net.h",
+            "line": "586",
+            "function": "netGetRandRange",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(max) > \\old(min) \u21d2 \\initialized(&\\old(context)->randState.s[0 .. 35])"
+          }
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "Unchanged wrapper: fallback From remains Unknown; corrected helper now has one Valid and one Unknown From clause in the general caller.",
+    "First global-frame overlay was not selected by include search; its audit rejects it as candidate evidence.",
+    "Explicit source/header overlay selects the intended two-clause global frame: one Valid and one Unknown; it does not close dependency review and was not adopted."
+  ]
+}

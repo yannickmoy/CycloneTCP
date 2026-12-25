@@ -1,0 +1,282 @@
+--- a/core/bsd_socket_options.c
++++ b/core/bsd_socket_options.c
+@@ -779,10 +779,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if IPV4_SUPPORT == ENABLED
++   //Length-check stub: success performs no interface selection or other write.
++   //Only a non-NULL socket on the error path must be writable; optval is unused.
++   requires optlen>=sizeof(IN_ADDR) || socket==\null || \valid(socket);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(IN_ADDR);
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures \valid_read{Pre}(socket) && \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_null:
++      assumes optlen<sizeof(IN_ADDR) && socket==\null;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++   behavior short_socket:
++      assumes optlen<sizeof(IN_ADDR) && socket!=\null;
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
+ */
+ int_t socketSetIpMulticastIfOption(Socket *socket,
+    const struct in_addr *optval, socklen_t optlen)
+@@ -2412,10 +2435,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if IPV6_SUPPORT == ENABLED
++   //Length-check stub: success performs no interface selection or other write.
++   //Only a non-NULL socket on the error path must be writable; optval is unused.
++   requires optlen>=sizeof(IN_ADDR) || socket==\null || \valid(socket);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(IN_ADDR);
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures \valid_read{Pre}(socket) && \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_null:
++      assumes optlen<sizeof(IN_ADDR) && socket==\null;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++   behavior short_socket:
++      assumes optlen<sizeof(IN_ADDR) && socket!=\null;
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
+ */
+ int_t socketSetIpv6MulticastIfOption(Socket *socket,
+    const struct in_addr *optval, socklen_t optlen)
+--- a/core/bsd_socket_options.h
++++ b/core/bsd_socket_options.h
+@@ -215,10 +215,33 @@
+    socklen_t optlen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if IPV4_SUPPORT == ENABLED
++   //Length-check stub: success performs no interface selection or other write.
++   //Only a non-NULL socket on the error path must be writable; optval is unused.
++   requires optlen>=sizeof(IN_ADDR) || socket==\null || \valid(socket);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(IN_ADDR);
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures \valid_read{Pre}(socket) && \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_null:
++      assumes optlen<sizeof(IN_ADDR) && socket==\null;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++   behavior short_socket:
++      assumes optlen<sizeof(IN_ADDR) && socket!=\null;
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
+ */
+ int_t socketSetIpMulticastIfOption(Socket *socket,
+    const struct in_addr *optval, socklen_t optlen);
+@@ -614,10 +637,33 @@
+    socklen_t optlen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if IPV6_SUPPORT == ENABLED
++   //Length-check stub: success performs no interface selection or other write.
++   //Only a non-NULL socket on the error path must be writable; optval is unused.
++   requires optlen>=sizeof(IN_ADDR) || socket==\null || \valid(socket);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(IN_ADDR);
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_SUCCESS;
++      ensures \valid_read{Pre}(socket) && \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior short_null:
++      assumes optlen<sizeof(IN_ADDR) && socket==\null;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++   behavior short_socket:
++      assumes optlen<sizeof(IN_ADDR) && socket!=\null;
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
+ */
+ int_t socketSetIpv6MulticastIfOption(Socket *socket,
+    const struct in_addr *optval, socklen_t optlen);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -12802,5 +12802,39 @@
+       "proof/frama-c/models/bsd_errno_default.h"
+     ],
+     "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpMulticastIfOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetIpv6MulticastIfOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h"
++    ],
++    "filter_init": false
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2975,3 +2975,7 @@
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetTcpKeepIntvlOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_keepalive_numeric_setters_socketSetTcpKeepIntvlOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full signed input/length/errno and uint32 old field. Initialized input preserved, initially uninitialized field on short branch and invalid interval branch; full-domain range rejection and exact safe seconds-to-ms conversion. Actual errno helper and untouched network-context field.'}
+ 
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetTcpKeepCntOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_keepalive_numeric_setters_socketSetTcpKeepCntOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full signed input/length/errno and uint32 old field. Initialized input preserved, initially uninitialized field on short branch; exact signed-to-uint32 count conversion, without a positivity restriction. Actual errno helper and untouched network-context field.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpMulticastIfOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpMulticastIfOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual length-check stub, no interface-selection implementation. Full signed lengths, live and NULL sockets, NULL and uninitialized address input, unused one-past socket/address success controls. Only short-buffer non-NULL sockets require writability; exact status/errno and untouched address/context frames.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6MulticastIfOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpv6MulticastIfOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual length-check stub, no interface-selection implementation. Full signed lengths, live and NULL sockets, NULL and uninitialized address input, unused one-past socket/address success controls. Only short-buffer non-NULL sockets require writability; exact status/errno and untouched address/context frames.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpv6MulticastIfOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT == ENABLED && sizeof(IN_ADDR)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature, IN_ADDR layout and signed length");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;struct in_addr address;
++ int_t result=socketSetIpv6MulticastIfOption(NULL,NULL,0);
++ /*@ assert null_short_status: result==SOCKET_ERROR; */
++ result=socketSetIpv6MulticastIfOption(NULL,NULL,4);
++ /*@ assert null_success: result==SOCKET_SUCCESS; */
++ result=socketSetIpv6MulticastIfOption(&socket,NULL,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ result=socketSetIpv6MulticastIfOption(&socket+1,&address+1,INT_MAX);
++ /*@ assert one_past_success: result==SOCKET_SUCCESS; */
++ /*@ assert address_unwritten: !\initialized(&address.s_addr); */
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&savedErrno) && \initialized(&requested); */
++ socket.errnoCode=savedErrno;
++ if(requested<4) result=socketSetIpv6MulticastIfOption(&socket,&address,requested);
++ else result=socketSetIpv6MulticastIfOption(&socket,&address,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert errno_still_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert input_still_unwritten: !\initialized(&address.s_addr); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++ if(requested<4) result=socketSetIpv6MulticastIfOption(NULL,NULL,requested);
++ else result=socketSetIpv6MulticastIfOption(NULL,NULL,requested);
++ /*@ assert null_exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpMulticastIfOption.c
+@@ -0,0 +1,34 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV4_SUPPORT == ENABLED && sizeof(IN_ADDR)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed feature, IN_ADDR layout and signed length");
++void proofEvaGeneratedEntry(void) {
++ Socket socket;struct in_addr address;
++ int_t result=socketSetIpMulticastIfOption(NULL,NULL,0);
++ /*@ assert null_short_status: result==SOCKET_ERROR; */
++ result=socketSetIpMulticastIfOption(NULL,NULL,4);
++ /*@ assert null_success: result==SOCKET_SUCCESS; */
++ result=socketSetIpMulticastIfOption(&socket,NULL,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.netContext); */
++ result=socketSetIpMulticastIfOption(&socket+1,&address+1,INT_MAX);
++ /*@ assert one_past_success: result==SOCKET_SUCCESS; */
++ /*@ assert address_unwritten: !\initialized(&address.s_addr); */
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&savedErrno) && \initialized(&requested); */
++ socket.errnoCode=savedErrno;
++ if(requested<4) result=socketSetIpMulticastIfOption(&socket,&address,requested);
++ else result=socketSetIpMulticastIfOption(&socket,&address,requested);
++ /*@ assert exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert errno_result: socket.errnoCode==(requested<4 ? EFAULT : savedErrno); */
++ /*@ assert errno_still_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert input_still_unwritten: !\initialized(&address.s_addr); */
++ /*@ assert context_still_unwritten: !\initialized(&socket.netContext); */
++ if(requested<4) result=socketSetIpMulticastIfOption(NULL,NULL,requested);
++ else result=socketSetIpMulticastIfOption(NULL,NULL,requested);
++ /*@ assert null_exact_status: result==(requested<4 ? SOCKET_ERROR : SOCKET_SUCCESS); */
++}

@@ -1,0 +1,141 @@
+--- a/igmp/igmp_host_misc.c
++++ b/igmp/igmp_host_misc.c
+@@ -1666,10 +1666,51 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k].addr);
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   behavior duplicate:
++      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k].addr == srcAddr;
++      assigns \result \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      ensures \result == NO_ERROR;
++   behavior full:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr;
++      assumes list->numSources == IPV4_MAX_MULTICAST_SOURCES;
++      assigns \result \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      ensures \result == ERROR_OUT_OF_RESOURCES;
++   behavior append:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr;
++      assumes list->numSources < IPV4_MAX_MULTICAST_SOURCES;
++      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      assigns list->sources[list->numSources].addr \from srcAddr, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      assigns list->sources[list->numSources].retransmitCount \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      assigns \result \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      ensures \result == NO_ERROR;
++      ensures list->numSources == \old(list->numSources)+1;
++      ensures list->sources[\old(list->numSources)].addr == srcAddr;
++      ensures list->sources[\old(list->numSources)].retransmitCount == IGMP_ROBUSTNESS_VARIABLE;
++      ensures \initialized(&list->sources[\old(list->numSources)].addr);
++      ensures \initialized(&list->sources[\old(list->numSources)].retransmitCount);
++      ensures \forall integer k; 0 <= k < \old(list->numSources) ==>
++         list->sources[k].addr == \old(list->sources[k].addr);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ error_t igmpHostAddSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr)
+ {
+--- a/igmp/igmp_host_misc.h
++++ b/igmp/igmp_host_misc.h
+@@ -243,10 +243,51 @@
+ void igmpHostFlushUnusedGroups(IgmpHostContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (IPV4_MAX_MULTICAST_SOURCES > 0)
++   requires \valid(list);
++   requires \initialized(&list->numSources);
++   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
++   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k].addr);
++   terminates \true;
++   exits \false;
++   behavior duplicate:
++      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k].addr == srcAddr;
++      assigns \result \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      ensures \result == NO_ERROR;
++   behavior full:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr;
++      assumes list->numSources == IPV4_MAX_MULTICAST_SOURCES;
++      assigns \result \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      ensures \result == ERROR_OUT_OF_RESOURCES;
++   behavior append:
++      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k].addr != srcAddr;
++      assumes list->numSources < IPV4_MAX_MULTICAST_SOURCES;
++      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      assigns list->sources[list->numSources].addr \from srcAddr, indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      assigns list->sources[list->numSources].retransmitCount \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      assigns \result \from indirect: list, indirect: list->numSources,
++         indirect: list->sources[0 .. list->numSources-1].addr, indirect: srcAddr;
++      ensures \result == NO_ERROR;
++      ensures list->numSources == \old(list->numSources)+1;
++      ensures list->sources[\old(list->numSources)].addr == srcAddr;
++      ensures list->sources[\old(list->numSources)].retransmitCount == IGMP_ROBUSTNESS_VARIABLE;
++      ensures \initialized(&list->sources[\old(list->numSources)].addr);
++      ensures \initialized(&list->sources[\old(list->numSources)].retransmitCount);
++      ensures \forall integer k; 0 <= k < \old(list->numSources) ==>
++         list->sources[k].addr == \old(list->sources[k].addr);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ error_t igmpHostAddSrcAddr(IgmpHostSrcAddrList *list, Ipv4Addr srcAddr);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2244,3 +2244,5 @@
+ EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostGetRetransmitStatus')] = {'path': 'proof/frama-c/codebase/contexts/retransmit_scan_igmpHostGetRetransmitStatus.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary state representations and unsigned counters/counts in every configured row. Special inactive counters unwritten, first and last active branches, ALLOW/BLOCK short-circuit controls and no retransmission. Actual group helper bodies; no source-array reads, writes or separation.'}
+ 
+ EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeGetRetransmitStatus')] = {'path': 'proof/frama-c/codebase/contexts/retransmit_scan_mldNodeGetRetransmitStatus.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary state representations and unsigned counters/counts in every configured row. Special inactive counters unwritten, first and last active branches, ALLOW/BLOCK short-circuit controls and no retransmission. Actual group helper bodies; no source-array reads, writes or separation.'}
++
++EVA_CONTEXTS[('igmp/igmp_host_misc.c', 'igmpHostAddSrcAddr')] = {'path': 'proof/frama-c/codebase/contexts/igmp_source_add.c', 'units': [], 'lib_entry': False, 'coverage': 'Capacity four, every count 0..4, addresses 1..n and all requested addresses partitioned into individual duplicates, absent zero and absent high range. Existing retransmission counters deliberately unwritten, preserved on duplicates and for old prefix on append. Actual lookup body, appended counter/addr and untouched tail controls. Arbitrary preexisting address arrays belong to independent contract.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8931,5 +8931,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "igmp/igmp_host_misc.c",
++    "name": "igmpHostAddSrcAddr",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

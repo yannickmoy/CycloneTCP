@@ -50,6 +50,8 @@ void arpChangeState(ArpCacheEntry *entry, ArpState newState);
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 ArpCacheEntry *arpCreateEntry(NetInterface *interface);
+/* Detailed contract: ipv4/arp_cache.c. The proof runner imports it after
+ * the public structure definitions are complete (--contract-interfaces). */
 ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr);
 
 void arpFlushCache(NetInterface *interface);

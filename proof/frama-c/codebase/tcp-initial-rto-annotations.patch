@@ -1,0 +1,79 @@
+--- a/core/tcp.c
++++ b/core/tcp.c
+@@ -70,12 +70,28 @@
+  * @return Error code
+  **/
+ 
++#if defined(_OS_PORT_NONE_H)
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires interface != \null && initialRto != 0 ==> \valid(interface);
++   requires interface != \null && initialRto != 0 ==> \initialized(&interface->netContext);
++   requires interface != \null && initialRto != 0 ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || initialRto == 0;
++      assigns \result \from indirect:interface, indirect:initialRto;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && initialRto != 0;
++      assigns interface->initialRto \from initialRto, indirect:initialRto, indirect:interface;
++      assigns \result \from indirect:interface, indirect:initialRto;
++      ensures \result == NO_ERROR;
++      ensures interface->initialRto == ((initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) > TCP_MIN_RTO ? (initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) : TCP_MIN_RTO);
++      ensures \initialized(&interface->initialRto);
++   complete behaviors;
++   disjoint behaviors;
+ */
++#endif
+ error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto)
+ {
+    //Check parameters
+--- a/core/tcp.h
++++ b/core/tcp.h
+@@ -460,12 +460,6 @@
+ //TCP related functions
+ error_t tcpInit(NetContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2378,3 +2378,5 @@
+ EVA_CONTEXTS[('coap/coap_client_block.c', 'coapClientSetTxBlockSize')] = {'path': 'proof/frama-c/codebase/contexts/coap_blocks_coapClientSetTxBlockSize.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full unsigned block-size domain and exact enum selection/clamp. NULL, known powers, zero/unsupported/max values, embedded requests, unwritten old target, opposite direction/state/parent metadata preservation. Actual compiled max-block helper and pinned no-RTOS locks.'}
+ 
+ EVA_CONTEXTS[('coap/coap_client_block.c', 'coapClientSetRxBlockSize')] = {'path': 'proof/frama-c/codebase/contexts/coap_blocks_coapClientSetRxBlockSize.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full unsigned block-size domain and exact enum selection/clamp. NULL, known powers, zero/unsupported/max values, embedded requests, unwritten old target, opposite direction/state/parent metadata preservation. Actual compiled max-block helper and pinned no-RTOS locks.'}
++
++EVA_CONTEXTS[('core/tcp.c', 'tcpSetInitialRto')] = {'path': 'proof/frama-c/codebase/contexts/tcp_initial_rto.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full positive unsigned RTO range, exact MIN-then-MAX result, NULL and zero with one-past/unwritten interface, threshold endpoints, selected field unwritten initially, metadata preserved, actual netLock/netUnlock and no-RTOS mutex helpers.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9447,5 +9447,18 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "core/tcp.c",
++    "name": "tcpSetInitialRto",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

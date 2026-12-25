@@ -1,0 +1,1956 @@
+{
+  "schema_version": 1,
+  "accepted_independent": false,
+  "accepted_context": false,
+  "scope": "NULL and short messages return NULL; otherwise return original control pointer. No memory writes. Full size_t lengths, guarded pointer initialization, readonly messages and uninitialized header contents. Prior reached typed-header readable-storage requirement retained; this is not a minimal pointer-conversion contract.",
+  "production_changes": false,
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-bsd-first-header-first/run-inputs.json",
+    "sha256": "06b2589cd94ba65eef042b70a8f7deca6479fe32c8ec85fd252b29fbbb442b7f"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-bsd-first-header-first/summary.json",
+    "sha256": "009430f063ebb5727dab58d2409164cb4acb0c5d708c5badef9aaea11d153e68"
+  },
+  "function": "socketCmsgFirstHdr",
+  "ordinary": {
+    "status": "unproved",
+    "exit_code": 0,
+    "log": "core__bsd_socket_misc.c/socketCmsgFirstHdr/proof.log",
+    "command": "core__bsd_socket_misc.c/socketCmsgFirstHdr/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "socketCmsgFirstHdr": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/bsd_first_header_socketCmsgFirstHdr.c",
+          "units": [],
+          "lib_entry": true,
+          "coverage": "NULL message, all short lengths with unwritten control field, full size_t long lengths with NULL and live unwritten header, actual readonly message/header. Exact returned pointer and no writes. Retains previous typed-header storage precondition for reached casts; no header-content initialization."
+        },
+        "entry_context_sha256": "460aa49724a834744f5da97e47753fdc152e2fa297f73ebda71ce7bb9e906ea5",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 10,
+        "target_status_counts": {
+          "Valid": 9,
+          "Unknown": 1
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "core",
+            "file": "bsd_socket_misc.c",
+            "line": "88",
+            "function": "socketCmsgFirstHdr",
+            "property kind": "pointer_value",
+            "status": "Unknown",
+            "property": "\\null \u2261 msg->msg_control \u2228 \\object_pointer(msg->msg_control)"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "core",
+            "file": "bsd_socket_misc.c",
+            "line": "51",
+            "function": "socketCmsgFirstHdr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_misc.c",
+            "line": "52",
+            "function": "socketCmsgFirstHdr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_misc.c",
+            "line": "53",
+            "function": "socketCmsgFirstHdr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+          },
+          {
+            "directory": "core",
+            "file": "bsd_socket_misc.c",
+            "line": "56",
+            "function": "socketCmsgFirstHdr",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 4
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "7",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "10",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "16",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "19",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+            "file": "entry.c",
+            "line": "26",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of socketCmsgFirstHdr",
+            "status": "Valid",
+            "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 20
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "core__bsd_socket_misc.c/socketCmsgFirstHdr/report.json",
+    "report_sha256": "7d0b214da91a5185d5982afeeea55c028df784fc3b00c0ba20021435dedab8d0",
+    "warnings": [],
+    "goals": {
+      "socketCmsgFirstHdr": 17
+    },
+    "rte_subgoals": {
+      "socketCmsgFirstHdr": 6
+    },
+    "unproved_goals": [
+      "typed_socketCmsgFirstHdr_assert_rte_pointer_value",
+      "typed_socketCmsgFirstHdr_header_present_ensures"
+    ],
+    "context_proof": {
+      "status": "unproved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 15,
+      "target_status_counts": {
+        "Valid": 13,
+        "Partially proven": 1,
+        "Unknown": 1
+      },
+      "unproved_target_properties": [
+        {
+          "directory": "core",
+          "file": "bsd_socket_misc.c",
+          "line": "74",
+          "function": "socketCmsgFirstHdr",
+          "property kind": "assigns clause",
+          "status": "Partially proven",
+          "property": "assigns \\nothing;"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_misc.c",
+          "line": "88",
+          "function": "socketCmsgFirstHdr",
+          "property kind": "pointer_value",
+          "status": "Unknown",
+          "property": "\\null \u2261 msg->msg_control \u2228 \\object_pointer(msg->msg_control)"
+        }
+      ],
+      "entry_preconditions": [
+        {
+          "directory": "core",
+          "file": "bsd_socket_misc.c",
+          "line": "51",
+          "function": "socketCmsgFirstHdr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_misc.c",
+          "line": "52",
+          "function": "socketCmsgFirstHdr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_misc.c",
+          "line": "53",
+          "function": "socketCmsgFirstHdr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+        },
+        {
+          "directory": "core",
+          "file": "bsd_socket_misc.c",
+          "line": "56",
+          "function": "socketCmsgFirstHdr",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 4
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "7",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "10",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "16",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "19",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+          "file": "entry.c",
+          "line": "26",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of socketCmsgFirstHdr",
+          "status": "Valid",
+          "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 20
+      },
+      "goals": {
+        "socketCmsgFirstHdr": 9
+      },
+      "unproved_goals": [
+        "typed_socketCmsgFirstHdr_assert_rte_pointer_value"
+      ]
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_socketCmsgFirstHdr_complete_header_present_null_message",
+      "property": "socketCmsgFirstHdr_complete_header_present_null_message_short_message",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00169,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0101,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_disjoint_header_present_null_message",
+      "property": "socketCmsgFirstHdr_disjoint_header_present_null_message_short_message",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_assert_rte_initialization",
+      "property": "socketCmsgFirstHdr_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 85,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_assert_rte_mem_access",
+      "property": "socketCmsgFirstHdr_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 85,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00191,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0181,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_assert_rte_initialization_2",
+      "property": "socketCmsgFirstHdr_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 88,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_assert_rte_mem_access_2",
+      "property": "socketCmsgFirstHdr_assert_rte_mem_access_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 88,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00207,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0213,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_assert_rte_pointer_value",
+      "property": "socketCmsgFirstHdr_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 88,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.00326,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_assert_rte_initialization_3",
+      "property": "socketCmsgFirstHdr_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 93,
+      "function": "socketCmsgFirstHdr",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_header_present_ensures",
+      "property": "socketCmsgFirstHdr_header_present_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 70,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "header_present",
+      "smoke": false,
+      "passed": false,
+      "verdict": "unknown",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0029,
+          "success": 0
+        }
+      ],
+      "tactics": 2
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_header_present_assigns_part1",
+      "property": "socketCmsgFirstHdr_header_present_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "header_present",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_header_present_assigns_part2",
+      "property": "socketCmsgFirstHdr_header_present_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "header_present",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_null_message_ensures",
+      "property": "socketCmsgFirstHdr_null_message_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 62,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "null_message",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_null_message_assigns_part1",
+      "property": "socketCmsgFirstHdr_null_message_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "null_message",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_null_message_assigns_part2",
+      "property": "socketCmsgFirstHdr_null_message_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "null_message",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_short_message_ensures",
+      "property": "socketCmsgFirstHdr_short_message_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 66,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "short_message",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_short_message_assigns_part1",
+      "property": "socketCmsgFirstHdr_short_message_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "short_message",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_socketCmsgFirstHdr_short_message_assigns_part2",
+      "property": "socketCmsgFirstHdr_short_message_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+      "line": 74,
+      "function": "socketCmsgFirstHdr",
+      "behavior": "short_message",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "context": {
+    "goals": [
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr/entry.c",
+        "line": 5,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketCmsgFirstHdr_complete_header_present_null_message",
+        "property": "socketCmsgFirstHdr_complete_header_present_null_message_short_message",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+        "line": 74,
+        "function": "socketCmsgFirstHdr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00174,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0143,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketCmsgFirstHdr_disjoint_header_present_null_message",
+        "property": "socketCmsgFirstHdr_disjoint_header_present_null_message_short_message",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+        "line": 74,
+        "function": "socketCmsgFirstHdr",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_socketCmsgFirstHdr_assert_rte_pointer_value",
+        "property": "socketCmsgFirstHdr_assert_rte_pointer_value",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/core/bsd_socket_misc.c",
+        "line": 88,
+        "function": "socketCmsgFirstHdr",
+        "smoke": false,
+        "passed": false,
+        "verdict": "unknown",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.00237,
+            "success": 0
+          }
+        ],
+        "tactics": 2
+      }
+    ],
+    "checks": [
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "51",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "52",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "53",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "56",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "57",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "58",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "61",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: msg);"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "62",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 \\null"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "65",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from (indirect: msg), (indirect: msg->msg_controllen);"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "66",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 \\null"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "69",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "from clause",
+        "status": "Valid",
+        "property": "assigns \\result \\from msg->msg_control, (indirect: msg), (indirect: msg->msg_controllen);"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "70",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 (CMSGHDR *)\\old(msg)->msg_control"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "74",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "74",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "complete behaviors",
+        "status": "Valid",
+        "property": "complete"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "74",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "disjoint behaviors",
+        "status": "Valid",
+        "property": "disjoint"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "85",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&msg->msg_controllen)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "85",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&msg->msg_controllen)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "88",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&msg->msg_control)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "88",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(&msg->msg_control)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "88",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(msg->msg_control,alignof(CMSGHDR))"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "88",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "pointer_value",
+        "status": "Unknown",
+        "property": "\\null \u2261 msg->msg_control \u2228 \\object_pointer(msg->msg_control)"
+      },
+      {
+        "directory": "core",
+        "file": "bsd_socket_misc.c",
+        "line": "93",
+        "function": "socketCmsgFirstHdr",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&first)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "5",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "7",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "9",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "11",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&msg.msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&msg.msg_flags)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 \\null"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &header"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "\u00ac\\initialized(&header.cmsg_len)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "msg.msg_control \u2261 &header"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "msg.msg_controllen \u2265 sizeof(CMSGHDR)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "control_storage: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 msg->msg_control \u2261 \\null \u2228 \\valid_read((CMSGHDR *)msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_control: msg \u2262 \\null \u2227 msg->msg_controllen \u2265 sizeof(CMSGHDR) \u21d2 \\initialized(&msg->msg_control)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "initialized_length: msg \u2262 \\null \u21d2 \\initialized(&msg->msg_controllen)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of socketCmsgFirstHdr",
+        "status": "Valid",
+        "property": "readable_message: msg \u2261 \\null \u2228 \\valid_read(msg)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "result \u2261 &proofEvaGeneratedEntry_readonly_header"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "proofEvaGeneratedEntry_readonly_message.msg_controllen \u2261 18446744073709551615UL"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "proofEvaGeneratedEntry_readonly_header.cmsg_len \u2261 18446744073709551615UL \u2227 proofEvaGeneratedEntry_readonly_header.cmsg_level \u2261 -1 \u2227 proofEvaGeneratedEntry_readonly_header.cmsg_type \u2261 2147483647"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "core",
+      "file": "bsd_socket_misc.c",
+      "line": "61",
+      "function": "socketCmsgFirstHdr",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: msg);"
+    },
+    {
+      "directory": "core",
+      "file": "bsd_socket_misc.c",
+      "line": "65",
+      "function": "socketCmsgFirstHdr",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from (indirect: msg), (indirect: msg->msg_controllen);"
+    },
+    {
+      "directory": "core",
+      "file": "bsd_socket_misc.c",
+      "line": "69",
+      "function": "socketCmsgFirstHdr",
+      "property kind": "from clause",
+      "status": "Valid",
+      "property": "assigns \\result \\from msg->msg_control, (indirect: msg), (indirect: msg->msg_controllen);"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "8",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "11",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "12",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&msg.msg_control)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "13",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&msg.msg_flags)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "17",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 \\null"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "20",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &header"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "21",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "\u00ac\\initialized(&header.cmsg_len)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "22",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "msg.msg_control \u2261 &header"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "23",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "msg.msg_controllen \u2265 sizeof(CMSGHDR)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "27",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "result \u2261 &proofEvaGeneratedEntry_readonly_header"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "28",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "proofEvaGeneratedEntry_readonly_message.msg_controllen \u2261 18446744073709551615UL"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-bsd-first-header-first/core__bsd_socket_misc.c/socketCmsgFirstHdr/eva/socketCmsgFirstHdr",
+      "file": "entry.c",
+      "line": "29",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "proofEvaGeneratedEntry_readonly_header.cmsg_len \u2261 18446744073709551615UL \u2227 proofEvaGeneratedEntry_readonly_header.cmsg_level \u2261 -1 \u2227 proofEvaGeneratedEntry_readonly_header.cmsg_type \u2261 2147483647"
+    }
+  ],
+  "native": {
+    "inputs_unchanged": true,
+    "actual_calls": 589843,
+    "scope": "Three size_t high partitions times every uint16 low part times NULL/live/readonly header pointers; NULL message, every short length with unwritten control field, unwritten header content and actual static const message. Complete message and header frames for patterned calls. No header-content reads. ASan/UBSan."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "core/bsd_socket_misc.c",
+      "sha256": "87b349f4c7bcf109c3d74eb707ce20042c4cdc18fb9fa1c4786e7bbe5d2f6564"
+    },
+    {
+      "path": "core/bsd_socket_misc.h",
+      "sha256": "2011e7e3967ea5ee337165d33cda75f4c50938886fd4a00610381d2cbbeb29be"
+    },
+    {
+      "path": "core/bsd_socket.h",
+      "sha256": "c6b24ad0c47d058e8af82a70061e1bd1f80de10a0d0676b7f34a29e422276912"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_first_header_dependencies.py",
+      "sha256": "b0baae4ec06a331e8d2c28a1ac3d848e9ec0dfd7e713e022a6fc83bebc401366"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_first_header_native_contexts.py",
+      "sha256": "1381cd1e09d54af33ea8379c963a49e9a71dc9d67f1b0dadeda4b0594c8e99b5"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_first_header_native.py",
+      "sha256": "6fc955fd50cb9810547410901593a0b1f8adff36d468378a4dc51dce631f96cb"
+    },
+    {
+      "path": "proof/frama-c/codebase/verify_bsd_first_header_context.py",
+      "sha256": "0f10789d22a3d875a468e80f2b58f7dcfc0b3fc5ada9787f5a3ae5911ee9d46f"
+    },
+    {
+      "path": "proof/frama-c/codebase/bsd-first-header-targets.json",
+      "sha256": "293b4eaf998fe95e266d6ca6a6812873b2509d6bd5e4b8a31a094a0dc4ac71a8"
+    },
+    {
+      "path": "proof/frama-c/codebase/bsd-first-header-contexts.json",
+      "sha256": "3ea0de21a86cb3065cb5c68b41d2849ede0b0dbd73af0f38588c8550f7d53ed9"
+    },
+    {
+      "path": "proof/frama-c/codebase/bsd-first-header-selection.json",
+      "sha256": "3483f46d5f9f86121ebe173b62d106f835660adcd1237cf60c5b6abba6649468"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/bsd-first-header-annotations.patch",
+    "sha256": "62928bbe1da6b4c771a4e948356c6b67a795b42f32bdda1f11ba9ed51b02c6be"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native_contexts-first/status.json",
+      "sha256": "e829fd25a5aa1d54f778cfb562dfc3095a3fb0ffebca54b8366463dfcc8ec047"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native_contexts-first/socketCmsgFirstHdr.txt",
+      "sha256": "5457bd3d0d33290c8b7e27fbb17e6c1bfe7fc346aab4769b4858195848dc5e85"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native_contexts-first/socketCmsgFirstHdr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native_contexts-first/socketCmsgFirstHdr.c",
+      "sha256": "9898806bc73ffadc0ee1c7f44ef3780bd8baab9216a44374ca6edc1603c8da09"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native_contexts-first/socketCmsgFirstHdr.json",
+      "sha256": "9036653e37170428075d982830bde7ca9f76b4a338cd8662a53d6a3f21944608"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native_contexts-first/inputs-after.json",
+      "sha256": "bc432de3c7c8908a9c1a5e594361cccc99992b9afe7c9329aab84975891b59f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native_contexts-first/inputs-before.json",
+      "sha256": "bc432de3c7c8908a9c1a5e594361cccc99992b9afe7c9329aab84975891b59f8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/region/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/region/command.txt",
+      "sha256": "53c39b7ca721b4336e0d810af228808f428bb542781bcdbc454170dc3c2e17a2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/region/driver.py",
+      "sha256": "162b80276058a01e453d0db923d5bb32e6272505d96f8219a698e9e9015bd890"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/region/inputs-after.json",
+      "sha256": "714ccd4177708268d43d0a17627cadde2156cc396bdd5b3c05089ebf751f3699"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/region/command.json",
+      "sha256": "250f0467358e01662f57780055b0e051aaa92780354406cb7033ce72256ace69"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/region/inputs-before.json",
+      "sha256": "714ccd4177708268d43d0a17627cadde2156cc396bdd5b3c05089ebf751f3699"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/region/command.log",
+      "sha256": "f8497739ac5033ea981e57f13fb13650aaeb9261ec46288e28f778e337aac8fa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/summary.json",
+      "sha256": "dfb4c3e28f7ba1a776dcb5abe5ee0824778d4003dd768cc55dcba65b6f084a4c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/report.json",
+      "sha256": "7416e361a529124223746df37f7610397e793e419a2555ca067ca37c875ac89b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/command.txt",
+      "sha256": "7900520607f86b95bc754647422906d0e778d8d7c9abb5632847cfbfdfe0faa4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/properties.csv",
+      "sha256": "91daf388a0415f8191d5e594e6af5d80b8e9aa387dc65e17907d38cffa0173d9"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/eva-properties.csv",
+      "sha256": "2325efcc80ce72f3dd3cf028a8e4d94fb06f9795c556d351a99194c029cb590e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/result.json",
+      "sha256": "9eb7c102822a88d233d46a8ee50bab9495360e4d7fe64c9be40d9385fdd4d379"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/inputs-after.json",
+      "sha256": "196cf16fb4b9e61635ed2beae03d67cb47d35905c0c467ebba7cc5b138ad69fb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/command.json",
+      "sha256": "6c526e89e237dafbc73cfd6690b17b5a8e3575cea9b29c46fd94a24efdb1f2ca"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/inputs-before.json",
+      "sha256": "196cf16fb4b9e61635ed2beae03d67cb47d35905c0c467ebba7cc5b138ad69fb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/eva.sav",
+      "sha256": "d3fdc3bc7824820d86ced82379d0dd8bccc7009ca6a6b02eb1f5eac84b64f6c5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/command.log",
+      "sha256": "12adf5a901756af61c15548d24c40f2d48466bc95872132c448b01f15c672410"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/context-first/socketCmsgFirstHdr/session/script/socketCmsgFirstHdr_assert_rte_pointer_value.json",
+      "sha256": "3664207594d03d57a411cfc31a1ed2fda94544a11879867a47db353530e32600"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/run.txt",
+      "sha256": "f8073b790d62c9d65807bcdade498ac6e64df6662eb908f6c14c70444bb73cbf"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/compile.txt",
+      "sha256": "d333ede63bbb6871d18483208685cca9c2abef2266633a93f6bca9575768911e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/result.json",
+      "sha256": "37d7e612fb5bafc4859ad9b4fe7f6846660831bd7b709d43bfa28513d0d550d2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/inputs-after.json",
+      "sha256": "47b124fc7c0071d62f3a2271c24428e6bdb3ad861e124af2c3ca3c560fc80aae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/control.c",
+      "sha256": "633015e60ad40b0ff341b13df28de85006cd9ac03f0417121344045065409385"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/compile.json",
+      "sha256": "14b7791465617ee01c3f0eb24869b4417efea8c7df7b48abe727cc7c4352199e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/run.log",
+      "sha256": "9efaaf14b114afe9c2191ccaa2bb08840a868ffe49b45f9d2fe5367ee00f2604"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/inputs-before.json",
+      "sha256": "47b124fc7c0071d62f3a2271c24428e6bdb3ad861e124af2c3ca3c560fc80aae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/native-first/run.json",
+      "sha256": "0b119cbb7defc132380a8121c297f1f4eace6dcecfebf7212cf73464dc7ddfd1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/validation/result.json",
+      "sha256": "cf2bf94dfc8cd23ec875f2aea454438839efaed06fd51f088ae2b3d8f3ea6921"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/validation/policy.log",
+      "sha256": "92842b74bf0b694a9333377edb88a2597a6b62196e0dd3d194b39d9322485dfa"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/validation/inputs-after.json",
+      "sha256": "12db92eff19cc2d63701529b419b85e1881dd6da6964a6ea36f4d61d4f1fca4d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/validation/inputs-before.json",
+      "sha256": "12db92eff19cc2d63701529b419b85e1881dd6da6964a6ea36f4d61d4f1fca4d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/validation/features.log",
+      "sha256": "52371b1acdcc4ddf39c28f63f13aa12a019274e8a6707d3d85ae163550229c8b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/native.json",
+      "sha256": "16384f9ce378d671a81f80100c6c5bf0bece085d8d52f4ebd5320f1778362e2a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/command.txt",
+      "sha256": "70366331ade06056234795269c5f4874e83f1e67febbb44e91c43bdcc4a5c33c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/properties.csv",
+      "sha256": "2325efcc80ce72f3dd3cf028a8e4d94fb06f9795c556d351a99194c029cb590e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/inputs-after.json",
+      "sha256": "13cf6299c72ad1d87458bc604af7f423b3a52646de948c3f33a2e0d2c6c0f7cb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/command.json",
+      "sha256": "9b13392a7bbed9aa9ff3abe0357d1a9e4f65e3b0a5080d39681fe854d187ada7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/inputs-before.json",
+      "sha256": "13cf6299c72ad1d87458bc604af7f423b3a52646de948c3f33a2e0d2c6c0f7cb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/eva.sav",
+      "sha256": "cd5d41222ad7b758fe5a853fea1a538569078c4f817fa799f5846639605d35d3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-bsd-first-header-next/dependencies-first/socketCmsgFirstHdr/command.log",
+      "sha256": "1caa20d6d25bd9c5bc5900d2500ea5cffa9f624e6fc4fcc14435cec6b880e034"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "header_duplicates": 1,
+    "requires": 4,
+    "ensures": 3,
+    "from_locations": 3,
+    "terminates": 1,
+    "exits": 1,
+    "behaviors": 3,
+    "body_assertions": 0,
+    "loop_hints": 0,
+    "caller_assertions": 12,
+    "new_axioms": 0,
+    "new_library_contracts": 0
+  }
+}

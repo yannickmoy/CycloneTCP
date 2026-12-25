@@ -69,6 +69,32 @@ error_t tcpRejectSegment(NetInterface *interface,
 error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
    uint8_t length);
 
+/*@
+   requires \valid_read(segment);
+   requires \valid_read((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
+   requires \initialized((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
+   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \valid_read(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
+   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \initialized(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
+   terminates \true;
+   exits \false;
+   behavior short:
+      assumes segment->dataOffset<=sizeof(TcpHeader)/4;
+      assigns \result \from indirect:segment,indirect:segment->dataOffset;
+      ensures \result==\null;
+   behavior parse:
+      assumes segment->dataOffset>sizeof(TcpHeader)/4;
+      assigns \result \from segment,segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:segment,indirect:segment->dataOffset,indirect:segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:kind;
+      ensures \result==\null || \valid_read(\result);
+      ensures \result==\null || \valid_read((const uint8_t *)\result+(0 .. 1));
+      ensures \result==\null || \initialized((const uint8_t *)\result+(0 .. 1));
+      ensures \result!=\null ==> (\exists integer j; 0<=j && j+2<=segment->dataOffset*4-sizeof(TcpHeader) && (const uint8_t *)\result==segment->options+j && segment->options[j]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && segment->options[j+1]>=2 && j+segment->options[j+1]<=segment->dataOffset*4-sizeof(TcpHeader));
+      ensures kind==TCP_OPTION_END || kind==TCP_OPTION_NOP ==> \result==\null;
+      ensures segment->options[0]==TCP_OPTION_END ==> \result==\null;
+      ensures segment->options[0]!=TCP_OPTION_END && segment->options[0]!=TCP_OPTION_NOP && (segment->options[1]<2 || segment->options[1]>segment->dataOffset*4-sizeof(TcpHeader)) ==> \result==\null;
+      ensures segment->options[0]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && 2<=segment->options[1]<=segment->dataOffset*4-sizeof(TcpHeader) ==> (const uint8_t *)\result==&segment->options[0];
+   complete behaviors;
+   disjoint behaviors;
+*/
 const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind);
 
 /*@
@@ -175,6 +201,24 @@ void tcpFlushRetransmitQueue(Socket *socket);
 */
 void tcpFlushSynQueue(Socket *socket);
 
+/*@
+#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+   requires \valid_read(&socket->rxBufferSize);
+   requires \initialized(&socket->rxBufferSize);
+   requires \valid(&socket->rcvWndShift);
+#endif
+   terminates \true;
+   exits \false;
+#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+   assigns socket->rcvWndShift \from socket->rxBufferSize,indirect:socket->rxBufferSize,indirect:socket;
+   ensures 0 <= socket->rcvWndShift <= 16;
+   ensures ((uint32_t)\old(socket->rxBufferSize) >> socket->rcvWndShift) <= UINT16_MAX;
+   ensures socket->rcvWndShift > 0 ==> ((uint32_t)\old(socket->rxBufferSize) >> (socket->rcvWndShift-1)) > UINT16_MAX;
+   ensures \initialized(&socket->rcvWndShift);
+#else
+   assigns \nothing;
+#endif
+*/
 void tcpComputeWindowScaleFactor(Socket *socket);
 
 void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge);
@@ -192,6 +236,28 @@ void tcpUpdateSendWindow(Socket *socket, const TcpHeader *segment);
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 void tcpUpdateReceiveWindow(Socket *socket);
+#if defined(_OS_PORT_NONE_H)
+/*@
+   requires \valid(socket);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns socket->wndProbeCount \from indirect:socket;
+   assigns socket->wndProbeInterval \from indirect:socket;
+   assigns socket->persistTimer.startTime \from systemTicks,indirect:socket;
+   assigns socket->persistTimer.interval \from indirect:socket;
+   assigns socket->persistTimer.running \from indirect:socket;
+   ensures socket->wndProbeCount == 0;
+   ensures \initialized(&socket->wndProbeCount);
+   ensures socket->wndProbeInterval == TCP_DEFAULT_PROBE_INTERVAL;
+   ensures \initialized(&socket->wndProbeInterval);
+   ensures \initialized(&socket->persistTimer.startTime);
+   ensures socket->persistTimer.interval == TCP_DEFAULT_PROBE_INTERVAL;
+   ensures \initialized(&socket->persistTimer.interval);
+   ensures socket->persistTimer.running == TRUE;
+   ensures \initialized(&socket->persistTimer.running);
+*/
+#endif
 void tcpStartPersistTimer(Socket *socket);
 
 /*@

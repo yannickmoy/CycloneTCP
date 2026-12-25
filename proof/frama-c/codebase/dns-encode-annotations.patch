@@ -1,0 +1,122 @@
+--- a/dns/dns_common.c
++++ b/dns/dns_common.c
+@@ -56,10 +56,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires valid_read_string(src);
++   requires 0 <= strlen(src) <= (size_t)-1-1;
++   requires \initialized(src + (0 .. strlen(src)));
++   requires dest != \null ==> strlen(src) <= (size_t)-1-2;
++   requires dest != \null ==> \valid(dest + (0 .. strlen(src)+1));
++   requires dest != \null ==> \separated(src + (0 .. strlen(src)),dest + (0 .. strlen(src)+1));
++   terminates strlen(src) <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   ensures \result == 0 || \result == (size_t)(\old(strlen(src))+2);
++   behavior measure:
++      assumes dest == \null;
++      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
++   behavior encode:
++      assumes dest != \null;
++      assigns dest[0 .. strlen(src)+1] \from dest[0 .. strlen(src)+1],src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
++      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
++      ensures \result > 0 ==> \initialized(\old(dest) + (0 .. \result-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ size_t dnsEncodeName(const char_t *src, uint8_t *dest)
+ {
+@@ -67,6 +82,24 @@
+    size_t length = 0;
+ 
+    //Parse input name
++   /*@
++      loop unroll 70;
++      loop invariant 0 <= length <= \at(strlen(src),Pre);
++      loop invariant 0 <= i <= \at(strlen(src),Pre)-length;
++      loop invariant src == \at(src,Pre)+length;
++      loop invariant valid_read_string(src);
++      loop invariant strlen(src) == \at(strlen(src),Pre)-length;
++      loop invariant \initialized(\at(src,Pre) + (0 .. \at(strlen(src),Pre)));
++      loop invariant \initialized(src + (0 .. strlen(src)));
++      loop invariant \forall integer k; 0 <= k <= \at(strlen(src),Pre) ==>
++         \at(src,Pre)[k] == \at(src[k],Pre);
++      loop invariant \at(dest,Pre) == \null ? dest == \null : dest == \at(dest,Pre)+length;
++      loop invariant dest != \null ==> \initialized(\at(dest,Pre) + (0 .. length-1));
++      loop invariant dest != \null ==> \initialized(dest + (1 .. i));
++      loop assigns i,length,src,dest,
++         \at(dest,Pre)[0 .. (\at(dest,Pre)==\null ? -1 : \at(strlen(src),Pre)+1)];
++      loop variant \at(strlen(src),Pre)-length-i;
++   */
+    while(1)
+    {
+       //End of string detected?
+@@ -122,6 +155,7 @@
+       //Any other character?
+       else
+       {
++         /*@ assert next_index: (uint_t)(i+1) == 0 || (uint_t)(i+1) == (integer)i+1; */
+          //Copy current character
+          if(dest != NULL)
+          {
+--- a/dns/dns_common.h
++++ b/dns/dns_common.h
+@@ -283,10 +283,25 @@
+ 
+ //DNS related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires valid_read_string(src);
++   requires 0 <= strlen(src) <= (size_t)-1-1;
++   requires \initialized(src + (0 .. strlen(src)));
++   requires dest != \null ==> strlen(src) <= (size_t)-1-2;
++   requires dest != \null ==> \valid(dest + (0 .. strlen(src)+1));
++   requires dest != \null ==> \separated(src + (0 .. strlen(src)),dest + (0 .. strlen(src)+1));
++   terminates strlen(src) <= (uint_t)-1;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   ensures \result == 0 || \result == (size_t)(\old(strlen(src))+2);
++   behavior measure:
++      assumes dest == \null;
++      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
++   behavior encode:
++      assumes dest != \null;
++      assigns dest[0 .. strlen(src)+1] \from dest[0 .. strlen(src)+1],src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
++      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
++      ensures \result > 0 ==> \initialized(\old(dest) + (0 .. \result-1));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ size_t dnsEncodeName(const char_t *src, uint8_t *dest);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2547,3 +2547,5 @@
+ EVA_CONTEXTS[('lldp/lldp_rx_fsm.c', 'lldpInitRxFsm')] = {'path': 'proof/frama-c/codebase/contexts/lldp_fsm_init_lldpInitRxFsm.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual initial-state paths with full uint32 previous state, inactive NULL/one-past context, active arbitrary nonzero signed enable and unwritten busy flag, repeated initialization, preserved sentinels/index/numPorts. LLDP debug output excluded explicitly.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_tx_fsm.c', 'lldpInitTxFsm')] = {'path': 'proof/frama-c/codebase/contexts/lldp_fsm_init_lldpInitTxFsm.c', 'units': ['lldp/lldp_procedures.c'], 'lib_entry': True, 'coverage': 'Actual initial-state paths with full uint32 previous state, inactive NULL/one-past context, active arbitrary nonzero signed enable and unwritten busy flag, repeated initialization, preserved sentinels/index/numPorts. LLDP debug output excluded explicitly.'}
++
++EVA_CONTEXTS[('dns/dns_common.c', 'dnsEncodeName')] = {'path': 'proof/frama-c/codebase/contexts/dns_encode.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL-output measurement and encoding into separate initially unwritten bytes; empty/single-dot/single-label/two-label/trailing-dot/adjacent-dot inputs, 63/64-byte label boundary, initialization and partial oversized-label writes, source and surrounding markers preserved. Bounded caller checks only.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10247,5 +10247,16 @@
+     "units": [
+       "lldp/lldp_procedures.c"
+     ]
++  },
++  {
++    "file": "dns/dns_common.c",
++    "name": "dnsEncodeName",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "variant_with_terminates": true
+   }
+ ]

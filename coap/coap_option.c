@@ -1120,10 +1120,13 @@ error_t coapJoinRepeatableOption(const CoapMessage *message,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from optionNum, indirect:optionNum, indirect:coapOptionList[0 .. (sizeof(coapOptionList)/sizeof(coapOptionList[0]))-1].number;
+   ensures (\result == \null) <==> (\forall integer k; 0 <= k < (sizeof(coapOptionList)/sizeof(coapOptionList[0])) ==> coapOptionList[k].number != optionNum);
+   ensures \result != \null ==> (\exists integer k; 0 <= k < (sizeof(coapOptionList)/sizeof(coapOptionList[0])) && \result == &coapOptionList[k] && coapOptionList[k].number == optionNum && (\forall integer j; 0 <= j < k ==> coapOptionList[j].number != optionNum));
+   ensures \result == \null || \valid_read(\result);
+   ensures \result != \null ==> \initialized(&\result->number);
 */
 const CoapOptionParameters *coapGetOptionParameters(uint16_t optionNum)
 {
@@ -1134,6 +1137,13 @@ const CoapOptionParameters *coapGetOptionParameters(uint16_t optionNum)
    optionParams = NULL;
 
    //Loop through the list of supported options
+   /*@
+      loop invariant 0 <= i <= (sizeof(coapOptionList)/sizeof(coapOptionList[0]));
+      loop invariant optionParams == \null;
+      loop invariant \forall integer j; 0 <= j < i ==> coapOptionList[j].number != optionNum;
+      loop assigns i, optionParams;
+      loop variant (sizeof(coapOptionList)/sizeof(coapOptionList[0]))-i;
+   */
    for(i = 0; i < arraysize(coapOptionList); i++)
    {
       //Check option number against the expected value

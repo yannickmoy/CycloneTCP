@@ -1187,10 +1187,16 @@ DhcpServerBinding *dhcpServerFindBindingByMacAddr(DhcpServerContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \initialized(&context->clientBinding[k].state);
+   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE ==> \initialized(&context->clientBinding[k].ipAddr);
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from context, indirect:context, indirect:ipAddr, indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].state, indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].ipAddr;
+   ensures (\result == \null) <==> (\forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> !(context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE && context->clientBinding[k].ipAddr == ipAddr));
+   ensures \result != \null ==> (\exists integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && \result == &context->clientBinding[k] && context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE && context->clientBinding[k].ipAddr == ipAddr && (\forall integer j;0<=j<k ==> context->clientBinding[j].state == DHCP_SERVER_BINDING_STATE_NONE || context->clientBinding[j].ipAddr != ipAddr));
+   ensures \result == \null || \valid_read(\result);
+   ensures \result != \null ==> \initialized(&\result->state) && \initialized(&\result->ipAddr);
 */
 DhcpServerBinding *dhcpServerFindBindingByIpAddr(DhcpServerContext *context,
    Ipv4Addr ipAddr)
@@ -1199,6 +1205,12 @@ DhcpServerBinding *dhcpServerFindBindingByIpAddr(DhcpServerContext *context,
    DhcpServerBinding *binding;
 
    //Loop through the list of bindings
+   /*@
+      loop invariant 0 <= i <= DHCP_SERVER_MAX_CLIENTS;
+      loop invariant \forall integer j;0<=j<i ==> context->clientBinding[j].state == DHCP_SERVER_BINDING_STATE_NONE || context->clientBinding[j].ipAddr != ipAddr;
+      loop assigns i,binding;
+      loop variant DHCP_SERVER_MAX_CLIENTS-i;
+   */
    for(i = 0; i < DHCP_SERVER_MAX_CLIENTS; i++)
    {
       //Point to the current binding
@@ -1229,10 +1241,26 @@ DhcpServerBinding *dhcpServerFindBindingByIpAddr(DhcpServerContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(context);
+   requires \valid(ipAddr);
+   requires \separated(&context->nextIpAddr, &context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state, &context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr);
+   requires \initialized(&context->nextIpAddr) && \initialized(&context->ipAddrRangeMin) && \initialized(&context->ipAddrRangeMax);
+   requires \initialized(&context->interface) && \valid_read(context->interface);
+   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \initialized(&context->clientBinding[k].state);
+   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state!=DHCP_SERVER_BINDING_STATE_NONE ==> \initialized(&context->clientBinding[k].ipAddr);
+   requires \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interface->ipv4Context.addrList[k].state);
+   requires \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> \initialized(&context->interface->ipv4Context.addrList[k].addr);
+   terminates \true;
+   exits \false;
+   assigns \result,context->nextIpAddr,*ipAddr \from *ipAddr,context->nextIpAddr,context->ipAddrRangeMin,context->ipAddrRangeMax,context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].state,context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].ipAddr,context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,indirect:context,indirect:ipAddr,indirect:context->interface,indirect:context->nextIpAddr,indirect:context->ipAddrRangeMin,indirect:context->ipAddrRangeMax,indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].state,indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].ipAddr,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
+   ensures \result==NO_ERROR || \result==ERROR_NO_ADDRESS;
+   ensures dhcpInitialAddressAvailable{Pre}(context) ==> \result==NO_ERROR && *ipAddr==\old(context->nextIpAddr) && context->nextIpAddr==\old(context->nextIpAddr);
+   ensures \result==NO_ERROR ==> *ipAddr==context->nextIpAddr;
+   ensures \initialized(&context->nextIpAddr);
+   ensures \result==NO_ERROR ==> \initialized(ipAddr);
+   ensures \result==NO_ERROR ==> (uint32_t)NTOHL(*ipAddr)>=(uint32_t)NTOHL(\old(context->ipAddrRangeMin)) && (uint32_t)NTOHL(*ipAddr)<=(uint32_t)NTOHL(\old(context->ipAddrRangeMax));
+   ensures \result==NO_ERROR ==> (\forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \old(context->clientBinding[k].state)==DHCP_SERVER_BINDING_STATE_NONE || \old(context->clientBinding[k].ipAddr)!=*ipAddr);
+   ensures \result==NO_ERROR ==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \old(context->interface->ipv4Context.addrList[k].state)==IPV4_ADDR_STATE_INVALID || \old(context->interface->ipv4Context.addrList[k].addr)!=*ipAddr);
 */
 error_t dhcpServerGetNextIpAddr(DhcpServerContext *context, Ipv4Addr *ipAddr)
 {
@@ -1244,8 +1272,28 @@ error_t dhcpServerGetNextIpAddr(DhcpServerContext *context, Ipv4Addr *ipAddr)
    error = ERROR_NO_ADDRESS;
 
    //Search the pool for any available IP address
+   /*@
+      loop invariant 0<=i<=DHCP_SERVER_MAX_CLIENTS+IPV4_ADDR_LIST_SIZE;
+      loop invariant error==ERROR_NO_ADDRESS;
+      loop invariant dhcpInitialAddressAvailable{Pre}(context) ==> i==0 && context->nextIpAddr==\at(context->nextIpAddr,Pre);
+      loop invariant \initialized(&context->nextIpAddr);
+      loop invariant context->ipAddrRangeMin==\at(context->ipAddrRangeMin,Pre) && \initialized(&context->ipAddrRangeMin);
+      loop invariant context->ipAddrRangeMax==\at(context->ipAddrRangeMax,Pre) && \initialized(&context->ipAddrRangeMax);
+      loop invariant context->interface==\at(context->interface,Pre) && \initialized(&context->interface);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> context->clientBinding[k].state==\at(context->clientBinding[k].state,Pre);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \initialized(&context->clientBinding[k].state);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state!=DHCP_SERVER_BINDING_STATE_NONE ==> context->clientBinding[k].ipAddr==\at(context->clientBinding[k].ipAddr,Pre);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state!=DHCP_SERVER_BINDING_STATE_NONE ==> \initialized(&context->clientBinding[k].ipAddr);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> context->interface->ipv4Context.addrList[k].state==\at(context->interface->ipv4Context.addrList[k].state,Pre);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interface->ipv4Context.addrList[k].state);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> context->interface->ipv4Context.addrList[k].addr==\at(context->interface->ipv4Context.addrList[k].addr,Pre);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> \initialized(&context->interface->ipv4Context.addrList[k].addr);
+      loop assigns i,binding,error,context->nextIpAddr,*ipAddr;
+      loop variant DHCP_SERVER_MAX_CLIENTS+IPV4_ADDR_LIST_SIZE-i;
+   */
    for(i = 0; i < (DHCP_SERVER_MAX_CLIENTS + IPV4_ADDR_LIST_SIZE); i++)
    {
+      //@ assert dhcpInitialAddressAvailable{Pre}(context) ==> dhcpInitialAddressAvailable(context);
       //Check whether the current IP address is already in use
       binding = dhcpServerFindBindingByIpAddr(context, context->nextIpAddr);
 
@@ -1256,6 +1304,8 @@ error_t dhcpServerGetNextIpAddr(DhcpServerContext *context, Ipv4Addr *ipAddr)
          if(dhcpServerIsIpAddrInPool(context, context->nextIpAddr))
          {
             //Return the next available IP address
+            /*@ assert initial_bindings_miss: \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \at(context->clientBinding[k].state,Pre)==DHCP_SERVER_BINDING_STATE_NONE || \at(context->clientBinding[k].ipAddr,Pre)!=context->nextIpAddr; */
+            /*@ assert initial_hosts_miss: \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \at(context->interface->ipv4Context.addrList[k].state,Pre)==IPV4_ADDR_STATE_INVALID || \at(context->interface->ipv4Context.addrList[k].addr,Pre)!=context->nextIpAddr; */
             *ipAddr = context->nextIpAddr;
 
             //We are done
@@ -1264,6 +1314,7 @@ error_t dhcpServerGetNextIpAddr(DhcpServerContext *context, Ipv4Addr *ipAddr)
          }
       }
 
+      //@ assert !dhcpInitialAddressAvailable{Pre}(context);
       //Compute the next IP address that will be assigned by the DHCP server
       if(ntohl(context->nextIpAddr) >= ntohl(context->ipAddrRangeMax))
       {
@@ -1290,10 +1341,31 @@ error_t dhcpServerGetNextIpAddr(DhcpServerContext *context, Ipv4Addr *ipAddr)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(context);
+   requires \initialized(&context->interface);
+   requires context->interface==\null || \object_pointer(context->interface);
+   requires \initialized(&context->ipAddrRangeMin);
+   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) ==> \initialized(&context->ipAddrRangeMax);
+   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> \valid_read(context->interface);
+   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interface->ipv4Context.addrList[k].state));
+   requires ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) ==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> \initialized(&context->interface->ipv4Context.addrList[k].addr));
+   terminates \true;
+   exits \false;
+   ensures \result==FALSE || \result==TRUE;
+   behavior below:
+      assumes ((uint32_t) NTOHL(ipAddr))<((uint32_t) NTOHL(context->ipAddrRangeMin));
+      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin;
+      ensures \result==FALSE;
+   behavior above:
+      assumes ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))>((uint32_t) NTOHL(context->ipAddrRangeMax));
+      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin,indirect:context->ipAddrRangeMax;
+      ensures \result==FALSE;
+   behavior inside:
+      assumes ((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax));
+      assigns \result \from indirect:context,indirect:ipAddr,indirect:context->ipAddrRangeMin,indirect:context->ipAddrRangeMax,indirect:context->interface,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:context->interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
+      ensures (\result==TRUE) <==> (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> context->interface->ipv4Context.addrList[k].state==IPV4_ADDR_STATE_INVALID || context->interface->ipv4Context.addrList[k].addr!=ipAddr);
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t dhcpServerIsIpAddrInPool(DhcpServerContext *context, Ipv4Addr ipAddr)
 {
@@ -1318,6 +1390,13 @@ bool_t dhcpServerIsIpAddrInPool(DhcpServerContext *context, Ipv4Addr ipAddr)
    }
 
    //Loop through the list of IPv4 addresses assigned to the interface
+   /*@
+      loop invariant 0<=i<=IPV4_ADDR_LIST_SIZE;
+      loop invariant res==FALSE || res==TRUE;
+      loop invariant (res==TRUE) <==> (((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) && (\forall integer k;0<=k<i ==> interface->ipv4Context.addrList[k].state==IPV4_ADDR_STATE_INVALID || interface->ipv4Context.addrList[k].addr!=ipAddr));
+      loop assigns i,res,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
+   */
    for(i = 0; i < IPV4_ADDR_LIST_SIZE && res; i++)
    {
       //Point to the current entry

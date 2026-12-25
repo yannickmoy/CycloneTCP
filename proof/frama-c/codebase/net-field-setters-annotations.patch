@@ -1,0 +1,370 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -830,9 +830,24 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   assigns interface->id;
++   requires interface != \null ==> \valid(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->id \from id, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->id == id;
++      ensures \initialized(&interface->id);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t netSetInterfaceId(NetInterface *interface, uint32_t id)
+@@ -1073,10 +1088,24 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires driver == \null || \valid_read(driver);
+-   assigns interface->nicDriver;
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->nicDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->nicDriver == driver;
++      ensures \initialized(&interface->nicDriver);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t netSetDriver(NetInterface *interface, const NicDriver *driver)
+@@ -1312,10 +1341,24 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires driver == \null || \valid_read(driver);
+-   assigns interface->spiDriver;
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->spiDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->spiDriver == driver;
++      ensures \initialized(&interface->spiDriver);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t netSetSpiDriver(NetInterface *interface, const SpiDriver *driver)
+@@ -1347,10 +1390,24 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires driver == \null || \valid_read(driver);
+-   assigns interface->uartDriver;
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->uartDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->uartDriver == driver;
++      ensures \initialized(&interface->uartDriver);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t netSetUartDriver(NetInterface *interface, const UartDriver *driver)
+@@ -1382,10 +1439,24 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires driver == \null || \valid_read(driver);
+-   assigns interface->extIntDriver;
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->extIntDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->extIntDriver == driver;
++      ensures \initialized(&interface->extIntDriver);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t netSetExtIntDriver(NetInterface *interface, const ExtIntDriver *driver)
+--- a/core/net.h
++++ b/core/net.h
+@@ -598,6 +598,28 @@
+ */
+ error_t netGetEui64(NetInterface *interface, Eui64 *eui64);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null ==> \valid(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->id \from id, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->id == id;
++      ensures \initialized(&interface->id);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetInterfaceId(NetInterface *interface, uint32_t id);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+@@ -626,6 +648,28 @@
+ error_t netSetParentInterface(NetInterface *interface,
+    NetInterface *physicalInterface);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->nicDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->nicDriver == driver;
++      ensures \initialized(&interface->nicDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetDriver(NetInterface *interface, const NicDriver *driver);
+ 
+ error_t netSetPhyDriver(NetInterface *interface, const PhyDriver *driver);
+@@ -635,8 +679,74 @@
+ error_t netSetSwitchPort(NetInterface *interface, uint8_t port);
+ 
+ error_t netSetSmiDriver(NetInterface *interface, const SmiDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->spiDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->spiDriver == driver;
++      ensures \initialized(&interface->spiDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetSpiDriver(NetInterface *interface, const SpiDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->uartDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->uartDriver == driver;
++      ensures \initialized(&interface->uartDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetUartDriver(NetInterface *interface, const UartDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->extIntDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->extIntDriver == driver;
++      ensures \initialized(&interface->extIntDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetExtIntDriver(NetInterface *interface, const ExtIntDriver *driver);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2300,3 +2300,13 @@
+ EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4SetDefaultGatewayEx')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_setter_ipv4SetDefaultGatewayEx.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL and one-past interface early errors, arbitrary uint index and address/mask, every valid slot, multicast rejection where implemented, zero/all-ones success. Only network pointer and identification initialized; target field, mutex and unrelated metadata may be unwritten. No separation requirement.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4.c', 'ipv4SetDnsServer')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_setter_ipv4SetDnsServer.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL and one-past interface early errors, arbitrary uint index and address/mask, every valid slot, multicast rejection where implemented, zero/all-ones success. Only network pointer and identification initialized; target field, mutex and unrelated metadata may be unwritten. No separation requirement.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetInterfaceId')] = {'path': 'proof/frama-c/codebase/contexts/net_field_setter_netSetInterfaceId.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL interface; all uint32 IDs and endpoints, or NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_field_setter_netSetDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL interface; all uint32 IDs and endpoints, or NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetSpiDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_field_setter_netSetSpiDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL interface; all uint32 IDs and endpoints, or NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetUartDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_field_setter_netSetUartDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL interface; all uint32 IDs and endpoints, or NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetExtIntDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_field_setter_netSetExtIntDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual core locks and no-RTOS mutex bodies. NULL interface; all uint32 IDs and endpoints, or NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9102,5 +9102,70 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetInterfaceId",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetDriver",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetSpiDriver",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetUartDriver",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetExtIntDriver",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

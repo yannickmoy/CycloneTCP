@@ -132,10 +132,22 @@ const NetRxAncillary NET_DEFAULT_RX_ANCILLARY =
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) ==> \valid(&context->linkChangeCallbacks[k]);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns { context->linkChangeCallbacks[k].interface | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,interface;
+   assigns { context->linkChangeCallbacks[k].callback | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,callback;
+   assigns { context->linkChangeCallbacks[k].param | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,param;
+   assigns \result \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback;
+   ensures \result == (\old((\exists integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null)) ? NO_ERROR : ERROR_OUT_OF_RESOURCES);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].interface == interface;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].callback == callback;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].param == param;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].param);
 */
 error_t netAttachLinkChangeCallback(NetContext *context,
    NetInterface *interface, NetLinkChangeCallback callback, void *param)
@@ -144,6 +156,12 @@ error_t netAttachLinkChangeCallback(NetContext *context,
    NetLinkChangeCallbackEntry *entry;
 
    //Loop through the table
+   /*@
+      loop invariant bounds: 0 <= i <= NET_MAX_LINK_CHANGE_CALLBACKS;
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->linkChangeCallbacks[k].callback != \null;
+      loop assigns i,entry;
+      loop variant NET_MAX_LINK_CHANGE_CALLBACKS-i;
+   */
    for(i = 0; i < NET_MAX_LINK_CHANGE_CALLBACKS; i++)
    {
       //Point to the current entry
@@ -177,10 +195,23 @@ error_t netAttachLinkChangeCallback(NetContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(context);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (\true) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback) ==> \initialized(&context->linkChangeCallbacks[k].param);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns { context->linkChangeCallbacks[k].interface | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].param;
+   assigns { context->linkChangeCallbacks[k].callback | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].param;
+   assigns { context->linkChangeCallbacks[k].param | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].param;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> context->linkChangeCallbacks[k].interface == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> context->linkChangeCallbacks[k].callback == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> context->linkChangeCallbacks[k].param == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> \initialized(&context->linkChangeCallbacks[k].param);
 */
 error_t netDetachLinkChangeCallback(NetContext *context,
    NetInterface *interface, NetLinkChangeCallback callback, void *param)
@@ -189,6 +220,20 @@ error_t netDetachLinkChangeCallback(NetContext *context,
    NetLinkChangeCallbackEntry *entry;
 
    //Loop through the table
+   /*@
+      loop invariant bounds: 0 <= i <= NET_MAX_LINK_CHANGE_CALLBACKS;
+      loop invariant cleared_interface: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> context->linkChangeCallbacks[k].interface == \null;
+      loop invariant initialized_interface: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+      loop invariant cleared_callback: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> context->linkChangeCallbacks[k].callback == \null;
+      loop invariant initialized_callback: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+      loop invariant cleared_param: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> context->linkChangeCallbacks[k].param == \null;
+      loop invariant initialized_param: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> \initialized(&context->linkChangeCallbacks[k].param);
+      loop invariant suffix_interface: \forall integer k; i <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \at(\true,Pre) ==> context->linkChangeCallbacks[k].interface == \at(context->linkChangeCallbacks[k].interface,Pre);
+      loop invariant suffix_callback: \forall integer k; i <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \at(context->linkChangeCallbacks[k].interface == interface,Pre) ==> context->linkChangeCallbacks[k].callback == \at(context->linkChangeCallbacks[k].callback,Pre);
+      loop invariant suffix_param: \forall integer k; i <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \at(context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback,Pre) ==> context->linkChangeCallbacks[k].param == \at(context->linkChangeCallbacks[k].param,Pre);
+      loop assigns i,entry,{ context->linkChangeCallbacks[k].interface | integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) },{ context->linkChangeCallbacks[k].callback | integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) },{ context->linkChangeCallbacks[k].param | integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) };
+      loop variant NET_MAX_LINK_CHANGE_CALLBACKS-i;
+   */
    for(i = 0; i < NET_MAX_LINK_CHANGE_CALLBACKS; i++)
    {
       //Point to the current entry
@@ -370,10 +415,25 @@ void netProcessLinkChange(NetInterface *interface)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(context);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) ==> \initialized(&context->timerCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) ==> \valid(&context->timerCallbacks[k]);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns { context->timerCallbacks[k].timerValue | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback;
+   assigns { context->timerCallbacks[k].timerPeriod | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,period;
+   assigns { context->timerCallbacks[k].callback | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,callback;
+   assigns { context->timerCallbacks[k].param | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,param;
+   assigns \result \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback;
+   ensures \result == (\old((\exists integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null)) ? NO_ERROR : ERROR_OUT_OF_RESOURCES);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].timerValue == 0;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].timerValue);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].timerPeriod == period;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].timerPeriod);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].callback == callback;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].param == param;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].param);
 */
 error_t netAttachTimerCallback(NetContext *context, systime_t period,
    NetTimerCallback callback, void *param)
@@ -382,6 +442,12 @@ error_t netAttachTimerCallback(NetContext *context, systime_t period,
    NetTimerCallbackEntry *entry;
 
    //Loop through the table
+   /*@
+      loop invariant bounds: 0 <= i <= NET_MAX_TIMER_CALLBACKS;
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->timerCallbacks[k].callback != \null;
+      loop assigns i,entry;
+      loop variant NET_MAX_TIMER_CALLBACKS-i;
+   */
    for(i = 0; i < NET_MAX_TIMER_CALLBACKS; i++)
    {
       //Point to the current entry
@@ -415,10 +481,25 @@ error_t netAttachTimerCallback(NetContext *context, systime_t period,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(context);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (\true) ==> \initialized(&context->timerCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback) ==> \initialized(&context->timerCallbacks[k].param);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns { context->timerCallbacks[k].timerValue | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns { context->timerCallbacks[k].timerPeriod | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns { context->timerCallbacks[k].callback | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns { context->timerCallbacks[k].param | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].timerValue == 0;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].timerValue);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].timerPeriod == 0;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].timerPeriod);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].callback == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].param == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].param);
 */
 error_t netDetachTimerCallback(NetContext *context, NetTimerCallback callback,
   void *param)
@@ -427,6 +508,21 @@ error_t netDetachTimerCallback(NetContext *context, NetTimerCallback callback,
    NetTimerCallbackEntry *entry;
 
    //Loop through the table
+   /*@
+      loop invariant bounds: 0 <= i <= NET_MAX_TIMER_CALLBACKS;
+      loop invariant cleared_timerValue: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].timerValue == 0;
+      loop invariant initialized_timerValue: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].timerValue);
+      loop invariant cleared_timerPeriod: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].timerPeriod == 0;
+      loop invariant initialized_timerPeriod: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].timerPeriod);
+      loop invariant cleared_callback: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].callback == \null;
+      loop invariant initialized_callback: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].callback);
+      loop invariant cleared_param: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].param == \null;
+      loop invariant initialized_param: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].param);
+      loop invariant suffix_callback: \forall integer k; i <= k < NET_MAX_TIMER_CALLBACKS && \at(\true,Pre) ==> context->timerCallbacks[k].callback == \at(context->timerCallbacks[k].callback,Pre);
+      loop invariant suffix_param: \forall integer k; i <= k < NET_MAX_TIMER_CALLBACKS && \at(context->timerCallbacks[k].callback == callback,Pre) ==> context->timerCallbacks[k].param == \at(context->timerCallbacks[k].param,Pre);
+      loop assigns i,entry,{ context->timerCallbacks[k].timerValue | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) },{ context->timerCallbacks[k].timerPeriod | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) },{ context->timerCallbacks[k].callback | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) },{ context->timerCallbacks[k].param | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) };
+      loop variant NET_MAX_TIMER_CALLBACKS-i;
+   */
    for(i = 0; i < NET_MAX_TIMER_CALLBACKS; i++)
    {
       //Point to the current entry
@@ -841,9 +937,18 @@ void netTick(NetContext *context)
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-
-   requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
-   assigns timer->startTime, timer->interval, timer->running;
+   requires \valid(timer);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns timer->startTime \from systemTicks,indirect:timer;
+   assigns timer->interval \from interval,indirect:timer;
+   assigns timer->running \from indirect:timer;
+   ensures \initialized(&timer->startTime);
+   ensures timer->interval == interval;
+   ensures \initialized(&timer->interval);
+   ensures timer->running == TRUE;
+   ensures \initialized(&timer->running);
 */
 #endif
 void netStartTimer(NetTimer *timer, systime_t interval)
@@ -862,8 +967,11 @@ void netStartTimer(NetTimer *timer, systime_t interval)
 
 /*@
    requires valid: \valid(timer);
-   assigns timer->running;
+   terminates \true;
+   exits \false;
+   assigns timer->running \from indirect: timer;
    ensures stopped: timer->running == FALSE;
+   ensures \initialized(&timer->running);
 */
 void netStopTimer(NetTimer *timer)
 {
@@ -898,10 +1006,16 @@ bool_t netTimerRunning(NetTimer *timer)
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-
-   requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
-   requires initialized: \initialized(timer);
-   assigns \nothing;
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures \result == FALSE || \result == TRUE;
+   ensures timer->running == 0 ==> \result == FALSE;
+   ensures timer->running != 0 && timer->interval == 0 ==> \result == TRUE;
 */
 #endif
 bool_t netTimerExpired(NetTimer *timer)
@@ -937,10 +1051,15 @@ bool_t netTimerExpired(NetTimer *timer)
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-
-   requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
-   requires initialized: \initialized(timer);
-   assigns \nothing;
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from timer->startTime,timer->interval,systemTicks,indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures timer->running == 0 ==> \result == 0;
+   ensures timer->running != 0 ==> 0 <= \result <= timer->interval;
 */
 #endif
 systime_t netGetRemainingTime(NetTimer *timer)
@@ -1087,7 +1206,7 @@ uint32_t netGenerateRand(NetContext *context)
    exits \false;
    assigns context->randState.s[0 .. (max > min ? 35 : -1)], \result
       \from min, max, context->randState.s[0 .. (max > min ? 35 : -1)],
-         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context;
+         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context, indirect:min, indirect:max;
    ensures max <= min ==> \result == min;
    ensures max > min ==> min <= \result <= max;
    ensures max > min ==> \initialized(context->randState.s + (0 .. 35));
@@ -1126,10 +1245,19 @@ uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires length > 0 ==> \valid(context);
+   requires length > 0 ==> \valid(data + (0 .. length - 1));
+   requires length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+   requires length > 0 ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. (length > 0 ? 35 : -1)], data[0 .. length - 1]
+      \from context->randState.s[0 .. (length > 0 ? 35 : -1)],
+         (&context->entropy)[0 .. (length > 0 ? 0 : -1)],
+         indirect:context, indirect:data, indirect:length;
+   ensures length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+   ensures \initialized(data + (0 .. length - 1));
+   ensures length > 0 && \initialized{Pre}(&context->running) ==> \initialized(&context->running);
 */
 void netGenerateRandData(NetContext *context, uint8_t *data, size_t length)
 {
@@ -1137,12 +1265,36 @@ void netGenerateRandData(NetContext *context, uint8_t *data, size_t length)
    size_t j;
 
    //Generate a string of random data
+   /*@
+      loop invariant 0 <= i <= length;
+      loop invariant length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+      loop invariant length > 0 ==> \initialized(&context->entropy);
+      loop invariant \initialized(data + (0 .. i - 1));
+      loop invariant length > 0 && \initialized{Pre}(&context->running) ==> \initialized(&context->running);
+      loop assigns i, j, data[0 .. length - 1],
+         context->randState.s[0 .. (length > 0 ? 35 : -1)];
+      loop variant length - i;
+   */
    for(i = 0; i < length; i++)
    {
       //Initialize value
       data[i] = 0;
 
+      /*@ assert byte_state_partition:
+         \forall integer k; 0 <= k <= i ==>
+            (\separated(data + k, context->randState.s + (0 .. 35)) ||
+             (\exists integer q; 0 <= q < 36 && data + k == context->randState.s + q));
+      */
       //Generate a random 8-bit value
+      /*@
+         loop invariant 0 <= j <= 8;
+         loop invariant \initialized(context->randState.s + (0 .. 35));
+         loop invariant \initialized(&context->entropy);
+         loop invariant \initialized(data + (0 .. i));
+         loop invariant \initialized{Pre}(&context->running) ==> \initialized(&context->running);
+         loop assigns j, data[i], context->randState.s[0 .. 35];
+         loop variant 8 - j;
+      */
       for(j = 0; j < 8; j++)
       {
          data[i] |= netGenerateRandBit(&context->randState) << j;
@@ -1179,29 +1331,37 @@ uint32_t netGenerateRandBit(NetRandState *state)
    //Let t1 = s66 + s93
    t1 = NET_RAND_GET_BIT(state->s, 66);
    t1 ^= NET_RAND_GET_BIT(state->s, 93);
+   //@ assert rand_pair_1: t1 <= 1;
 
    //Let t2 = s162 + s177
    t2 = NET_RAND_GET_BIT(state->s, 162);
    t2 ^= NET_RAND_GET_BIT(state->s, 177);
+   //@ assert rand_pair_2: t2 <= 1;
 
    //Let t3 = s243 + s288
    t3 = NET_RAND_GET_BIT(state->s, 243);
    t3 ^= NET_RAND_GET_BIT(state->s, 288);
+   //@ assert rand_pair_3: t3 <= 1;
 
    //Generate a key stream bit z
    z = t1 ^ t2 ^ t3;
+   //@ assert rand_output_bit: z <= 1;
 
    //Let t1 = t1 + s91.s92 + s171
    t1 ^= NET_RAND_GET_BIT(state->s, 91) & NET_RAND_GET_BIT(state->s, 92);
    t1 ^= NET_RAND_GET_BIT(state->s, 171);
+   //@ assert rand_feedback_1: t1 <= 1;
+   //@ assert rand_feedback_1_cases: t1 == 0 || t1 == 1;
 
    //Let t2 = t2 + s175.s176 + s264
    t2 ^= NET_RAND_GET_BIT(state->s, 175) & NET_RAND_GET_BIT(state->s, 176);
    t2 ^= NET_RAND_GET_BIT(state->s, 264);
+   //@ assert rand_feedback_2: t2 <= 1;
 
    //Let t3 = t3 + s286.s287 + s69
    t3 ^= NET_RAND_GET_BIT(state->s, 286) & NET_RAND_GET_BIT(state->s, 287);
    t3 ^= NET_RAND_GET_BIT(state->s, 69);
+   //@ assert rand_feedback_3: t3 <= 1;
 
    //Rotate the internal state
    /*@

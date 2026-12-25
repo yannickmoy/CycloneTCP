@@ -1,0 +1,228 @@
+--- a/http/http_client.c
++++ b/http/http_client.c
+@@ -178,10 +178,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (HTTP_CLIENT_DIGEST_AUTH_SUPPORT == ENABLED)
++   requires context != \null ==> \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior store:
++      assumes context != \null;
++      assigns context->randCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->randCallback == callback;
++      ensures \initialized(&context->randCallback);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ error_t httpClientRegisterRandCallback(HttpClientContext *context,
+    HttpClientRandCallback callback)
+@@ -306,10 +325,45 @@
+ 
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (HTTP_CLIENT_AUTH_SUPPORT == ENABLED)
++   requires context != \null ==> \valid(context);
++   requires context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC ==>
++      \initialized(&context->authParams.username[0]);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   assigns \result,
++      (&context->authParams.allowedModes)[0 .. (context == \null ? -1 : 0)],
++      (&context->authParams.selectedMode)[0 ..
++         (context == \null || allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0 ? -1 : 0)];
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior select_basic:
++      assumes context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC && context->authParams.username[0] != 0;
++      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
++      assigns context->authParams.selectedMode \from indirect:context,indirect:allowedAuthModes,indirect:context->authParams.username[0];
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->authParams.allowedModes == allowedAuthModes;
++      ensures \initialized(&context->authParams.allowedModes);
++      ensures context->authParams.selectedMode == HTTP_AUTH_MODE_BASIC;
++      ensures \initialized(&context->authParams.selectedMode);
++   behavior preserve_selection:
++      assumes context != \null && (allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0);
++      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->authParams.allowedModes == allowedAuthModes;
++      ensures \initialized(&context->authParams.allowedModes);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
+    uint_t allowedAuthModes)
+--- a/http/http_client.h
++++ b/http/http_client.h
+@@ -331,6 +331,31 @@
+ 
+ #endif
+ 
++/*@
++#if (HTTP_CLIENT_DIGEST_AUTH_SUPPORT == ENABLED)
++   requires context != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior store:
++      assumes context != \null;
++      assigns context->randCallback \from callback,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->randCallback == callback;
++      ensures \initialized(&context->randCallback);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
+ error_t httpClientRegisterRandCallback(HttpClientContext *context,
+    HttpClientRandCallback callback);
+ 
+@@ -377,6 +402,47 @@
+ */
+ error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout);
+ 
++/*@
++#if (HTTP_CLIENT_AUTH_SUPPORT == ENABLED)
++   requires context != \null ==> \valid(context);
++   requires context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC ==>
++      \initialized(&context->authParams.username[0]);
++   terminates \true;
++   exits \false;
++   assigns \result,
++      (&context->authParams.allowedModes)[0 .. (context == \null ? -1 : 0)],
++      (&context->authParams.selectedMode)[0 ..
++         (context == \null || allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0 ? -1 : 0)];
++   behavior absent:
++      assumes context == \null;
++      assigns \result \from indirect:context;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior select_basic:
++      assumes context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC && context->authParams.username[0] != 0;
++      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
++      assigns context->authParams.selectedMode \from indirect:context,indirect:allowedAuthModes,indirect:context->authParams.username[0];
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->authParams.allowedModes == allowedAuthModes;
++      ensures \initialized(&context->authParams.allowedModes);
++      ensures context->authParams.selectedMode == HTTP_AUTH_MODE_BASIC;
++      ensures \initialized(&context->authParams.selectedMode);
++   behavior preserve_selection:
++      assumes context != \null && (allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0);
++      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
++      assigns \result \from indirect:context;
++      ensures \result == NO_ERROR;
++      ensures context->authParams.allowedModes == allowedAuthModes;
++      ensures \initialized(&context->authParams.allowedModes);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
+ error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
+    uint_t allowedAuthModes);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10422,5 +10422,27 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "http/http_client.c",
++    "name": "httpClientRegisterRandCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "review_reason": "Enabled authentication field setter: full uint32 mode/enum and char domains, NULL context, nullable callback storage without invocation, precise guarded username initialization, exact conditional selection frame. Independent WP, caller closure, all From clauses, native full-object sanitizer checks and feature-profile regression pass. No authentication/security-strength claim."
++  },
++  {
++    "file": "http/http_client.c",
++    "name": "httpClientSetAllowedAuthModes",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "review_reason": "Enabled authentication field setter: full uint32 mode/enum and char domains, NULL context, nullable callback storage without invocation, precise guarded username initialization, exact conditional selection frame. Independent WP, caller closure, all From clauses, native full-object sanitizer checks and feature-profile regression pass. No authentication/security-strength claim."
+   }
+ ]
+--- a/proof/frama-c/codebase/test_features.py
++++ b/proof/frama-c/codebase/test_features.py
+@@ -76,3 +76,10 @@
+         self.assertEqual(m.entry_overrides('core/tcp_misc.c', ''),
+                          {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
+         self.assertEqual(m.entry_overrides('core/tcp.c', ''), {})
++
++    def test_http_client_profile_exercises_authentication_state_setters(self):
++        flags = self.module().entry_overrides('http/http_client.c',
++                    (self.module().ROOT/'http/http_client.c').read_text())
++        self.assertEqual(flags['HTTP_CLIENT_BASIC_AUTH_SUPPORT'], 'ENABLED')
++        self.assertEqual(flags['HTTP_CLIENT_DIGEST_AUTH_SUPPORT'], 'ENABLED')
++        self.assertNotIn('HTTP_CLIENT_AUTH_SUPPORT', flags)
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -99,6 +99,8 @@
+     # Exercise substantive bodies hidden by these optional unit features.
+     # HTTP's secure upgrade also needs the WebSocket TLS declaration/layout.
+     switches.update({
++        'http/http_client.c': ['HTTP_CLIENT_BASIC_AUTH_SUPPORT',
++                               'HTTP_CLIENT_DIGEST_AUTH_SUPPORT'],
+         'http/http_server.c': ['HTTP_SERVER_WEB_SOCKET_SUPPORT',
+                                'WEB_SOCKET_SUPPORT', 'WEB_SOCKET_TLS_SUPPORT'],
+         'http/http_server_auth.c': ['HTTP_SERVER_BASIC_AUTH_SUPPORT',
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2583,3 +2583,7 @@
+ EVA_CONTEXTS[('lldp/lldp.c', 'lldpSetMsgTxInterval')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notify_wrapper_lldpSetMsgTxInterval.c', 'units': ['lldp/lldp_mgmt.c', 'lldp/lldp_misc.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual management, port notification and no-RTOS mutex bodies. Full uint32 values in three range partitions; three initially unwritten flags; empty count with unwritten/NULL/one-past table pointer; invalid values with unwritten metadata. Independent contracts cover arbitrary valid uint_t table lengths. No RTOS/concurrency claim.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp.c', 'lldpSetMsgTxHold')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notify_wrapper_lldpSetMsgTxHold.c', 'units': ['lldp/lldp_mgmt.c', 'lldp/lldp_misc.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Actual management, port notification and no-RTOS mutex bodies. Full uint32 values in three range partitions; three initially unwritten flags; empty count with unwritten/NULL/one-past table pointer; invalid values with unwritten metadata. Independent contracts cover arbitrary valid uint_t table lengths. No RTOS/concurrency claim.'}
++
++EVA_CONTEXTS[('http/http_client.c', 'httpClientRegisterRandCallback')] = {'path': 'proof/frama-c/codebase/contexts/http_auth_field_httpClientRegisterRandCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled HTTP authentication state setters. NULL context, initially unwritten destinations, nullable callback pointers stored without invocation. Mode setter covers full uint32 mode/old-selection values and full char domain; only first username byte initialized when Basic is requested. Unrelated metadata/password/buffer remain unwritten.'}
++
++EVA_CONTEXTS[('http/http_client.c', 'httpClientSetAllowedAuthModes')] = {'path': 'proof/frama-c/codebase/contexts/http_auth_field_httpClientSetAllowedAuthModes.c', 'units': [], 'lib_entry': True, 'coverage': 'Enabled HTTP authentication state setters. NULL context, initially unwritten destinations, nullable callback pointers stored without invocation. Mode setter covers full uint32 mode/old-selection values and full char domain; only first username byte initialized when Basic is requested. Unrelated metadata/password/buffer remain unwritten.'}

@@ -1,0 +1,4177 @@
+{
+  "schema_version": 1,
+  "accepted_scheduled_independent_wp": true,
+  "accepted_full_contract": false,
+  "accepted_full_caller_replay": false,
+  "scope": "Runtime safety, termination, no memory writes, result domain and empty/OCTET/zero-mask properties under six external libc specifications. From validation remains Unknown; token and visible-character semantics have reproduced discrepancies.",
+  "external_callees": [
+    "iscntrl",
+    "isprint",
+    "isalpha",
+    "isdigit",
+    "isxdigit",
+    "strchr"
+  ],
+  "external_assumptions": "Installed ctype contracts and existing local string model; libc bodies not verified, including generated default termination/no-exit clauses.",
+  "manifest": {
+    "path": "proof/frama-c/codebase/out-http-charset-fourth/run-inputs.json",
+    "sha256": "311f6e3038463c3b13db15fc224ad56d8ae81f68000792115dbeeda83c746920"
+  },
+  "run": {
+    "path": "proof/frama-c/codebase/out-http-charset-fourth/summary.json",
+    "sha256": "94201e835a8a4cd6c0757d714de3180b7ad02d3fddfd46253d3b4dbae5f60c21"
+  },
+  "ordinary": {
+    "status": "unreviewed_target",
+    "exit_code": 0,
+    "log": "http__http_common.c/httpCheckCharset/proof.log",
+    "command": "http__http_common.c/httpCheckCharset/command.txt",
+    "attempt_scope": "function",
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "eva": {
+      "httpCheckCharset": {
+        "status": "completed",
+        "scope": "generated-entry-context",
+        "full_contract_certificate": false,
+        "context_depth": 1,
+        "context_width": 1,
+        "entry_kind": "constructed-storage",
+        "entry_context": {
+          "path": "proof/frama-c/codebase/contexts/http_charset.c",
+          "units": [],
+          "lib_entry": false,
+          "coverage": "Four independently arbitrary signed-char bytes, full uint32 mask at constant lengths zero through four, empty NULL/one-past/unwritten storage, zero/OCTET masks, complete input frame, observed NUL-as-TCHAR and space-as-VCHAR behavior. Six libc specifications remain external assumptions."
+        },
+        "entry_context_sha256": "b91f43d4ad29670f33d047163e9f18e29921f48c64ed24672cea0ef1ab3a00f1",
+        "extra_units": [],
+        "exit_code": 0,
+        "copied_entry_contract": false,
+        "target_properties": 44,
+        "target_status_counts": {
+          "Valid": 41,
+          "Unknown": 3
+        },
+        "unproved_target_properties": [
+          {
+            "directory": "http",
+            "file": "http_common.c",
+            "line": "56",
+            "function": "httpCheckCharset",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "(\\old(charset) & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 \\result \u2261 NO_ERROR"
+          },
+          {
+            "directory": "http",
+            "file": "http_common.c",
+            "line": "57",
+            "function": "httpCheckCharset",
+            "property kind": "postcondition",
+            "status": "Unknown",
+            "property": "\\old(length) > 0 \u2227 \\old(charset) \u2261 0 \u21d2 \\result \u2261 ERROR_INVALID_SYNTAX"
+          },
+          {
+            "directory": "http",
+            "file": "http_common.c",
+            "line": "75",
+            "function": "httpCheckCharset",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "(charset & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 error_0 \u2261 NO_ERROR"
+          }
+        ],
+        "entry_preconditions": [
+          {
+            "directory": "http",
+            "file": "http_common.c",
+            "line": "49",
+            "function": "httpCheckCharset",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "http",
+            "file": "http_common.c",
+            "line": "50",
+            "function": "httpCheckCharset",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          }
+        ],
+        "entry_precondition_status_counts": {
+          "Valid": 2
+        },
+        "wrapper_call_preconditions": [
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "12",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "15",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "18",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "21",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "24",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "27",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "29",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "32",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "34",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "37",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "37",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "40",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "42",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\initialized(s + (0 .. length - 1))"
+          },
+          {
+            "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+            "file": "entry.c",
+            "line": "42",
+            "function": "proofEvaGeneratedEntry",
+            "property kind": "precondition of httpCheckCharset",
+            "status": "Valid",
+            "property": "\\valid_read(s + (0 .. length - 1))"
+          }
+        ],
+        "wrapper_call_precondition_status_counts": {
+          "Valid": 24
+        }
+      }
+    },
+    "proof_scope": "full-contract-WP-independent-of-Eva",
+    "assumed_generated_assigns": false,
+    "report": "http__http_common.c/httpCheckCharset/report.json",
+    "report_sha256": "47e84952eb1834ec58295042e994cc023976ae4dbe1ea9950417b1def246cbd1",
+    "warnings": [],
+    "goals": {
+      "httpCheckCharset": 81
+    },
+    "rte_subgoals": {
+      "httpCheckCharset": 26
+    },
+    "unproved_goals": [],
+    "context_proof": {
+      "status": "unproved",
+      "scope": "generated-entry-context",
+      "full_contract_certificate": false,
+      "exit_code": 0,
+      "warnings": [],
+      "target_properties": 48,
+      "target_status_counts": {
+        "Partially proven": 6,
+        "Valid": 41,
+        "Unknown": 1
+      },
+      "unproved_target_properties": [
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "51",
+          "function": "httpCheckCharset",
+          "property kind": "termination clause",
+          "status": "Partially proven",
+          "property": "\\true"
+        },
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "52",
+          "function": "httpCheckCharset",
+          "property kind": "postcondition",
+          "status": "Partially proven",
+          "property": "\\false"
+        },
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "56",
+          "function": "httpCheckCharset",
+          "property kind": "postcondition",
+          "status": "Partially proven",
+          "property": "(\\old(charset) & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 \\result \u2261 NO_ERROR"
+        },
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "57",
+          "function": "httpCheckCharset",
+          "property kind": "postcondition",
+          "status": "Partially proven",
+          "property": "\\old(length) > 0 \u2227 \\old(charset) \u2261 0 \u21d2 \\result \u2261 ERROR_INVALID_SYNTAX"
+        },
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "59",
+          "function": "httpCheckCharset",
+          "property kind": "assigns clause",
+          "status": "Partially proven",
+          "property": "assigns \\nothing;"
+        },
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "75",
+          "function": "httpCheckCharset",
+          "property kind": "loop invariant",
+          "status": "Unknown",
+          "property": "(charset & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 error_0 \u2261 NO_ERROR"
+        },
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "77",
+          "function": "httpCheckCharset",
+          "property kind": "assigns clause",
+          "status": "Partially proven",
+          "property": "assigns i, c, m, error_0;"
+        }
+      ],
+      "entry_preconditions": [
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "49",
+          "function": "httpCheckCharset",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "http",
+          "file": "http_common.c",
+          "line": "50",
+          "function": "httpCheckCharset",
+          "property kind": "precondition",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        }
+      ],
+      "entry_precondition_status_counts": {
+        "Valid": 2
+      },
+      "wrapper_call_preconditions": [
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "12",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "12",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "15",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "18",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "18",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "21",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "24",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "27",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "29",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "32",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "34",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "37",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "37",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "40",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "42",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\initialized(s + (0 .. length - 1))"
+        },
+        {
+          "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+          "file": "entry.c",
+          "line": "42",
+          "function": "proofEvaGeneratedEntry",
+          "property kind": "precondition of httpCheckCharset",
+          "status": "Valid",
+          "property": "\\valid_read(s + (0 .. length - 1))"
+        }
+      ],
+      "wrapper_call_precondition_status_counts": {
+        "Valid": 24
+      },
+      "goals": {
+        "httpCheckCharset": 36
+      },
+      "unproved_goals": [
+        "typed_httpCheckCharset_loop_invariant_preserved"
+      ]
+    }
+  },
+  "goals": [
+    {
+      "goal": "typed_httpCheckCharset_terminates",
+      "property": "httpCheckCharset_terminates",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 51,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_ensures",
+      "property": "httpCheckCharset_ensures",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 54,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_ensures_2",
+      "property": "httpCheckCharset_ensures_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 55,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.038,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0196,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_ensures_3",
+      "property": "httpCheckCharset_ensures_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 56,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_ensures_4",
+      "property": "httpCheckCharset_ensures_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 57,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.044,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0247,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_exits",
+      "property": "httpCheckCharset_exits",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 52,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_established",
+      "property": "httpCheckCharset_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 73,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_preserved",
+      "property": "httpCheckCharset_loop_invariant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 73,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.843,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.433,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_2_established",
+      "property": "httpCheckCharset_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 74,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0315,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.02,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_2_preserved",
+      "property": "httpCheckCharset_loop_invariant_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 74,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 1.05,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.242,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_3_established",
+      "property": "httpCheckCharset_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 75,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_3_preserved",
+      "property": "httpCheckCharset_loop_invariant_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 75,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.823,
+          "success": 0
+        },
+        {
+          "prover": "Z3:4.13.3",
+          "time": 2.86,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_4_established",
+      "property": "httpCheckCharset_loop_invariant_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 76,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_4_preserved",
+      "property": "httpCheckCharset_loop_invariant_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 76,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_bounds_established",
+      "property": "httpCheckCharset_loop_invariant_bounds",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 71,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_bounds_preserved",
+      "property": "httpCheckCharset_loop_invariant_bounds",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 71,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.877,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.453,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_status_established",
+      "property": "httpCheckCharset_loop_invariant_status",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 72,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_invariant_status_preserved",
+      "property": "httpCheckCharset_loop_invariant_status",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 72,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization",
+      "property": "httpCheckCharset_assert_rte_initialization",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 80,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_2",
+      "property": "httpCheckCharset_assert_rte_initialization_2",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 83,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_3",
+      "property": "httpCheckCharset_assert_rte_initialization_3",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 83,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0223,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0254,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_mem_access",
+      "property": "httpCheckCharset_assert_rte_mem_access",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 83,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0247,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0245,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_pointer_value",
+      "property": "httpCheckCharset_assert_rte_pointer_value",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 83,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.0261,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0282,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_4",
+      "property": "httpCheckCharset_assert_rte_initialization_4",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 89,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_5",
+      "property": "httpCheckCharset_assert_rte_initialization_5",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 91,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_6",
+      "property": "httpCheckCharset_assert_rte_initialization_6",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 95,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_7",
+      "property": "httpCheckCharset_assert_rte_initialization_7",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 95,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_8",
+      "property": "httpCheckCharset_assert_rte_initialization_8",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 97,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_9",
+      "property": "httpCheckCharset_assert_rte_initialization_9",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 101,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_10",
+      "property": "httpCheckCharset_assert_rte_initialization_10",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 101,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_11",
+      "property": "httpCheckCharset_assert_rte_initialization_11",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 103,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.205,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0215,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_12",
+      "property": "httpCheckCharset_assert_rte_initialization_12",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 107,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_13",
+      "property": "httpCheckCharset_assert_rte_initialization_13",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 109,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.244,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0266,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_14",
+      "property": "httpCheckCharset_assert_rte_initialization_14",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 113,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_15",
+      "property": "httpCheckCharset_assert_rte_initialization_15",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 115,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.354,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0305,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_16",
+      "property": "httpCheckCharset_assert_rte_initialization_16",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 119,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_17",
+      "property": "httpCheckCharset_assert_rte_initialization_17",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 121,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.478,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0256,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_18",
+      "property": "httpCheckCharset_assert_rte_initialization_18",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 125,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_19",
+      "property": "httpCheckCharset_assert_rte_initialization_19",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 127,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.495,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0252,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_20",
+      "property": "httpCheckCharset_assert_rte_initialization_20",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 131,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_21",
+      "property": "httpCheckCharset_assert_rte_initialization_21",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 133,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.7,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0305,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_octet_in_mask",
+      "property": "httpCheckCharset_assert_octet_in_mask",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 136,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.806,
+          "success": 1
+        }
+      ],
+      "tactics": 1,
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_22",
+      "property": "httpCheckCharset_assert_rte_initialization_22",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 138,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.801,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.0314,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_23",
+      "property": "httpCheckCharset_assert_rte_initialization_23",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 80,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assert_rte_initialization_24",
+      "property": "httpCheckCharset_assert_rte_initialization_24",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 145,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_assigns_part1",
+      "property": "httpCheckCharset_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 77,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_assigns_part2",
+      "property": "httpCheckCharset_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 77,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_assigns_part3",
+      "property": "httpCheckCharset_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 77,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_assigns_part4",
+      "property": "httpCheckCharset_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 77,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_assigns_part5",
+      "property": "httpCheckCharset_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 77,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_assigns_part6",
+      "property": "httpCheckCharset_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 77,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_assigns_part7",
+      "property": "httpCheckCharset_loop_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 77,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_normal_part1",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_normal_part2",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_normal_part3",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part01",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part02",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part03",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part04",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part05",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part06",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part07",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part08",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part09",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part10",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part11",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part12",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part13",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part14",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part15",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part16",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part17",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_assigns_exit_part18",
+      "property": "httpCheckCharset_assigns",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 59,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_variant_positive",
+      "property": "httpCheckCharset_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 78,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_loop_variant_decrease",
+      "property": "httpCheckCharset_loop_variant",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 78,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.868,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 0.446,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_call_iscntrl_requires_c_uchar_or_eof",
+      "property": "iscntrl_requires_c_uchar_or_eof",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 89,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_call_isprint_requires_c_uchar_or_eof",
+      "property": "isprint_requires_c_uchar_or_eof",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 95,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_call_isalpha_requires_c_uchar_or_eof",
+      "property": "isalpha_requires_c_uchar_or_eof",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 107,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_call_isdigit_requires_c_uchar_or_eof",
+      "property": "isdigit_requires_c_uchar_or_eof",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 113,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_call_isxdigit_requires_c_uchar_or_eof",
+      "property": "isxdigit_requires_c_uchar_or_eof",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 119,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    },
+    {
+      "goal": "typed_httpCheckCharset_call_strchr_requires_valid_string_s",
+      "property": "strchr_requires_valid_string_s",
+      "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+      "line": 131,
+      "function": "httpCheckCharset",
+      "smoke": false,
+      "passed": true,
+      "verdict": "valid",
+      "provers": [
+        {
+          "prover": "qed",
+          "time": 0.655,
+          "success": 0
+        },
+        {
+          "prover": "Alt-Ergo:2.4.3",
+          "time": 1.83,
+          "success": 1
+        }
+      ],
+      "proved": 1
+    }
+  ],
+  "integrity": {
+    "wp_goals_valid": true,
+    "goals": {
+      "httpCheckCharset": 81
+    },
+    "rte_goals": {
+      "httpCheckCharset": 26
+    },
+    "unproved_goals": [],
+    "unproved_obligations": [],
+    "certificate": false,
+    "remaining_review": "Check source/config hashes, property coverage, reachability, model assumptions and diagnostics."
+  },
+  "caller": {
+    "goals": [
+      {
+        "goal": "typed_httpCheckCharset_terminates",
+        "property": "httpCheckCharset_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 51,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_ensures",
+        "property": "httpCheckCharset_ensures",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 56,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_ensures_2",
+        "property": "httpCheckCharset_ensures_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 57,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0.0201,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.0148,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_exits",
+        "property": "httpCheckCharset_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 52,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_invariant_established",
+        "property": "httpCheckCharset_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 75,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_invariant_preserved",
+        "property": "httpCheckCharset_loop_invariant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 75,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 1.08,
+            "success": 2
+          }
+        ],
+        "subgoals": 2,
+        "tactics": 1,
+        "proved": 2
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_assigns_part1",
+        "property": "httpCheckCharset_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 77,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_assigns_part2",
+        "property": "httpCheckCharset_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 77,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_assigns_part3",
+        "property": "httpCheckCharset_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 77,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_assigns_part4",
+        "property": "httpCheckCharset_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 77,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_assigns_part5",
+        "property": "httpCheckCharset_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 77,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_assigns_part6",
+        "property": "httpCheckCharset_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 77,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_assigns_part7",
+        "property": "httpCheckCharset_loop_assigns",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 77,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_variant_positive",
+        "property": "httpCheckCharset_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 78,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_httpCheckCharset_loop_variant_decrease",
+        "property": "httpCheckCharset_loop_variant",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/http/http_common.c",
+        "line": 78,
+        "function": "httpCheckCharset",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 1.71,
+            "success": 0
+          },
+          {
+            "prover": "Alt-Ergo:2.4.3",
+            "time": 0.613,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_terminates",
+        "property": "proofEvaGeneratedEntry_terminates",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset/entry.c",
+        "line": 6,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_exits",
+        "property": "proofEvaGeneratedEntry_exits",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset/entry.c",
+        "line": 6,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_octet_1",
+        "property": "proofEvaGeneratedEntry_assert_octet_1",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset/entry.c",
+        "line": 17,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_octet_2",
+        "property": "proofEvaGeneratedEntry_assert_octet_2",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset/entry.c",
+        "line": 20,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_octet_3",
+        "property": "proofEvaGeneratedEntry_assert_octet_3",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset/entry.c",
+        "line": 23,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_octet_4",
+        "property": "proofEvaGeneratedEntry_assert_octet_4",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset/entry.c",
+        "line": 26,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      },
+      {
+        "goal": "typed_proofEvaGeneratedEntry_assert_source_preserved",
+        "property": "proofEvaGeneratedEntry_assert_source_preserved",
+        "file": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset/entry.c",
+        "line": 31,
+        "function": "proofEvaGeneratedEntry",
+        "smoke": false,
+        "passed": true,
+        "verdict": "valid",
+        "provers": [
+          {
+            "prover": "qed",
+            "time": 0,
+            "success": 1
+          }
+        ],
+        "proved": 1
+      }
+    ],
+    "checks": [
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "49",
+        "function": "httpCheckCharset",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "50",
+        "function": "httpCheckCharset",
+        "property kind": "precondition",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "51",
+        "function": "httpCheckCharset",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "52",
+        "function": "httpCheckCharset",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "53",
+        "function": "httpCheckCharset",
+        "property kind": "from clause",
+        "status": "Unknown",
+        "property": "assigns \\result \\from *(s + (0 .. length - 1)), charset, (indirect: s), (indirect: length), (indirect: charset), (indirect: *(s + (0 .. length - 1)));"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "54",
+        "function": "httpCheckCharset",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\result \u2261 NO_ERROR \u2228 \\result \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "55",
+        "function": "httpCheckCharset",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(length) \u2261 0 \u21d2 \\result \u2261 NO_ERROR"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "56",
+        "function": "httpCheckCharset",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "(\\old(charset) & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 \\result \u2261 NO_ERROR"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "57",
+        "function": "httpCheckCharset",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\old(length) > 0 \u2227 \\old(charset) \u2261 0 \u21d2 \\result \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "59",
+        "function": "httpCheckCharset",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns \\nothing;"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "71",
+        "function": "httpCheckCharset",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "0 \u2264 i \u2264 length"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "72",
+        "function": "httpCheckCharset",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "error_0 \u2261 NO_ERROR \u2228 error_0 \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "73",
+        "function": "httpCheckCharset",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "i \u2261 0 \u21d2 error_0 \u2261 NO_ERROR"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "74",
+        "function": "httpCheckCharset",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "75",
+        "function": "httpCheckCharset",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "(charset & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 error_0 \u2261 NO_ERROR"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "76",
+        "function": "httpCheckCharset",
+        "property kind": "loop invariant",
+        "status": "Valid",
+        "property": "i > 0 \u2227 charset \u2261 0 \u21d2 error_0 \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "77",
+        "function": "httpCheckCharset",
+        "property kind": "assigns clause",
+        "status": "Valid",
+        "property": "assigns i, c, m, error_0;"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "80",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "80",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "83",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&i)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "83",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(s + i)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "83",
+        "function": "httpCheckCharset",
+        "property kind": "mem_access",
+        "status": "Valid",
+        "property": "\\valid_read(s + i)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "83",
+        "function": "httpCheckCharset",
+        "property kind": "pointer_alignment",
+        "status": "Valid",
+        "property": "\\aligned(s + i,alignof(char_t const))"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "83",
+        "function": "httpCheckCharset",
+        "property kind": "pointer_value",
+        "status": "Valid",
+        "property": "\\null \u2261 s + i \u2228 \\object_pointer(s + i)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "89",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "89",
+        "function": "httpCheckCharset",
+        "property kind": "precondition of iscntrl",
+        "status": "Valid",
+        "property": "c_uchar_or_eof: (0 \u2264 c \u2264 255) \u2228 c \u2261 -1"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "91",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "95",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "95",
+        "function": "httpCheckCharset",
+        "property kind": "precondition of isprint",
+        "status": "Valid",
+        "property": "c_uchar_or_eof: (0 \u2264 c \u2264 255) \u2228 c \u2261 -1"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "95",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "97",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "101",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "101",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "103",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "107",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "107",
+        "function": "httpCheckCharset",
+        "property kind": "precondition of isalpha",
+        "status": "Valid",
+        "property": "c_uchar_or_eof: (0 \u2264 c \u2264 255) \u2228 c \u2261 -1"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "109",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "113",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "113",
+        "function": "httpCheckCharset",
+        "property kind": "precondition of isdigit",
+        "status": "Valid",
+        "property": "c_uchar_or_eof: (0 \u2264 c \u2264 255) \u2228 c \u2261 -1"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "115",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "119",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "119",
+        "function": "httpCheckCharset",
+        "property kind": "precondition of isxdigit",
+        "status": "Valid",
+        "property": "c_uchar_or_eof: (0 \u2264 c \u2264 255) \u2228 c \u2261 -1"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "121",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "125",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "127",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "131",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&c)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "131",
+        "function": "httpCheckCharset",
+        "property kind": "precondition of strchr",
+        "status": "Valid",
+        "property": "valid_string_s: valid_read_string(s)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "133",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "136",
+        "function": "httpCheckCharset",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(m & HTTP_CHARSET_OCTET) \u2261 HTTP_CHARSET_OCTET"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "138",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&m)"
+      },
+      {
+        "directory": "http",
+        "file": "http_common.c",
+        "line": "145",
+        "function": "httpCheckCharset",
+        "property kind": "initialization",
+        "status": "Valid",
+        "property": "\\initialized(&error_0)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "postcondition",
+        "status": "Valid",
+        "property": "\\false"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "6",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "termination clause",
+        "status": "Valid",
+        "property": "\\true"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "8",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "10",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of Frama_C_unsigned_long_long_interval",
+        "status": "Valid",
+        "property": "order: min \u2264 max"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "12",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "13",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "14",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "15",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "16",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "17",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "18",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "19",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "20",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "21",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "22",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "23",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "24",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "25",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "26",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "27",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "28",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 ERROR_INVALID_SYNTAX"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "29",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "30",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "31",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "bytes[0] \u2261 b0 \u2227 bytes[1] \u2261 b1 \u2227 bytes[2] \u2261 b2 \u2227 bytes[3] \u2261 b3"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "32",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "33",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "34",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "35",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "37",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "37",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "38",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR \u2227 \u00ac\\initialized(&unwritten)"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "40",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "40",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "41",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "42",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\initialized(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "42",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "precondition of httpCheckCharset",
+        "status": "Valid",
+        "property": "\\valid_read(s + (0 .. length - 1))"
+      },
+      {
+        "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+        "file": "entry.c",
+        "line": "43",
+        "function": "proofEvaGeneratedEntry",
+        "property kind": "user assertion",
+        "status": "Valid",
+        "property": "e \u2261 NO_ERROR"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "directory": "http",
+      "file": "http_common.c",
+      "line": "53",
+      "function": "httpCheckCharset",
+      "property kind": "from clause",
+      "status": "Unknown",
+      "property": "assigns \\result \\from *(s + (0 .. length - 1)), charset, (indirect: s), (indirect: length), (indirect: charset), (indirect: *(s + (0 .. length - 1)));"
+    }
+  ],
+  "eva_controls": [
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "13",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "14",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "16",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "17",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "19",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "20",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "22",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "23",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "25",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2228 e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "26",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "(mask & HTTP_CHARSET_OCTET) \u2262 0 \u21d2 e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "28",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 ERROR_INVALID_SYNTAX"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "30",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "31",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "bytes[0] \u2261 b0 \u2227 bytes[1] \u2261 b1 \u2227 bytes[2] \u2261 b2 \u2227 bytes[3] \u2261 b3"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "33",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "35",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "38",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR \u2227 \u00ac\\initialized(&unwritten)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "41",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-http-charset-fourth/http__http_common.c/httpCheckCharset/eva/httpCheckCharset",
+      "file": "entry.c",
+      "line": "43",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Valid",
+      "property": "e \u2261 NO_ERROR"
+    }
+  ],
+  "native": {
+    "actual_calls": 1310723,
+    "single_byte_protocol_mismatches": 768,
+    "nul_token_mismatches": 512,
+    "space_visible_mismatches": 256,
+    "inputs_unchanged": true,
+    "locale": "C",
+    "scope": "Actual source; all byte values and all 1024 low-bit masks with four high-bit patterns; all byte pairs with four masks; three empty storage cases. Protocol mismatches retained, not counted as intended behavior successes."
+  },
+  "tools": {
+    "frama-c": "33.0 (Arsenic)",
+    "gcc": "14.2.0",
+    "why3": "Why3 platform, version 1.8.2",
+    "alt-ergo": "2.4.3",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+  },
+  "sources": [
+    {
+      "path": "http/http_common.c",
+      "sha256": "fbbdea82ddafd7b7ea37d1aaef77b0677c8e70359273cb2438bd123d8ab0b518"
+    },
+    {
+      "path": "http/http_common.h",
+      "sha256": "4b9dd15b216044f6c92473ea05df4c42d3eea88d1fdee9f2b2f265c2b65da79f"
+    },
+    {
+      "path": "proof/frama-c/proof_policy.py",
+      "sha256": "093e336fa6f4a7a3edb8695c04b03c171e0937680f96568a56b79595ba77c933"
+    },
+    {
+      "path": "proof/frama-c/codebase/targets.json",
+      "sha256": "9f9619501427edd4740bb841029472595f30c8742e00d73817cebe792a2e5780"
+    },
+    {
+      "path": "proof/frama-c/codebase/http-charset-targets.json",
+      "sha256": "41fa17186d7720fd607f5c249ffaa5b481ef22461841d312a1de8d5539846498"
+    },
+    {
+      "path": "proof/frama-c/codebase/strategies/http_charset.c",
+      "sha256": "550e2e4f613ed2c3752136d504801d3de94fbbeb7fad17e93732956b14a14aa2"
+    },
+    {
+      "path": "proof/frama-c/codebase/contexts/http_charset.c",
+      "sha256": "b91f43d4ad29670f33d047163e9f18e29921f48c64ed24672cea0ef1ab3a00f1"
+    },
+    {
+      "path": "/opt/frama-c/share/frama-c/share/libc/ctype.h",
+      "sha256": "dadb743790e7143ff2f15d11ed1d56d05a2e48c11834c96a37b74ea8544e5575"
+    }
+  ],
+  "patch": {
+    "path": "proof/frama-c/codebase/http-charset-annotations.patch",
+    "sha256": "e395674e46c8df41d9e24243dbc0453a2a81be75469de10920eebce8ff2352a0"
+  },
+  "artifacts": [
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/summary.json",
+      "sha256": "d2bdb526da79f9d12367093dbd7fcf9b40968c66b3ae49aad538167ac146c9fc"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/report.json",
+      "sha256": "eea6f266500da1533026feefac18a4460634219f21a85ba3654f5c5ee7d7c5c8"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/command.txt",
+      "sha256": "fb489dadcf1b12db666c45a7b0a083d156239cb42a4b3603f7162307f5eb4c03"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/properties.csv",
+      "sha256": "9df673a963144fa05fa64830101f0e36bb9bbf2bf70ae3b9d0018249ab7a83f3"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/eva-properties.csv",
+      "sha256": "8d60305ab771b75c2c64ba62ddd0eeedb1cf5880400e53ee900de1e355e1904f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/result.json",
+      "sha256": "5e9dcda9d2c0ff342be3a3465c641aac912cfd79eb121c9fb98fa0b934ac8c0f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/inputs-after.json",
+      "sha256": "bcf177deb090ff1cbcc4f7dc63ad5d207129115b99bcf08b48c609935c762ae4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/command.json",
+      "sha256": "7ae299dbca8140459f928b4e45981a899d8ed6a6371adeaf9039a6a112105b97"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/inputs-before.json",
+      "sha256": "bcf177deb090ff1cbcc4f7dc63ad5d207129115b99bcf08b48c609935c762ae4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/eva.sav",
+      "sha256": "5cdaa5de9220aaffc66a121fd08800f3f10db79345e0130480c6f34675fc080e"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/command.log",
+      "sha256": "e62c287369f6744149f6bf15b03c16b586102a71341d42a6bad90ce4e9e96ade"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/context-fourth/httpCheckCharset/session/script/httpCheckCharset_loop_invariant_preserved.json",
+      "sha256": "cf92f77041ae79e6ba31e8d41abcd8a20b95f7cae410841dace1a8a3a891443f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/native.json",
+      "sha256": "949eccb13142b839e7e3cdfa70ef783aca8789990c2ae2fae97ab726a080b6d5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/command.txt",
+      "sha256": "6321b4259ba008c4f30bc7d2cd9b4f37c88a701dad3d05a46a2e6bdca6cd0017"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/properties.csv",
+      "sha256": "8d60305ab771b75c2c64ba62ddd0eeedb1cf5880400e53ee900de1e355e1904f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/inputs-after.json",
+      "sha256": "1b3fbba2bafc92bdb4da7c53895c72184ce1eda0b19d605e6e4edbd1d7431756"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/command.json",
+      "sha256": "9fdbd104f47d92bd3d386225b309beaf7eaf225a924a150bb60fd9e92508e11d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/inputs-before.json",
+      "sha256": "1b3fbba2bafc92bdb4da7c53895c72184ce1eda0b19d605e6e4edbd1d7431756"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/eva.sav",
+      "sha256": "bd7d777b1c11a8cbbd827fa8fa2b2204a037fe570ff1c6dc5f4f4049c01751ba"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/dependencies-fourth/httpCheckCharset/command.log",
+      "sha256": "25bb684add6c36b3a2b57092db9820d56210648e03168bcefbec80169b352f94"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/run.txt",
+      "sha256": "af860efad55f936166bd6e6f35bf6274d9bd377e821fea3fabc8753612c3d56b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/compile.txt",
+      "sha256": "c758d14048188bd11859f8f6a89edb53d024488e6ed276526ea39e404fbde1b7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/result.json",
+      "sha256": "0ec31eccd4c254086841942a51793b6c98ffd209d8eecee4fe03ff1ef1cb3deb"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/inputs-after.json",
+      "sha256": "be2fa54e39ba919a4b844910297e234232f5d6d91c39c41aba9b8bd1091ff970"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/control.c",
+      "sha256": "fc60dc6b9047b0a48a2e8804f48bfcb1ea247e229116809d1646bd1e29ace685"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/compile.json",
+      "sha256": "ecb55e9528f8532663d3f2663135518ef95398be0401e4cbeff046bdbf409727"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/run.log",
+      "sha256": "9081d66e94ead4840e8a19a94f9d631db4d9977025680bce8b0c464e369e36db"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/control",
+      "sha256": "b6761fbd4af14ac4e4c5548fe4032910ab8d628070c200aac614a382252d3e03"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/inputs-before.json",
+      "sha256": "be2fa54e39ba919a4b844910297e234232f5d6d91c39c41aba9b8bd1091ff970"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-fourth/run.json",
+      "sha256": "c6bfafee76b7fa63426fb62e7cf37ce3216f75244060d0505035a072987da564"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-context-fourth/httpCheckCharset.json",
+      "sha256": "697a5ee675f7f306519f9682409b186d814a1f3a754d8e94a4e20f680fbe9a7f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-context-fourth/httpCheckCharset.c",
+      "sha256": "e813f1c75f5072cd79676b321b3a1d07340c99a045560f2e336802f45aed38b4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-context-fourth/status.json",
+      "sha256": "e6f5b7d85208759fe50c6eb261c643accb9057399e5ba1c02ea36e2e25a7ac42"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-context-fourth/httpCheckCharset.txt",
+      "sha256": "1242b7d9aafa905ae76093ec4a40728495fdde8714d6da435f4027fd10ca4b17"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-context-fourth/inputs-after.json",
+      "sha256": "92471aee3418afc9bd03096b52de800823d203092d6ef6d20ea50f8a19729ac4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-context-fourth/inputs-before.json",
+      "sha256": "92471aee3418afc9bd03096b52de800823d203092d6ef6d20ea50f8a19729ac4"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/native-context-fourth/httpCheckCharset.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/validation/result.json",
+      "sha256": "07c01dcb25a59433fdd81f173b0ab3c312e786eb24511a54ffeca17370ebf65a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/validation/policy.log",
+      "sha256": "bca6aecdbc9d3edb286331bcf9534de3a8c0166f7fa0f56abfd1f5a72f4b64f7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/validation/inputs-after.json",
+      "sha256": "95d45fe419016f8b6c0424c8d300f9ca722fa39c461164e8abe9e04d0abab9ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/validation/inputs-before.json",
+      "sha256": "95d45fe419016f8b6c0424c8d300f9ca722fa39c461164e8abe9e04d0abab9ee"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/validation/features.log",
+      "sha256": "f2b7cdf24bb38094da8d1374d60e290ad23eb5733cbf544eb7e390233f1417cc"
+    }
+  ],
+  "diagnostics": [
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-first/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-first/report.json",
+      "sha256": "3f12481b6654fe771cbce6a161e6d4080e734761dfdbe230e90c988da9bd0d41"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-first/command.txt",
+      "sha256": "398bbc3ebec2225fc9ad86d37f1e6e9492d75bd02f8149b23d834e11fad50023"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-first/inputs-after.json",
+      "sha256": "3eb41cd698697e41f62f33fc5c2ed7969b991bde87b83b9b476b8563c700121f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-first/command.json",
+      "sha256": "387188becd7708ce7b016718c1c269b2ee14abeb3d5166184ec853f3f530b26f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-first/inputs-before.json",
+      "sha256": "3eb41cd698697e41f62f33fc5c2ed7969b991bde87b83b9b476b8563c700121f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-first/command.log",
+      "sha256": "3a4fb8f4022ec55fd50518d794572974037b2e641ea369c89cca9198b9971e58"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-third/status.json",
+      "sha256": "d161752256932022a74893e491189f11d94d2da3057208fdb0223a4721bd3bac"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-third/report.json",
+      "sha256": "b306c54d28cbf8610c45eac242e43952f2bf3faefdae235d6d1970d2fef57a1d"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-third/command.txt",
+      "sha256": "342206437938b604753faf15a83218e48c453108329dac84c15d8c6541eb8f85"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-third/inputs-after.json",
+      "sha256": "e046c6af53533c70b73674656d9f33abb43f8ed0b85b8461e7dd7fb212ce6906"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-third/command.json",
+      "sha256": "1cfef12f27e2eae0099272e5175741c20ac733e0055bd058cd0ff5700b56f26a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-third/inputs-before.json",
+      "sha256": "e046c6af53533c70b73674656d9f33abb43f8ed0b85b8461e7dd7fb212ce6906"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/qed-third/command.log",
+      "sha256": "de54f08130f9d5cf8782002de20d93244f8975a5d1d651845963ac01144968ae"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/status.json",
+      "sha256": "911c5bcbd9cbbe0024793054f9c2a5b933f21da551dfe1ddf5816b0c455c1fe5"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/http_common.c",
+      "sha256": "ac27e9418d26745660371253ae821b0476570adf73cd830971c8dc2c6a155205"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/report.json",
+      "sha256": "a959cc17053f2a57f9b798996947ec8b92947496243c709f2e7b4d5a2a697903"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/command.txt",
+      "sha256": "16e7a67145bcd7318f985120a65e0726ba3d9aaf9eb05988918267ac1d9e8402"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/inputs-after.json",
+      "sha256": "8cc18ed6a48dfefa1e5f07c1f58f011ba8710459c5634b61522a1d82e3c007a1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/command.json",
+      "sha256": "b7c833705d6e58a3db8af222a6582f44f6677ccde31548ee8796951f2144b665"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/inputs-before.json",
+      "sha256": "8cc18ed6a48dfefa1e5f07c1f58f011ba8710459c5634b61522a1d82e3c007a1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bit-cuts-probe/command.log",
+      "sha256": "4ba6f5dda5ebe57e4cdbc2e803df3b7314325eda85c06be5604541ce086c1ab1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/strategy.c",
+      "sha256": "10cacb8dce7177bf262c34838f40c41cefc94a06355c511d8c3bd3ec9c103281"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/status.json",
+      "sha256": "83be95c167b4faeb4fb3b4b819e422234976626958a8f591357f6e0607379617"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/report.json",
+      "sha256": "a6c1217c6fe399b26995f967179634210b023aa1f8b779e3c842376521003322"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/command.txt",
+      "sha256": "405b7282a12b6570959bafedc98c8c905182dd354bc7f837835c0379d3abaac0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/inputs-after.json",
+      "sha256": "d4c83de981c96c57a4cacedb9ac98710597842472c8b7645583e029ca03cf8ab"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/command.json",
+      "sha256": "974e77e579dc7fc0ac3dc845d9cd16929be3238c1d9724c0c0dfccfa63186e8a"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/inputs-before.json",
+      "sha256": "d4c83de981c96c57a4cacedb9ac98710597842472c8b7645583e029ca03cf8ab"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/command.log",
+      "sha256": "93a224576ee9081b9f55e141fd2296fb80cc809325513ee4d2fcabde89fa8a94"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/session/script/httpCheckCharset_loop_invariant_3_preserved.json",
+      "sha256": "cf92f77041ae79e6ba31e8d41abcd8a20b95f7cae410841dace1a8a3a891443f"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/bitwise-probe/session/script/httpCheckCharset_assert_octet_in_mask.json",
+      "sha256": "995b493d2bc38a00b65ff84bbf0dfc20eb2391cd2336adac2da4fcc81b8888ec"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/status.json",
+      "sha256": "655380ac8332d3d6fd77a1f40e0b21c604272b9c20178788b586dd65b520d04b"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/command.txt",
+      "sha256": "fe9fe41867417404e6fc83e84b8b2b86fe75e582b63cf41ebb3c7d22d501d133"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/inputs-after.json",
+      "sha256": "2451333168238f8057f6a1701dd8db1483b27738ac3c3e4717f01fc698f45a8c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/command.json",
+      "sha256": "697c7b859f358a982049942bc277d39cabc352622a2e48cf5a26821d50abe478"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/inputs-before.json",
+      "sha256": "2451333168238f8057f6a1701dd8db1483b27738ac3c3e4717f01fc698f45a8c"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/command.log",
+      "sha256": "311dd9cc257e642494cb7b892a917611c69f927b6d20972185a73348cbef85c7"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/http/http_common.c",
+      "sha256": "e3db39ca322610a2070e5e391e379d1f2e16a779c06e39b6978eb26cb49679a0"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-next/literal-dependency-probe/http/http_common.h",
+      "sha256": "d9b9031b14da529894aabf9d8b1dbcb2c13a32d99828d315907baad29c46ec20"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-first/summary.json",
+      "sha256": "74182e90ad53ef7f512c4bde784a5ac0170d984094474e4d27454c8be2bfccb2"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-second/summary.json",
+      "sha256": "6b4de8d6edab2e5ea879da3cccb221e9bb56c9725221f33f21e07fd87ac1d2b1"
+    },
+    {
+      "path": "proof/frama-c/codebase/out-http-charset-third/summary.json",
+      "sha256": "ed8ff291ac96430be93fb7335a63ebf81c703ba22a6ce44bc909f3fe4125c013"
+    }
+  ],
+  "annotation_counts": {
+    "primary_contracts": 1,
+    "duplicate_header_contracts": 1,
+    "primary_requires": 2,
+    "primary_ensures": 4,
+    "primary_assigns_from": 1,
+    "primary_terminates": 1,
+    "primary_exits": 1,
+    "loop_invariants_total": 6,
+    "loop_invariants_added": 4,
+    "retained_loop_frames": 1,
+    "retained_loop_variants": 1,
+    "new_checked_body_assertions": 1,
+    "caller_assertions": 18,
+    "caller_calls": 12
+  },
+  "protocol_sources": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-5.6.2",
+      "claim": "HTTP token characters exclude NUL."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5234.html#appendix-B.1",
+      "claim": "VCHAR is 0x21 through 0x7E, excluding space."
+    }
+  ]
+}

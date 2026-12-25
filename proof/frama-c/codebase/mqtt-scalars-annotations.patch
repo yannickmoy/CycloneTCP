@@ -1,0 +1,334 @@
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -337,10 +337,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-1;
++   requires *pos+1<=bufferLen ==> \valid(buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+0));
+    terminates \true;
+    exits \false;
+-   assigns ((char *)buffer)[..], ((char *)pos)[..];
++   behavior insufficient:
++      assumes *pos+1>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+1<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns buffer[*pos .. *pos+0] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
++      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+0));
++      ensures buffer[\old(*pos)]==value;
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t value)
+@@ -377,10 +396,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-2;
++   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+    terminates \true;
+    exits \false;
+-   assigns ((char *)buffer)[..], ((char *)pos)[..];
++   behavior insufficient:
++      assumes *pos+2>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+2<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
++      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
++      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+2;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value)
+@@ -598,10 +636,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-1;
++   requires *pos+1<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \initialized(buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \valid(value) && \separated(pos,value);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)pos)[..], ((char *)value)[..];
++   behavior insufficient:
++      assumes *pos+1>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+1<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *value \from buffer[*pos .. *pos+0],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:value;
++      ensures \initialized(value);
++      ensures *value==\old(buffer[*pos]);
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttDeserializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t *value)
+@@ -638,10 +697,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-2;
++   requires *pos+2<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \initialized(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \valid(value) && \separated(pos,value);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)pos)[..], ((char *)value)[..];
++   behavior insufficient:
++      assumes *pos+2>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+2<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *value \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:value;
++      ensures \initialized(value);
++      ensures *value==((\old(buffer[*pos])<<8)|\old(buffer[*pos+1]));
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+2;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttDeserializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t *value)
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -77,19 +77,57 @@
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)buffer)[..], ((char *)pos)[..];
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-1;
++   requires *pos+1<=bufferLen ==> \valid(buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+0));
++   terminates \true;
++   exits \false;
++   behavior insufficient:
++      assumes *pos+1>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+1<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns buffer[*pos .. *pos+0] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
++      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+0));
++      ensures buffer[\old(*pos)]==value;
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)buffer)[..], ((char *)pos)[..];
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-2;
++   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
++   terminates \true;
++   exits \false;
++   behavior insufficient:
++      assumes *pos+2>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+2<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
++      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
++      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+2;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value);
+@@ -122,19 +160,61 @@
+    MqttPacketType *type, bool_t *dup, MqttQosLevel *qos, bool_t *retain, size_t *remainingLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)pos)[..], ((char *)value)[..];
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-1;
++   requires *pos+1<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \initialized(buffer+(*pos .. *pos+0));
++   requires *pos+1<=bufferLen ==> \valid(value) && \separated(pos,value);
++   terminates \true;
++   exits \false;
++   behavior insufficient:
++      assumes *pos+1>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+1<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *value \from buffer[*pos .. *pos+0],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:value;
++      ensures \initialized(value);
++      ensures *value==\old(buffer[*pos]);
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttDeserializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t *value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)pos)[..], ((char *)value)[..];
++   requires \valid(pos) && \initialized(pos);
++   requires *pos <= SIZE_MAX-2;
++   requires *pos+2<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \initialized(buffer+(*pos .. *pos+1));
++   requires *pos+2<=bufferLen ==> \valid(value) && \separated(pos,value);
++   terminates \true;
++   exits \false;
++   behavior insufficient:
++      assumes *pos+2>bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      ensures \result==ERROR_BUFFER_OVERFLOW;
++      ensures *pos==\old(*pos);
++   behavior success:
++      assumes *pos+2<=bufferLen;
++      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
++      assigns *value \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:value;
++      ensures \initialized(value);
++      ensures *value==((\old(buffer[*pos])<<8)|\old(buffer[*pos+1]));
++      ensures \result==NO_ERROR;
++      ensures \initialized(pos);
++      ensures *pos==\old(*pos)+2;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttDeserializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t *value);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2428,3 +2428,11 @@
+ EVA_CONTEXTS[('dhcp/dhcp_server_misc.c', 'dhcpServerGetNextIpAddr')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_next.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Arbitrary initial IPv4 address in a full unused pool, occupied/host-address skips, bounded exhaustion and wrap, inverted range, and output aliases with next-address, lower bound, binding address and host address. Inactive addresses and unrelated server fields unwritten.'}
+ 
+ EVA_CONTEXTS[('http/http_common.c', 'httpEncodeHexString')] = {'path': 'proof/frama-c/codebase/contexts/http_hex.c', 'units': [], 'lib_entry': False, 'coverage': 'Every length zero through four at separate call sites, arbitrary input bytes, disjoint and in-place layouts, frame canaries, NULL/one-past empty inputs, unwritten unused storage, and an observed left-overlap result distinct from original-input encoding.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttSerializeByte')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_scalar_mqttSerializeByte.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar values and positions zero through five, constant buffer lengths 0/1/2/4, unwritten outputs, frame controls, NULL and one-past failure inputs, and the maximum nonwrapping position. Byte decode includes output in the input array.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttSerializeShort')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_scalar_mqttSerializeShort.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar values and positions zero through five, constant buffer lengths 0/1/2/4, unwritten outputs, frame controls, NULL and one-past failure inputs, and the maximum nonwrapping position. Byte decode includes output in the input array.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttDeserializeByte')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_scalar_mqttDeserializeByte.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar values and positions zero through five, constant buffer lengths 0/1/2/4, unwritten outputs, frame controls, NULL and one-past failure inputs, and the maximum nonwrapping position. Byte decode includes output in the input array.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttDeserializeShort')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_scalar_mqttDeserializeShort.c', 'units': [], 'lib_entry': False, 'coverage': 'Full scalar values and positions zero through five, constant buffer lengths 0/1/2/4, unwritten outputs, frame controls, NULL and one-past failure inputs, and the maximum nonwrapping position. Byte decode includes output in the input array.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9692,5 +9692,45 @@
+     "alias_vars": [
+       "httpEncodeHexString_hexDigit"
+     ]
++  },
++  {
++    "file": "mqtt/mqtt_client_misc.c",
++    "name": "mqttSerializeByte",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client_misc.c",
++    "name": "mqttSerializeShort",
++    "model": "Typed",
++    "strategy": "CoreShift",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client_misc.c",
++    "name": "mqttDeserializeByte",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "mqtt/mqtt_client_misc.c",
++    "name": "mqttDeserializeShort",
++    "model": "Typed",
++    "strategy": "CoreShift",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

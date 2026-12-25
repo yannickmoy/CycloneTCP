@@ -1,0 +1,100 @@
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -1138,12 +1138,24 @@
+  **/
+ 
+ /*@
+-   requires readable_context: context != \null && exceptionCode != \null ==> \valid_read(context);
+-   requires initialized_value: context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
+-   requires writable_value: context != \null && exceptionCode != \null ==> \valid(exceptionCode);
+-   assigns *exceptionCode;
+-   ensures result: \result == (context == \null || exceptionCode == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+-   ensures copied: \result == NO_ERROR ==> *exceptionCode == \old(context->exceptionCode);
++   requires context != \null && exceptionCode != \null ==> \valid_read(context);
++   requires context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
++   requires context != \null && exceptionCode != \null ==> \valid(exceptionCode);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || exceptionCode == \null;
++      assigns \result \from indirect:context,indirect:exceptionCode;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && exceptionCode != \null;
++      assigns *exceptionCode \from context->exceptionCode,indirect:context,indirect:exceptionCode;
++      assigns \result \from indirect:context,indirect:exceptionCode;
++      ensures \result == NO_ERROR;
++      ensures *exceptionCode == \old(context->exceptionCode);
++      ensures \initialized(exceptionCode);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t modbusClientGetExceptionCode(ModbusClientContext *context,
+    ModbusExceptionCode *exceptionCode)
+--- a/modbus/modbus_client.h
++++ b/modbus/modbus_client.h
+@@ -273,6 +273,26 @@
+    uint16_t readAddress, uint_t readQuantity, uint16_t *readValue,
+    uint16_t writeAddress, uint_t writeQuantity, const uint16_t *writeValue);
+ 
++/*@
++   requires context != \null && exceptionCode != \null ==> \valid_read(context);
++   requires context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
++   requires context != \null && exceptionCode != \null ==> \valid(exceptionCode);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || exceptionCode == \null;
++      assigns \result \from indirect:context,indirect:exceptionCode;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && exceptionCode != \null;
++      assigns *exceptionCode \from context->exceptionCode,indirect:context,indirect:exceptionCode;
++      assigns \result \from indirect:context,indirect:exceptionCode;
++      ensures \result == NO_ERROR;
++      ensures *exceptionCode == \old(context->exceptionCode);
++      ensures \initialized(exceptionCode);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t modbusClientGetExceptionCode(ModbusClientContext *context,
+    ModbusExceptionCode *exceptionCode);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1194,11 +1194,6 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
+-  },
+-  {
+-    "file": "modbus/modbus_client.c",
+-    "name": "modbusClientGetExceptionCode",
+-    "reviewed": true
+   },
+   {
+     "file": "modbus/modbus_client.c",
+@@ -10781,5 +10776,15 @@
+     "pruning": true,
+     "reviewed": true,
+     "inline": []
++  },
++  {
++    "file": "modbus/modbus_client.c",
++    "name": "modbusClientGetExceptionCode",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2689,3 +2689,5 @@
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsOnLink')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_subnet_predicate_ipv4IsOnLink.c', 'units': [], 'lib_entry': True, 'coverage': 'Default one-slot IPv4 subnet predicates; full uint32 state/key/address/mask, inactive unwritten address/mask, pure frames, TENTATIVE and unnamed active states, directed broadcast versus /32 mask, global-broadcast NULL/one-past interface bypass. No contiguous-mask assumption.'}
+ 
+ EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4IsBroadcastAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_subnet_predicate_ipv4IsBroadcastAddr.c', 'units': [], 'lib_entry': True, 'coverage': 'Default one-slot IPv4 subnet predicates; full uint32 state/key/address/mask, inactive unwritten address/mask, pure frames, TENTATIVE and unnamed active states, directed broadcast versus /32 mask, global-broadcast NULL/one-past interface bypass. No contiguous-mask assumption.'}
++
++EVA_CONTEXTS[('modbus/modbus_client.c', 'modbusClientGetExceptionCode')] = {'path': 'proof/frama-c/codebase/contexts/modbus_exception_getter_modbusClientGetExceptionCode.c', 'units': [], 'lib_entry': True, 'coverage': 'NULL context/output, one-past unused companion pointers, unwritten source and output on error, exact full uint32 enum copy, output initialization, self-alias output and unchanged unrelated storage.'}

@@ -1,0 +1,179 @@
+--- a/web_socket/web_socket_misc.c
++++ b/web_socket/web_socket_misc.c
+@@ -1421,10 +1421,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length > 0 ==> \valid(context);
++   requires length > 0 ==> \valid_read(data + (0 .. length-1));
++   requires length > 0 ==> \initialized(data + (0 .. length-1));
++   requires length > 0 ==> \initialized(&context->utf8CharIndex);
++   requires length > 0 ==> \initialized(&context->utf8CharSize);
++   //Protocol state: new streams start at zero; successful calls preserve this bound.
++   requires length > 0 ==> context->utf8CharIndex <= 3;
++   requires length > 0 && context->utf8CharIndex > 0 && (data[0] & 0xC0) == 0x80 ==> \initialized(&context->utf8CodePoint);
++   terminates \true;
+    exits \false;
+-   assigns context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint;
++   ensures \result == TRUE || \result == FALSE;
++   ensures length > 0 ==> \initialized(&context->utf8CharIndex) && \initialized(&context->utf8CharSize);
++   ensures length > 0 && \result == TRUE ==> context->utf8CharIndex <= 3;
++   ensures length > 0 && \result == TRUE ==> \initialized(&context->utf8CodePoint);
++   behavior empty:
++      assumes length == 0;
++      assigns \result \from \nothing;
++      ensures \result == TRUE;
++   behavior nonempty:
++      assumes length > 0;
++      assigns context->utf8CharIndex \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++      assigns context->utf8CharSize \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++      assigns context->utf8CodePoint \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++      assigns \result \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t webSocketCheckUtf8Stream(WebSocketUtf8Context *context,
+    const uint8_t *data, size_t length, size_t remaining)
+@@ -1436,6 +1458,19 @@
+    valid = TRUE;
+ 
+    //Interpret the byte stream as UTF-8
++   /*@
++      loop invariant 0 <= i <= length;
++      loop invariant valid == TRUE || valid == FALSE;
++      loop invariant length == 0 ==> valid == TRUE;
++      loop invariant \initialized(&i) && \initialized(&valid);
++      loop invariant length > 0 ==> \initialized(&context->utf8CharIndex) && \initialized(&context->utf8CharSize);
++      loop invariant length > 0 && valid ==> context->utf8CharIndex <= 3;
++      loop invariant length > 0 ==> \initialized(data + (0 .. length-1));
++      loop invariant length > 0 && valid && (i > 0 || (context->utf8CharIndex > 0 && (data[0] & 0xC0) == 0x80)) ==> \initialized(&context->utf8CodePoint);
++      for empty: loop assigns i, valid;
++      for nonempty: loop assigns i, valid, context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint;
++      loop variant length - i;
++   */
+    for(i = 0; i < length && valid; i++)
+    {
+       //Leading or continuation byte?
+--- a/web_socket/web_socket_misc.h
++++ b/web_socket/web_socket_misc.h
+@@ -198,10 +198,32 @@
+    char_t *output, size_t outputSize);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires length > 0 ==> \valid(context);
++   requires length > 0 ==> \valid_read(data + (0 .. length-1));
++   requires length > 0 ==> \initialized(data + (0 .. length-1));
++   requires length > 0 ==> \initialized(&context->utf8CharIndex);
++   requires length > 0 ==> \initialized(&context->utf8CharSize);
++   //Protocol state: new streams start at zero; successful calls preserve this bound.
++   requires length > 0 ==> context->utf8CharIndex <= 3;
++   requires length > 0 && context->utf8CharIndex > 0 && (data[0] & 0xC0) == 0x80 ==> \initialized(&context->utf8CodePoint);
++   terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   ensures \result == TRUE || \result == FALSE;
++   ensures length > 0 ==> \initialized(&context->utf8CharIndex) && \initialized(&context->utf8CharSize);
++   ensures length > 0 && \result == TRUE ==> context->utf8CharIndex <= 3;
++   ensures length > 0 && \result == TRUE ==> \initialized(&context->utf8CodePoint);
++   behavior empty:
++      assumes length == 0;
++      assigns \result \from \nothing;
++      ensures \result == TRUE;
++   behavior nonempty:
++      assumes length > 0;
++      assigns context->utf8CharIndex \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++      assigns context->utf8CharSize \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++      assigns context->utf8CodePoint \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++      assigns \result \from context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint, data[0 .. length-1], indirect:context, indirect:data, indirect:length, indirect:remaining, indirect:context->utf8CharIndex, indirect:context->utf8CharSize, indirect:context->utf8CodePoint, indirect:data[0 .. length-1];
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t webSocketCheckUtf8Stream(WebSocketUtf8Context *context,
+    const uint8_t *data, size_t length, size_t remaining);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3049,3 +3049,5 @@
+ EVA_CONTEXTS[('mibs/mib2_impl.c', 'mib2InitSnmpGroup')] = {'path': 'proof/frama-c/codebase/contexts/mib2_group_defaults_mib2InitSnmpGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Three calls: initially unwritten group; independent full-int32 old default fields and full-uint32 untouched counters; repeat initialization. Arbitrary neighboring guards and untouched-field initialization status checked. No old-state initialization precondition.'}
+ 
+ EVA_CONTEXTS[('snmp/snmp_agent_usm.c', 'snmpCloneSecurityParameters')] = {'path': 'proof/frama-c/codebase/contexts/snmp_parameter_clone_snmpCloneSecurityParameters.c', 'units': [], 'lib_entry': True, 'coverage': 'Four arbitrary initialized SnmpKey globals under -lib-entry supply all256 unconstrained key bytes; scalar enums retain full uint32 nondeterminism. Only copied source fields initialized in local source; disjoint unwritten destination then exact self-copy. Source/destination status, names and public data remain unwritten. Other globals are not read by this leaf helper.'}
++
++EVA_CONTEXTS[('web_socket/web_socket_misc.c', 'webSocketCheckUtf8Stream')] = {'path': 'proof/frama-c/codebase/contexts/websocket_utf8_webSocketCheckUtf8Stream.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL and unwritten empty calls; invalid leading/continuation bytes with unwritten code point; six arbitrary bytes, separate constant lengths1..6, arbitrary decoder index0..3, full uint32 size/code point and full size_t remaining. Disjoint caller storage. Contract is safety/termination plus successful decoder-state preservation, not complete UTF-8 correctness; arbitrary input/context aliasing not covered by this caller.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/websocket_utf8_webSocketCheckUtf8Stream.c
+@@ -0,0 +1,63 @@
++#include "web_socket/web_socket_misc.c"
++#include <__fc_builtin.h>
++#include <limits.h>
++#include <stdint.h>
++_Static_assert(WEB_SOCKET_SUPPORT==ENABLED && sizeof(uint_t)==4 && sizeof(size_t)==8,"Reviewed profile");
++void proofEvaGeneratedEntry(void) {
++ WebSocketUtf8Context empty,fresh;
++ bool_t e=webSocketCheckUtf8Stream(NULL,NULL,0,SIZE_MAX);
++ /*@ assert null_empty: e==TRUE; */
++ e=webSocketCheckUtf8Stream(&empty,NULL,0,0);
++ /*@ assert empty_result: e==TRUE; */
++ /*@ assert empty_unwritten: !\initialized(&empty.utf8CharIndex) && !\initialized(&empty.utf8CharSize) && !\initialized(&empty.utf8CodePoint); */
++ fresh.utf8CharIndex=0;fresh.utf8CharSize=0;uint8_t bad=0x80;
++ e=webSocketCheckUtf8Stream(&fresh,&bad,1,0);
++ /*@ assert invalid_lead: e==FALSE && fresh.utf8CharIndex==UINT_MAX; */
++ /*@ assert rejected_unwritten: !\initialized(&fresh.utf8CodePoint); */
++ fresh.utf8CharIndex=2;fresh.utf8CharSize=UINT_MAX;bad=0x41;
++ e=webSocketCheckUtf8Stream(&fresh,&bad,1,SIZE_MAX);
++ /*@ assert invalid_continuation: e==FALSE && fresh.utf8CharIndex==2 && fresh.utf8CharSize==UINT_MAX; */
++ /*@ assert continuation_unwritten: !\initialized(&fresh.utf8CodePoint); */
++ uint8_t bytes[6];
++ bytes[0]=(uint8_t)Frama_C_interval(0,255);
++ bytes[1]=(uint8_t)Frama_C_interval(0,255);
++ bytes[2]=(uint8_t)Frama_C_interval(0,255);
++ bytes[3]=(uint8_t)Frama_C_interval(0,255);
++ bytes[4]=(uint8_t)Frama_C_interval(0,255);
++ bytes[5]=(uint8_t)Frama_C_interval(0,255);
++ uint_t initialIndex=(uint_t)Frama_C_interval(0,3);
++ uint_t initialSize=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT_MAX);
++ uint32_t initialPoint=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ size_t remaining=(size_t)Frama_C_unsigned_long_long_interval(0,ULLONG_MAX);
++ WebSocketUtf8Context state;
++ state.utf8CharIndex=initialIndex;state.utf8CharSize=initialSize;state.utf8CodePoint=initialPoint;
++ e=webSocketCheckUtf8Stream(&state,bytes,1,remaining);
++ /*@ assert bool_1: e==FALSE || e==TRUE; */
++ /*@ assert state_1: e==TRUE ==> state.utf8CharIndex<=3; */
++ /*@ assert initialized_1: \initialized(&state.utf8CharIndex) && \initialized(&state.utf8CharSize) && \initialized(&state.utf8CodePoint); */
++ state.utf8CharIndex=initialIndex;state.utf8CharSize=initialSize;state.utf8CodePoint=initialPoint;
++ e=webSocketCheckUtf8Stream(&state,bytes,2,remaining);
++ /*@ assert bool_2: e==FALSE || e==TRUE; */
++ /*@ assert state_2: e==TRUE ==> state.utf8CharIndex<=3; */
++ /*@ assert initialized_2: \initialized(&state.utf8CharIndex) && \initialized(&state.utf8CharSize) && \initialized(&state.utf8CodePoint); */
++ state.utf8CharIndex=initialIndex;state.utf8CharSize=initialSize;state.utf8CodePoint=initialPoint;
++ e=webSocketCheckUtf8Stream(&state,bytes,3,remaining);
++ /*@ assert bool_3: e==FALSE || e==TRUE; */
++ /*@ assert state_3: e==TRUE ==> state.utf8CharIndex<=3; */
++ /*@ assert initialized_3: \initialized(&state.utf8CharIndex) && \initialized(&state.utf8CharSize) && \initialized(&state.utf8CodePoint); */
++ state.utf8CharIndex=initialIndex;state.utf8CharSize=initialSize;state.utf8CodePoint=initialPoint;
++ e=webSocketCheckUtf8Stream(&state,bytes,4,remaining);
++ /*@ assert bool_4: e==FALSE || e==TRUE; */
++ /*@ assert state_4: e==TRUE ==> state.utf8CharIndex<=3; */
++ /*@ assert initialized_4: \initialized(&state.utf8CharIndex) && \initialized(&state.utf8CharSize) && \initialized(&state.utf8CodePoint); */
++ state.utf8CharIndex=initialIndex;state.utf8CharSize=initialSize;state.utf8CodePoint=initialPoint;
++ e=webSocketCheckUtf8Stream(&state,bytes,5,remaining);
++ /*@ assert bool_5: e==FALSE || e==TRUE; */
++ /*@ assert state_5: e==TRUE ==> state.utf8CharIndex<=3; */
++ /*@ assert initialized_5: \initialized(&state.utf8CharIndex) && \initialized(&state.utf8CharSize) && \initialized(&state.utf8CodePoint); */
++ state.utf8CharIndex=initialIndex;state.utf8CharSize=initialSize;state.utf8CodePoint=initialPoint;
++ e=webSocketCheckUtf8Stream(&state,bytes,6,remaining);
++ /*@ assert bool_6: e==FALSE || e==TRUE; */
++ /*@ assert state_6: e==TRUE ==> state.utf8CharIndex<=3; */
++ /*@ assert initialized_6: \initialized(&state.utf8CharIndex) && \initialized(&state.utf8CharSize) && \initialized(&state.utf8CodePoint); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/websocket_utf8.c
+@@ -0,0 +1,6 @@
++/* Checked shift rewriting and complete exponent split, retaining both outer branches.
++ * The range1..12 leaves shift zero in the lower branch; no branch is discarded. */
++/*@ \wp::strategy WebSocketUtf8Child: SMT, CoreShift;
++ \wp::strategy WebSocketUtf8: CoreShift,
++ \tactic("Wp.range", \ingoal((x << n)), \select(n), \param("inf",1), \param("sup",12), \children(WebSocketUtf8Child)), CoreShift;
++*/

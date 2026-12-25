@@ -1,0 +1,204 @@
+--- a/ppp/lcp.c
++++ b/ppp/lcp.c
+@@ -879,10 +879,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   //Both arguments are unused; the compiled handler returns NO_ERROR.
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t lcpProcessEchoRep(PppContext *context,
+    const PppEchoPacket *echoRepPacket)
+@@ -903,10 +910,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   //Both arguments are unused; the compiled handler returns NO_ERROR.
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t lcpProcessDiscardReq(PppContext *context,
+    const PppDiscardReqPacket *discardReqPacket)
+--- a/ppp/lcp.h
++++ b/ppp/lcp.h
+@@ -270,19 +270,33 @@
+    const PppEchoPacket *echoReqPacket);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   //Both arguments are unused; the compiled handler returns NO_ERROR.
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t lcpProcessEchoRep(PppContext *context,
+    const PppEchoPacket *echoRepPacket);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (PPP_TRACE_LEVEL < 4)
++   //Both arguments are unused; the compiled handler returns NO_ERROR.
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t lcpProcessDiscardReq(PppContext *context,
+    const PppDiscardReqPacket *discardReqPacket);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13088,5 +13088,29 @@
+       "../Common/cpu_endian.c",
+       "proof/frama-c/codebase/strategies/ipv4_prefix_compare.c"
+     ]
++  },
++  {
++    "file": "ppp/lcp.c",
++    "name": "lcpProcessEchoRep",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "allow_no_rte": true,
++    "filter_init": false,
++    "inline": []
++  },
++  {
++    "file": "ppp/lcp.c",
++    "name": "lcpProcessDiscardReq",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "allow_no_rte": true,
++    "filter_init": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3005,3 +3005,7 @@
+ EVA_CONTEXTS[('core/socket.c', 'socketSetRxBufferSize')] = {'path': 'proof/frama-c/codebase/contexts/socket_keepalive_rx_socketSetRxBufferSize.c', 'units': [], 'lib_entry': False, 'coverage': 'Standalone nullable helper; Socket inside owning NetContext. Full size_t input/old buffer, uint32 type/state, uint8 old shift; error paths preserve uninitialized output fields. Window scaling enabled with default maximum; actual state/scale/lock callees.'}
+ 
+ EVA_CONTEXTS[('core/ip.c','ipCompPrefix')] = {'path': 'proof/frama-c/codebase/contexts/ip_prefix_dispatch_ipCompPrefix.c', 'units': [], 'lib_entry': False, 'coverage': 'Dual-stack dispatch, full size_t lengths, arbitrary IPv4 words/IPv6 bytes, self aliases, invalid/mismatched families, IPv6 zero/oversized with unwritten address bytes and a one-bit comparison with unwritten suffix. Actual comparators; existing external memcmp specification.'}
++
++EVA_CONTEXTS[('ppp/lcp.c', 'lcpProcessEchoRep')] = {'path': 'proof/frama-c/codebase/contexts/lcp_ignored_packets_lcpProcessEchoRep.c', 'units': [], 'lib_entry': False, 'coverage': 'Constant-success handler below INFO; both parameters unused. NULL, minimally unwritten, one-past, read-only and arbitrary uint32 context/uint8 packet fields; exact status and frames. INFO logging remains open.'}
++
++EVA_CONTEXTS[('ppp/lcp.c', 'lcpProcessDiscardReq')] = {'path': 'proof/frama-c/codebase/contexts/lcp_ignored_packets_lcpProcessDiscardReq.c', 'units': [], 'lib_entry': False, 'coverage': 'Constant-success handler below INFO; both parameters unused. NULL, minimally unwritten, one-past, read-only and arbitrary uint32 context/uint8 packet fields; exact status and frames. INFO logging remains open.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/lcp_ignored_packets_lcpProcessEchoRep.c
+@@ -0,0 +1,33 @@
++#include "ppp/lcp.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#if PPP_TRACE_LEVEL >= 4
++#error Requires ordinary below-INFO tracing
++#endif
++_Static_assert(PPP_SUPPORT==ENABLED && sizeof(uint_t)==4 && TRACE_LEVEL_INFO==4,"Reviewed PPP profile and INFO threshold");
++void proofEvaGeneratedEntry(void) {
++ PppContext context;PppEchoPacket packet;
++ error_t result=lcpProcessEchoRep(NULL,NULL);
++ /*@ assert null_status: result==NO_ERROR; */
++ result=lcpProcessEchoRep(&context,&packet);
++ /*@ assert unwritten_status: result==NO_ERROR; */
++ /*@ assert state_unwritten: !\initialized(&context.pppPhase); */
++ /*@ assert packet_unwritten: !\initialized(&packet.identifier); */
++ result=lcpProcessEchoRep(&context+1,&packet+1);
++ /*@ assert one_past_status: result==NO_ERROR; */
++ uint_t marker=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint8_t identifier=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ context.timeout=marker;context.lcpFsm.restartCounter=marker;packet.identifier=identifier;
++ result=lcpProcessEchoRep(&context,&packet);
++ /*@ assert live_status: result==NO_ERROR; */
++ /*@ assert timeout_preserved: context.timeout==marker; */
++ /*@ assert counter_preserved: context.lcpFsm.restartCounter==marker; */
++ /*@ assert packet_preserved: packet.identifier==identifier; */
++ /*@ assert pointer_still_unwritten: !\initialized(&context.interface); */
++ const PppContext readonly;const PppEchoPacket readonlyPacket;
++ result=lcpProcessEchoRep((PppContext *)&readonly,&readonlyPacket);
++ /*@ assert readonly_status: result==NO_ERROR; */
++ /*@ assert readonly_preserved: !\initialized(&readonly.timeout) && !\initialized(&readonlyPacket.identifier); */
++ result=lcpProcessEchoRep(NULL,&packet); /*@ assert null_context: result==NO_ERROR; */
++ result=lcpProcessEchoRep(&context,NULL); /*@ assert null_packet: result==NO_ERROR; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/lcp_ignored_packets_lcpProcessDiscardReq.c
+@@ -0,0 +1,33 @@
++#include "ppp/lcp.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#if PPP_TRACE_LEVEL >= 4
++#error Requires ordinary below-INFO tracing
++#endif
++_Static_assert(PPP_SUPPORT==ENABLED && sizeof(uint_t)==4 && TRACE_LEVEL_INFO==4,"Reviewed PPP profile and INFO threshold");
++void proofEvaGeneratedEntry(void) {
++ PppContext context;PppDiscardReqPacket packet;
++ error_t result=lcpProcessDiscardReq(NULL,NULL);
++ /*@ assert null_status: result==NO_ERROR; */
++ result=lcpProcessDiscardReq(&context,&packet);
++ /*@ assert unwritten_status: result==NO_ERROR; */
++ /*@ assert state_unwritten: !\initialized(&context.pppPhase); */
++ /*@ assert packet_unwritten: !\initialized(&packet.identifier); */
++ result=lcpProcessDiscardReq(&context+1,&packet+1);
++ /*@ assert one_past_status: result==NO_ERROR; */
++ uint_t marker=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint8_t identifier=(uint8_t)Frama_C_interval(0,UINT8_MAX);
++ context.timeout=marker;context.lcpFsm.restartCounter=marker;packet.identifier=identifier;
++ result=lcpProcessDiscardReq(&context,&packet);
++ /*@ assert live_status: result==NO_ERROR; */
++ /*@ assert timeout_preserved: context.timeout==marker; */
++ /*@ assert counter_preserved: context.lcpFsm.restartCounter==marker; */
++ /*@ assert packet_preserved: packet.identifier==identifier; */
++ /*@ assert pointer_still_unwritten: !\initialized(&context.interface); */
++ const PppContext readonly;const PppDiscardReqPacket readonlyPacket;
++ result=lcpProcessDiscardReq((PppContext *)&readonly,&readonlyPacket);
++ /*@ assert readonly_status: result==NO_ERROR; */
++ /*@ assert readonly_preserved: !\initialized(&readonly.timeout) && !\initialized(&readonlyPacket.identifier); */
++ result=lcpProcessDiscardReq(NULL,&packet); /*@ assert null_context: result==NO_ERROR; */
++ result=lcpProcessDiscardReq(&context,NULL); /*@ assert null_packet: result==NO_ERROR; */
++}

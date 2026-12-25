@@ -1,0 +1,279 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -1212,10 +1212,31 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires driver == \null || \valid_read(driver);
+-   assigns interface->phyDriver;
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->phyDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->phyDriver == driver;
++      ensures \initialized(&interface->phyDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ #endif
+ error_t netSetPhyDriver(NetInterface *interface, const PhyDriver *driver)
+@@ -1323,10 +1344,31 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires driver == \null || \valid_read(driver);
+-   assigns interface->switchDriver;
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->switchDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->switchDriver == driver;
++      ensures \initialized(&interface->switchDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ #endif
+ error_t netSetSwitchDriver(NetInterface *interface, const SwitchDriver *driver)
+@@ -1424,10 +1466,31 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires driver == \null || \valid_read(driver);
+-   assigns interface->smiDriver;
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->smiDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->smiDriver == driver;
++      ensures \initialized(&interface->smiDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
+ */
+ #endif
+ error_t netSetSmiDriver(NetInterface *interface, const SmiDriver *driver)
+--- a/core/net.h
++++ b/core/net.h
+@@ -761,6 +761,35 @@
+ #endif
+ error_t netSetDriver(NetInterface *interface, const NicDriver *driver);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->phyDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->phyDriver == driver;
++      ensures \initialized(&interface->phyDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
+ error_t netSetPhyDriver(NetInterface *interface, const PhyDriver *driver);
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+@@ -797,6 +826,35 @@
+ #endif
+ error_t netSetPhyAddr(NetInterface *interface, uint8_t phyAddr);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->switchDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->switchDriver == driver;
++      ensures \initialized(&interface->switchDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
+ error_t netSetSwitchDriver(NetInterface *interface, const SwitchDriver *driver);
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+@@ -829,6 +887,35 @@
+ #endif
+ error_t netSetSwitchPort(NetInterface *interface, uint8_t port);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->smiDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->smiDriver == driver;
++      ensures \initialized(&interface->smiDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
+ error_t netSetSmiDriver(NetInterface *interface, const SmiDriver *driver);
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2336,3 +2336,9 @@
+ EVA_CONTEXTS[('core/net.c', 'netEnablePromiscuousMode')] = {'path': 'proof/frama-c/codebase/contexts/net_feature_setter_netEnablePromiscuousMode.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Feature-enabled real setter body and actual no-RTOS locks. NULL/one-past early errors where supported, arbitrary parameter values, exact reserved-VID/PHY-range rejection, endpoints and preservation after rejected writes. Parent permits NULL, self, live unwritten and one-past pointers. Unwritten destination, name and mutex; arbitrary link-speed metadata preserved. Separate disabled branch controls do not certify another feature profile without replay.'}
+ 
+ EVA_CONTEXTS[('core/net.c', 'netSetParentInterface')] = {'path': 'proof/frama-c/codebase/contexts/net_feature_setter_netSetParentInterface.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Feature-enabled real setter body and actual no-RTOS locks. NULL/one-past early errors where supported, arbitrary parameter values, exact reserved-VID/PHY-range rejection, endpoints and preservation after rejected writes. Parent permits NULL, self, live unwritten and one-past pointers. Unwritten destination, name and mutex; arbitrary link-speed metadata preserved. Separate disabled branch controls do not certify another feature profile without replay.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetPhyDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_eth_driver_netSetPhyDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'ETH-enabled actual setters, core locks and no-RTOS mutex bodies. NULL interface and NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetSwitchDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_eth_driver_netSetSwitchDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'ETH-enabled actual setters, core locks and no-RTOS mutex bodies. NULL interface and NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetSmiDriver')] = {'path': 'proof/frama-c/codebase/contexts/net_eth_driver_netSetSmiDriver.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'ETH-enabled actual setters, core locks and no-RTOS mutex bodies. NULL interface and NULL/live/unwritten/one-past driver pointers and one-past interface with NULL driver. Old target field, driver contents and mutex may be unwritten; arbitrary link-speed marker and name byte preserved. No pointee validity/initialization or separation requirements.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9276,5 +9276,44 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetPhyDriver",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetSwitchDriver",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetSmiDriver",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]

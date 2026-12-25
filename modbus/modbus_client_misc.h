@@ -80,10 +80,12 @@ error_t modbusClientFormatMbapHeader(ModbusClientContext *context,
 error_t modbusClientParseMbapHeader(ModbusClientContext *context);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(context);
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from context;
+   ensures \result == context->requestAdu + sizeof(ModbusHeader);
+   ensures \valid((uint8_t *) \result + (0 .. MODBUS_MAX_PDU_SIZE-1));
 */
 void *modbusClientGetRequestPdu(ModbusClientContext *context);
 /*@
@@ -106,10 +108,23 @@ void *modbusClientGetRequestPdu(ModbusClientContext *context);
 void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+#if (NET_RTOS_SUPPORT == DISABLED)
+   requires \valid_read(context);
+   requires \initialized(&context->timestamp);
+   requires \initialized(&context->timeout);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
+   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_TIMEOUT;
+#endif
+#endif
 */
 error_t modbusClientCheckTimeout(ModbusClientContext *context);
 

@@ -474,8 +474,11 @@ error_t ipv4SelectDefaultGateway(NetInterface *interface, Ipv4Addr srcAddr,
 
 /*@
    requires \valid_read(interface);
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
-   assigns \nothing;
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_VALID) ? TRUE : FALSE);
 */
 bool_t ipv4IsHostAddrValid(NetInterface *interface)
 {
@@ -487,9 +490,11 @@ bool_t ipv4IsHostAddrValid(NetInterface *interface)
    flag = FALSE;
 
    //Loop through the list of IPv4 addresses assigned to the interface
-   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
-       loop assigns i, flag, entry;
-       loop variant IPV4_ADDR_LIST_SIZE - i;
+   /*@
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_VALID) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
    */
    for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
    {
@@ -517,10 +522,12 @@ bool_t ipv4IsHostAddrValid(NetInterface *interface)
 
 /*@
    requires \valid_read(interface);
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
-   assigns \nothing;
+   requires (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr))) ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr))) && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID ==> \initialized(&interface->ipv4Context.addrList[k].addr) && \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:ipAddr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].subnetMask;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr))) ? TRUE : FALSE);
 */
 bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr)
 {
@@ -532,9 +539,11 @@ bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr)
    flag = FALSE;
 
    //Loop through the list of IPv4 addresses assigned to the interface
-   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
-       loop assigns i, flag, entry;
-       loop variant IPV4_ADDR_LIST_SIZE - i;
+   /*@
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr))) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
    */
    for(i = 0; i < IPV4_ADDR_LIST_SIZE && !flag; i++)
    {
@@ -565,11 +574,21 @@ bool_t ipv4IsOnLink(NetInterface *interface, Ipv4Addr ipAddr)
  **/
 
 /*@
-   requires \valid_read(interface);
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
-   assigns \nothing;
+   requires ipAddr != IPV4_BROADCAST_ADDR ==> \valid_read(interface);
+   requires ipAddr != IPV4_BROADCAST_ADDR ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr) && interface->ipv4Context.addrList[j].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[j].subnetMask) == IPV4_BROADCAST_ADDR)) ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires ipAddr != IPV4_BROADCAST_ADDR ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr) && interface->ipv4Context.addrList[j].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[j].subnetMask) == IPV4_BROADCAST_ADDR)) && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID ==> \initialized(&interface->ipv4Context.addrList[k].addr) && \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   terminates \true;
+   exits \false;
+   behavior global:
+      assumes ipAddr == IPV4_BROADCAST_ADDR;
+      assigns \result \from indirect:ipAddr;
+      ensures \result == TRUE;
+   behavior table:
+      assumes ipAddr != IPV4_BROADCAST_ADDR;
+   assigns \result \from indirect:interface,indirect:ipAddr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].subnetMask;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr) && interface->ipv4Context.addrList[k].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[k].subnetMask) == IPV4_BROADCAST_ADDR)) ? TRUE : FALSE);
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr)
 {
@@ -588,9 +607,11 @@ bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr)
    else
    {
       //Loop through the list of IPv4 addresses assigned to the interface
-      /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
-       loop assigns i, flag, entry;
-       loop variant IPV4_ADDR_LIST_SIZE - i;
+      /*@
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr) && interface->ipv4Context.addrList[k].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[k].subnetMask) == IPV4_BROADCAST_ADDR)) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
    */
       for(i = 0; i < IPV4_ADDR_LIST_SIZE && !flag; i++)
       {
@@ -631,9 +652,14 @@ bool_t ipv4IsBroadcastAddr(NetInterface *interface, Ipv4Addr ipAddr)
 
 /*@
    requires \valid_read(interface);
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
-   assigns \nothing;
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_TENTATIVE || interface->ipv4Context.addrList[j].addr != ipAddr) ==> \initialized(&interface->ipv4Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_TENTATIVE || interface->ipv4Context.addrList[j].addr != ipAddr) && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:ipAddr,
+      indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,
+      indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE && interface->ipv4Context.addrList[k].addr == ipAddr) ? TRUE : FALSE);
 */
 bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr)
 {
@@ -645,9 +671,11 @@ bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr)
    flag = FALSE;
 
    //Loop through the list of IPv4 addresses assigned to the interface
-   /*@ loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
-       loop assigns i, flag, entry;
-       loop variant IPV4_ADDR_LIST_SIZE - i;
+   /*@
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE && interface->ipv4Context.addrList[k].addr == ipAddr) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
    */
    for(i = 0; i < IPV4_ADDR_LIST_SIZE && !flag; i++)
    {
@@ -680,14 +708,30 @@ bool_t ipv4IsTentativeAddr(NetInterface *interface, Ipv4Addr ipAddr)
  **/
 
 /*@
-   requires \valid_read(context);
-   requires \initialized(&context->numInterfaces);
-   requires \initialized(&context->interfaces);
-   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
-   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv4Context.addrList[j].state);
-   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv4Context.addrList[j].addr);
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> \valid_read(context);
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> \initialized(&context->numInterfaces);
+   requires !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0 ==> \initialized(&context->interfaces);
+   requires !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0 ==> \valid_read(context->interfaces + (0 .. context->numInterfaces-1));
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> (\forall integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && (\forall integer a,c; 0 <= a <= k && 0 <= c < IPV4_ADDR_LIST_SIZE && (a < k || c < l) ==> context->interfaces[a].ipv4Context.addrList[c].state != IPV4_ADDR_STATE_VALID || context->interfaces[a].ipv4Context.addrList[c].addr != ipAddr) ==> \initialized(&context->interfaces[k].ipv4Context.addrList[l].state));
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> (\forall integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && (\forall integer a,c; 0 <= a <= k && 0 <= c < IPV4_ADDR_LIST_SIZE && (a < k || c < l) ==> context->interfaces[a].ipv4Context.addrList[c].state != IPV4_ADDR_STATE_VALID || context->interfaces[a].ipv4Context.addrList[c].addr != ipAddr) && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID ==> \initialized(&context->interfaces[k].ipv4Context.addrList[l].addr));
    terminates \true;
-   assigns \nothing;
+   exits \false;
+   behavior loopback:
+      assumes ipv4IsLoopbackAddr(ipAddr);
+      assigns \result \from indirect:ipAddr;
+      ensures \result == TRUE;
+   behavior empty:
+      assumes !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces == 0;
+      assigns \result \from indirect:ipAddr,indirect:context,indirect:context->numInterfaces;
+      ensures \result == FALSE;
+   behavior table:
+      assumes !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0;
+      assigns \result \from indirect:ipAddr,indirect:context,indirect:context->numInterfaces,indirect:context->interfaces,
+         indirect:context->interfaces[0 .. context->numInterfaces-1].ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,
+         indirect:context->interfaces[0 .. context->numInterfaces-1].ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
+      ensures \result == ((\exists integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && context->interfaces[k].ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
 {
@@ -712,9 +756,10 @@ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
    {
       //Loop through network interfaces
       /*@
-         loop invariant 0 <= i <= context->numInterfaces;
-         loop assigns i, j, flag, interface, entry;
-         loop variant context->numInterfaces - i;
+         loop invariant bounds: 0 <= i <= context->numInterfaces;
+         loop invariant prefix: flag == ((\exists integer k,l; 0 <= k < i && 0 <= l < IPV4_ADDR_LIST_SIZE && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && context->interfaces[k].ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
+         loop assigns i,j,flag,interface,entry;
+         loop variant context->numInterfaces-i;
       */
       for(i = 0; i < context->numInterfaces && !flag; i++)
       {
@@ -723,9 +768,10 @@ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
 
          //Iterate through the list of addresses assigned to the interface
          /*@
-            loop invariant 0 <= j <= IPV4_ADDR_LIST_SIZE;
-            loop assigns j, flag, entry;
-            loop variant IPV4_ADDR_LIST_SIZE - j;
+            loop invariant bounds: 0 <= j <= IPV4_ADDR_LIST_SIZE;
+            loop invariant prefix: flag == ((\exists integer l; 0 <= l < j && interface->ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && interface->ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
+            loop assigns j,flag,entry;
+            loop variant IPV4_ADDR_LIST_SIZE-j;
          */
          for(j = 0; j < IPV4_ADDR_LIST_SIZE && !flag; j++)
          {
@@ -757,7 +803,27 @@ bool_t ipv4IsLocalHostAddr(NetContext *context, Ipv4Addr ipAddr)
  **/
 
 /*@
-   assigns \nothing;
+   terminates \true;
+   exits \false;
+   behavior zero:
+      assumes length == 0;
+      assigns \result \from indirect:length;
+      ensures \result == TRUE;
+   behavior partial:
+      assumes 0 < length < 32;
+      assigns \result \from ipAddr1,ipAddr2,length,indirect:length;
+      ensures \let n = (0 < length < 32) ? length : 1;
+         \result == (((ipAddr1 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n))) == (ipAddr2 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n)))) ? TRUE : FALSE);
+   behavior full:
+      assumes length == 32;
+      assigns \result \from ipAddr1,ipAddr2,indirect:length;
+      ensures prefix_full_exact: \result == ((ipAddr1 == ipAddr2) ? TRUE : FALSE);
+   behavior oversized:
+      assumes length > 32;
+      assigns \result \from indirect:length;
+      ensures \result == FALSE;
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length)
 {
@@ -796,12 +862,17 @@ bool_t ipv4CompPrefix(Ipv4Addr ipAddr1, Ipv4Addr ipAddr2, size_t length)
  **/
 
 /*@
-   assigns \nothing;
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:ipAddr;
+   ensures \result == (((ipAddr & IPV4_LOOPBACK_MASK) == IPV4_LOOPBACK_PREFIX) ? IPV4_ADDR_SCOPE_INTERFACE_LOCAL :
+      (ipAddr == IPV4_BROADCAST_ADDR || (ipAddr & IPV4_MULTICAST_LNCB_MASK) == IPV4_MULTICAST_LNCB_PREFIX || (ipAddr & IPV4_LINK_LOCAL_MASK) == IPV4_LINK_LOCAL_PREFIX) ? IPV4_ADDR_SCOPE_LINK_LOCAL : IPV4_ADDR_SCOPE_GLOBAL);
 */
 uint_t ipv4GetAddrScope(Ipv4Addr ipAddr)
 {
    uint_t scope;
 
+   /*@ assert scope_mask_partition: (ipAddr & IPV4_MULTICAST_LNCB_MASK) == IPV4_MULTICAST_LNCB_PREFIX ==> ipv4IsMulticastAddr(ipAddr); */
    //Broadcast address?
    if(ipAddr == IPV4_BROADCAST_ADDR)
    {
@@ -863,8 +934,12 @@ uint_t ipv4GetAddrScope(Ipv4Addr ipAddr)
  **/
 
 /*@
-   assigns \nothing;
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:mask;
    ensures 0 <= \result <= 32;
+   ensures \forall integer k; 0 <= k < \result ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-k))) != 0;
+   ensures \result < 32 ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-\result))) == 0;
 */
 uint_t ipv4GetPrefixLength(Ipv4Addr mask)
 {
@@ -874,9 +949,12 @@ uint_t ipv4GetPrefixLength(Ipv4Addr mask)
    mask = ntohl(mask);
 
    //Count of the number of leading 1 bits in the network mask
-   /*@ loop invariant 0 <= i <= 32;
-       loop assigns i;
-       loop variant 32 - i;
+   /*@
+      loop invariant bounds: 0 <= i <= 32;
+      loop invariant endian_value: mask == (uint32_t)NTOHL(\at(mask,Pre));
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> (mask & (1 << (31-k))) != 0;
+      loop assigns i;
+      loop variant 32-i;
    */
    for(i = 0; i < 32; i++)
    {
@@ -899,13 +977,31 @@ uint_t ipv4GetPrefixLength(Ipv4Addr mask)
  **/
 
 /*@
-   requires interface == \null || \valid_read(interface);
-   requires addr == \null || \valid(addr);
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   requires interface != \null && addr != \null ==> \valid_read(interface);
+   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires (interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID)) ==> \valid(addr);
+   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) && addr != &interface->ipv4Context.addrList[k].subnetMask ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
    terminates \true;
-   assigns *addr;
+   exits \false;
+   assigns addr[0 .. ((interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID)) ? 0 : -1)];
+   behavior invalid:
+      assumes !(interface != \null && addr != \null);
+      assigns \result \from indirect:interface,indirect:addr;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior absent:
+      assumes interface != \null && addr != \null && !(\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID);
+      assigns \result \from indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+      ensures \result == ERROR_NO_ADDRESS;
+   behavior found:
+      assumes (interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID));
+      assigns *addr \from interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].subnetMask,indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+      assigns \result \from indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+      ensures \result == NO_ERROR;
+      ensures \initialized(addr);
+      ensures \exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \old(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID)) && *addr == (addr == &interface->ipv4Context.addrList[k].subnetMask ? (Ipv4Addr)-1 : (\old(interface->ipv4Context.addrList[k].addr) | (Ipv4Addr)~\old(interface->ipv4Context.addrList[k].subnetMask)));
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
 {
@@ -921,18 +1017,22 @@ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
 
       //Loop through the list of IPv4 addresses assigned to the interface
       /*@
-         loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
-          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
-          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
-          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask);
-         loop assigns i, entry, error, *addr;
-         loop variant IPV4_ADDR_LIST_SIZE - i;
+         loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+         loop invariant pending: error == ERROR_NO_ADDRESS;
+         loop invariant prefix: \forall integer k; 0 <= k < i ==> interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_INVALID;
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].state) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].state));
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> interface->ipv4Context.addrList[k].state == \at(interface->ipv4Context.addrList[k].state,Pre);
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].addr) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].addr));
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \at(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID),Pre) ==> interface->ipv4Context.addrList[k].addr == \at(interface->ipv4Context.addrList[k].addr,Pre);
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].subnetMask) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].subnetMask));
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \at(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID),Pre) && addr != &interface->ipv4Context.addrList[k].subnetMask ==> interface->ipv4Context.addrList[k].subnetMask == \at(interface->ipv4Context.addrList[k].subnetMask,Pre);
+         loop assigns i,entry,error,addr[0 .. (\at((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID),Pre) ? 0 : -1)];
+         loop variant IPV4_ADDR_LIST_SIZE-i;
       */
       for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
       {
          //Point to the current entry
          entry = &interface->ipv4Context.addrList[i];
-         /*@ assert \initialized(&entry->addr) && \initialized(&entry->subnetMask); */
 
          //Valid entry?
          if(entry->state != IPV4_ADDR_STATE_INVALID)
@@ -941,6 +1041,7 @@ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
             //operation between the bit complement of the subnet mask and the
             //host IP address
             *addr = entry->addr;
+            /*@ assert broadcast_complement: (*addr | (Ipv4Addr)~*addr) == (Ipv4Addr)-1; */
             *addr |= ~entry->subnetMask;
 
             //We are done

@@ -122,10 +122,26 @@ typedef struct
 
 //IGMP snooping related functions
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(settings);
    terminates \true;
    exits \false;
-   assigns ((char *)settings)[..];
+   assigns settings->interface, settings->numPorts, settings->ports, settings->numGroups, settings->groups, settings->floodReports, settings->floodUnknownMulticastPackets, settings->lastMemberQueryTime \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->numPorts==0;
+   ensures \initialized(&settings->numPorts);
+   ensures settings->ports==\null;
+   ensures \initialized(&settings->ports);
+   ensures settings->numGroups==0;
+   ensures \initialized(&settings->numGroups);
+   ensures settings->groups==\null;
+   ensures \initialized(&settings->groups);
+   ensures settings->floodReports==FALSE;
+   ensures \initialized(&settings->floodReports);
+   ensures settings->floodUnknownMulticastPackets==TRUE;
+   ensures \initialized(&settings->floodUnknownMulticastPackets);
+   ensures settings->lastMemberQueryTime==IGMP_LAST_MEMBER_QUERY_TIME;
+   ensures \initialized(&settings->lastMemberQueryTime);
 */
 void igmpSnoopingGetDefaultSettings(IgmpSnoopingSettings *settings);
 

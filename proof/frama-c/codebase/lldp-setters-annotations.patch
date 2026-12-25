@@ -1,0 +1,314 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -198,10 +198,39 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY && commit != 0 ==>
++      \valid(context);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes reinitDelay < LLDP_MIN_REINIT_DELAY || reinitDelay > LLDP_MAX_REINIT_DELAY;
++      assigns \result \from indirect: context, indirect: reinitDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY && commit == 0;
++      assigns \result \from indirect: context, indirect: reinitDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY && commit != 0;
++      assigns context->reinitDelay \from reinitDelay, indirect: context, indirect: reinitDelay, indirect: commit;
++      assigns \result \from indirect: context, indirect: reinitDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->reinitDelay == reinitDelay;
++      ensures \initialized(&context->reinitDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay,
+    bool_t commit)
+@@ -247,10 +276,39 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY && commit != 0 ==>
++      \valid(context);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes txDelay < LLDP_MIN_TX_DELAY || txDelay > LLDP_MAX_TX_DELAY;
++      assigns \result \from indirect: context, indirect: txDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY && commit == 0;
++      assigns \result \from indirect: context, indirect: txDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY && commit != 0;
++      assigns context->txDelay \from txDelay, indirect: context, indirect: txDelay, indirect: commit;
++      assigns \result \from indirect: context, indirect: txDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->txDelay == txDelay;
++      ensures \initialized(&context->txDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetTxDelay(LldpAgentContext *context, uint_t txDelay,
+    bool_t commit)
+@@ -296,10 +354,39 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_NOTIFICATION_INTERVAL <= notificationInterval <= LLDP_MAX_NOTIFICATION_INTERVAL && commit != 0 ==>
++      \valid(context);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes notificationInterval < LLDP_MIN_NOTIFICATION_INTERVAL || notificationInterval > LLDP_MAX_NOTIFICATION_INTERVAL;
++      assigns \result \from indirect: context, indirect: notificationInterval;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_NOTIFICATION_INTERVAL <= notificationInterval <= LLDP_MAX_NOTIFICATION_INTERVAL && commit == 0;
++      assigns \result \from indirect: context, indirect: notificationInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && LLDP_MIN_NOTIFICATION_INTERVAL <= notificationInterval <= LLDP_MAX_NOTIFICATION_INTERVAL && commit != 0;
++      assigns context->notificationInterval \from notificationInterval, indirect: context, indirect: notificationInterval, indirect: commit;
++      assigns \result \from indirect: context, indirect: notificationInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->notificationInterval == notificationInterval;
++      ensures \initialized(&context->notificationInterval);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetNotificationInterval(LldpAgentContext *context,
+    uint_t notificationInterval, bool_t commit)
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -75,28 +75,115 @@
+    bool_t commit);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY && commit != 0 ==>
++      \valid(context);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes reinitDelay < LLDP_MIN_REINIT_DELAY || reinitDelay > LLDP_MAX_REINIT_DELAY;
++      assigns \result \from indirect: context, indirect: reinitDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY && commit == 0;
++      assigns \result \from indirect: context, indirect: reinitDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY && commit != 0;
++      assigns context->reinitDelay \from reinitDelay, indirect: context, indirect: reinitDelay, indirect: commit;
++      assigns \result \from indirect: context, indirect: reinitDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->reinitDelay == reinitDelay;
++      ensures \initialized(&context->reinitDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay,
+    bool_t commit);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY && commit != 0 ==>
++      \valid(context);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes txDelay < LLDP_MIN_TX_DELAY || txDelay > LLDP_MAX_TX_DELAY;
++      assigns \result \from indirect: context, indirect: txDelay;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY && commit == 0;
++      assigns \result \from indirect: context, indirect: txDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY && commit != 0;
++      assigns context->txDelay \from txDelay, indirect: context, indirect: txDelay, indirect: commit;
++      assigns \result \from indirect: context, indirect: txDelay, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->txDelay == txDelay;
++      ensures \initialized(&context->txDelay);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetTxDelay(LldpAgentContext *context, uint_t txDelay,
+    bool_t commit);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++#if (LLDP_RX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_NOTIFICATION_INTERVAL <= notificationInterval <= LLDP_MAX_NOTIFICATION_INTERVAL && commit != 0 ==>
++      \valid(context);
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes notificationInterval < LLDP_MIN_NOTIFICATION_INTERVAL || notificationInterval > LLDP_MAX_NOTIFICATION_INTERVAL;
++      assigns \result \from indirect: context, indirect: notificationInterval;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_NOTIFICATION_INTERVAL <= notificationInterval <= LLDP_MAX_NOTIFICATION_INTERVAL && commit == 0;
++      assigns \result \from indirect: context, indirect: notificationInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update:
++      assumes context != \null && LLDP_MIN_NOTIFICATION_INTERVAL <= notificationInterval <= LLDP_MAX_NOTIFICATION_INTERVAL && commit != 0;
++      assigns context->notificationInterval \from notificationInterval, indirect: context, indirect: notificationInterval, indirect: commit;
++      assigns \result \from indirect: context, indirect: notificationInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->notificationInterval == notificationInterval;
++      ensures \initialized(&context->notificationInterval);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetNotificationInterval(LldpAgentContext *context,
+    uint_t notificationInterval, bool_t commit);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2150,3 +2150,9 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtGetStatsRemTablesAgeouts')] = {'path': 'proof/frama-c/codebase/contexts/lldp_get_lldpMgmtGetStatsRemTablesAgeouts.c', 'units': [], 'lib_entry': False, 'coverage': 'All source-field values with only that field initialized; separate output, self alias, output alias to another context field; null combinations and one-past companions on early errors. Payload/socket untouched. Other heaps covered only by independent contract.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpCreateNeighborEntry')] = {'path': 'proof/frama-c/codebase/contexts/lldp_neighbor_selector.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty count with unwritten/null/one-past table pointer; three readable rows with arbitrary size_t lengths, full table, last and first vacancy. Only lengths initialized; payload, TTL and unrelated context fields stay unwritten. Independent contract covers arbitrary valid table lengths, not only three rows.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetReinitDelay')] = {'path': 'proof/frama-c/codebase/contexts/lldp_set_lldpMgmtSetReinitDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned input values and all bool_t int representations with initially unwritten context; null and one-past error/validation companions, lower/upper valid endpoints, invalid boundaries, zero and negative commit flags, untouched payload/socket. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetTxDelay')] = {'path': 'proof/frama-c/codebase/contexts/lldp_set_lldpMgmtSetTxDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned input values and all bool_t int representations with initially unwritten context; null and one-past error/validation companions, lower/upper valid endpoints, invalid boundaries, zero and negative commit flags, untouched payload/socket. Other heaps covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetNotificationInterval')] = {'path': 'proof/frama-c/codebase/contexts/lldp_set_lldpMgmtSetNotificationInterval.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned input values and all bool_t int representations with initially unwritten context; null and one-past error/validation companions, lower/upper valid endpoints, invalid boundaries, zero and negative commit flags, untouched payload/socket. Other heaps covered only by independent contract.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8590,5 +8590,35 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual variable-length LLDP neighbor scan, first zero-length row or null, no writes. Arbitrary unsigned count and size_t lengths with readable table and only occupancy lengths initialized; zero count permits unwritten/null/one-past table pointer. Independent 41-goal WP, 35 caller checks, From and controls close. No callees."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtSetReinitDelay",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP range-checked setter; all uint inputs and bool_t representations retained. Context storage needed only for a valid committed write; null, wrong-value and validation-only paths preserve storage and allow one-past companions. Exact output and initialized field, narrow frame. Independent WP, partitioned actual-body context and From checks close; disabled constant-error branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtSetTxDelay",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP range-checked setter; all uint inputs and bool_t representations retained. Context storage needed only for a valid committed write; null, wrong-value and validation-only paths preserve storage and allow one-past companions. Exact output and initialized field, narrow frame. Independent WP, partitioned actual-body context and From checks close; disabled constant-error branches separate."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtSetNotificationInterval",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual LLDP range-checked setter; all uint inputs and bool_t representations retained. Context storage needed only for a valid committed write; null, wrong-value and validation-only paths preserve storage and allow one-past companions. Exact output and initialized field, narrow frame. Independent WP, partitioned actual-body context and From checks close; disabled constant-error branches separate."
+   }
+ ]

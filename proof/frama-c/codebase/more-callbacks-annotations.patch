@@ -1,0 +1,248 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -149,16 +149,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null || callback == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null || callback == \null);
+-      assigns context->dtlsInitCallback;
++      assumes context != \null && callback != \null;
++      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == NO_ERROR;
+       ensures context->dtlsInitCallback == callback;
++      ensures \initialized(&context->dtlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -280,6 +280,24 @@
+ 
+ #if (MQTT_SN_CLIENT_DTLS_SUPPORT == ENABLED)
+ 
++/*@
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && callback != \null;
++      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == NO_ERROR;
++      ensures context->dtlsInitCallback == callback;
++      ensures \initialized(&context->dtlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
+    MqttSnClientDtlsInitCallback callback);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1424,11 +1424,6 @@
+   },
+   {
+     "file": "mqtt_sn/mqtt_sn_client.c",
+-    "name": "mqttSnClientRegisterDtlsInitCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "mqtt_sn/mqtt_sn_client.c",
+     "name": "mqttSnClientRegisterPublishCallback",
+     "reviewed": true
+   },
+@@ -1521,11 +1516,6 @@
+   },
+   {
+     "file": "smtp/smtp_client.c",
+-    "name": "smtpClientRegisterTlsInitCallback",
+-    "reviewed": true
+-  },
+-  {
+-    "file": "smtp/smtp_client.c",
+     "name": "smtpClientSetTimeout",
+     "reviewed": true
+   },
+@@ -1575,11 +1565,6 @@
+     "alias_vars": [
+       "webSockRandCallback"
+     ]
+-  },
+-  {
+-    "file": "web_socket/web_socket.c",
+-    "name": "webSocketRegisterTlsInitCallback",
+-    "reviewed": true
+   },
+   {
+     "file": "web_socket/web_socket_auth.c",
+@@ -9935,5 +9920,35 @@
+     "alias_vars": [
+       "mqttSnReturnCodeLabel"
+     ]
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client.c",
++    "name": "mqttSnClientRegisterDtlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "smtp/smtp_client.c",
++    "name": "smtpClientRegisterTlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
++  },
++  {
++    "file": "web_socket/web_socket.c",
++    "name": "webSocketRegisterTlsInitCallback",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2470,3 +2470,9 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_debug.c', 'mqttSnGetMessageName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_label_mqttSnGetMessageName.c', 'units': [], 'lib_entry': False, 'coverage': 'Every defined table index, exact text and selected pointer, initialized/readable NUL-terminated storage, all remaining uint16 values via nondeterministic input, and UINT16_MAX fallback.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_debug.c', 'mqttSnGetReturnCodeDesc')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_label_mqttSnGetReturnCodeDesc.c', 'units': [], 'lib_entry': False, 'coverage': 'Every defined table index, exact text and selected pointer, initialized/readable NUL-terminated storage, all remaining uint16 values via nondeterministic input, and UINT16_MAX fallback.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client.c', 'mqttSnClientRegisterDtlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/more_callback_mqttSnClientRegisterDtlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL object/callback, one-past object plus NULL callback, unwritten destination, two compatible callback symbols, exact store/replacement, rejected update preserves old pointer, arbitrary full-width timeout preserved and socket unwritten. Callback declarations are never invoked; no callback-effect assumptions.'}
++
++EVA_CONTEXTS[('smtp/smtp_client.c', 'smtpClientRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/more_callback_smtpClientRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL object/callback, one-past object plus NULL callback, unwritten destination, two compatible callback symbols, exact store/replacement, rejected update preserves old pointer, arbitrary full-width timeout preserved and socket unwritten. Callback declarations are never invoked; no callback-effect assumptions.'}
++
++EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketRegisterTlsInitCallback')] = {'path': 'proof/frama-c/codebase/contexts/more_callback_webSocketRegisterTlsInitCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL object/callback, one-past object plus NULL callback, unwritten destination, two compatible callback symbols, exact store/replacement, rejected update preserves old pointer, arbitrary full-width timeout preserved and socket unwritten. Callback declarations are never invoked; no callback-effect assumptions.'}
+--- a/smtp/smtp_client.c
++++ b/smtp/smtp_client.c
+@@ -113,16 +113,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: context == \null || \valid(context);
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes context == \null || callback == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(context == \null || callback == \null);
+-      assigns context->tlsInitCallback;
++      assumes context != \null && callback != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
+       ensures \result == NO_ERROR;
+       ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/smtp/smtp_client.h
++++ b/smtp/smtp_client.h
+@@ -296,6 +296,24 @@
+ 
+ #if (SMTP_CLIENT_TLS_SUPPORT == ENABLED)
+ 
++/*@
++   requires context != \null && callback != \null ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes context == \null || callback == \null;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes context != \null && callback != \null;
++      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
++      assigns \result \from indirect:context, indirect:callback;
++      ensures \result == NO_ERROR;
++      ensures context->tlsInitCallback == callback;
++      ensures \initialized(&context->tlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t smtpClientRegisterTlsInitCallback(SmtpClientContext *context,
+    SmtpClientTlsInitCallback callback);
+ 
+--- a/web_socket/web_socket.c
++++ b/web_socket/web_socket.c
+@@ -274,16 +274,20 @@
+  **/
+ 
+ /*@
+-   requires valid_context: webSocket == \null || \valid(webSocket);
++   requires webSocket != \null && callback != \null ==> \valid(webSocket);
++   terminates \true;
++   exits \false;
+    behavior invalid:
+       assumes webSocket == \null || callback == \null;
+-      assigns \nothing;
++      assigns \result \from indirect:webSocket, indirect:callback;
+       ensures \result == ERROR_INVALID_PARAMETER;
+    behavior success:
+-      assumes !(webSocket == \null || callback == \null);
+-      assigns webSocket->tlsInitCallback;
++      assumes webSocket != \null && callback != \null;
++      assigns webSocket->tlsInitCallback \from callback, indirect:webSocket, indirect:callback;
++      assigns \result \from indirect:webSocket, indirect:callback;
+       ensures \result == NO_ERROR;
+       ensures webSocket->tlsInitCallback == callback;
++      ensures \initialized(&webSocket->tlsInitCallback);
+    complete behaviors;
+    disjoint behaviors;
+ */
+--- a/web_socket/web_socket.h
++++ b/web_socket/web_socket.h
+@@ -497,6 +497,24 @@
+ */
+ WebSocket *webSocketUpgradeSecureSocket(Socket *socket, TlsContext *tlsContext);
+ 
++/*@
++   requires webSocket != \null && callback != \null ==> \valid(webSocket);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes webSocket == \null || callback == \null;
++      assigns \result \from indirect:webSocket, indirect:callback;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes webSocket != \null && callback != \null;
++      assigns webSocket->tlsInitCallback \from callback, indirect:webSocket, indirect:callback;
++      assigns \result \from indirect:webSocket, indirect:callback;
++      ensures \result == NO_ERROR;
++      ensures webSocket->tlsInitCallback == callback;
++      ensures \initialized(&webSocket->tlsInitCallback);
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t webSocketRegisterTlsInitCallback(WebSocket *webSocket,
+    WebSocketTlsInitCallback callback);
+ 

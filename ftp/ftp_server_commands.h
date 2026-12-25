@@ -50,17 +50,23 @@ extern "C" {
 void ftpServerProcessCommand(FtpClientConnection *connection);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(connection->response+(0 .. 18));
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns connection->response[0 .. 18] \from indirect:connection;
+   ensures \initialized(connection->response+(0 .. 18));
+   ensures connection->response[0]==50 && connection->response[1]==48 && connection->response[2]==48 && connection->response[3]==32 && connection->response[4]==67 && connection->response[5]==111 && connection->response[6]==109 && connection->response[7]==109 && connection->response[8]==97 && connection->response[9]==110 && connection->response[10]==100 && connection->response[11]==32 && connection->response[12]==111 && connection->response[13]==107 && connection->response[14]==97 && connection->response[15]==121 && connection->response[16]==13 && connection->response[17]==10 && connection->response[18]==0;
+   ensures connection->response[18]==0;
 */
 void ftpServerProcessNoop(FtpClientConnection *connection, char_t *param);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(connection->response+(0 .. 19));
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns connection->response[0 .. 19] \from indirect:connection;
+   ensures \initialized(connection->response+(0 .. 19));
+   ensures connection->response[0]==50 && connection->response[1]==49 && connection->response[2]==53 && connection->response[3]==32 && connection->response[4]==85 && connection->response[5]==78 && connection->response[6]==73 && connection->response[7]==88 && connection->response[8]==32 && connection->response[9]==84 && connection->response[10]==121 && connection->response[11]==112 && connection->response[12]==101 && connection->response[13]==58 && connection->response[14]==32 && connection->response[15]==76 && connection->response[16]==56 && connection->response[17]==13 && connection->response[18]==10 && connection->response[19]==0;
+   ensures connection->response[19]==0;
 */
 void ftpServerProcessSyst(FtpClientConnection *connection, char_t *param);
 /*@

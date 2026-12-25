@@ -1,0 +1,124 @@
+--- a/ipv6/ndp_misc.c
++++ b/ipv6/ndp_misc.c
+@@ -865,12 +865,22 @@
+ 
+ /*@
+    requires length <= SIZE_MAX - 2048;
+-   requires \valid_read(options + (0 .. length - 1));
+-   requires \initialized(options + (0 .. length - 1));
++   requires length >= 2 ==> \valid_read(options+(0 .. length-1));
++   requires \forall integer k; 0 <= k && 8*k+1 < length ==> \initialized(options+8*k+1);
+    terminates \true;
+    exits \false;
+-   assigns \result \from indirect:options, indirect:length,
+-      indirect:options[0 .. length - 1];
++   behavior short:
++      assumes length < 2;
++      assigns \result \from indirect:length;
++      ensures \result == NO_ERROR;
++   behavior parse:
++      assumes length >= 2;
++      assigns \result \from indirect:options,indirect:length,indirect:options[0 .. length-1];
++      ensures \result == NO_ERROR || \result == ERROR_INVALID_OPTION;
++      ensures \old(options[1]) == 0 ==> \result == ERROR_INVALID_OPTION;
++      ensures \old(options[1]) > 0 && 8*\old(options[1])+2 > length ==> \result == NO_ERROR;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ndpCheckOptions(const uint8_t *options, size_t length)
+ {
+@@ -881,16 +891,19 @@
+    i = 0;
+ 
+    //Parse options
+-   /*@ loop invariant 0 <= i <= length + 2040;
+-       loop assigns i, option;
+-       loop variant length + 2040 - i;
++   /*@
++      loop invariant 0 <= i <= length + 2040;
++      loop invariant i % 8 == 0;
++      loop invariant i == 0 || (length >= 2 && \at(options[1],Pre) > 0);
++      loop invariant i == 0 || 8*\at(options[1],Pre) <= i;
++      loop assigns i,option;
++      loop variant length + 2040-i;
+    */
+    while((i + sizeof(NdpOption)) <= length)
+    {
+       //Point to the current option
+       //@ assert i + sizeof(NdpOption) <= length;
+-      //@ assert \initialized(options + i);
+-      //@ assert \initialized(options + i + 1);
++      /*@ assert length_byte: \initialized(options+i+1); */
+       option = (NdpOption *) (options + i);
+       //@ assert &option->length == options + i + 1;
+ 
+--- a/ipv6/ndp_misc.h
++++ b/ipv6/ndp_misc.h
+@@ -117,12 +117,22 @@
+ 
+ /*@
+    requires length <= SIZE_MAX - 2048;
+-   requires \valid_read(options + (0 .. length - 1));
+-   requires \initialized(options + (0 .. length - 1));
++   requires length >= 2 ==> \valid_read(options+(0 .. length-1));
++   requires \forall integer k; 0 <= k && 8*k+1 < length ==> \initialized(options+8*k+1);
+    terminates \true;
+    exits \false;
+-   assigns \result \from indirect:options, indirect:length,
+-      indirect:options[0 .. length - 1];
++   behavior short:
++      assumes length < 2;
++      assigns \result \from indirect:length;
++      ensures \result == NO_ERROR;
++   behavior parse:
++      assumes length >= 2;
++      assigns \result \from indirect:options,indirect:length,indirect:options[0 .. length-1];
++      ensures \result == NO_ERROR || \result == ERROR_INVALID_OPTION;
++      ensures \old(options[1]) == 0 ==> \result == ERROR_INVALID_OPTION;
++      ensures \old(options[1]) > 0 && 8*\old(options[1])+2 > length ==> \result == NO_ERROR;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ndpCheckOptions(const uint8_t *options, size_t length);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -767,14 +767,6 @@
+   },
+   {
+     "name": "ndpGetOption",
+-    "file": "ipv6/ndp_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true,
+-    "model": "Bytes"
+-  },
+-  {
+-    "name": "ndpCheckOptions",
+     "file": "ipv6/ndp_misc.c",
+     "inline": [],
+     "units": [],
+@@ -11437,5 +11429,15 @@
+     "pruning": true,
+     "reviewed": false,
+     "inline": []
++  },
++  {
++    "file": "ipv6/ndp_misc.c",
++    "name": "ndpCheckOptions",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2783,3 +2783,5 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindTopicName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_name_lookup_mqttSnClientFindTopicName.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL-query NULL/one-past contexts; full uint16 selected IDs including zero; empty-string and no-match cases; duplicate and self/suffix-alias names; reached-prefix initialization with unread unused IDs/context fields; predefined UINT32_MAX count with match at first entry and empty count with unread table pointer/one-past query. Existing strcmp model.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_misc.c', 'mqttSnClientFindPredefTopicName')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_name_lookup_mqttSnClientFindPredefTopicName.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL-query NULL/one-past contexts; full uint16 selected IDs including zero; empty-string and no-match cases; duplicate and self/suffix-alias names; reached-prefix initialization with unread unused IDs/context fields; predefined UINT32_MAX count with match at first entry and empty count with unread table pointer/one-past query. Existing strcmp model.'}
++
++EVA_CONTEXTS[('ipv6/ndp_misc.c', 'ndpCheckOptions')] = {'path': 'proof/frama-c/codebase/contexts/ndp_check_options_ndpCheckOptions.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/one-past inputs on length 0/1; zero/nonzero option-length octets, accepted truncated first option, three-option and trailing-zero chains, arbitrary length octets. Type/payload bytes deliberately unwritten. Existing conservative SIZE_MAX-2048 termination bound retained; Typed diagnostic replaces prior Bytes selection.'}

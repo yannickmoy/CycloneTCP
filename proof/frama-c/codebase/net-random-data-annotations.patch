@@ -1,0 +1,324 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -607,10 +607,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&context->running);
++   requires length > 0 ==> \valid(context);
++   requires length > 0 ==> \valid(data + (0 .. length - 1));
++   requires length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   requires length > 0 ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   assigns context->randState.s[0 .. (length > 0 ? 35 : -1)], data[0 .. length - 1]
++      \from context->randState.s[0 .. (length > 0 ? 35 : -1)],
++         (&context->entropy)[0 .. (length > 0 ? 0 : -1)],
++         indirect:context, indirect:data, indirect:length;
++   ensures length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   ensures \initialized(data + (0 .. length - 1));
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void netGetRandData(NetContext *context, uint8_t *data, size_t length)
+ {
+--- a/core/net.h
++++ b/core/net.h
+@@ -593,10 +593,25 @@
+ */
+ uint32_t netGetRandRange(NetContext *context, uint32_t min, uint32_t max);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&context->running);
++   requires length > 0 ==> \valid(context);
++   requires length > 0 ==> \valid(data + (0 .. length - 1));
++   requires length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   requires length > 0 ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   assigns context->randState.s[0 .. (length > 0 ? 35 : -1)], data[0 .. length - 1]
++      \from context->randState.s[0 .. (length > 0 ? 35 : -1)],
++         (&context->entropy)[0 .. (length > 0 ? 0 : -1)],
++         indirect:context, indirect:data, indirect:length;
++   ensures length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   ensures \initialized(data + (0 .. length - 1));
++#else
++   terminates \false;
++   exits \true;
++#endif
+ */
+ void netGetRandData(NetContext *context, uint8_t *data, size_t length);
+ 
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -1245,10 +1245,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires length > 0 ==> \valid(context);
++   requires length > 0 ==> \valid(data + (0 .. length - 1));
++   requires length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   requires length > 0 ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   assigns context->randState.s[0 .. (length > 0 ? 35 : -1)], data[0 .. length - 1]
++      \from context->randState.s[0 .. (length > 0 ? 35 : -1)],
++         (&context->entropy)[0 .. (length > 0 ? 0 : -1)],
++         indirect:context, indirect:data, indirect:length;
++   ensures length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   ensures \initialized(data + (0 .. length - 1));
++   ensures length > 0 && \initialized{Pre}(&context->running) ==> \initialized(&context->running);
+ */
+ void netGenerateRandData(NetContext *context, uint8_t *data, size_t length)
+ {
+@@ -1256,12 +1265,36 @@
+    size_t j;
+ 
+    //Generate a string of random data
++   /*@
++      loop invariant 0 <= i <= length;
++      loop invariant length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++      loop invariant length > 0 ==> \initialized(&context->entropy);
++      loop invariant \initialized(data + (0 .. i - 1));
++      loop invariant length > 0 && \initialized{Pre}(&context->running) ==> \initialized(&context->running);
++      loop assigns i, j, data[0 .. length - 1],
++         context->randState.s[0 .. (length > 0 ? 35 : -1)];
++      loop variant length - i;
++   */
+    for(i = 0; i < length; i++)
+    {
+       //Initialize value
+       data[i] = 0;
+ 
++      /*@ assert byte_state_partition:
++         \forall integer k; 0 <= k <= i ==>
++            (\separated(data + k, context->randState.s + (0 .. 35)) ||
++             (\exists integer q; 0 <= q < 36 && data + k == context->randState.s + q));
++      */
+       //Generate a random 8-bit value
++      /*@
++         loop invariant 0 <= j <= 8;
++         loop invariant \initialized(context->randState.s + (0 .. 35));
++         loop invariant \initialized(&context->entropy);
++         loop invariant \initialized(data + (0 .. i));
++         loop invariant \initialized{Pre}(&context->running) ==> \initialized(&context->running);
++         loop assigns j, data[i], context->randState.s[0 .. 35];
++         loop variant 8 - j;
++      */
+       for(j = 0; j < 8; j++)
+       {
+          data[i] |= netGenerateRandBit(&context->randState) << j;
+--- a/core/net_misc.h
++++ b/core/net_misc.h
+@@ -312,10 +312,9 @@
+ */
+ uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
+ */
+ void netGenerateRandData(NetContext *context, uint8_t *data, size_t length);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13153,5 +13153,38 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netGenerateRandData",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "filter_init": false,
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "core/net.c",
++    "name": "netGetRandData",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "filter_init": false,
++    "units": [
++      "core/net_misc.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3013,3 +3013,7 @@
+ EVA_CONTEXTS[('core/net.c', 'netGetRand')] = {'path': 'proof/frama-c/codebase/contexts/net_random_wrappers_netGetRand.c', 'units': [], 'lib_entry': False, 'coverage': 'Full int32 running flag, arbitrary 36 state bytes and uint32 entropy; actual no-RTOS locks and generator bodies. Initialization and unchanged context metadata.'}
+ 
+ EVA_CONTEXTS[('core/net.c', 'netGetRandRange')] = {'path': 'proof/frama-c/codebase/contexts/net_random_wrappers_netGetRandRange.c', 'units': [], 'lib_entry': False, 'coverage': 'Full int32 running flag, arbitrary 36 state bytes and uint32 entropy; actual no-RTOS locks and generator bodies. Full uint32 bounds including full-width interval and reversed/equal bounds with initially unwritten random state/entropy.'}
++
++EVA_CONTEXTS[('core/net_misc.c', 'netGenerateRandData')] = {'path': 'proof/frama-c/codebase/contexts/net_random_data_netGenerateRandData.c', 'units': [], 'lib_entry': False, 'coverage': 'Zero length with NULL output and unwritten state/entropy; helper NULL context at zero; arbitrary state bytes/entropy and signed running; lengths0..32, state overlap at variable offset/length, entropy and wrapper running byte aliases. Production contracts retain full size_t and no separation restriction.'}
++
++EVA_CONTEXTS[('core/net.c', 'netGetRandData')] = {'path': 'proof/frama-c/codebase/contexts/net_random_data_netGetRandData.c', 'units': [], 'lib_entry': False, 'coverage': 'Zero length with NULL output and unwritten state/entropy; helper NULL context at zero; arbitrary state bytes/entropy and signed running; lengths0..32, state overlap at variable offset/length, entropy and wrapper running byte aliases. Production contracts retain full size_t and no separation restriction.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/net_random_data_netGenerateRandData.c
+@@ -0,0 +1,62 @@
++#include "core/net_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++void proofEvaGeneratedEntry(void) {
++ NetContext context;
++ uint8_t output[32];
++ netGenerateRandData(NULL,NULL,0);
++ netGenerateRandData(&context,NULL,0);
++ /*@ assert zero_state_unwritten: !\initialized(&context.randState.s[0]); */
++ /*@ assert zero_entropy_unwritten: !\initialized(&context.entropy); */
++ context.randState.s[0]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[1]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[2]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[3]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[4]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[5]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[6]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[7]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[8]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[9]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[10]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[11]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[12]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[13]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[14]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[15]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[16]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[17]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[18]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[19]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[20]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[21]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[22]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[23]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[24]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[25]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[26]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[27]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[28]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[29]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[30]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[31]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[32]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[33]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[34]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[35]=(uint8_t)Frama_C_interval(0,255);
++ context.entropy=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ size_t length=(size_t)Frama_C_interval(0,32);
++ netGenerateRandData(&context,output,length);
++ /*@ assert output_initialized: \initialized(output + (0 .. length - 1)); */
++ /*@ assert state_initialized: \initialized(context.randState.s + (0 .. 35)); */
++ /*@ assert entropy_initialized: \initialized(&context.entropy); */
++ /*@ assert pointer_unwritten: !\initialized(&context.interfaces); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ unsigned offset=(unsigned)Frama_C_interval(0,35);
++ size_t count=(size_t)Frama_C_interval(0,36-(int)offset);
++ netGenerateRandData(&context,context.randState.s+offset,count);
++ /*@ assert state_alias_initialized: \initialized(context.randState.s + (0 .. 35)); */
++ netGenerateRandData(&context,(uint8_t *)&context.entropy,sizeof context.entropy);
++ /*@ assert entropy_alias_initialized: \initialized(&context.entropy); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/net_random_data_netGetRandData.c
+@@ -0,0 +1,64 @@
++#include "core/net.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++void proofEvaGeneratedEntry(void) {
++ NetContext context;
++ uint8_t output[32];
++ context.running=Frama_C_interval(INT_MIN,INT_MAX);
++ netGetRandData(&context,NULL,0);
++ /*@ assert zero_state_unwritten: !\initialized(&context.randState.s[0]); */
++ /*@ assert zero_entropy_unwritten: !\initialized(&context.entropy); */
++ context.randState.s[0]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[1]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[2]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[3]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[4]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[5]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[6]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[7]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[8]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[9]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[10]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[11]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[12]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[13]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[14]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[15]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[16]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[17]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[18]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[19]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[20]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[21]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[22]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[23]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[24]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[25]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[26]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[27]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[28]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[29]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[30]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[31]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[32]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[33]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[34]=(uint8_t)Frama_C_interval(0,255);
++ context.randState.s[35]=(uint8_t)Frama_C_interval(0,255);
++ context.entropy=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ size_t length=(size_t)Frama_C_interval(0,32);
++ netGetRandData(&context,output,length);
++ /*@ assert output_initialized: \initialized(output + (0 .. length - 1)); */
++ /*@ assert state_initialized: \initialized(context.randState.s + (0 .. 35)); */
++ /*@ assert entropy_initialized: \initialized(&context.entropy); */
++ /*@ assert pointer_unwritten: !\initialized(&context.interfaces); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ unsigned offset=(unsigned)Frama_C_interval(0,35);
++ size_t count=(size_t)Frama_C_interval(0,36-(int)offset);
++ netGetRandData(&context,context.randState.s+offset,count);
++ /*@ assert state_alias_initialized: \initialized(context.randState.s + (0 .. 35)); */
++ netGetRandData(&context,(uint8_t *)&context.entropy,sizeof context.entropy);
++ /*@ assert entropy_alias_initialized: \initialized(&context.entropy); */
++ netGetRandData(&context,(uint8_t *)&context.running,sizeof context.running);
++ /*@ assert running_alias_initialized: \initialized(&context.running); */
++}

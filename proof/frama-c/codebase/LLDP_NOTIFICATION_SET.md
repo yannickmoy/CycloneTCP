@@ -1,0 +1,13 @@
+# LLDP notification-enable setter
+
+Follow-up to [LLDP_NOTIFICATION.md](LLDP_NOTIFICATION.md). [Evidence index](lldp-notification-set-results.json), [annotation and registry patch](lldp-notification-set-annotations.patch).
+
+The actual RX-enabled `lldpMgmtSetNotificationEnable` body is registered as `proved`: **42/42 independent goals**, **22 Valid context properties**, **80 Valid caller requirements**, **6 Valid From clauses**, and **11 Valid controls**.
+
+The contract retains all unsigned port indices and every signed bool_t value and commit representation. Null context returns ERROR_WRITE_FAILED, zero/high indices return ERROR_INVALID_PORT, and valid indices return NO_ERROR. A nonzero commit writes and initializes exactly the selected flag. Old flags may be unwritten. Validation still requires initialized table metadata and readable storage through the selected row because C computes the row pointer before checking commit. Only committed writes require writable flag storage.
+
+No separation requirement is introduced. Postconditions refer to the pre-state destination address, so they do not assume context metadata remains unchanged through a potentially overlapping store. The constructed two-row context covers all argument values with separate index and commit-sign calls, exact INT_MIN/INT_MAX stores, validation preservation, null and one-past zero-index errors, an empty table with an unwritten pointer, and untouched payload/port-context fields. It is bounded caller evidence, separate from the independent proof.
+
+Eva alone leaves the relational stored-value postcondition Unknown; saved-context WP closes it. All dependency clauses and control assertions are independently Valid in the From run. There are no callees, external effects or new axioms. Separate disabled-mode controls prove the constant error branch at **2/2 goals**, with an explicit no-RTE exception. Native preprocessing matches saved pre-annotation sources for both profiles and inputs stayed frozen. No executable C changed. Other configurations, asynchronous mutation and generic unsupported WP guards are excluded. The IGMP router-port shift defect remains open.
+
+Replay from the CycloneTCP root with `python3 proof/frama-c/codebase/verify_codebase.py --all-codebase --individual --selection-file proof/frama-c/codebase/lldp-notification-set-selection.json --out FRESH --jobs 1 --prover-jobs 2 --timeout 3 --wall-timeout 120 --eva-timeout 90 --context-wp-timeout 100 --contract-interfaces --context-after-proved --continue-on-model-warnings --string-model local-no-non-escaping --eva-before-wp`. Exact dependency/control commands and hashes are indexed above.

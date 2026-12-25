@@ -117,6 +117,7 @@ typedef struct
 
 
 //UDP related functions
+/*@ terminates \true; exits \false; */
 error_t udpInit(NetContext *context);
 
 /*@
@@ -126,12 +127,6 @@ error_t udpInit(NetContext *context);
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 uint16_t udpGetDynamicPort(NetContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
 bool_t udpIsPortInUse(NetContext *context, uint16_t port);
 
 /*@
@@ -187,21 +182,11 @@ NetBuffer *udpAllocBuffer(size_t length, size_t *offset);
 */
 void udpUpdateEvents(Socket *socket);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Definition contract is imported after NetContext is complete. */
 error_t udpRegisterRxCallback(NetInterface *interface, uint16_t port,
    UdpRxCallback callback, void *param);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Definition contract is imported after NetContext is complete. */
 error_t udpUnregisterRxCallback(NetInterface *interface, uint16_t port);
 
 /*@

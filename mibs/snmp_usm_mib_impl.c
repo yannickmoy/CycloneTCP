@@ -113,15 +113,19 @@ error_t snmpUsmMibInit(void)
  **/
 
 /*@
-   requires valid_storage: \valid(&snmpUsmMibBase);
-   requires valid_context: context == \null || \valid_read((SnmpAgentContext *)context);
-   assigns snmpUsmMibBase.context;
-   ensures stored: snmpUsmMibBase.context == (SnmpAgentContext *)context;
-   ensures success: \result == NO_ERROR;
+   requires context == \null || \object_pointer((char *)context);
+   terminates \true;
+   exits \false;
+   assigns snmpUsmMibBase.context \from context;
+   assigns \result \from \nothing;
+   ensures snmpUsmMibBase.context == (SnmpAgentContext *)context;
+   ensures \initialized(&snmpUsmMibBase.context);
+   ensures \result == NO_ERROR;
 */
 error_t snmpUsmMibLoad(void *context)
 {
    //Register SNMP agent context
+   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
    snmpUsmMibBase.context = context;
 
    //Successful processing
@@ -135,8 +139,11 @@ error_t snmpUsmMibLoad(void *context)
  **/
 
 /*@
-   assigns snmpUsmMibBase.context;
-   ensures cleared: snmpUsmMibBase.context == \null;
+   terminates \true;
+   exits \false;
+   assigns snmpUsmMibBase.context \from \nothing;
+   ensures snmpUsmMibBase.context == \null;
+   ensures \initialized(&snmpUsmMibBase.context);
 */
 void snmpUsmMibUnload(void *context)
 {

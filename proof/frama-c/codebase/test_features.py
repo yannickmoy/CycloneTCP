@@ -63,3 +63,33 @@ class FeatureTests(unittest.TestCase):
             'snmp/snmp_agent_usm.c', '#if SNMP_AGENT_SUPPORT == ENABLED', 100)
         for name in ['MD5', 'SHA1', 'SHA224', 'SHA256', 'SHA384', 'SHA512']:
             self.assertEqual(flags['SNMP_' + name + '_SUPPORT'], 'ENABLED')
+
+    def test_ethernet_llc_profile_exercises_registration_bodies(self):
+        m = self.module()
+        self.assertEqual(m.entry_overrides('core/ethernet.c', ''),
+                         {'ETH_LLC_SUPPORT': 'ENABLED'})
+        for file in ['core/net.c', 'core/udp.c', 'ipv4/ipv4.c', 'ipv6/ipv6.c']:
+            self.assertEqual(m.entry_overrides(file, ''), {})
+
+    def test_tcp_misc_profile_exercises_window_scale(self):
+        m = self.module()
+        self.assertEqual(m.entry_overrides('core/tcp_misc.c', ''),
+                         {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
+        self.assertEqual(m.entry_overrides('core/tcp.c', ''), {})
+
+    def test_http_client_profile_exercises_authentication_state_setters(self):
+        flags = self.module().entry_overrides('http/http_client.c',
+                    (self.module().ROOT/'http/http_client.c').read_text())
+        self.assertEqual(flags['HTTP_CLIENT_BASIC_AUTH_SUPPORT'], 'ENABLED')
+        self.assertEqual(flags['HTTP_CLIENT_DIGEST_AUTH_SUPPORT'], 'ENABLED')
+        self.assertNotIn('HTTP_CLIENT_AUTH_SUPPORT', flags)
+
+    def test_bsd_receive_buffer_profile_exercises_window_scale(self):
+        m=self.module()
+        self.assertEqual(m.entry_overrides('core/bsd_socket_options.c', ''), {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
+        self.assertEqual(m.entry_overrides('core/net.c', ''), {})
+
+    def test_core_socket_receive_buffer_profile_exercises_window_scale(self):
+        m=self.module()
+        self.assertEqual(m.entry_overrides('core/socket.c', ''), {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
+        self.assertEqual(m.entry_overrides('core/tcp.c', ''), {})

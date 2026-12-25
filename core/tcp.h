@@ -460,12 +460,6 @@ typedef struct
 //TCP related functions
 error_t tcpInit(NetContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto);
 
 /*@

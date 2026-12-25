@@ -56,12 +56,7 @@ void snmpLockMib(SnmpAgentContext *context);
 */
 void snmpUnlockMib(SnmpAgentContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+/* Detailed table-field contract is on the definition after context types are complete. */
 SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context);
 
 /*@
@@ -107,12 +102,7 @@ error_t snmpWriteTrapVarBindingList(SnmpAgentContext *context,
    uint_t genericTrapType, uint_t specificTrapCode,
    const SnmpTrapObject *objectList, uint_t objectListSize);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed field/global contract is on the definition after MIB types are complete. */
 error_t snmpTranslateStatusCode(SnmpMessage *message, error_t status, uint_t index);
 
 //C++ guard

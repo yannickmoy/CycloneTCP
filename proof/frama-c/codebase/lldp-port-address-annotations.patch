@@ -1,0 +1,147 @@
+--- a/lldp/lldp_misc.c
++++ b/lldp/lldp_misc.c
+@@ -783,10 +783,37 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(port);
++   requires \initialized(&port->context);
++   requires \valid_read(port->context);
++   requires \initialized(&port->context->numPorts);
++   requires \initialized(&port->context->interface);
++   requires \valid_read(port->context->interface);
++   requires \initialized(port->context->interface->macAddr.b + (0 .. 5));
++   requires port->context->numPorts > 1 ==> \initialized(&port->portIndex);
++   requires port->context->numPorts <= 1 ==>
++      (&port->macAddr == &port->context->interface->macAddr ||
++       \separated(&port->macAddr, &port->context->interface->macAddr));
++   terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   ensures \initialized(port->macAddr.b + (0 .. 5));
++   ensures \old(port->context->numPorts) <= 1 ==>
++      (\forall integer k; 0 <= k < 6 ==> port->macAddr.b[k] == \old(port->context->interface->macAddr.b[k]));
++   ensures \old(port->context->numPorts) > 1 ==>
++      port->macAddr.b[5] == (\old(port->context->interface->macAddr.b[5]) + \old(port->portIndex)) % 256;
++   behavior single:
++      assumes port->context->numPorts <= 1;
++      assigns port->macAddr \from port->context->interface->macAddr.b[0 .. 5],
++         indirect:port, indirect:port->context, indirect:port->context->interface,
++         indirect:port->context->numPorts;
++   behavior multiple:
++      assumes port->context->numPorts > 1;
++      assigns port->macAddr \from port->context->interface->macAddr.b[0 .. 5], port->portIndex,
++         indirect:port, indirect:port->context, indirect:port->context->interface,
++         indirect:port->context->numPorts,
++         indirect:port->context->interface->macAddr.b[0 .. 5], indirect:port->portIndex;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void lldpGeneratePortAddr(LldpPortEntry *port)
+ {
+@@ -808,6 +835,19 @@
+       c = port->portIndex;
+ 
+       //Generate a unique MAC address for the port
++      /*@
++         loop invariant bounds: -1 <= i <= 5;
++         loop invariant initialized_locals: \initialized(&i) && \initialized(&c) && \initialized(&macAddr);
++         loop invariant source_initialized: \initialized(macAddr->b + (0 .. 5));
++         loop invariant output_suffix: \initialized(port->macAddr.b + (i+1 .. 5));
++         loop invariant first_byte: i == 5 ==>
++            c == \at(port->portIndex,Pre) &&
++            macAddr->b[5] == \at(port->context->interface->macAddr.b[5],Pre);
++         loop invariant last_byte: i < 5 ==>
++            port->macAddr.b[5] == (\at(port->context->interface->macAddr.b[5],Pre) + \at(port->portIndex,Pre)) % 256;
++         loop assigns i, c, port->macAddr.b[0 .. 5];
++         loop variant i + 1;
++      */
+       for(i = 5; i >= 0; i--)
+       {
+          //Generate current byte
+--- a/lldp/lldp_misc.h
++++ b/lldp/lldp_misc.h
+@@ -157,10 +157,37 @@
+ error_t lldpDropMulticastAddr(LldpAgentContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid(port);
++   requires \initialized(&port->context);
++   requires \valid_read(port->context);
++   requires \initialized(&port->context->numPorts);
++   requires \initialized(&port->context->interface);
++   requires \valid_read(port->context->interface);
++   requires \initialized(port->context->interface->macAddr.b + (0 .. 5));
++   requires port->context->numPorts > 1 ==> \initialized(&port->portIndex);
++   requires port->context->numPorts <= 1 ==>
++      (&port->macAddr == &port->context->interface->macAddr ||
++       \separated(&port->macAddr, &port->context->interface->macAddr));
++   terminates \true;
++   exits \false;
++   ensures \initialized(port->macAddr.b + (0 .. 5));
++   ensures \old(port->context->numPorts) <= 1 ==>
++      (\forall integer k; 0 <= k < 6 ==> port->macAddr.b[k] == \old(port->context->interface->macAddr.b[k]));
++   ensures \old(port->context->numPorts) > 1 ==>
++      port->macAddr.b[5] == (\old(port->context->interface->macAddr.b[5]) + \old(port->portIndex)) % 256;
++   behavior single:
++      assumes port->context->numPorts <= 1;
++      assigns port->macAddr \from port->context->interface->macAddr.b[0 .. 5],
++         indirect:port, indirect:port->context, indirect:port->context->interface,
++         indirect:port->context->numPorts;
++   behavior multiple:
++      assumes port->context->numPorts > 1;
++      assigns port->macAddr \from port->context->interface->macAddr.b[0 .. 5], port->portIndex,
++         indirect:port, indirect:port->context, indirect:port->context->interface,
++         indirect:port->context->numPorts,
++         indirect:port->context->interface->macAddr.b[0 .. 5], indirect:port->portIndex;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ void lldpGeneratePortAddr(LldpPortEntry *port);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3037,3 +3037,5 @@
+ EVA_CONTEXTS[('nts/nts_client_misc.c', 'ntsClientCheckNtpTimeout')] = {'path': 'proof/frama-c/codebase/contexts/nts_ntp_timeout_ntsClientCheckNtpTimeout.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 primary/retransmission timer fields and clock; old state/timestamp and unrelated fields unwritten; two calls; exact wrapped doubling contract and initialization/frame assertions. Actual clock/state-change bodies inlined.'}
+ 
+ EVA_CONTEXTS[('core/ethernet_misc.c', 'ethCalcCrc')] = {'path': 'proof/frama-c/codebase/contexts/ethernet_crc_ethCalcCrc.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL and one-past zero lengths; arbitrary four-byte slice with length0..4 and unwritten guard bytes; static read-only single-zero-byte result control. Full-size_t source contract, conditional termination at UINT_MAX; no oversized allocation in finite caller.'}
++
++EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpGeneratePortAddr')] = {'path': 'proof/frama-c/codebase/contexts/lldp_port_address_lldpGeneratePortAddr.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary six source bytes; first copy with numPorts0..1 and unwritten output/index; then full uint8 port index and numPorts2..UINT_MAX. Other fields unwritten. No source/output separation required by contract; caller uses disjoint objects.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/lldp_port_address_lldpGeneratePortAddr.c
+@@ -0,0 +1,29 @@
++#include "lldp/lldp_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++void proofEvaGeneratedEntry(void) {
++ LldpPortEntry port;LldpAgentContext context;NetInterface interface;port.context=&context;context.interface=&interface;
++ uint8_t b0=(uint8_t)Frama_C_interval(0,255);interface.macAddr.b[0]=b0;
++ uint8_t b1=(uint8_t)Frama_C_interval(0,255);interface.macAddr.b[1]=b1;
++ uint8_t b2=(uint8_t)Frama_C_interval(0,255);interface.macAddr.b[2]=b2;
++ uint8_t b3=(uint8_t)Frama_C_interval(0,255);interface.macAddr.b[3]=b3;
++ uint8_t b4=(uint8_t)Frama_C_interval(0,255);interface.macAddr.b[4]=b4;
++ uint8_t b5=(uint8_t)Frama_C_interval(0,255);interface.macAddr.b[5]=b5;
++ context.numPorts=(uint_t)Frama_C_interval(0,1);
++ lldpGeneratePortAddr(&port);
++ /*@ assert copy_initialized: \initialized(port.macAddr.b + (0 .. 5)); */
++ /*@ assert copy_exact: port.macAddr.b[0]==b0 && port.macAddr.b[1]==b1 && port.macAddr.b[2]==b2 && port.macAddr.b[3]==b3 && port.macAddr.b[4]==b4 && port.macAddr.b[5]==b5; */
++ /*@ assert index_unwritten: !\initialized(&port.portIndex); */
++ uint8_t index=(uint8_t)Frama_C_interval(0,255);port.portIndex=index;
++ context.numPorts=(uint_t)Frama_C_unsigned_long_long_interval(2,UINT_MAX);
++ lldpGeneratePortAddr(&port);
++ /*@ assert multiple_initialized: \initialized(port.macAddr.b + (0 .. 5)); */
++ /*@ assert last_byte: port.macAddr.b[5]==(b5+index)%256; */
++ /*@ assert index_frame: port.portIndex==index; */
++ /*@ assert source_frame: interface.macAddr.b[0]==b0 && interface.macAddr.b[1]==b1 && interface.macAddr.b[2]==b2 && interface.macAddr.b[3]==b3 && interface.macAddr.b[4]==b4 && interface.macAddr.b[5]==b5; */
++ /*@ assert pointers_frame: port.context==&context && context.interface==&interface; */
++ /*@ assert unused_port_unwritten: !\initialized(&port.adminStatus); */
++ /*@ assert unused_context_unwritten: !\initialized(&context.running); */
++ /*@ assert unused_interface_unwritten: !\initialized(&interface.linkState); */
++}

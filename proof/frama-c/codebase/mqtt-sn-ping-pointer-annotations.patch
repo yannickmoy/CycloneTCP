@@ -1,0 +1,72 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1630,10 +1630,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(message);
++   requires \initialized(&message->pos);
++   requires message->pos <= sizeof(message->buffer);
++   requires \valid(clientId);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)clientId)[..];
++   assigns *clientId \from message,message->pos,indirect:message,indirect:message->pos,indirect:clientId;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures *clientId == (const char_t *)(\old(&message->buffer[0]) + \old(message->pos));
++   ensures \initialized(clientId);
+ */
+ error_t mqttSnParsePingReq(const MqttSnMessage *message,
+    const char_t **clientId)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -457,10 +457,17 @@
+ error_t mqttSnParseUnsubAck(const MqttSnMessage *message, uint16_t *msgId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)clientId)[..];
++   requires \valid_read(message);
++   requires \initialized(&message->pos);
++   requires message->pos <= sizeof(message->buffer);
++   requires \valid(clientId);
++   terminates \true;
++   exits \false;
++   assigns *clientId \from message,message->pos,indirect:message,indirect:message->pos,indirect:clientId;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures *clientId == (const char_t *)(\old(&message->buffer[0]) + \old(message->pos));
++   ensures \initialized(clientId);
+ */
+ error_t mqttSnParsePingReq(const MqttSnMessage *message,
+    const char_t **clientId);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10632,5 +10632,15 @@
+     "reviewed": true,
+     "inline": [],
+     "filter_init": false
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_message.c",
++    "name": "mqttSnParsePingReq",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2627,3 +2627,5 @@
+ EVA_CONTEXTS[('dns_sd/dns_sd_responder.c', 'dnsSdResponderLinkChangeEvent')] = {'path': 'proof/frama-c/codebase/contexts/dns_sd_reset_dnsSdResponderLinkChangeEvent.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual service-state reset loop: NULL, zero count with unwritten/NULL/one-past services pointer, first write into uninitialized states, counts zero through four and arbitrary uint32 old enum values. Other service/context fields unwritten. Universal contract retains full uint_t count with writable separated storage.'}
+ 
+ EVA_CONTEXTS[('echo/echo_server_misc.c', 'echoServerRegisterTcpConnectionEvents')] = {'path': 'proof/frama-c/codebase/contexts/echo_events_echoServerRegisterTcpConnectionEvents.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual TCP echo event selection with full uint32 enum and size_t position/length domains; inactive NULL/one-past output and unwritten metadata; active NULL/live/one-past socket pointers. No pointee or buffer reads; separate caller objects.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParsePingReq')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_ping_pointer_mqttSnParsePingReq.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual pointer-returning PINGREQ parser, every in-array/one-past offset symbolically, output initially unwritten, message buffer and length initially unwritten. Only pos is read; declared length may be SIZE_MAX. Separate output pointer storage; no packet validity or NUL-termination claim.'}

@@ -93,10 +93,22 @@ error_t tftpClientInit(TftpClientContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context != \null ==> \valid(context);
    terminates \true;
    exits \false;
-   assigns context->interface;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t tftpClientBindToInterface(TftpClientContext *context,
    NetInterface *interface)
@@ -124,10 +136,35 @@ error_t tftpClientBindToInterface(TftpClientContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context!=\null && serverIpAddr!=\null ==> \valid_read(&context->state);
+   requires context!=\null && serverIpAddr!=\null ==> \initialized(&context->state);
+   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverIpAddr);
+   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverPort);
+   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid_read(serverIpAddr);
+   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \initialized(serverIpAddr);
+   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> (serverIpAddr==&context->serverIpAddr || \separated(serverIpAddr,&context->serverIpAddr));
    terminates \true;
    exits \false;
-   assigns context->serverIpAddr, context->serverPort;
+   behavior invalid:
+      assumes context==\null || serverIpAddr==\null;
+      assigns \result \from indirect:context,indirect:serverIpAddr;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior wrong_state:
+      assumes context!=\null && serverIpAddr!=\null && context->state!=TFTP_CLIENT_STATE_CLOSED;
+      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
+      ensures \result==ERROR_WRONG_STATE;
+   behavior success:
+      assumes context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED;
+      assigns context->serverIpAddr \from *serverIpAddr,indirect:context,indirect:serverIpAddr,indirect:context->state;
+      assigns context->serverPort \from serverPort,indirect:context,indirect:serverIpAddr,indirect:context->state;
+      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
+      ensures \result==NO_ERROR;
+      ensures context->serverIpAddr==\old(*serverIpAddr);
+      ensures context->serverPort==serverPort;
+      ensures \initialized(&context->serverIpAddr);
+      ensures \initialized(&context->serverPort);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t tftpClientConnect(TftpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)

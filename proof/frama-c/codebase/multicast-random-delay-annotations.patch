@@ -1,0 +1,308 @@
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -1206,7 +1206,7 @@
+    exits \false;
+    assigns context->randState.s[0 .. (max > min ? 35 : -1)], \result
+       \from min, max, context->randState.s[0 .. (max > min ? 35 : -1)],
+-         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context;
++         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context, indirect:min, indirect:max;
+    ensures max <= min ==> \result == min;
+    ensures max > min ==> min <= \result <= max;
+    ensures max > min ==> \initialized(context->randState.s + (0 .. 35));
+--- a/igmp/igmp_common.c
++++ b/igmp/igmp_common.c
+@@ -413,10 +413,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires maxDelay > IGMP_TICK_INTERVAL ==> \valid(context);
++   requires maxDelay > IGMP_TICK_INTERVAL ==> \initialized(context->randState.s + (0 .. 35));
++   requires maxDelay > IGMP_TICK_INTERVAL ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   ensures \result <= maxDelay;
++   behavior zero:
++      assumes maxDelay <= IGMP_TICK_INTERVAL;
++      assigns \result \from indirect:maxDelay;
++      ensures \result == 0;
++   behavior generated:
++      assumes maxDelay > IGMP_TICK_INTERVAL;
++      assigns context->randState.s[0 .. 35] \from context->randState.s[0 .. 35],indirect:context,indirect:maxDelay;
++      assigns \result \from context->randState.s[0 .. 35],context->entropy,maxDelay,indirect:context,indirect:maxDelay;
++      ensures \result <= maxDelay - IGMP_TICK_INTERVAL;
++      ensures \initialized(context->randState.s + (0 .. 35));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ systime_t igmpGetRandomDelay(NetContext *context, systime_t maxDelay)
+ {
+--- a/igmp/igmp_common.h
++++ b/igmp/igmp_common.h
+@@ -319,10 +319,9 @@
+    size_t offset, const NetRxAncillary *ancillary);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
+ */
+ systime_t igmpGetRandomDelay(NetContext *context, systime_t maxDelay);
+ 
+--- a/mld/mld_common.c
++++ b/mld/mld_common.c
+@@ -316,10 +316,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires maxDelay > MLD_TICK_INTERVAL ==> \valid(context);
++   requires maxDelay > MLD_TICK_INTERVAL ==> \initialized(context->randState.s + (0 .. 35));
++   requires maxDelay > MLD_TICK_INTERVAL ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   ensures \result <= maxDelay;
++   behavior zero:
++      assumes maxDelay <= MLD_TICK_INTERVAL;
++      assigns \result \from indirect:maxDelay;
++      ensures \result == 0;
++   behavior generated:
++      assumes maxDelay > MLD_TICK_INTERVAL;
++      assigns context->randState.s[0 .. 35] \from context->randState.s[0 .. 35],indirect:context,indirect:maxDelay;
++      assigns \result \from context->randState.s[0 .. 35],context->entropy,maxDelay,indirect:context,indirect:maxDelay;
++      ensures \result <= maxDelay - MLD_TICK_INTERVAL;
++      ensures \initialized(context->randState.s + (0 .. 35));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay)
+ {
+--- a/mld/mld_common.h
++++ b/mld/mld_common.h
+@@ -243,10 +243,9 @@
+    size_t offset, const NetRxAncillary *ancillary);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
+ */
+ systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -3781,7 +3781,7 @@
+   {
+     "file": "core/net_misc.c",
+     "name": "netGenerateRandRange",
+-    "reviewed": true,
++    "reviewed": false,
+     "model": "Typed",
+     "strategy": "SMT",
+     "inline": [
+@@ -13186,5 +13186,45 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "igmp/igmp_common.c",
++    "name": "igmpGetRandomDelay",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "inline": [
++      "netGenerateRandRange",
++      "netGenerateRand"
++    ],
++    "units": [
++      "core/net_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  },
++  {
++    "file": "mld/mld_common.c",
++    "name": "mldGetRandomDelay",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "inline": [
++      "netGenerateRandRange",
++      "netGenerateRand"
++    ],
++    "units": [
++      "core/net_misc.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3017,3 +3017,7 @@
+ EVA_CONTEXTS[('core/net_misc.c', 'netGenerateRandData')] = {'path': 'proof/frama-c/codebase/contexts/net_random_data_netGenerateRandData.c', 'units': [], 'lib_entry': False, 'coverage': 'Zero length with NULL output and unwritten state/entropy; helper NULL context at zero; arbitrary state bytes/entropy and signed running; lengths0..32, state overlap at variable offset/length, entropy and wrapper running byte aliases. Production contracts retain full size_t and no separation restriction.'}
+ 
+ EVA_CONTEXTS[('core/net.c', 'netGetRandData')] = {'path': 'proof/frama-c/codebase/contexts/net_random_data_netGetRandData.c', 'units': [], 'lib_entry': False, 'coverage': 'Zero length with NULL output and unwritten state/entropy; helper NULL context at zero; arbitrary state bytes/entropy and signed running; lengths0..32, state overlap at variable offset/length, entropy and wrapper running byte aliases. Production contracts retain full size_t and no separation restriction.'}
++
++EVA_CONTEXTS[('igmp/igmp_common.c', 'igmpGetRandomDelay')] = {'path': 'proof/frama-c/codebase/contexts/multicast_random_delay_igmpGetRandomDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 maximum partitioned at the tick threshold; NULL/live unwritten contexts below threshold, arbitrary36 state bytes and full uint32 entropy above; running/mutex/pointers remain unwritten. Actual generator bodies, no state distribution claim.'}
++
++EVA_CONTEXTS[('mld/mld_common.c', 'mldGetRandomDelay')] = {'path': 'proof/frama-c/codebase/contexts/multicast_random_delay_mldGetRandomDelay.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 maximum partitioned at the tick threshold; NULL/live unwritten contexts below threshold, arbitrary36 state bytes and full uint32 entropy above; running/mutex/pointers remain unwritten. Actual generator bodies, no state distribution claim.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/multicast_random_delay_igmpGetRandomDelay.c
+@@ -0,0 +1,65 @@
++#include "igmp/igmp_common.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(sizeof(systime_t)==4 && (systime_t)-1>0 && IGMP_TICK_INTERVAL==200,"Reviewed uint32 clock and tick");
++void proofEvaGeneratedEntry(void) {
++ NetContext context;
++ systime_t maximum=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ systime_t result;
++ if(maximum<=IGMP_TICK_INTERVAL) {
++  result=igmpGetRandomDelay(NULL,maximum);
++  /*@ assert null_zero: result==0; */
++  result=igmpGetRandomDelay(&context,maximum);
++  /*@ assert live_zero: result==0; */
++  /*@ assert state_unwritten: !\initialized(&context.randState.s[0]); */
++  /*@ assert entropy_unwritten: !\initialized(&context.entropy); */
++ } else {
++  context.randState.s[0]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[1]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[2]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[3]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[4]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[5]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[6]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[7]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[8]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[9]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[10]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[11]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[12]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[13]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[14]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[15]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[16]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[17]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[18]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[19]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[20]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[21]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[22]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[23]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[24]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[25]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[26]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[27]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[28]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[29]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[30]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[31]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[32]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[33]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[34]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[35]=(uint8_t)Frama_C_interval(0,255);
++  uint32_t entropy=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);context.entropy=entropy;
++  result=igmpGetRandomDelay(&context,maximum);
++  /*@ assert generated_bound: result<=maximum-IGMP_TICK_INTERVAL; */
++  /*@ assert state_initialized: \initialized(context.randState.s + (0 .. 35)); */
++  /*@ assert entropy_frame: context.entropy==entropy; */
++ }
++ /*@ assert result_initialized: \initialized(&result); */
++ /*@ assert overall_bound: result<=maximum; */
++ /*@ assert running_unwritten: !\initialized(&context.running); */
++ /*@ assert pointer_unwritten: !\initialized(&context.interfaces); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/multicast_random_delay_mldGetRandomDelay.c
+@@ -0,0 +1,65 @@
++#include "mld/mld_common.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(sizeof(systime_t)==4 && (systime_t)-1>0 && MLD_TICK_INTERVAL==200,"Reviewed uint32 clock and tick");
++void proofEvaGeneratedEntry(void) {
++ NetContext context;
++ systime_t maximum=(systime_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ systime_t result;
++ if(maximum<=MLD_TICK_INTERVAL) {
++  result=mldGetRandomDelay(NULL,maximum);
++  /*@ assert null_zero: result==0; */
++  result=mldGetRandomDelay(&context,maximum);
++  /*@ assert live_zero: result==0; */
++  /*@ assert state_unwritten: !\initialized(&context.randState.s[0]); */
++  /*@ assert entropy_unwritten: !\initialized(&context.entropy); */
++ } else {
++  context.randState.s[0]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[1]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[2]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[3]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[4]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[5]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[6]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[7]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[8]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[9]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[10]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[11]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[12]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[13]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[14]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[15]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[16]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[17]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[18]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[19]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[20]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[21]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[22]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[23]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[24]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[25]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[26]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[27]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[28]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[29]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[30]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[31]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[32]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[33]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[34]=(uint8_t)Frama_C_interval(0,255);
++  context.randState.s[35]=(uint8_t)Frama_C_interval(0,255);
++  uint32_t entropy=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);context.entropy=entropy;
++  result=mldGetRandomDelay(&context,maximum);
++  /*@ assert generated_bound: result<=maximum-MLD_TICK_INTERVAL; */
++  /*@ assert state_initialized: \initialized(context.randState.s + (0 .. 35)); */
++  /*@ assert entropy_frame: context.entropy==entropy; */
++ }
++ /*@ assert result_initialized: \initialized(&result); */
++ /*@ assert overall_bound: result<=maximum; */
++ /*@ assert running_unwritten: !\initialized(&context.running); */
++ /*@ assert pointer_unwritten: !\initialized(&context.interfaces); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++}

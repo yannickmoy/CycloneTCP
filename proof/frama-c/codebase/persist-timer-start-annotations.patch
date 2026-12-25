@@ -1,0 +1,167 @@
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -937,9 +937,18 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-
+-   requires clock_separation: \separated(timer, &systemTicks);   requires valid: \valid(timer);
+-   assigns timer->startTime, timer->interval, timer->running;
++   requires \valid(timer);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns timer->startTime \from systemTicks,indirect:timer;
++   assigns timer->interval \from interval,indirect:timer;
++   assigns timer->running \from indirect:timer;
++   ensures \initialized(&timer->startTime);
++   ensures timer->interval == interval;
++   ensures \initialized(&timer->interval);
++   ensures timer->running == TRUE;
++   ensures \initialized(&timer->running);
+ */
+ #endif
+ void netStartTimer(NetTimer *timer, systime_t interval)
+--- a/core/net_misc.h
++++ b/core/net_misc.h
+@@ -235,6 +235,22 @@
+ */
+ void netTick(NetContext *context);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid(timer);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns timer->startTime \from systemTicks,indirect:timer;
++   assigns timer->interval \from interval,indirect:timer;
++   assigns timer->running \from indirect:timer;
++   ensures \initialized(&timer->startTime);
++   ensures timer->interval == interval;
++   ensures \initialized(&timer->interval);
++   ensures timer->running == TRUE;
++   ensures \initialized(&timer->running);
++*/
++#endif
+ void netStartTimer(NetTimer *timer, systime_t interval);
+ /*@
+    requires valid: \valid(timer);
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -2027,8 +2027,23 @@
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+    requires \valid(socket);
+-   requires \separated(socket, &systemTicks);
+-   assigns socket->wndProbeCount, socket->wndProbeInterval, socket->persistTimer.startTime, socket->persistTimer.interval, socket->persistTimer.running;
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns socket->wndProbeCount \from indirect:socket;
++   assigns socket->wndProbeInterval \from indirect:socket;
++   assigns socket->persistTimer.startTime \from systemTicks,indirect:socket;
++   assigns socket->persistTimer.interval \from indirect:socket;
++   assigns socket->persistTimer.running \from indirect:socket;
++   ensures socket->wndProbeCount == 0;
++   ensures \initialized(&socket->wndProbeCount);
++   ensures socket->wndProbeInterval == TCP_DEFAULT_PROBE_INTERVAL;
++   ensures \initialized(&socket->wndProbeInterval);
++   ensures \initialized(&socket->persistTimer.startTime);
++   ensures socket->persistTimer.interval == TCP_DEFAULT_PROBE_INTERVAL;
++   ensures \initialized(&socket->persistTimer.interval);
++   ensures socket->persistTimer.running == TRUE;
++   ensures \initialized(&socket->persistTimer.running);
+ */
+ #endif
+ void tcpStartPersistTimer(Socket *socket)
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -210,6 +210,28 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ void tcpUpdateReceiveWindow(Socket *socket);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid(socket);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns socket->wndProbeCount \from indirect:socket;
++   assigns socket->wndProbeInterval \from indirect:socket;
++   assigns socket->persistTimer.startTime \from systemTicks,indirect:socket;
++   assigns socket->persistTimer.interval \from indirect:socket;
++   assigns socket->persistTimer.running \from indirect:socket;
++   ensures socket->wndProbeCount == 0;
++   ensures \initialized(&socket->wndProbeCount);
++   ensures socket->wndProbeInterval == TCP_DEFAULT_PROBE_INTERVAL;
++   ensures \initialized(&socket->wndProbeInterval);
++   ensures \initialized(&socket->persistTimer.startTime);
++   ensures socket->persistTimer.interval == TCP_DEFAULT_PROBE_INTERVAL;
++   ensures \initialized(&socket->persistTimer.interval);
++   ensures socket->persistTimer.running == TRUE;
++   ensures \initialized(&socket->persistTimer.running);
++*/
++#endif
+ void tcpStartPersistTimer(Socket *socket);
+ 
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -10857,5 +10857,46 @@
+       "systemTicks"
+     ],
+     "coverage_note": "Pinned no-RTOS clock. Addressable systemTicks follows existing arpChangeState/ndpChangeState clock integration and avoids an implicit Hoare separation requirement. Exact state and timestamp initialization; no exact-time/concurrency claim."
++  },
++  {
++    "file": "core/net_misc.c",
++    "name": "netStartTimer",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ],
++    "coverage_note": "Pinned no-RTOS clock, addressable systemTicks as in existing ARP/NDP clock integration. Separate actual-body proof of timer helper; no exact-time/concurrency claim."
++  },
++  {
++    "file": "core/tcp_misc.c",
++    "name": "tcpStartPersistTimer",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/net_misc.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ],
++    "coverage_note": "Pinned no-RTOS clock, addressable systemTicks as in existing ARP/NDP clock integration. Separate actual-body proof of timer helper; no exact-time/concurrency claim. Callee netStartTimer checked with the actual clock body in both target profiles (13 goals each); actual clock separately checked (two goals)."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2707,3 +2707,7 @@
+ EVA_CONTEXTS[('http/http_client_misc.c', 'httpClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/http_state_clock_httpClientChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and initialized clock, unwritten destination fields, exact state, initialized timestamp, untouched unrelated state/timeout, repeated call. Actual pinned no-RTOS clock; no clock-accuracy/asynchronous-update claim. Uses existing clock declaration, independently rechecked.'}
+ 
+ EVA_CONTEXTS[('http/http_client_misc.c', 'httpClientChangeRequestState')] = {'path': 'proof/frama-c/codebase/contexts/http_state_clock_httpClientChangeRequestState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state and initialized clock, unwritten destination fields, exact state, initialized timestamp, untouched unrelated state/timeout, repeated call. Actual pinned no-RTOS clock; no clock-accuracy/asynchronous-update claim. Uses existing clock declaration, independently rechecked.'}
++
++EVA_CONTEXTS[('core/net_misc.c', 'netStartTimer')] = {'path': 'proof/frama-c/codebase/contexts/persist_timer_start_netStartTimer.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 interval/clock, unwritten destination fields, exact non-clock timer fields and clock-field initialization, untouched adjacent guard and unrelated socket fields. Actual pinned no-RTOS clock; no exact-time/asynchronous-update claim. Timer helper contract is separately checked with actual clock body.'}
++
++EVA_CONTEXTS[('core/tcp_misc.c', 'tcpStartPersistTimer')] = {'path': 'proof/frama-c/codebase/contexts/persist_timer_start_tcpStartPersistTimer.c', 'units': ['core/net_misc.c', '../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 interval/clock, unwritten destination fields, exact non-clock timer fields and clock-field initialization, untouched adjacent guard and unrelated socket fields. Actual pinned no-RTOS clock; no exact-time/asynchronous-update claim. Timer helper contract is separately checked with actual clock body.'}

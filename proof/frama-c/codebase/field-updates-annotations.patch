@@ -1,0 +1,116 @@
+--- a/lldp/lldp_misc.c
++++ b/lldp/lldp_misc.c
+@@ -556,10 +556,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(entry);
+    terminates \true;
+    exits \false;
+-   assigns entry->portIndex, entry->rxInfo.length, entry->rxInfoTTL;
++   assigns entry->rxInfoTTL, entry->rxInfo.length, entry->portIndex
++      \from indirect: entry;
++   ensures \initialized(&entry->rxInfoTTL);
++   ensures \initialized(&entry->rxInfo.length);
++   ensures \initialized(&entry->portIndex);
++   ensures entry->rxInfoTTL == 0;
++   ensures entry->rxInfo.length == 0;
++   ensures entry->portIndex == 0;
+ */
+ void lldpDeleteNeighborEntry(LldpNeighborEntry *entry)
+ {
+--- a/lldp/lldp_misc.h
++++ b/lldp/lldp_misc.h
+@@ -86,10 +86,17 @@
+    LldpDataUnit *lldpdu);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(entry);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)entry)[..];
++   assigns entry->rxInfoTTL, entry->rxInfo.length, entry->portIndex
++      \from indirect: entry;
++   ensures \initialized(&entry->rxInfoTTL);
++   ensures \initialized(&entry->rxInfo.length);
++   ensures \initialized(&entry->portIndex);
++   ensures entry->rxInfoTTL == 0;
++   ensures entry->rxInfo.length == 0;
++   ensures entry->portIndex == 0;
+ */
+ void lldpDeleteNeighborEntry(LldpNeighborEntry *entry);
+ 
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -50,10 +50,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns context->state;
++   assigns context->state \from newState, indirect: context;
++   ensures \initialized(&context->state);
++   ensures context->state == newState;
+ */
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState)
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -42,10 +42,12 @@
+ 
+ //MQTT client related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)context)[..];
++   assigns context->state \from newState, indirect: context;
++   ensures \initialized(&context->state);
++   ensures context->state == newState;
+ */
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8470,5 +8470,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual helper body reviewed with full independent RTE and contract goals, explicit initialized-read requirements, real-body caller controls and validated From dependency. LLDP saturating uint timer; Modbus unwritten request buffer address and 253-byte valid region. No callees or external effect assumptions."
++  },
++  {
++    "file": "mqtt/mqtt_client_misc.c",
++    "name": "mqttClientChangeState",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual field update: writable object with initially unwritten fields allowed; exact new values and initialized outputs, narrow frame. All MQTT state representations retained; LLDP clears only TTL, length and port index. Independent WP, actual-body context and From dependencies close; caller equality/preservation controls close with supplementary context WP; no callees."
++  },
++  {
++    "file": "lldp/lldp_misc.c",
++    "name": "lldpDeleteNeighborEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual field update: writable object with initially unwritten fields allowed; exact new values and initialized outputs, narrow frame. All MQTT state representations retained; LLDP clears only TTL, length and port index. Independent WP, actual-body context and From dependencies close; caller equality/preservation controls close with supplementary context WP; no callees."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2126,3 +2126,7 @@
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpDecrementTimer')] = {'path': 'proof/frama-c/codebase/contexts/misc_lldpDecrementTimer.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint_t values plus explicit 0, 1 and UINT_MAX cases in initialized local storage; null and uninitialized pointees violate the entry contract. Other heaps are covered only by the independent contract.'}
+ 
+ EVA_CONTEXTS[('modbus/modbus_client_misc.c', 'modbusClientGetRequestPdu')] = {'path': 'proof/frama-c/codebase/contexts/misc_modbusClientGetRequestPdu.c', 'units': [], 'lib_entry': False, 'coverage': 'Entire automatic ModbusClientContext initially unwritten; returned pointer has the 7-byte header offset and a valid 253-byte payload region. Payload and length remain unwritten. Other layouts are covered only by the independent contract.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttClientChangeState')] = {'path': 'proof/frama-c/codebase/contexts/field_mqttClientChangeState.c', 'units': [], 'lib_entry': False, 'coverage': 'Unwritten context, all unsigned 32-bit enum representations, explicit disconnected and UINT_MAX states; payload/socket remain unwritten. Other allocations covered only by independent contract.'}
++
++EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpDeleteNeighborEntry')] = {'path': 'proof/frama-c/codebase/contexts/field_lldpDeleteNeighborEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Initially unwritten neighbor, then arbitrary uint fields and size_t length with arbitrary index/timestamp preserved. Other allocations covered only by independent contract.'}

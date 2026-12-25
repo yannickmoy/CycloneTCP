@@ -51,12 +51,25 @@
  * @param[out] settings Structure that contains Echo server settings
  **/
 
+#if defined(_OS_PORT_NONE_H)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid(settings);
    terminates \true;
    exits \false;
-   assigns settings->interface, settings->netContext, settings->port, settings->task, settings->task.priority, settings->task.stackSize;
+   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
+   assigns settings->netContext, settings->interface, settings->port \from indirect:settings;
+   ensures settings->task.stackSize==ECHO_SERVER_STACK_SIZE;
+   ensures \initialized(&settings->task.stackSize);
+   ensures settings->task.priority==ECHO_SERVER_PRIORITY;
+   ensures \initialized(&settings->task.priority);
+   ensures settings->netContext==\null;
+   ensures \initialized(&settings->netContext);
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->port==ECHO_PORT;
+   ensures \initialized(&settings->port);
 */
+#endif
 void echoServerGetDefaultSettings(EchoServerSettings *settings)
 {
    //Default task parameters

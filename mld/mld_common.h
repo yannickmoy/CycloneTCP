@@ -243,25 +243,26 @@ void mldProcessMessage(NetInterface *interface,
    size_t offset, const NetRxAncillary *ancillary);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
 */
 systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from code;
+   ensures \result == ((code & 15) | 16) << (((code >> 4) & 7) + 3);
+   ensures 128 <= \result <= 31744;
 */
 uint32_t mldDecodeFloatingPointValue8(uint8_t code);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result \from code;
+   ensures \result == ((code & 4095) | 4096) << (((code >> 12) & 7) + 3);
+   ensures 32768 <= \result <= 8387584;
 */
 uint32_t mldDecodeFloatingPointValue16(uint16_t code);
 

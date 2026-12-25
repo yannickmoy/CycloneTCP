@@ -264,10 +264,30 @@ size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+   //Only a wrapped guard that admits the scan is excluded; early errors are retained.
+   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+   requires (size_t)(pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   ensures \result == 0 || \result == \old(pos) + 34;
+   ensures \result != 0 ==> \result < length;
+   ensures \result != 0 && dest != \null ==> (\exists integer k; 0 <= k <= 15 && \initialized(dest + (0 .. k)) && dest[k] == 0);
+   behavior skipped:
+      assumes (size_t)(pos + 34) >= length;
+      assigns \result \from indirect:length, indirect:pos;
+      ensures \result == 0;
+   behavior scan_only:
+      assumes (size_t)(pos + 34) < length && dest == \null;
+      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+   behavior decode:
+      assumes (size_t)(pos + 34) < length && dest != \null;
+      assigns dest[0 .. 15] \from dest[0 .. 15], ((const uint8_t *)message)[pos .. pos+33], indirect:message, indirect:pos, indirect:length, indirect:dest, indirect:((const uint8_t *)message)[pos .. pos+33];
+      assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+   complete behaviors;
+   disjoint behaviors;
 */
 size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
    char_t *dest)
@@ -296,6 +316,19 @@ size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
 
    //The 16 byte NetBIOS name is mapped into a 32 byte wide field using a
    //reversible, half-ASCII, biased encoding (refer to RFC 1001, section 14.1)
+   /*@
+      loop invariant 0 <= i <= 15;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \initialized(&i) && \initialized(&pos) && \initialized(&dest) && \initialized(&src);
+      loop invariant \at(pos,Pre) <= SIZE_MAX - 34;
+      loop invariant \initialized(src + (\at(pos,Pre) .. \at(pos,Pre)+33));
+      loop invariant \at(dest,Pre) == \null ==> dest == \null;
+      loop invariant \at(dest,Pre) != \null ==> dest == \at(dest,Pre)+i;
+      loop invariant \at(dest,Pre) != \null ==> \initialized(\at(dest,Pre) + (0 .. i-1));
+      for skipped, scan_only: loop assigns i, pos, c, dest;
+      for decode: loop assigns i, pos, c, dest, \at(dest,Pre)[0 .. 15];
+      loop variant 15-i;
+   */
    for(i = 0; i < 15; i++)
    {
       //The NetBIOS name is represented as a sequence of 32 ASCII, upper-case
@@ -328,6 +361,13 @@ size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
    }
 
    //Skip padding characters
+   /*@
+      loop invariant 0 <= i <= 16;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \initialized(&i) && \initialized(&pos);
+      loop assigns i, pos;
+      loop variant 16-i;
+   */
    for(; i < 16; i++)
    {
       //Make sure the nibbles are valid
@@ -372,10 +412,25 @@ size_t nbnsParseName(const NbnsHeader *message, size_t length, size_t pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+   //Read the initialized reference prefix through NUL, or all fifteen bytes when no NUL appears.
+   requires (size_t)(pos + 34) < length && (((const uint8_t *)message)[pos] == 32 && 'A' <= ((const uint8_t *)message)[pos+1] <= 'P' && 'A' <= ((const uint8_t *)message)[pos+2] <= 'P') ==> (\forall integer k; 0 <= k < 15 && (\forall integer j; 0 <= j < k ==> name[j] != 0) ==> \valid_read(name+k) && \initialized(name+k));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures \result == FALSE || \result == TRUE;
+   behavior skipped:
+      assumes (size_t)(pos + 34) >= length;
+      assigns \result \from indirect:length, indirect:pos;
+      ensures \result == FALSE;
+   behavior scan:
+      assumes (size_t)(pos + 34) < length;
+      assigns \result \from indirect:message, indirect:length, indirect:pos, indirect:name,
+         indirect:((const uint8_t *)message)[pos .. pos+33], indirect:name[0 .. 14];
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t nbnsCompareName(const NbnsHeader *message, size_t length, size_t pos,
    const char_t *name)
@@ -404,6 +459,17 @@ bool_t nbnsCompareName(const NbnsHeader *message, size_t length, size_t pos,
 
    //The 16 byte NetBIOS name is mapped into a 32 byte wide field using a
    //reversible, half-ASCII, biased encoding (refer to RFC 1001, section 14.1)
+   /*@
+      loop invariant 0 <= i <= 15;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \forall integer k; 0 <= k < i ==> \at(name,Pre)[k] != 0;
+      loop invariant name == \at(name,Pre) + i;
+      loop invariant \initialized(&i) && \initialized(&pos) && \initialized(&name) && \initialized(&src);
+      loop invariant \at(pos,Pre) <= SIZE_MAX - 34;
+      loop invariant i > 0 ==> ('A' <= src[\at(pos,Pre)+1] <= 'P' && 'A' <= src[\at(pos,Pre)+2] <= 'P');
+      loop assigns i, pos, c, name;
+      loop variant 15-i;
+   */
    for(i = 0; i < 15; i++)
    {
       //The NetBIOS name is represented as a sequence of 32 ASCII, upper-case
@@ -444,6 +510,13 @@ bool_t nbnsCompareName(const NbnsHeader *message, size_t length, size_t pos,
    }
 
    //Skip padding characters
+   /*@
+      loop invariant 0 <= i <= 16;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \initialized(&i) && \initialized(&pos);
+      loop assigns i, pos;
+      loop variant 16-i;
+   */
    for(; i < 16; i++)
    {
       //Make sure the nibbles are valid

@@ -1,0 +1,95 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11241,5 +11241,24 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "web_socket/web_socket_misc.c",
++    "name": "webSocketChangeState",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/snmp_boot_clock.h"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2751,3 +2751,5 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/client_timeout_mqttClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full independent uint32 start/timeout/tick, unread unrelated state, error-domain and pure input-frame assertions, repeat with fresh tick. Actual non-RTOS branch and pinned clock; no exact volatile-time postcondition.'}
+ 
+ EVA_CONTEXTS[('sntp/sntp_client_misc.c', 'sntpClientCheckTimeout')] = {'path': 'proof/frama-c/codebase/contexts/sntp_timeout_sntpClientCheckTimeout.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Independent full uint32 start/timeout/retransmit-start/retransmit-timeout/tick; state initially unwritten then full uint32 initialized, conditional state/init/backoff and unchanged error-path assertions. Actual non-RTOS branch/clock. No exact volatile-deadline postcondition.'}
++
++EVA_CONTEXTS[('web_socket/web_socket_misc.c', 'webSocketChangeState')] = {'path': 'proof/frama-c/codebase/contexts/websocket_state_clock_webSocketChangeState.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Full uint32 state/ticks, all destinations initially unwritten, exact main state/reset substates/init and unused timeout/buffer lengths/endpoint, repeat. Actual pinned no-RTOS clock; no exact volatile-time postcondition.'}
+--- a/web_socket/web_socket_misc.c
++++ b/web_socket/web_socket_misc.c
+@@ -86,10 +86,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(webSocket);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns webSocket->state \from newState,indirect:webSocket;
++   assigns webSocket->timestamp \from systemTicks,indirect:webSocket;
++   assigns webSocket->txContext.state \from indirect:webSocket;
++   assigns webSocket->rxContext.state \from indirect:webSocket;
++   ensures webSocket->state == newState;
++   ensures \initialized(&webSocket->state);
++   ensures \initialized(&webSocket->timestamp);
++   ensures webSocket->txContext.state == WS_SUB_STATE_INIT;
++   ensures \initialized(&webSocket->txContext.state);
++   ensures webSocket->rxContext.state == WS_SUB_STATE_INIT;
++   ensures \initialized(&webSocket->rxContext.state);
++#endif
+ */
+ void webSocketChangeState(WebSocket *webSocket, WebSocketState newState)
+ {
+--- a/web_socket/web_socket_misc.h
++++ b/web_socket/web_socket_misc.h
+@@ -54,10 +54,23 @@
+ 
+ //WebSocket related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(webSocket);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns webSocket->state \from newState,indirect:webSocket;
++   assigns webSocket->timestamp \from systemTicks,indirect:webSocket;
++   assigns webSocket->txContext.state \from indirect:webSocket;
++   assigns webSocket->rxContext.state \from indirect:webSocket;
++   ensures webSocket->state == newState;
++   ensures \initialized(&webSocket->state);
++   ensures \initialized(&webSocket->timestamp);
++   ensures webSocket->txContext.state == WS_SUB_STATE_INIT;
++   ensures \initialized(&webSocket->txContext.state);
++   ensures webSocket->rxContext.state == WS_SUB_STATE_INIT;
++   ensures \initialized(&webSocket->rxContext.state);
++#endif
+ */
+ void webSocketChangeState(WebSocket *webSocket, WebSocketState newState);
+ 

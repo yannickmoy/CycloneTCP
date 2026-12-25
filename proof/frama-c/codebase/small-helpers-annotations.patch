@@ -1,0 +1,108 @@
+--- a/lldp/lldp_misc.c
++++ b/lldp/lldp_misc.c
+@@ -901,10 +901,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(x);
++   requires \initialized(x);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)x)[..];
++   assigns *x \from *x, indirect: *x, indirect: x;
++   ensures \initialized(x);
++   ensures *x == (\old(*x) > 0 ? \old(*x) - 1 : 0);
+ */
+ void lldpDecrementTimer(uint_t *x)
+ {
+--- a/lldp/lldp_misc.h
++++ b/lldp/lldp_misc.h
+@@ -147,10 +147,13 @@
+ */
+ void lldpSomethingChangedLocal(LldpAgentContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(x);
++   requires \initialized(x);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)x)[..];
++   assigns *x \from *x, indirect: *x, indirect: x;
++   ensures \initialized(x);
++   ensures *x == (\old(*x) > 0 ? \old(*x) - 1 : 0);
+ */
+ void lldpDecrementTimer(uint_t *x);
+ 
+--- a/modbus/modbus_client_misc.c
++++ b/modbus/modbus_client_misc.c
+@@ -419,10 +419,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context;
++   ensures \result == context->requestAdu + sizeof(ModbusHeader);
++   ensures \valid((uint8_t *) \result + (0 .. MODBUS_MAX_PDU_SIZE-1));
+ */
+ void *modbusClientGetRequestPdu(ModbusClientContext *context)
+ {
+--- a/modbus/modbus_client_misc.h
++++ b/modbus/modbus_client_misc.h
+@@ -80,10 +80,12 @@
+ error_t modbusClientParseMbapHeader(ModbusClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid(context);
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context;
++   ensures \result == context->requestAdu + sizeof(ModbusHeader);
++   ensures \valid((uint8_t *) \result + (0 .. MODBUS_MAX_PDU_SIZE-1));
+ */
+ void *modbusClientGetRequestPdu(ModbusClientContext *context);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8450,5 +8450,25 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual two-pass selector reviewed: first UNUSED row, else first NOT_READY row, else null; no row writes. All occupancy representations retained with only status fields initialized. Null context is supported only by community/user selectors. Full independent WP, actual-body contexts and From dependencies close in the recorded feature-enabled x86_64 profile; no callees or external effect assumptions."
++  },
++  {
++    "file": "lldp/lldp_misc.c",
++    "name": "lldpDecrementTimer",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual helper body reviewed with full independent RTE and contract goals, explicit initialized-read requirements, real-body caller controls and validated From dependency. LLDP saturating uint timer; Modbus unwritten request buffer address and 253-byte valid region. No callees or external effect assumptions."
++  },
++  {
++    "file": "modbus/modbus_client_misc.c",
++    "name": "modbusClientGetRequestPdu",
++    "model": "Bytes",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual helper body reviewed with full independent RTE and contract goals, explicit initialized-read requirements, real-body caller controls and validated From dependency. LLDP saturating uint timer; Modbus unwritten request buffer address and 253-byte valid region. No callees or external effect assumptions."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2122,3 +2122,7 @@
+ EVA_CONTEXTS[('snmp/snmp_agent_vacm.c', 'snmpCreateAccessEntry')] = {'path': 'proof/frama-c/codebase/contexts/snmp_slot_snmpCreateAccessEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Only table status fields initialized, every uint32 status representation retained. Actual 8-slot profile; arbitrary occupancy plus full table, last reusable slot, unused-over-not-ready priority and first-unused controls. Null context is invalid for this implementation. Other row fields and payload remain unwritten; other heaps and concurrency excluded.'}
+ 
+ EVA_CONTEXTS[('snmp/snmp_agent_vacm.c', 'snmpCreateViewEntry')] = {'path': 'proof/frama-c/codebase/contexts/snmp_slot_snmpCreateViewEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Only table status fields initialized, every uint32 status representation retained. Actual 8-slot profile; arbitrary occupancy plus full table, last reusable slot, unused-over-not-ready priority and first-unused controls. Null context is invalid for this implementation. Other row fields and payload remain unwritten; other heaps and concurrency excluded.'}
++
++EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpDecrementTimer')] = {'path': 'proof/frama-c/codebase/contexts/misc_lldpDecrementTimer.c', 'units': [], 'lib_entry': False, 'coverage': 'All uint_t values plus explicit 0, 1 and UINT_MAX cases in initialized local storage; null and uninitialized pointees violate the entry contract. Other heaps are covered only by the independent contract.'}
++
++EVA_CONTEXTS[('modbus/modbus_client_misc.c', 'modbusClientGetRequestPdu')] = {'path': 'proof/frama-c/codebase/contexts/misc_modbusClientGetRequestPdu.c', 'units': [], 'lib_entry': False, 'coverage': 'Entire automatic ModbusClientContext initially unwritten; returned pointer has the 7-byte header offset and a valid 253-byte payload region. Payload and length remain unwritten. Other layouts are covered only by the independent contract.'}

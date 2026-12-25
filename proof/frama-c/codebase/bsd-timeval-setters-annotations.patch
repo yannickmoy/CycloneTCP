@@ -1,0 +1,424 @@
+--- a/core/bsd_socket_options.c
++++ b/core/bsd_socket_options.c
+@@ -186,17 +186,47 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
++/*@
+ #if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->timeout;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++   //Original timeval initialization, object and context requirements retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(struct timeval) && (0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->timeout \from optval->tv_sec,optval->tv_usec,indirect:optval->tv_sec,indirect:optval->tv_usec,indirect:socket,indirect:optlen,indirect:optval;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->timeout==((\old(optval->tv_sec)==0 && \old(optval->tv_usec)==0) ? INFINITE_DELAY : \old(optval->tv_sec)*1000+\old(optval->tv_usec)/1000);
++      ensures \initialized(&socket->timeout);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior invalid_value:
++      assumes optlen>=sizeof(struct timeval) && !(0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EINVAL;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   behavior short_buffer:
++      assumes optlen<sizeof(struct timeval);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetSoSndTimeoOption(Socket *socket, const struct timeval *optval,
+    socklen_t optlen)
+ {
+@@ -249,17 +279,47 @@
+  * @return Error code (SOCKET_SUCCESS or SOCKET_ERROR)
+  **/
+ 
++/*@
+ #if defined(_OS_PORT_NONE_H)
+-/*@
+-   requires socket: \valid(socket);
+-   requires value: \valid_read(optval) && \initialized(optval);
+-   requires separated: \separated(socket, optval);
+-   requires initialized: \initialized(&socket->netContext);
+-   requires context: \valid(socket->netContext);
+-   assigns socket->errnoCode, socket->timeout;
+-   ensures status: \result == SOCKET_SUCCESS || \result == SOCKET_ERROR;
+-*/
+-#endif
++   //Original timeval initialization, object and context requirements retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(struct timeval) && (0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->timeout \from optval->tv_sec,optval->tv_usec,indirect:optval->tv_sec,indirect:optval->tv_usec,indirect:socket,indirect:optlen,indirect:optval;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->timeout==((\old(optval->tv_sec)==0 && \old(optval->tv_usec)==0) ? INFINITE_DELAY : \old(optval->tv_sec)*1000+\old(optval->tv_usec)/1000);
++      ensures \initialized(&socket->timeout);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior invalid_value:
++      assumes optlen>=sizeof(struct timeval) && !(0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EINVAL;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   behavior short_buffer:
++      assumes optlen<sizeof(struct timeval);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetSoRcvTimeoOption(Socket *socket, const struct timeval *optval,
+    socklen_t optlen)
+ {
+--- a/core/bsd_socket_options.h
++++ b/core/bsd_socket_options.h
+@@ -80,9 +80,91 @@
+ int_t socketSetSoBroadcastOption(Socket *socket, const int_t *optval,
+    socklen_t optlen);
+ 
++/*@
++#if defined(_OS_PORT_NONE_H)
++   //Original timeval initialization, object and context requirements retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(struct timeval) && (0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->timeout \from optval->tv_sec,optval->tv_usec,indirect:optval->tv_sec,indirect:optval->tv_usec,indirect:socket,indirect:optlen,indirect:optval;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->timeout==((\old(optval->tv_sec)==0 && \old(optval->tv_usec)==0) ? INFINITE_DELAY : \old(optval->tv_sec)*1000+\old(optval->tv_usec)/1000);
++      ensures \initialized(&socket->timeout);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior invalid_value:
++      assumes optlen>=sizeof(struct timeval) && !(0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EINVAL;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   behavior short_buffer:
++      assumes optlen<sizeof(struct timeval);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetSoSndTimeoOption(Socket *socket, const struct timeval *optval,
+    socklen_t optlen);
+ 
++/*@
++#if defined(_OS_PORT_NONE_H)
++   //Original timeval initialization, object and context requirements retained.
++   requires \valid(socket);
++   requires \valid_read(optval);
++   requires \initialized(optval);
++   requires \separated(socket,optval);
++   requires \initialized(&socket->netContext);
++   requires \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior fits:
++      assumes optlen>=sizeof(struct timeval) && (0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->timeout \from optval->tv_sec,optval->tv_usec,indirect:optval->tv_sec,indirect:optval->tv_usec,indirect:socket,indirect:optlen,indirect:optval;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_SUCCESS;
++      ensures socket->timeout==((\old(optval->tv_sec)==0 && \old(optval->tv_usec)==0) ? INFINITE_DELAY : \old(optval->tv_sec)*1000+\old(optval->tv_usec)/1000);
++      ensures \initialized(&socket->timeout);
++      ensures \initialized{Pre}(&socket->errnoCode) ==> socket->errnoCode==\old(socket->errnoCode);
++   behavior invalid_value:
++      assumes optlen>=sizeof(struct timeval) && !(0<=optval->tv_sec && 0<=optval->tv_usec && optval->tv_usec<1000000 && optval->tv_sec<=(INT32_MAX-optval->tv_usec/1000)/1000);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      assigns \result \from indirect:optlen,indirect:optval,indirect:optval->tv_sec,indirect:optval->tv_usec;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EINVAL;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   behavior short_buffer:
++      assumes optlen<sizeof(struct timeval);
++      assigns socket->errnoCode \from indirect:socket,indirect:optlen;
++      assigns \result \from indirect:optlen;
++      ensures \result==SOCKET_ERROR;
++      ensures socket->errnoCode==EFAULT;
++      ensures \initialized(&socket->errnoCode);
++      ensures \initialized{Pre}(&socket->timeout) ==> socket->timeout==\old(socket->timeout);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   assigns \everything;
++#endif
++*/
+ int_t socketSetSoRcvTimeoOption(Socket *socket, const struct timeval *optval,
+    socklen_t optlen);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -12836,5 +12836,49 @@
+       "proof/frama-c/models/bsd_errno_default.h"
+     ],
+     "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetSoSndTimeoOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/socket.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h",
++      "proof/frama-c/models/bsd_timeout_helper.h"
++    ],
++    "filter_init": false
++  },
++  {
++    "file": "core/bsd_socket_options.c",
++    "name": "socketSetSoRcvTimeoOption",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "core/bsd_socket_misc.c",
++      "core/socket.c",
++      "core/net.c",
++      "../Common/os_port_none.c"
++    ],
++    "model_headers": [
++      "proof/frama-c/models/bsd_errno_default.h",
++      "proof/frama-c/models/common_helpers.h",
++      "proof/frama-c/models/bsd_timeout_helper.h"
++    ],
++    "filter_init": false
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2979,3 +2979,11 @@
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpMulticastIfOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpMulticastIfOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual length-check stub, no interface-selection implementation. Full signed lengths, live and NULL sockets, NULL and uninitialized address input, unused one-past socket/address success controls. Only short-buffer non-NULL sockets require writability; exact status/errno and untouched address/context frames.'}
+ 
+ EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetIpv6MulticastIfOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_multicast_interface_stubs_socketSetIpv6MulticastIfOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual length-check stub, no interface-selection implementation. Full signed lengths, live and NULL sockets, NULL and uninitialized address input, unused one-past socket/address success controls. Only short-buffer non-NULL sockets require writability; exact status/errno and untouched address/context frames.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoSndTimeoOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_timeval_setters_socketSetSoSndTimeoOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full signed timeval fields/lengths/errno and uint32 old timeout. Initially unwritten timeout on short/invalid errors; zero timeval sentinel and nonzero submillisecond truncation; split full-domain calls, exact interval validity/conversion, frames and actual socketSetTimeout/errno/no-RTOS lock bodies.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoRcvTimeoOption')] = {'path': 'proof/frama-c/codebase/contexts/bsd_timeval_setters_socketSetSoRcvTimeoOption.c', 'units': [], 'lib_entry': False, 'coverage': 'Full signed timeval fields/lengths/errno and uint32 old timeout. Initially unwritten timeout on short/invalid errors; zero timeval sentinel and nonzero submillisecond truncation; split full-domain calls, exact interval validity/conversion, frames and actual socketSetTimeout/errno/no-RTOS lock bodies.'}
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoSndTimeoOption')]["coverage"] += ' Full input domain partitioned on the actual timeval fields at INT32_MAX/1000 and (INT32_MAX%1000+1)*1000 to preserve Eva boundary precision. Direct NULL socketSetTimeout control spans the full uint32 timeout domain.'
++
++EVA_CONTEXTS[('core/bsd_socket_options.c', 'socketSetSoRcvTimeoOption')]["coverage"] += ' Full input domain partitioned on the actual timeval fields at INT32_MAX/1000 and (INT32_MAX%1000+1)*1000 to preserve Eva boundary precision. Direct NULL socketSetTimeout control spans the full uint32 timeout domain.'
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_timeval_setters_socketSetSoRcvTimeoOption.c
+@@ -0,0 +1,53 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(BSD_SOCKET_SUPPORT==ENABLED && sizeof(struct timeval)==8 && sizeof(systime_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed timeval and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;struct timeval value={0,0};socket.netContext=&context;
++ int_t result=socketSetSoRcvTimeoOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert timeout_unwritten: !\initialized(&socket.timeout); */
++ value.tv_sec=-1;result=socketSetSoRcvTimeoOption(&socket,&value,8);
++ /*@ assert invalid_status: result==SOCKET_ERROR; */
++ /*@ assert invalid_errno: socket.errnoCode==EINVAL; */
++ /*@ assert invalid_timeout_unwritten: !\initialized(&socket.timeout); */
++ value.tv_sec=0;result=socketSetSoRcvTimeoOption(&socket,&value,8);
++ /*@ assert zero_status: result==SOCKET_SUCCESS; */
++ /*@ assert zero_infinite: socket.timeout==INFINITE_DELAY; */
++ /*@ assert timeout_initialized: \initialized(&socket.timeout); */
++ value.tv_usec=1;result=socketSetSoRcvTimeoOption(&socket,&value,8);
++ /*@ assert submillisecond_status: result==SOCKET_SUCCESS; */
++ /*@ assert submillisecond_zero: socket.timeout==0; */
++ uint32_t oldTimeout=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),seconds=Frama_C_interval(INT32_MIN,INT32_MAX),microseconds=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&oldTimeout) && \initialized(&savedErrno) && \initialized(&seconds) && \initialized(&microseconds) && \initialized(&requested); */
++ socket.timeout=oldTimeout;socket.errnoCode=savedErrno;value.tv_sec=seconds;value.tv_usec=microseconds;
++ if(requested<8) result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++ else if(value.tv_sec<0) result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++ else if(value.tv_usec<0) result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++ else if(value.tv_usec>=1000000) result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++ else if(value.tv_sec>INT32_MAX/1000) result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++ else if(value.tv_sec==INT32_MAX/1000) {
++  if(value.tv_usec>=(INT32_MAX%1000+1)*1000) result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++  else result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++ } else result=socketSetSoRcvTimeoOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<8 || (seconds<0 || microseconds<0 || microseconds>=1000000 || seconds>(INT32_MAX-microseconds/1000)/1000) ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_timeout: socket.timeout==(requested<8 || (seconds<0 || microseconds<0 || microseconds>=1000000 || seconds>(INT32_MAX-microseconds/1000)/1000) ? oldTimeout : ((seconds==0 && microseconds==0) ? INFINITE_DELAY : seconds*1000+microseconds/1000)); */
++ /*@ assert errno_result: socket.errnoCode==(requested<8 ? EFAULT : ((seconds<0 || microseconds<0 || microseconds>=1000000 || seconds>(INT32_MAX-microseconds/1000)/1000) ? EINVAL : savedErrno)); */
++ /*@ assert input_unchanged: value.tv_sec==seconds && value.tv_usec==microseconds; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert outputs_initialized: \initialized(&socket.timeout) && \initialized(&socket.errnoCode); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ uint32_t ignoredTimeout=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ /*@ assert null_helper_argument_initialized: \initialized(&ignoredTimeout); */
++ error_t nullResult=socketSetTimeout(NULL,ignoredTimeout);
++ /*@ assert null_helper_status: nullResult==ERROR_INVALID_PARAMETER; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/bsd_timeval_setters_socketSetSoSndTimeoOption.c
+@@ -0,0 +1,53 @@
++#include "core/bsd_socket_options.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(BSD_SOCKET_SUPPORT==ENABLED && sizeof(struct timeval)==8 && sizeof(systime_t)==4 && sizeof(int_t)==4 && sizeof(socklen_t)==4 && (socklen_t)-1<0,"Reviewed timeval and numeric widths");
++#ifndef _OS_PORT_NONE_H
++#error Reviewed no-RTOS backend required
++#endif
++void proofEvaGeneratedEntry(void) {
++ NetContext context;Socket socket;struct timeval value={0,0};socket.netContext=&context;
++ int_t result=socketSetSoSndTimeoOption(&socket,&value,0);
++ /*@ assert short_status: result==SOCKET_ERROR; */
++ /*@ assert short_errno: socket.errnoCode==EFAULT; */
++ /*@ assert errno_initialized: \initialized(&socket.errnoCode); */
++ /*@ assert timeout_unwritten: !\initialized(&socket.timeout); */
++ value.tv_sec=-1;result=socketSetSoSndTimeoOption(&socket,&value,8);
++ /*@ assert invalid_status: result==SOCKET_ERROR; */
++ /*@ assert invalid_errno: socket.errnoCode==EINVAL; */
++ /*@ assert invalid_timeout_unwritten: !\initialized(&socket.timeout); */
++ value.tv_sec=0;result=socketSetSoSndTimeoOption(&socket,&value,8);
++ /*@ assert zero_status: result==SOCKET_SUCCESS; */
++ /*@ assert zero_infinite: socket.timeout==INFINITE_DELAY; */
++ /*@ assert timeout_initialized: \initialized(&socket.timeout); */
++ value.tv_usec=1;result=socketSetSoSndTimeoOption(&socket,&value,8);
++ /*@ assert submillisecond_status: result==SOCKET_SUCCESS; */
++ /*@ assert submillisecond_zero: socket.timeout==0; */
++ uint32_t oldTimeout=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ int_t savedErrno=Frama_C_interval(INT32_MIN,INT32_MAX),seconds=Frama_C_interval(INT32_MIN,INT32_MAX),microseconds=Frama_C_interval(INT32_MIN,INT32_MAX);
++ socklen_t requested=Frama_C_interval(INT32_MIN,INT32_MAX);
++ /*@ assert arbitrary_inputs_initialized: \initialized(&oldTimeout) && \initialized(&savedErrno) && \initialized(&seconds) && \initialized(&microseconds) && \initialized(&requested); */
++ socket.timeout=oldTimeout;socket.errnoCode=savedErrno;value.tv_sec=seconds;value.tv_usec=microseconds;
++ if(requested<8) result=socketSetSoSndTimeoOption(&socket,&value,requested);
++ else if(value.tv_sec<0) result=socketSetSoSndTimeoOption(&socket,&value,requested);
++ else if(value.tv_usec<0) result=socketSetSoSndTimeoOption(&socket,&value,requested);
++ else if(value.tv_usec>=1000000) result=socketSetSoSndTimeoOption(&socket,&value,requested);
++ else if(value.tv_sec>INT32_MAX/1000) result=socketSetSoSndTimeoOption(&socket,&value,requested);
++ else if(value.tv_sec==INT32_MAX/1000) {
++  if(value.tv_usec>=(INT32_MAX%1000+1)*1000) result=socketSetSoSndTimeoOption(&socket,&value,requested);
++  else result=socketSetSoSndTimeoOption(&socket,&value,requested);
++ } else result=socketSetSoSndTimeoOption(&socket,&value,requested);
++ /*@ assert exact_status: result==(requested<8 || (seconds<0 || microseconds<0 || microseconds>=1000000 || seconds>(INT32_MAX-microseconds/1000)/1000) ? SOCKET_ERROR : SOCKET_SUCCESS); */
++ /*@ assert exact_timeout: socket.timeout==(requested<8 || (seconds<0 || microseconds<0 || microseconds>=1000000 || seconds>(INT32_MAX-microseconds/1000)/1000) ? oldTimeout : ((seconds==0 && microseconds==0) ? INFINITE_DELAY : seconds*1000+microseconds/1000)); */
++ /*@ assert errno_result: socket.errnoCode==(requested<8 ? EFAULT : ((seconds<0 || microseconds<0 || microseconds>=1000000 || seconds>(INT32_MAX-microseconds/1000)/1000) ? EINVAL : savedErrno)); */
++ /*@ assert input_unchanged: value.tv_sec==seconds && value.tv_usec==microseconds; */
++ /*@ assert context_unchanged: socket.netContext==&context; */
++ /*@ assert outputs_initialized: \initialized(&socket.timeout) && \initialized(&socket.errnoCode); */
++ /*@ assert unrelated_unwritten: !\initialized(&socket.interface); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ uint32_t ignoredTimeout=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ /*@ assert null_helper_argument_initialized: \initialized(&ignoredTimeout); */
++ error_t nullResult=socketSetTimeout(NULL,ignoredTimeout);
++ /*@ assert null_helper_status: nullResult==ERROR_INVALID_PARAMETER; */
++}
+--- /dev/null
++++ b/proof/frama-c/models/bsd_timeout_helper.h
+@@ -0,0 +1,31 @@
++/* Contracts checked against actual core/socket.c and no-RTOS lock bodies. */
++#ifndef PROOF_BSD_TIMEOUT_HELPER_H
++#define PROOF_BSD_TIMEOUT_HELPER_H
++#include "core/net.h"
++#include "core/socket.h"
++#ifndef _OS_PORT_NONE_H
++#error Proof timeout helper requires the actual no-RTOS backend
++#endif
++_Static_assert(sizeof(systime_t)==4 && (systime_t)-1>0,"Reviewed uint32 timeout profile");
++/*@
++   requires socket==\null || \valid(socket);
++   requires socket!=\null ==> \initialized(&socket->netContext);
++   requires socket!=\null ==> \valid(socket->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_socket:
++      assumes socket==\null;
++      assigns \result \from indirect:socket;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior live_socket:
++      assumes socket!=\null;
++      assigns socket->timeout \from timeout,indirect:socket;
++      assigns \result \from indirect:socket;
++      ensures \result==NO_ERROR;
++      ensures socket->timeout==timeout;
++      ensures \initialized(&socket->timeout);
++   complete behaviors;
++   disjoint behaviors;
++*/
++error_t socketSetTimeout(Socket *socket,systime_t timeout);
++#endif

@@ -1,0 +1,83 @@
+--- a/dhcp/dhcp_server_misc.c
++++ b/dhcp/dhcp_server_misc.c
+@@ -1187,10 +1187,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \initialized(&context->clientBinding[k].state);
++   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE ==> \initialized(&context->clientBinding[k].ipAddr);
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context, indirect:context, indirect:ipAddr, indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].state, indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].ipAddr;
++   ensures (\result == \null) <==> (\forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> !(context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE && context->clientBinding[k].ipAddr == ipAddr));
++   ensures \result != \null ==> (\exists integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && \result == &context->clientBinding[k] && context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE && context->clientBinding[k].ipAddr == ipAddr && (\forall integer j;0<=j<k ==> context->clientBinding[j].state == DHCP_SERVER_BINDING_STATE_NONE || context->clientBinding[j].ipAddr != ipAddr));
++   ensures \result == \null || \valid_read(\result);
++   ensures \result != \null ==> \initialized(&\result->state) && \initialized(&\result->ipAddr);
+ */
+ DhcpServerBinding *dhcpServerFindBindingByIpAddr(DhcpServerContext *context,
+    Ipv4Addr ipAddr)
+@@ -1199,6 +1205,12 @@
+    DhcpServerBinding *binding;
+ 
+    //Loop through the list of bindings
++   /*@
++      loop invariant 0 <= i <= DHCP_SERVER_MAX_CLIENTS;
++      loop invariant \forall integer j;0<=j<i ==> context->clientBinding[j].state == DHCP_SERVER_BINDING_STATE_NONE || context->clientBinding[j].ipAddr != ipAddr;
++      loop assigns i,binding;
++      loop variant DHCP_SERVER_MAX_CLIENTS-i;
++   */
+    for(i = 0; i < DHCP_SERVER_MAX_CLIENTS; i++)
+    {
+       //Point to the current binding
+--- a/dhcp/dhcp_server_misc.h
++++ b/dhcp/dhcp_server_misc.h
+@@ -132,10 +132,16 @@
+    const MacAddr *macAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid_read(context);
++   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \initialized(&context->clientBinding[k].state);
++   requires \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE ==> \initialized(&context->clientBinding[k].ipAddr);
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   assigns \result \from context, indirect:context, indirect:ipAddr, indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].state, indirect:context->clientBinding[0 .. DHCP_SERVER_MAX_CLIENTS-1].ipAddr;
++   ensures (\result == \null) <==> (\forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> !(context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE && context->clientBinding[k].ipAddr == ipAddr));
++   ensures \result != \null ==> (\exists integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && \result == &context->clientBinding[k] && context->clientBinding[k].state != DHCP_SERVER_BINDING_STATE_NONE && context->clientBinding[k].ipAddr == ipAddr && (\forall integer j;0<=j<k ==> context->clientBinding[j].state == DHCP_SERVER_BINDING_STATE_NONE || context->clientBinding[j].ipAddr != ipAddr));
++   ensures \result == \null || \valid_read(\result);
++   ensures \result != \null ==> \initialized(&\result->state) && \initialized(&\result->ipAddr);
+ */
+ DhcpServerBinding *dhcpServerFindBindingByIpAddr(DhcpServerContext *context,
+    Ipv4Addr ipAddr);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2412,3 +2412,5 @@
+ EVA_CONTEXTS[('dhcp/dhcp_server.c', 'dhcpServerGetDefaultSettings')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_defaults_dhcpServerGetDefaultSettings.c', 'units': [], 'lib_entry': False, 'coverage': 'Exact default fields and DNS array, initially unwritten and arbitrary old fields with nonnull callbacks and one-past interface; surrounding guards preserved. State getter covers all uint32 states with actual no-RTOS locks and unrelated fields unwritten.'}
+ 
+ EVA_CONTEXTS[('dhcp/dhcp_client.c', 'dhcpClientGetState')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_defaults_dhcpClientGetState.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Exact default fields and DNS array, initially unwritten and arbitrary old fields with nonnull callbacks and one-past interface; surrounding guards preserved. State getter covers all uint32 states with actual no-RTOS locks and unrelated fields unwritten.'}
++
++EVA_CONTEXTS[('dhcp/dhcp_server_misc.c', 'dhcpServerFindBindingByIpAddr')] = {'path': 'proof/frama-c/codebase/contexts/dhcp_binding_lookup.c', 'units': [], 'lib_entry': False, 'coverage': 'Full uint32 address and binding-state domains, all-unused table with addresses unwritten, last match, duplicate precedence, unnamed nonzero state, and miss. Inactive address, MAC, timestamp, network parent and callback remain unwritten.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -9608,5 +9608,15 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "dhcp/dhcp_server_misc.c",
++    "name": "dhcpServerFindBindingByIpAddr",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": []
+   }
+ ]

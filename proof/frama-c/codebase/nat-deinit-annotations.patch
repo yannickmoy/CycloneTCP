@@ -1,0 +1,82 @@
+--- a/nat/nat.c
++++ b/nat/nat.c
+@@ -717,10 +717,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H)
++   requires context != \null ==> \valid(context);
++   requires context != \null ==> \initialized(&context->netContext);
++   requires context != \null ==> \valid(context->netContext);
++   requires context != \null ==> \separated(context, &context->netContext->natContext);
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context == \null;
++      assigns \nothing;
++   behavior present:
++      assumes context != \null;
++      assigns *context \from indirect:context;
++      assigns context->netContext->natContext \from indirect:context,indirect:context->netContext;
++      ensures \old(context->netContext)->natContext == \null;
++      ensures \initialized(&\old(context->netContext)->natContext);
++      ensures \forall integer j; 0 <= j < sizeof(NatContext) ==> ((char *)context)[j] == 0;
++      ensures \initialized((char *)context + (0 .. sizeof(NatContext)-1));
++   complete behaviors;
++   disjoint behaviors;
++#endif
+ */
+ void natDeinit(NatContext *context)
+ {
+--- a/nat/nat.h
++++ b/nat/nat.h
+@@ -486,12 +486,10 @@
+ */
+ error_t natStop(NatContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* The natDeinit contract is on its definition in nat.c: NetContext is
++ * incomplete here because core/net.h includes this header before defining it.
++ * The proof runner generates the matching callee interface after complete types.
++ */
+ void natDeinit(NatContext *context);
+ 
+ //C++ guard
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -11114,5 +11114,18 @@
+     "alias_vars": [
+       "systemTicks"
+     ]
++  },
++  {
++    "file": "nat/nat.c",
++    "name": "natDeinit",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2737,3 +2737,5 @@
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natTick')] = {'path': 'proof/frama-c/codebase/contexts/nat_tick_natTick.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'NULL, empty with sessions pointer unwritten, counts 0..4 and all zero protocols with timestamps unwritten; TCP/UDP/ICMP/full uint32 other protocol with full uint32 timestamps/ticks, metadata and unused-field frames, repeat. Actual pinned no-RTOS clock. No exact volatile-time theorem.'}
+ 
+ EVA_CONTEXTS[('nat/nat_misc.c', 'natCreateSession')] = {'path': 'proof/frama-c/codebase/contexts/nat_session_select_natCreateSession.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': True, 'coverage': 'Empty with table pointer unwritten; first/second free with counts through UINT32_MAX and unread suffix/timestamps; sole occupied with timestamp unwritten; 2..4 occupied entries/full uint32 nonzero protocols/timestamps/tick, selected pointer membership/readability/init and frames/repeat. Actual no-RTOS clock; no exact oldest-time theorem.'}
++
++EVA_CONTEXTS[('nat/nat.c', 'natDeinit')] = {'path': 'proof/frama-c/codebase/contexts/nat_deinit_natDeinit.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL, context with only lock pointer initialized, unwritten net nat pointer/mutex, all context bytes cleared/initialized; reset lock pointer before repeat with full uint32 session/rule counts and signed running, unused unwritten backing tables unchanged. Actual no-RTOS locks and existing memset library model.'}

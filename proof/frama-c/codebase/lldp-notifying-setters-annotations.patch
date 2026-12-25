@@ -1,0 +1,314 @@
+--- a/lldp/lldp_mgmt.c
++++ b/lldp/lldp_mgmt.c
+@@ -91,10 +91,62 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 ==>
++      \valid(context);
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 ==>
++      \initialized(&context->numPorts);
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0 ==>
++      \initialized(&context->ports);
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0 ==>
++      \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0 ==>
++      \separated(&context->numPorts, &context->ports, &context->msgTxInterval,
++         context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes msgTxInterval < LLDP_MIN_MSG_TX_INTERVAL || msgTxInterval > LLDP_MAX_MSG_TX_INTERVAL;
++      assigns \result \from indirect: context, indirect: msgTxInterval;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit == 0;
++      assigns \result \from indirect: context, indirect: msgTxInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update_empty:
++      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts == 0;
++      assigns context->msgTxInterval \from msgTxInterval, indirect: context, indirect: msgTxInterval, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxInterval == msgTxInterval;
++      ensures \initialized(&context->msgTxInterval);
++   behavior update_ports:
++      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0;
++      assigns context->msgTxInterval \from msgTxInterval, indirect: context, indirect: msgTxInterval, indirect: commit;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: msgTxInterval, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxInterval == msgTxInterval;
++      ensures \initialized(&context->msgTxInterval);
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetMsgTxInterval(LldpAgentContext *context,
+    uint_t msgTxInterval, bool_t commit)
+@@ -145,10 +197,62 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 ==>
++      \valid(context);
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 ==>
++      \initialized(&context->numPorts);
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0 ==>
++      \initialized(&context->ports);
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0 ==>
++      \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0 ==>
++      \separated(&context->numPorts, &context->ports, &context->msgTxHold,
++         context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes msgTxHold < LLDP_MIN_MSG_TX_HOLD || msgTxHold > LLDP_MAX_MSG_TX_HOLD;
++      assigns \result \from indirect: context, indirect: msgTxHold;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit == 0;
++      assigns \result \from indirect: context, indirect: msgTxHold, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update_empty:
++      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts == 0;
++      assigns context->msgTxHold \from msgTxHold, indirect: context, indirect: msgTxHold, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxHold, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxHold == msgTxHold;
++      ensures \initialized(&context->msgTxHold);
++   behavior update_ports:
++      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0;
++      assigns context->msgTxHold \from msgTxHold, indirect: context, indirect: msgTxHold, indirect: commit;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: msgTxHold, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxHold, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxHold == msgTxHold;
++      ensures \initialized(&context->msgTxHold);
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold,
+    bool_t commit)
+--- a/lldp/lldp_mgmt.h
++++ b/lldp/lldp_mgmt.h
+@@ -57,19 +57,123 @@
+ void lldpMgmtUnlock(LldpAgentContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 ==>
++      \valid(context);
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 ==>
++      \initialized(&context->numPorts);
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0 ==>
++      \initialized(&context->ports);
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0 ==>
++      \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0 ==>
++      \separated(&context->numPorts, &context->ports, &context->msgTxInterval,
++         context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes msgTxInterval < LLDP_MIN_MSG_TX_INTERVAL || msgTxInterval > LLDP_MAX_MSG_TX_INTERVAL;
++      assigns \result \from indirect: context, indirect: msgTxInterval;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit == 0;
++      assigns \result \from indirect: context, indirect: msgTxInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update_empty:
++      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts == 0;
++      assigns context->msgTxInterval \from msgTxInterval, indirect: context, indirect: msgTxInterval, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxInterval == msgTxInterval;
++      ensures \initialized(&context->msgTxInterval);
++   behavior update_ports:
++      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && commit != 0 && context->numPorts > 0;
++      assigns context->msgTxInterval \from msgTxInterval, indirect: context, indirect: msgTxInterval, indirect: commit;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: msgTxInterval, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxInterval, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxInterval == msgTxInterval;
++      ensures \initialized(&context->msgTxInterval);
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetMsgTxInterval(LldpAgentContext *context,
+    uint_t msgTxInterval, bool_t commit);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (LLDP_TX_MODE_SUPPORT == ENABLED)
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 ==>
++      \valid(context);
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 ==>
++      \initialized(&context->numPorts);
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0 ==>
++      \initialized(&context->ports);
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0 ==>
++      \valid(context->ports + (0 .. context->numPorts-1));
++   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0 ==>
++      \separated(&context->numPorts, &context->ports, &context->msgTxHold,
++         context->ports + (0 .. context->numPorts-1));
++   terminates \true;
++   exits \false;
++   behavior null_context:
++      assumes context == \null;
++      assigns \result \from indirect: context;
++      ensures \result == ERROR_WRITE_FAILED;
++   behavior wrong_value:
++      assumes context != \null;
++      assumes msgTxHold < LLDP_MIN_MSG_TX_HOLD || msgTxHold > LLDP_MAX_MSG_TX_HOLD;
++      assigns \result \from indirect: context, indirect: msgTxHold;
++      ensures \result == ERROR_WRONG_VALUE;
++   behavior validate:
++      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit == 0;
++      assigns \result \from indirect: context, indirect: msgTxHold, indirect: commit;
++      ensures \result == NO_ERROR;
++   behavior update_empty:
++      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts == 0;
++      assigns context->msgTxHold \from msgTxHold, indirect: context, indirect: msgTxHold, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxHold, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxHold == msgTxHold;
++      ensures \initialized(&context->msgTxHold);
++   behavior update_ports:
++      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && commit != 0 && context->numPorts > 0;
++      assigns context->msgTxHold \from msgTxHold, indirect: context, indirect: msgTxHold, indirect: commit;
++      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
++         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
++            indirect: msgTxHold, indirect: commit;
++      assigns \result \from indirect: context, indirect: msgTxHold, indirect: commit;
++      ensures \result == NO_ERROR;
++      ensures context->msgTxHold == msgTxHold;
++      ensures \initialized(&context->msgTxHold);
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         context->ports[k].somethingChangedLocal == TRUE;
++      ensures \forall integer k; 0 <= k < context->numPorts ==>
++         \initialized(&context->ports[k].somethingChangedLocal);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t lldpMgmtSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold,
+    bool_t commit);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2158,3 +2158,7 @@
+ EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetNotificationInterval')] = {'path': 'proof/frama-c/codebase/contexts/lldp_set_lldpMgmtSetNotificationInterval.c', 'units': [], 'lib_entry': False, 'coverage': 'All unsigned input values and all bool_t int representations with initially unwritten context; null and one-past error/validation companions, lower/upper valid endpoints, invalid boundaries, zero and negative commit flags, untouched payload/socket. Other heaps covered only by independent contract.'}
+ 
+ EVA_CONTEXTS[('lldp/lldp_misc.c', 'lldpSomethingChangedLocal')] = {'path': 'proof/frama-c/codebase/contexts/lldp_change_flags.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty count with unwritten/null/one-past table pointer; three initially unwritten flags then every bool_t representation. Count/table pointer stable; payload, port context and unrelated context fields untouched. Explicit table/control-field separation. Independent contract covers arbitrary valid unsigned table lengths.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetMsgTxInterval')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notify_lldpMgmtSetMsgTxInterval.c', 'units': ['lldp/lldp_misc.c'], 'lib_entry': False, 'coverage': 'Actual local-change callee. All unsigned inputs and bool_t representations, separated per range and commit sign. Three ports with unwritten flags; empty context with unwritten table pointer; null and one-past error/validation paths; valid endpoints and preservation controls. Explicit table/control/updated-field separation. Other counts and heaps covered by independent contracts.'}
++
++EVA_CONTEXTS[('lldp/lldp_mgmt.c', 'lldpMgmtSetMsgTxHold')] = {'path': 'proof/frama-c/codebase/contexts/lldp_notify_lldpMgmtSetMsgTxHold.c', 'units': ['lldp/lldp_misc.c'], 'lib_entry': False, 'coverage': 'Actual local-change callee. All unsigned inputs and bool_t representations, separated per range and commit sign. Three ports with unwritten flags; empty context with unwritten table pointer; null and one-past error/validation paths; valid endpoints and preservation controls. Explicit table/control/updated-field separation. Other counts and heaps covered by independent contracts.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8630,5 +8630,31 @@
+     "pruning": true,
+     "reviewed": true,
+     "review_reason": "Actual TX-enabled arbitrary-length port-flag loop, only flags written and initialized to TRUE; count/table controls explicitly separated from table storage. Empty count permits unwritten pointer. Independent 29-goal WP and actual-body context close; bounded From check uses kernel unfolding of three loop iterations to avoid a spurious SELF dependency. TX-disabled unit fails native parsing elsewhere and is excluded."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtSetMsgTxInterval",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "units": [
++      "lldp/lldp_misc.c"
++    ],
++    "reviewed": true,
++    "review_reason": "Actual LLDP range-checked setter plus verified actual port-marking helper. All uint and bool_t representations retained; valid committed updates require initialized count/table pointer and writable table separated from control/updated fields. Null/error/validation paths preserved. Independent caller and callee WP, caller checks and bounded unfolded From/context closure pass; disabled combined unit excluded because of existing native parse failure."
++  },
++  {
++    "file": "lldp/lldp_mgmt.c",
++    "name": "lldpMgmtSetMsgTxHold",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "units": [
++      "lldp/lldp_misc.c"
++    ],
++    "reviewed": true,
++    "review_reason": "Actual LLDP range-checked setter plus verified actual port-marking helper. All uint and bool_t representations retained; valid committed updates require initialized count/table pointer and writable table separated from control/updated fields. Null/error/validation paths preserved. Independent caller and callee WP, caller checks and bounded unfolded From/context closure pass; disabled combined unit excluded because of existing native parse failure."
+   }
+ ]

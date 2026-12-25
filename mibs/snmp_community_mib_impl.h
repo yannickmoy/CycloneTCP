@@ -52,7 +52,24 @@ extern "C" {
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 error_t snmpCommunityMibInit(void);
+/*@
+   requires context == \null || \object_pointer((char *)context);
+   terminates \true;
+   exits \false;
+   assigns snmpCommunityMibBase.context \from context;
+   assigns \result \from \nothing;
+   ensures snmpCommunityMibBase.context == (SnmpAgentContext *)context;
+   ensures \initialized(&snmpCommunityMibBase.context);
+   ensures \result == NO_ERROR;
+*/
 error_t snmpCommunityMibLoad(void *context);
+/*@
+   terminates \true;
+   exits \false;
+   assigns snmpCommunityMibBase.context \from \nothing;
+   ensures snmpCommunityMibBase.context == \null;
+   ensures \initialized(&snmpCommunityMibBase.context);
+*/
 void snmpCommunityMibUnload(void *context);
 /*@
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.

@@ -107,6 +107,13 @@ void ethUpdateOutStats(NetInterface *interface, const MacAddr *destMacAddr,
 */
 void ethUpdateErrorStats(NetInterface *interface, error_t error);
 
+/*@
+   requires \valid_read((const uint8_t *)data + (0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1));
+   requires \initialized((const uint8_t *)data + (0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1));
+   terminates length <= UINT_MAX;
+   exits \false;
+   ensures length == 0 ==> \result == 0;
+*/
 uint32_t ethCalcCrc(const void *data, size_t length);
 /*@
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.

@@ -549,9 +549,15 @@ void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
  **/
 
 /*@
-   requires readable_connection: \valid_read(connection);
-   assigns \nothing;
-   ensures pointer: \result == connection->responseAdu + sizeof(ModbusHeader);
+   requires \valid_read(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1));
+   terminates \true;
+   exits \false;
+   assigns \result \from connection;
+   ensures \result == connection->responseAdu + sizeof(ModbusHeader);
+   ensures \result != \null;
+   ensures \valid_read((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
+   ensures \valid{Pre}(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1)) ==>
+      \valid((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
 */
 void *modbusServerGetResponsePdu(ModbusClientConnection *connection)
 {
@@ -880,13 +886,16 @@ error_t modbusServerWriteReg(ModbusClientConnection *connection,
  **/
 
 /*@
-   assigns \nothing;
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:status;
    ensures translation: \result ==
       (status == ERROR_INVALID_FUNCTION_CODE ? MODBUS_EXCEPTION_ILLEGAL_FUNCTION :
        status == ERROR_INVALID_ADDRESS ? MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS :
        status == ERROR_INVALID_VALUE ? MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE :
        status == ERROR_DEVICE_BUSY ? MODBUS_EXCEPTION_SLAVE_DEVICE_BUSY :
        MODBUS_EXCEPTION_SLAVE_DEVICE_FAILURE);
+   ensures \result == 1 || \result == 2 || \result == 3 || \result == 4 || \result == 6;
 */
 ModbusExceptionCode modbusServerTranslateExceptionCode(error_t status)
 {

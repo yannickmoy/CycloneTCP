@@ -1,0 +1,484 @@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -8400,5 +8400,55 @@
+     ],
+     "reviewed": true,
+     "review_reason": "SNMPv3 enabled; actual no-RTOS mutex implementations and their assigns contracts verified separately. Full int32 getter values, conditional input initialization, null/one-past error cases and output aliasing retained. Independent goal schedule and From dependencies close; other RTOS implementations and concurrency are excluded."
++  },
++  {
++    "file": "snmp/snmp_agent_misc.c",
++    "name": "snmpCreateCommunityEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual two-pass selector reviewed: first UNUSED row, else first NOT_READY row, else null; no row writes. All occupancy representations retained with only status fields initialized. Null context is supported only by community/user selectors. Full independent WP, actual-body contexts and From dependencies close in the recorded feature-enabled x86_64 profile; no callees or external effect assumptions."
++  },
++  {
++    "file": "snmp/snmp_agent_usm.c",
++    "name": "snmpCreateUserEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual two-pass selector reviewed: first UNUSED row, else first NOT_READY row, else null; no row writes. All occupancy representations retained with only status fields initialized. Null context is supported only by community/user selectors. Full independent WP, actual-body contexts and From dependencies close in the recorded feature-enabled x86_64 profile; no callees or external effect assumptions."
++  },
++  {
++    "file": "snmp/snmp_agent_vacm.c",
++    "name": "snmpCreateGroupEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual two-pass selector reviewed: first UNUSED row, else first NOT_READY row, else null; no row writes. All occupancy representations retained with only status fields initialized. Null context is supported only by community/user selectors. Full independent WP, actual-body contexts and From dependencies close in the recorded feature-enabled x86_64 profile; no callees or external effect assumptions."
++  },
++  {
++    "file": "snmp/snmp_agent_vacm.c",
++    "name": "snmpCreateAccessEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual two-pass selector reviewed: first UNUSED row, else first NOT_READY row, else null; no row writes. All occupancy representations retained with only status fields initialized. Null context is supported only by community/user selectors. Full independent WP, actual-body contexts and From dependencies close in the recorded feature-enabled x86_64 profile; no callees or external effect assumptions."
++  },
++  {
++    "file": "snmp/snmp_agent_vacm.c",
++    "name": "snmpCreateViewEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "review_reason": "Actual two-pass selector reviewed: first UNUSED row, else first NOT_READY row, else null; no row writes. All occupancy representations retained with only status fields initialized. Null context is supported only by community/user selectors. Full independent WP, actual-body contexts and From dependencies close in the recorded feature-enabled x86_64 profile; no callees or external effect assumptions."
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -103,7 +103,8 @@
+         'snmp/snmp_agent_pdu.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent_message.c': ['SNMP_V3_SUPPORT'],
+         'snmp/snmp_agent.c': ['SNMP_V3_SUPPORT'],
+-        'snmp/snmp_agent_misc.c': ['SNMP_V3_SUPPORT', 'MIB2_SUPPORT',
++        'snmp/snmp_agent_misc.c': ['SNMP_V1_SUPPORT', 'SNMP_V2C_SUPPORT',
++                                 'SNMP_V3_SUPPORT', 'MIB2_SUPPORT',
+                                  'MIB2_SNMP_GROUP_SUPPORT'],
+     }.get(file, []))
+     if file.startswith('coap/coap_server'):
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2112,3 +2112,13 @@
+ EVA_CONTEXTS[('snmp/snmp_agent.c', 'snmpAgentGetEngineBoots')] = {'path': 'proof/frama-c/codebase/contexts/snmp_agent_snmpAgentGetEngineBoots.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'SNMPv3 enabled, actual no-RTOS mutex bodies. Only engineBoots initialized, all int32 values. Separate, exact-self and another context-field output; every null combination and one-past companions on early-error paths. Other fields including mutex/payload remain unwritten. Other RTOS implementations, concurrency and other heap layouts excluded.'}
+ 
+ EVA_CONTEXTS[('snmp/snmp_agent.c', 'snmpAgentSetEngineBoots')] = {'path': 'proof/frama-c/codebase/contexts/snmp_agent_snmpAgentSetEngineBoots.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'SNMPv3 and actual no-RTOS mutex/clock bodies, host clock branches disabled, identity tick conversion. Initially unwritten context; all int32 boot counts and uint32 ticks. Negative/nonnegative calls separated; null context for all values and one-past context on negative error path. Mutex/payload remain unwritten. Asynchronous ticks, other RTOS backends and other heap layouts excluded.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_misc.c', 'snmpCreateCommunityEntry')] = {'path': 'proof/frama-c/codebase/contexts/snmp_slot_snmpCreateCommunityEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Only table status fields initialized, every uint32 status representation retained. Actual 3-slot profile; arbitrary occupancy plus full table, last reusable slot, unused-over-not-ready priority and first-unused controls. Null context also exercised. Other row fields and payload remain unwritten; other heaps and concurrency excluded.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_usm.c', 'snmpCreateUserEntry')] = {'path': 'proof/frama-c/codebase/contexts/snmp_slot_snmpCreateUserEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Only table status fields initialized, every uint32 status representation retained. Actual 8-slot profile; arbitrary occupancy plus full table, last reusable slot, unused-over-not-ready priority and first-unused controls. Null context also exercised. Other row fields and payload remain unwritten; other heaps and concurrency excluded.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_vacm.c', 'snmpCreateGroupEntry')] = {'path': 'proof/frama-c/codebase/contexts/snmp_slot_snmpCreateGroupEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Only table status fields initialized, every uint32 status representation retained. Actual 8-slot profile; arbitrary occupancy plus full table, last reusable slot, unused-over-not-ready priority and first-unused controls. Null context is invalid for this implementation. Other row fields and payload remain unwritten; other heaps and concurrency excluded.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_vacm.c', 'snmpCreateAccessEntry')] = {'path': 'proof/frama-c/codebase/contexts/snmp_slot_snmpCreateAccessEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Only table status fields initialized, every uint32 status representation retained. Actual 8-slot profile; arbitrary occupancy plus full table, last reusable slot, unused-over-not-ready priority and first-unused controls. Null context is invalid for this implementation. Other row fields and payload remain unwritten; other heaps and concurrency excluded.'}
++
++EVA_CONTEXTS[('snmp/snmp_agent_vacm.c', 'snmpCreateViewEntry')] = {'path': 'proof/frama-c/codebase/contexts/snmp_slot_snmpCreateViewEntry.c', 'units': [], 'lib_entry': False, 'coverage': 'Only table status fields initialized, every uint32 status representation retained. Actual 8-slot profile; arbitrary occupancy plus full table, last reusable slot, unused-over-not-ready priority and first-unused controls. Null context is invalid for this implementation. Other row fields and payload remain unwritten; other heaps and concurrency excluded.'}
+--- a/snmp/snmp_agent_misc.c
++++ b/snmp/snmp_agent_misc.c
+@@ -158,10 +158,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++#if (SNMP_V1_SUPPORT == ENABLED || SNMP_V2C_SUPPORT == ENABLED)
++   requires context != \null ==> \valid(context);
++   requires context != \null ==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> \initialized(&context->communityTable[k].status));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == \null;
++   behavior scan:
++      assumes context != \null;
++      assigns \result \from context, indirect: context, indirect: context->communityTable[0 .. SNMP_AGENT_MAX_COMMUNITIES-1].status;
++      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
++      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==>
++         context->communityTable[k].status != MIB_ROW_STATUS_UNUSED && context->communityTable[k].status != MIB_ROW_STATUS_NOT_READY);
++      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES &&
++         \result == &context->communityTable[k] &&
++         ((context->communityTable[k].status == MIB_ROW_STATUS_UNUSED &&
++           (\forall integer j; 0 <= j < k ==> context->communityTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
++          (context->communityTable[k].status == MIB_ROW_STATUS_NOT_READY &&
++           (\forall integer j; 0 <= j < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[j].status != MIB_ROW_STATUS_UNUSED) &&
++           (\forall integer j; 0 <= j < k ==> context->communityTable[j].status != MIB_ROW_STATUS_NOT_READY))));
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true; exits \false; assigns \nothing;
++   ensures \result == \null;
++#endif
+ */
+ SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context)
+ {
+@@ -177,6 +201,13 @@
+       uint_t i;
+ 
+       //Loop through the list of community strings
++      /*@
++         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_COMMUNITIES;
++         loop invariant no_selection: entry == \null;
++         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED;
++         loop assigns i, entry;
++         loop variant SNMP_AGENT_MAX_COMMUNITIES - i;
++      */
+       for(i = 0; i < SNMP_AGENT_MAX_COMMUNITIES; i++)
+       {
+          //Check current status
+@@ -190,9 +221,19 @@
+       }
+ 
+       //Check whether the table runs out of space
++      /*@ assert first_pass_exhausted: entry == \null ==>
++         (\forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED); */
+       if(entry == NULL)
+       {
+          //Loop through the list of community strings
++         /*@
++            loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_COMMUNITIES;
++            loop invariant no_selection: entry == \null;
++            loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->communityTable[k].status != MIB_ROW_STATUS_NOT_READY;
++            loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED;
++            loop assigns i, entry;
++            loop variant SNMP_AGENT_MAX_COMMUNITIES - i;
++         */
+          for(i = 0; i < SNMP_AGENT_MAX_COMMUNITIES; i++)
+          {
+             //Check current status
+--- a/snmp/snmp_agent_misc.h
++++ b/snmp/snmp_agent_misc.h
+@@ -56,12 +56,7 @@
+ */
+ void snmpUnlockMib(SnmpAgentContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/* Detailed table-field contract is on the definition after context types are complete. */
+ SnmpUserEntry *snmpCreateCommunityEntry(SnmpAgentContext *context);
+ 
+ /*@
+--- a/snmp/snmp_agent_usm.c
++++ b/snmp/snmp_agent_usm.c
+@@ -74,10 +74,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires context != \null ==> \valid(context);
++   requires context != \null ==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> \initialized(&context->userTable[k].status));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++   behavior null_context:
++      assumes context == \null;
++      assigns \nothing;
++      ensures \result == \null;
++   behavior scan:
++      assumes context != \null;
++      assigns \result \from context, indirect: context, indirect: context->userTable[0 .. SNMP_AGENT_MAX_USERS-1].status;
++      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
++      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==>
++         context->userTable[k].status != MIB_ROW_STATUS_UNUSED && context->userTable[k].status != MIB_ROW_STATUS_NOT_READY);
++      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_MAX_USERS &&
++         \result == &context->userTable[k] &&
++         ((context->userTable[k].status == MIB_ROW_STATUS_UNUSED &&
++           (\forall integer j; 0 <= j < k ==> context->userTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
++          (context->userTable[k].status == MIB_ROW_STATUS_NOT_READY &&
++           (\forall integer j; 0 <= j < SNMP_AGENT_MAX_USERS ==> context->userTable[j].status != MIB_ROW_STATUS_UNUSED) &&
++           (\forall integer j; 0 <= j < k ==> context->userTable[j].status != MIB_ROW_STATUS_NOT_READY))));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context)
+ {
+@@ -91,6 +110,13 @@
+    if(context != NULL)
+    {
+       //Loop through the list of users
++      /*@
++         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_USERS;
++         loop invariant no_selection: entry == \null;
++         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED;
++         loop assigns i, entry;
++         loop variant SNMP_AGENT_MAX_USERS - i;
++      */
+       for(i = 0; i < SNMP_AGENT_MAX_USERS; i++)
+       {
+          //Check current status
+@@ -104,9 +130,19 @@
+       }
+ 
+       //Check whether the user table runs out of space
++      /*@ assert first_pass_exhausted: entry == \null ==>
++         (\forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED); */
+       if(entry == NULL)
+       {
+          //Loop through the list of users
++         /*@
++            loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_USERS;
++            loop invariant no_selection: entry == \null;
++            loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->userTable[k].status != MIB_ROW_STATUS_NOT_READY;
++            loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED;
++            loop assigns i, entry;
++            loop variant SNMP_AGENT_MAX_USERS - i;
++         */
+          for(i = 0; i < SNMP_AGENT_MAX_USERS; i++)
+          {
+             //Check current status
+--- a/snmp/snmp_agent_usm.h
++++ b/snmp/snmp_agent_usm.h
+@@ -318,12 +318,7 @@
+ extern const uint8_t usmStatsDecryptionErrorsObject[10];
+ 
+ //USM related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/* Detailed table-field contract is on the definition after context types are complete. */
+ SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context);
+ 
+ /*@
+--- a/snmp/snmp_agent_vacm.c
++++ b/snmp/snmp_agent_vacm.c
+@@ -241,10 +241,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(context);
++   requires (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==> \initialized(&context->groupTable[k].status));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++      assigns \result \from context, indirect: context, indirect: context->groupTable[0 .. SNMP_AGENT_GROUP_TABLE_SIZE-1].status;
++      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
++      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==>
++         context->groupTable[k].status != MIB_ROW_STATUS_UNUSED && context->groupTable[k].status != MIB_ROW_STATUS_NOT_READY);
++      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE &&
++         \result == &context->groupTable[k] &&
++         ((context->groupTable[k].status == MIB_ROW_STATUS_UNUSED &&
++           (\forall integer j; 0 <= j < k ==> context->groupTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
++          (context->groupTable[k].status == MIB_ROW_STATUS_NOT_READY &&
++           (\forall integer j; 0 <= j < SNMP_AGENT_GROUP_TABLE_SIZE ==> context->groupTable[j].status != MIB_ROW_STATUS_UNUSED) &&
++           (\forall integer j; 0 <= j < k ==> context->groupTable[j].status != MIB_ROW_STATUS_NOT_READY))));
+ */
+ SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context)
+ {
+@@ -255,6 +266,13 @@
+    entry = NULL;
+ 
+    //Loop through the list of groups
++   /*@
++      loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_GROUP_TABLE_SIZE;
++      loop invariant no_selection: entry == \null;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->groupTable[k].status != MIB_ROW_STATUS_UNUSED;
++      loop assigns i, entry;
++      loop variant SNMP_AGENT_GROUP_TABLE_SIZE - i;
++   */
+    for(i = 0; i < SNMP_AGENT_GROUP_TABLE_SIZE; i++)
+    {
+       //Check current status
+@@ -268,9 +286,19 @@
+    }
+ 
+    //Check whether the group table runs out of space
++   /*@ assert first_pass_exhausted: entry == \null ==>
++      (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==> context->groupTable[k].status != MIB_ROW_STATUS_UNUSED); */
+    if(entry == NULL)
+    {
+       //Loop through the list of groups
++      /*@
++         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_GROUP_TABLE_SIZE;
++         loop invariant no_selection: entry == \null;
++         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->groupTable[k].status != MIB_ROW_STATUS_NOT_READY;
++         loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==> context->groupTable[k].status != MIB_ROW_STATUS_UNUSED;
++         loop assigns i, entry;
++         loop variant SNMP_AGENT_GROUP_TABLE_SIZE - i;
++      */
+       for(i = 0; i < SNMP_AGENT_GROUP_TABLE_SIZE; i++)
+       {
+          //Check current status
+@@ -355,10 +383,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(context);
++   requires (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==> \initialized(&context->accessTable[k].status));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++      assigns \result \from context, indirect: context, indirect: context->accessTable[0 .. SNMP_AGENT_ACCESS_TABLE_SIZE-1].status;
++      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
++      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==>
++         context->accessTable[k].status != MIB_ROW_STATUS_UNUSED && context->accessTable[k].status != MIB_ROW_STATUS_NOT_READY);
++      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE &&
++         \result == &context->accessTable[k] &&
++         ((context->accessTable[k].status == MIB_ROW_STATUS_UNUSED &&
++           (\forall integer j; 0 <= j < k ==> context->accessTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
++          (context->accessTable[k].status == MIB_ROW_STATUS_NOT_READY &&
++           (\forall integer j; 0 <= j < SNMP_AGENT_ACCESS_TABLE_SIZE ==> context->accessTable[j].status != MIB_ROW_STATUS_UNUSED) &&
++           (\forall integer j; 0 <= j < k ==> context->accessTable[j].status != MIB_ROW_STATUS_NOT_READY))));
+ */
+ SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context)
+ {
+@@ -369,6 +408,13 @@
+    entry = NULL;
+ 
+    //Loop through the list of access rights
++   /*@
++      loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_ACCESS_TABLE_SIZE;
++      loop invariant no_selection: entry == \null;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->accessTable[k].status != MIB_ROW_STATUS_UNUSED;
++      loop assigns i, entry;
++      loop variant SNMP_AGENT_ACCESS_TABLE_SIZE - i;
++   */
+    for(i = 0; i < SNMP_AGENT_ACCESS_TABLE_SIZE; i++)
+    {
+       //Check current status
+@@ -382,9 +428,19 @@
+    }
+ 
+    //Check whether the group table runs out of space
++   /*@ assert first_pass_exhausted: entry == \null ==>
++      (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==> context->accessTable[k].status != MIB_ROW_STATUS_UNUSED); */
+    if(entry == NULL)
+    {
+       //Loop through the list of access rights
++      /*@
++         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_ACCESS_TABLE_SIZE;
++         loop invariant no_selection: entry == \null;
++         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->accessTable[k].status != MIB_ROW_STATUS_NOT_READY;
++         loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==> context->accessTable[k].status != MIB_ROW_STATUS_UNUSED;
++         loop assigns i, entry;
++         loop variant SNMP_AGENT_ACCESS_TABLE_SIZE - i;
++      */
+       for(i = 0; i < SNMP_AGENT_ACCESS_TABLE_SIZE; i++)
+       {
+          //Check current status
+@@ -612,10 +668,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires \valid(context);
++   requires (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==> \initialized(&context->viewTable[k].status));
++   terminates \true;
+    exits \false;
+-   assigns \nothing;
++      assigns \result \from context, indirect: context, indirect: context->viewTable[0 .. SNMP_AGENT_VIEW_TABLE_SIZE-1].status;
++      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
++      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==>
++         context->viewTable[k].status != MIB_ROW_STATUS_UNUSED && context->viewTable[k].status != MIB_ROW_STATUS_NOT_READY);
++      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE &&
++         \result == &context->viewTable[k] &&
++         ((context->viewTable[k].status == MIB_ROW_STATUS_UNUSED &&
++           (\forall integer j; 0 <= j < k ==> context->viewTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
++          (context->viewTable[k].status == MIB_ROW_STATUS_NOT_READY &&
++           (\forall integer j; 0 <= j < SNMP_AGENT_VIEW_TABLE_SIZE ==> context->viewTable[j].status != MIB_ROW_STATUS_UNUSED) &&
++           (\forall integer j; 0 <= j < k ==> context->viewTable[j].status != MIB_ROW_STATUS_NOT_READY))));
+ */
+ SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context)
+ {
+@@ -626,6 +693,13 @@
+    entry = NULL;
+ 
+    //Loop through the list of MIB views
++   /*@
++      loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_VIEW_TABLE_SIZE;
++      loop invariant no_selection: entry == \null;
++      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->viewTable[k].status != MIB_ROW_STATUS_UNUSED;
++      loop assigns i, entry;
++      loop variant SNMP_AGENT_VIEW_TABLE_SIZE - i;
++   */
+    for(i = 0; i < SNMP_AGENT_VIEW_TABLE_SIZE; i++)
+    {
+       //Check current status
+@@ -639,9 +713,19 @@
+    }
+ 
+    //Check whether the group table runs out of space
++   /*@ assert first_pass_exhausted: entry == \null ==>
++      (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==> context->viewTable[k].status != MIB_ROW_STATUS_UNUSED); */
+    if(entry == NULL)
+    {
+       //Loop through the list of MIB views
++      /*@
++         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_VIEW_TABLE_SIZE;
++         loop invariant no_selection: entry == \null;
++         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->viewTable[k].status != MIB_ROW_STATUS_NOT_READY;
++         loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==> context->viewTable[k].status != MIB_ROW_STATUS_UNUSED;
++         loop assigns i, entry;
++         loop variant SNMP_AGENT_VIEW_TABLE_SIZE - i;
++      */
+       for(i = 0; i < SNMP_AGENT_VIEW_TABLE_SIZE; i++)
+       {
+          //Check current status
+--- a/snmp/snmp_agent_vacm.h
++++ b/snmp/snmp_agent_vacm.h
+@@ -131,12 +131,7 @@
+ error_t snmpIsAccessAllowed(SnmpAgentContext *context,
+    const SnmpMessage *message, const uint8_t *oid, size_t oidLen);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/* Detailed table-field contract is on the definition after context types are complete. */
+ SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context);
+ 
+ /*@
+@@ -148,12 +143,7 @@
+ SnmpGroupEntry *snmpFindGroupEntry(SnmpAgentContext *context,
+    uint_t securityModel, const char_t *securityName, size_t securityNameLen);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/* Detailed table-field contract is on the definition after context types are complete. */
+ SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context);
+ 
+ /*@
+@@ -176,12 +166,7 @@
+    const char_t *groupName, const char_t *contextName, size_t contextNameLen,
+    SnmpSecurityModel securityModel, SnmpSecurityLevel securityLevel);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/* Detailed table-field contract is on the definition after context types are complete. */
+ SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context);
+ 
+ /*@

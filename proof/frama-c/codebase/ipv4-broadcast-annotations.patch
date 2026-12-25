@@ -1,0 +1,132 @@
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -904,13 +904,31 @@
+  **/
+ 
+ /*@
+-   requires interface == \null || \valid_read(interface);
+-   requires addr == \null || \valid(addr);
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+-   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
++   requires interface != \null && addr != \null ==> \valid_read(interface);
++   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) ==> \initialized(&interface->ipv4Context.addrList[k].state));
++   requires (interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID)) ==> \valid(addr);
++   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) ==> \initialized(&interface->ipv4Context.addrList[k].addr));
++   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) && addr != &interface->ipv4Context.addrList[k].subnetMask ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+    terminates \true;
+-   assigns *addr;
++   exits \false;
++   assigns addr[0 .. ((interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID)) ? 0 : -1)];
++   behavior invalid:
++      assumes !(interface != \null && addr != \null);
++      assigns \result \from indirect:interface,indirect:addr;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior absent:
++      assumes interface != \null && addr != \null && !(\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID);
++      assigns \result \from indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
++      ensures \result == ERROR_NO_ADDRESS;
++   behavior found:
++      assumes (interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID));
++      assigns *addr \from interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].subnetMask,indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
++      assigns \result \from indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
++      ensures \result == NO_ERROR;
++      ensures \initialized(addr);
++      ensures \exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \old(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID)) && *addr == (addr == &interface->ipv4Context.addrList[k].subnetMask ? (Ipv4Addr)-1 : (\old(interface->ipv4Context.addrList[k].addr) | (Ipv4Addr)~\old(interface->ipv4Context.addrList[k].subnetMask)));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
+ {
+@@ -926,18 +944,22 @@
+ 
+       //Loop through the list of IPv4 addresses assigned to the interface
+       /*@
+-         loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+-          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
+-          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
+-          loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask);
+-         loop assigns i, entry, error, *addr;
+-         loop variant IPV4_ADDR_LIST_SIZE - i;
++         loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
++         loop invariant pending: error == ERROR_NO_ADDRESS;
++         loop invariant prefix: \forall integer k; 0 <= k < i ==> interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_INVALID;
++         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].state) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].state));
++         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> interface->ipv4Context.addrList[k].state == \at(interface->ipv4Context.addrList[k].state,Pre);
++         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].addr) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].addr));
++         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \at(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID),Pre) ==> interface->ipv4Context.addrList[k].addr == \at(interface->ipv4Context.addrList[k].addr,Pre);
++         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].subnetMask) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].subnetMask));
++         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \at(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID),Pre) && addr != &interface->ipv4Context.addrList[k].subnetMask ==> interface->ipv4Context.addrList[k].subnetMask == \at(interface->ipv4Context.addrList[k].subnetMask,Pre);
++         loop assigns i,entry,error,addr[0 .. (\at((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID),Pre) ? 0 : -1)];
++         loop variant IPV4_ADDR_LIST_SIZE-i;
+       */
+       for(i = 0; i < IPV4_ADDR_LIST_SIZE; i++)
+       {
+          //Point to the current entry
+          entry = &interface->ipv4Context.addrList[i];
+-         /*@ assert \initialized(&entry->addr) && \initialized(&entry->subnetMask); */
+ 
+          //Valid entry?
+          if(entry->state != IPV4_ADDR_STATE_INVALID)
+@@ -946,6 +968,7 @@
+             //operation between the bit complement of the subnet mask and the
+             //host IP address
+             *addr = entry->addr;
++            /*@ assert broadcast_complement: (*addr | (Ipv4Addr)~*addr) == (Ipv4Addr)-1; */
+             *addr |= ~entry->subnetMask;
+ 
+             //We are done
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -71,6 +71,8 @@
+ uint_t ipv4GetAddrScope(Ipv4Addr ipAddr);
+ uint_t ipv4GetPrefixLength(Ipv4Addr mask);
+ 
++/* Detailed contract: ipv4/ipv4_misc.c. Imported after complete interface
++ * definitions by --contract-interfaces. */
+ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr);
+ 
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -1406,13 +1406,6 @@
+   },
+   {
+     "name": "ipv4SelectDefaultGateway",
+-    "file": "ipv4/ipv4_misc.c",
+-    "inline": [],
+-    "units": [],
+-    "reviewed": true
+-  },
+-  {
+-    "name": "ipv4GetBroadcastAddr",
+     "file": "ipv4/ipv4_misc.c",
+     "inline": [],
+     "units": [],
+@@ -10749,5 +10742,18 @@
+     "init_const": true,
+     "variant_with_terminates": true,
+     "termination_scope": "Terminates for paramListLen <= UINT_MAX. Larger counts remain allowed without a termination guarantee."
++  },
++  {
++    "file": "ipv4/ipv4_misc.c",
++    "name": "ipv4GetBroadcastAddr",
++    "model": "Typed",
++    "strategy": "Memory",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [],
++    "units": [
++      "proof/frama-c/codebase/strategies/ipv4_broadcast.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -2667,3 +2667,5 @@
+ EVA_CONTEXTS[('core/net_misc.c', 'netAttachTimerCallback')] = {'path': 'proof/frama-c/codebase/contexts/net_callback_attach_netAttachTimerCallback.c', 'units': [], 'lib_entry': True, 'coverage': 'Actual callback-table insertion. NULL callback remains a free slot, first-free selection, full table, sparse free entries, uninitialized free payload and suffix, full uint32 period, NULL/live/one-past opaque pointers, no callback invocation. Default six-slot tables.'}
+ 
+ EVA_CONTEXTS[('nts/nts_debug.c', 'ntsGetParamName')] = {'path': 'proof/frama-c/codebase/contexts/nts_debug_name_ntsGetParamName.c', 'units': [], 'lib_entry': True, 'coverage': 'Full uint32 key partitions, duplicate-first selection, NULL/one-past returned names without dereferencing their payload, uninitialized skipped names, exact Unknown fallback, zero-length NULL/one-past/unwritten tables. Debug-enabled profile; termination only under the explicit count condition.'}
++
++EVA_CONTEXTS[('ipv4/ipv4_misc.c', 'ipv4GetBroadcastAddr')] = {'path': 'proof/frama-c/codebase/contexts/ipv4_broadcast_ipv4GetBroadcastAddr.c', 'units': ['proof/frama-c/codebase/strategies/ipv4_broadcast.c'], 'lib_entry': True, 'coverage': 'Actual broadcast getter: NULL errors without other pointer validity, no-address output one-past, unread address/mask in invalid slot, full uint32 enum/address/mask domains, separate output, address self-alias and mask self-alias including initially unwritten mask. Default one-slot profile.'}
