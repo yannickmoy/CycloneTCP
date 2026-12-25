@@ -56,10 +56,16 @@ void lldpInitFsm(LldpAgentContext *context);
 */
 void lldpFsm(LldpAgentContext *context);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (LLDP_TRACE_LEVEL < 2)
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lldpFsmError(LldpAgentContext *context);
 

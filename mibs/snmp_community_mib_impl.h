@@ -71,19 +71,9 @@ error_t snmpCommunityMibLoad(void *context);
    ensures \initialized(&snmpCommunityMibBase.context);
 */
 void snmpCommunityMibUnload(void *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/*@ terminates \true; exits \false; */
 void snmpCommunityMibLock(void);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/*@ terminates \true; exits \false; */
 void snmpCommunityMibUnlock(void);
 
 /*@

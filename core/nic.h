@@ -402,12 +402,7 @@ typedef struct
 } ExtIntDriver;
 
 //NIC abstraction layer
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+/*@ terminates \true; exits \false; */
 NetInterface *nicGetLogicalInterface(NetInterface *interface);
 /*@
    requires \valid(interface);

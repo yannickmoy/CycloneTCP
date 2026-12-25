@@ -794,10 +794,17 @@ CoapResource *coapServerFindResource(CoapServerContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   //Bounded-scan candidate; conditional copy safety and write effects remain unresolved.
+   requires \valid_read(&context->numObservers);
+   requires \initialized(&context->numObservers);
+#if defined(_OS_PORT_NONE_H)
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 CoapObserver *coapServerCreateObserver(CoapServerContext *context,
    const uint8_t *token, size_t tokenLen, CoapResource *resource)
@@ -813,6 +820,12 @@ CoapObserver *coapServerCreateObserver(CoapServerContext *context,
    observer = NULL;
 
    //Loop through the list of registered observers
+   /*@
+      loop invariant observer_index: 0<=i<=context->numObservers;
+      loop invariant no_slot_yet: observer==\null;
+      //No bounded loop frame claimed while conditional copy effects are unresolved.
+      loop variant context->numObservers-i;
+   */
    for(i = 0; i < context->numObservers; i++)
    {
       //Check whether the entry is available
@@ -866,10 +879,15 @@ CoapObserver *coapServerCreateObserver(CoapServerContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Bounded read-only scan candidate; conditional endpoint/token validity remains unresolved.
+   requires \valid_read(&context->numObservers);
+   requires \initialized(&context->numObservers);
+   terminates \true;
+   exits \false;
+   assigns \result;
+   ensures context->numObservers==0 ==> \result==\null;
+   ensures \result==\null || (\exists integer k;0<=k<context->numObservers &&
+      \result==context->observers+k);
 */
 CoapObserver *coapServerFindObserver(CoapServerContext *context,
    const uint8_t *token, size_t tokenLen)
@@ -878,6 +896,12 @@ CoapObserver *coapServerFindObserver(CoapServerContext *context,
    CoapObserver *observer;
 
    //Loop through the list of registered observers
+   /*@
+      loop invariant observer_index: 0<=i<=context->numObservers;
+      loop invariant previous_slot: 0<i ==> observer==context->observers+(i-1);
+      loop assigns i,observer;
+      loop variant context->numObservers-i;
+   */
    for(i = 0; i < context->numObservers; i++)
    {
       //Point to the current entry
@@ -913,10 +937,31 @@ CoapObserver *coapServerFindObserver(CoapServerContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (COAP_TRACE_LEVEL < 4)
+   requires \valid_read(&observer->state);
+   requires \initialized(&observer->state);
+   requires observer->state!=COAP_OBSERVER_STATE_UNREGISTERED ==>
+      \valid((char *)observer+(0..sizeof(*observer)-1));
+   terminates \true;
+   exits \false;
+   ensures observer->state==COAP_OBSERVER_STATE_UNREGISTERED;
+   ensures \initialized(&observer->state);
+   behavior inactive:
+      assumes observer->state==COAP_OBSERVER_STATE_UNREGISTERED;
+      assigns \nothing;
+   behavior active:
+      assumes observer->state!=COAP_OBSERVER_STATE_UNREGISTERED;
+      assigns ((char *)observer)[0..sizeof(*observer)-1]
+         \from indirect:observer,indirect:observer->state;
+      ensures \initialized((char *)observer+(0..sizeof(*observer)-1));
+      ensures \forall integer k;0<=k<sizeof(*observer) ==> ((char *)observer)[k]==0;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   //Enabled INFO tracing has additional external stream effects.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void coapServerDeleteObserver(CoapObserver *observer)
 {

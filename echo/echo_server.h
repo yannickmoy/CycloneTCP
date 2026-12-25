@@ -212,6 +212,26 @@ error_t echoServerStop(EchoServerContext *context);
 
 void echoServerTask(EchoServerContext *context);
 
+/*@
+#if defined(_OS_PORT_NONE_H)
+   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context==\null;
+      assigns \nothing;
+   behavior present:
+      assumes context!=\null;
+      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
+      ensures \initialized((char *)context+(0..sizeof(*context)-1));
+      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+*/
 void echoServerDeinit(EchoServerContext *context);
 
 //C++ guard

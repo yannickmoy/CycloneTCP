@@ -333,6 +333,19 @@ error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
 error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t **value, size_t *length);
 
+/*@
+   logic integer lldpTlvReadCount(integer length, integer pos) =
+      pos < length && pos + 2 <= length ? 2 : 0;
+   logic integer lldpTlvWireLength{L}(uint8_t *data, integer pos) =
+      256 * (data[pos] & 1) + data[pos + 1];
+   logic integer lldpTlvWireType{L}(uint8_t *data, integer pos) = data[pos] >> 1;
+   logic integer lldpTlvStatus{L}(uint8_t *data, integer length, integer pos) =
+      pos >= length ? ERROR_END_OF_STREAM :
+      pos + 2 > length ? ERROR_INVALID_SYNTAX :
+      lldpTlvWireLength(data,pos) > length - pos - 2 ? ERROR_INVALID_SYNTAX :
+      lldpTlvWireType(data,pos) == 0 ? ERROR_END_OF_STREAM : NO_ERROR;
+*/
+
 error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
 error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
 
@@ -345,10 +358,34 @@ error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
 error_t lldpDeleteTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   predicate lldpMgmtReadsOid{L}(uint8_t *value, integer length) =
+      length >= 2 && 1 <= value[0] <= LLDP_MAX_MGMT_ADDR_LEN &&
+      length >= value[0] + 7;
+   logic integer lldpMgmtStatus{L}(uint8_t *value, integer length) =
+      length < 2 ? ERROR_INVALID_SYNTAX :
+      value[0] < 1 || value[0] > LLDP_MAX_MGMT_ADDR_LEN ? ERROR_INVALID_SYNTAX :
+      length < value[0] + 7 ? ERROR_INVALID_SYNTAX :
+      value[value[0]+6] > LLDP_MAX_OID_LEN ? ERROR_INVALID_SYNTAX :
+      length < value[0] + 7 + value[value[0]+6] ? ERROR_INVALID_SYNTAX : NO_ERROR;
+*/
+
+/*@
+   requires length>=2 ==> \valid_read(value) && \initialized(value);
+   requires lldpMgmtReadsOid(value,length) ==>
+      \valid_read(value+(value[0]+6)) && \initialized(value+(value[0]+6));
+   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ==> \valid(mgmtAddr1);
+   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ==> \valid(mgmtAddr2);
    terminates \true;
    exits \false;
-   assigns ((char *)mgmtAddr1)[..], ((char *)mgmtAddr2)[..];
+   assigns mgmtAddr1[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ? 0 : -1)] \from value,indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
+   assigns mgmtAddr2[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ? 0 : -1)] \from value,value[0..(length>=2 ? 0 : -1)],indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
+   assigns \result \from indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
+   ensures \result==\old(lldpMgmtStatus(value,length));
+   ensures \result==NO_ERROR && mgmtAddr1!=\null &&
+      (mgmtAddr2==\null || \separated(mgmtAddr1,mgmtAddr2)) ==>
+      \initialized(mgmtAddr1) && *mgmtAddr1==(LldpMgmtAddrTlv1 *)value;
+   ensures \result==NO_ERROR && mgmtAddr2!=\null ==>
+      \initialized(mgmtAddr2) && *mgmtAddr2==(LldpMgmtAddrTlv2 *)(value+\old(value[0])+1);
 */
 error_t lldpDecodeMgmtAddrTlv(const uint8_t *value, size_t length,
    const LldpMgmtAddrTlv1 **mgmtAddr1, const LldpMgmtAddrTlv2 **mgmtAddr2);

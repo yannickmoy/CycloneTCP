@@ -1,0 +1,185 @@
+--- a/mld/mld_node_misc.c
++++ b/mld/mld_node_misc.c
+@@ -1634,10 +1634,36 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(group);
++   requires \initialized(&group->state);
++   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \valid_read(multicastAddr);
++   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized((char *)multicastAddr + (0 .. 15));
++   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER &&
++      memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0 ==>
++      \initialized((char *)&group->addr + (0 .. 15));
+    terminates \true;
+    exits \false;
+-   assigns \nothing;
++   ensures \result == FALSE || \result == TRUE;
++   behavior inactive:
++      assumes group->state == MLD_NODE_GROUP_STATE_NON_LISTENER;
++      assigns \result \from indirect:group,indirect:group->state;
++      ensures \result == FALSE;
++   behavior wildcard:
++      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
++      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) == 0;
++      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
++         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
++      ensures \result == TRUE;
++   behavior compare:
++      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
++      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0;
++      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
++         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&group->addr)[0 .. 15],
++         indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
++      ensures (\result == TRUE) <==>
++         (memcmp{Here,Here}((char *)multicastAddr,(char *)&group->addr,16) == 0);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr)
+ {
+--- a/mld/mld_node_misc.h
++++ b/mld/mld_node_misc.h
+@@ -258,10 +258,36 @@
+    const Ipv6Addr *groupAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++   requires \valid_read(group);
++   requires \initialized(&group->state);
++   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \valid_read(multicastAddr);
++   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized((char *)multicastAddr + (0 .. 15));
++   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER &&
++      memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0 ==>
++      \initialized((char *)&group->addr + (0 .. 15));
++   terminates \true;
++   exits \false;
++   ensures \result == FALSE || \result == TRUE;
++   behavior inactive:
++      assumes group->state == MLD_NODE_GROUP_STATE_NON_LISTENER;
++      assigns \result \from indirect:group,indirect:group->state;
++      ensures \result == FALSE;
++   behavior wildcard:
++      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
++      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) == 0;
++      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
++         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
++      ensures \result == TRUE;
++   behavior compare:
++      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
++      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0;
++      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
++         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&group->addr)[0 .. 15],
++         indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
++      ensures (\result == TRUE) <==>
++         (memcmp{Here,Here}((char *)multicastAddr,(char *)&group->addr,16) == 0);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr);
+ /*@
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13504,5 +13504,18 @@
+       "mqtt_sn/mqtt_sn_message.c",
+       "../Common/cpu_endian.c"
+     ]
++  },
++  {
++    "file": "mld/mld_node_misc.c",
++    "name": "mldNodeMatchGroup",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "ipv6/ipv6.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3069,3 +3069,5 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParseDisconnect')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_disconnect_mqttSnParseDisconnect.c', 'units': [], 'lib_entry': False, 'coverage': 'Absent zero-duration with old output unwritten and payload unread, one-past payload formation, one-byte failure with NULL/one-past output, all two-octet values at odd position, full size_t lengths with modulo wrap, exact output and frames. No output/source separation required; bounded caller uses disjoint output. Actual swapInt16 body.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_message.c', 'mqttSnClientProcessDisconnect')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_disconnect_handler_mqttSnClientProcessDisconnect.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual DISCONNECT parser and swapInt16; one-byte failure permits NULL/one-past context and old state unwritten; absent success initializes state without payload reads; arbitrary byte pairs, full size_t lengths and uint32 old states; embedded message, unchanged unrelated fields.'}
++
++EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeMatchGroup')] = {'path': 'proof/frama-c/codebase/contexts/mld_group_match_mldNodeMatchGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Inactive NULL/one-past search pointers with addresses unwritten; all 16 arbitrary byte values and full uint32 enum states; self alias, wildcard, first/last mismatch, unused fields; final wildcard with stored group address unwritten. Actual IPv6 constants, assumed existing libc memcmp model.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mld_group_match_mldNodeMatchGroup.c
+@@ -0,0 +1,69 @@
++#include "mld/mld_node_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(Ipv6Addr)==16 && sizeof(MldNodeGroupState)==4 && (MldNodeGroupState)-1>0,"Reviewed address/enum layouts");
++void proofEvaGeneratedEntry(void) {
++ MldNodeGroup group,fresh;Ipv6Addr query;bool_t result;
++ group.state=MLD_NODE_GROUP_STATE_NON_LISTENER;
++ result=mldNodeMatchGroup(&group,NULL);
++ /*@ assert inactive_null: result==FALSE; */
++ result=mldNodeMatchGroup(&group,&query+1);
++ /*@ assert inactive_one_past: result==FALSE; */
++ /*@ assert inactive_addr_unwritten: !\initialized(&group.addr.b[0]); */
++ /*@ assert inactive_query_unwritten: !\initialized(&query.b[0]); */
++ query.b[0]=Frama_C_interval(0,255);group.addr.b[0]=query.b[0];
++ query.b[1]=Frama_C_interval(0,255);group.addr.b[1]=query.b[1];
++ query.b[2]=Frama_C_interval(0,255);group.addr.b[2]=query.b[2];
++ query.b[3]=Frama_C_interval(0,255);group.addr.b[3]=query.b[3];
++ query.b[4]=Frama_C_interval(0,255);group.addr.b[4]=query.b[4];
++ query.b[5]=Frama_C_interval(0,255);group.addr.b[5]=query.b[5];
++ query.b[6]=Frama_C_interval(0,255);group.addr.b[6]=query.b[6];
++ query.b[7]=Frama_C_interval(0,255);group.addr.b[7]=query.b[7];
++ query.b[8]=Frama_C_interval(0,255);group.addr.b[8]=query.b[8];
++ query.b[9]=Frama_C_interval(0,255);group.addr.b[9]=query.b[9];
++ query.b[10]=Frama_C_interval(0,255);group.addr.b[10]=query.b[10];
++ query.b[11]=Frama_C_interval(0,255);group.addr.b[11]=query.b[11];
++ query.b[12]=Frama_C_interval(0,255);group.addr.b[12]=query.b[12];
++ query.b[13]=Frama_C_interval(0,255);group.addr.b[13]=query.b[13];
++ query.b[14]=Frama_C_interval(0,255);group.addr.b[14]=query.b[14];
++ query.b[15]=Frama_C_interval(0,255);group.addr.b[15]=query.b[15];
++ MldNodeGroupState state=Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ group.state=state;
++ if(state==MLD_NODE_GROUP_STATE_NON_LISTENER)result=mldNodeMatchGroup(&group,&query);
++ else result=mldNodeMatchGroup(&group,&query);
++ /*@ assert arbitrary_equal: result==(state!=MLD_NODE_GROUP_STATE_NON_LISTENER); */
++ /*@ assert state_preserved: group.state==state; */
++ /*@ assert arbitrary_bytes_preserved: \forall integer k; 0<=k<16 ==> group.addr.b[k]==query.b[k]; */
++ group.state=UINT32_MAX;
++ result=mldNodeMatchGroup(&group,&group.addr);
++ /*@ assert self_alias: result==TRUE; */
++ query.b[0]=0;group.addr.b[0]=255;
++ query.b[1]=0;group.addr.b[1]=255;
++ query.b[2]=0;group.addr.b[2]=255;
++ query.b[3]=0;group.addr.b[3]=255;
++ query.b[4]=0;group.addr.b[4]=255;
++ query.b[5]=0;group.addr.b[5]=255;
++ query.b[6]=0;group.addr.b[6]=255;
++ query.b[7]=0;group.addr.b[7]=255;
++ query.b[8]=0;group.addr.b[8]=255;
++ query.b[9]=0;group.addr.b[9]=255;
++ query.b[10]=0;group.addr.b[10]=255;
++ query.b[11]=0;group.addr.b[11]=255;
++ query.b[12]=0;group.addr.b[12]=255;
++ query.b[13]=0;group.addr.b[13]=255;
++ query.b[14]=0;group.addr.b[14]=255;
++ query.b[15]=0;group.addr.b[15]=255;
++ result=mldNodeMatchGroup(&group,&query);
++ /*@ assert wildcard: result==TRUE; */
++ query.b[0]=1;result=mldNodeMatchGroup(&group,&query);
++ /*@ assert first_byte_mismatch: result==FALSE; */
++ query.b[0]=0;query.b[15]=1;result=mldNodeMatchGroup(&group,&query);
++ /*@ assert last_byte_mismatch: result==FALSE; */
++ /*@ assert unrelated_flag: !\initialized(&group.flag); */
++ /*@ assert unrelated_timer: !\initialized(&group.timer.startTime); */
++ query.b[15]=0;fresh.state=1;
++ result=mldNodeMatchGroup(&fresh,&query);
++ /*@ assert wildcard_unwritten_group: result==TRUE; */
++ /*@ assert fresh_addr_unwritten: !\initialized(&fresh.addr.b[0]); */
++ /*@ assert query_frame: query.b[0]==0 && query.b[15]==0; */
++}

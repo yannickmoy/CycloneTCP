@@ -1,0 +1,319 @@
+--- a/ipv4/ipv4.c
++++ b/ipv4/ipv4.c
+@@ -169,10 +169,41 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H) && (MDNS_RESPONDER_SUPPORT == DISABLED)
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(&interface->netContext);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \initialized(&interface->netContext);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(interface->netContext);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].addr);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].state);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].conflict);
++   terminates \true;
++   exits \false;
++   behavior null:
++      assumes interface==\null;
++      assigns \result \from indirect:interface,indirect:addr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior multicast:
++      assumes interface!=\null && 0<IPV4_ADDR_LIST_SIZE && ipv4IsMulticastAddr(addr);
++      assigns \result \from indirect:interface,indirect:addr;
++      ensures \result==ERROR_INVALID_ADDRESS;
++   behavior updated:
++      assumes interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr);
++      assigns (&interface->ipv4Context.addrList[0].addr)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from addr,indirect:interface,indirect:addr;
++      assigns (&interface->ipv4Context.addrList[0].state)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr;
++      assigns (&interface->ipv4Context.addrList[0].conflict)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr;
++      assigns \result \from indirect:interface,indirect:addr;
++      ensures \result==NO_ERROR;
++      ensures interface->ipv4Context.addrList[0].addr==addr;
++      ensures interface->ipv4Context.addrList[0].conflict==FALSE;
++      ensures interface->ipv4Context.addrList[0].state==(addr==IPV4_UNSPECIFIED_ADDR ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID);
++      ensures \initialized(&interface->ipv4Context.addrList[0].addr) && \initialized(&interface->ipv4Context.addrList[0].state) && \initialized(&interface->ipv4Context.addrList[0].conflict);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //Other RTOS backends and mDNS responder probing remain outside this contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr)
+ {
+@@ -190,10 +221,45 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H) && (MDNS_RESPONDER_SUPPORT == DISABLED)
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(&interface->netContext);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \initialized(&interface->netContext);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(interface->netContext);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].addr);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].state);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].conflict);
++   terminates \true;
++   exits \false;
++   behavior null:
++      assumes interface==\null;
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior bad_index:
++      assumes interface!=\null && index>=IPV4_ADDR_LIST_SIZE;
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==ERROR_OUT_OF_RANGE;
++   behavior multicast:
++      assumes interface!=\null && index<IPV4_ADDR_LIST_SIZE && ipv4IsMulticastAddr(addr);
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==ERROR_INVALID_ADDRESS;
++   behavior updated:
++      assumes interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr);
++      assigns (&interface->ipv4Context.addrList[index].addr)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from addr,indirect:interface,indirect:addr,indirect:index;
++      assigns (&interface->ipv4Context.addrList[index].state)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr,indirect:index;
++      assigns (&interface->ipv4Context.addrList[index].conflict)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr,indirect:index;
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==NO_ERROR;
++      ensures interface->ipv4Context.addrList[index].addr==addr;
++      ensures interface->ipv4Context.addrList[index].conflict==FALSE;
++      ensures interface->ipv4Context.addrList[index].state==(addr==IPV4_UNSPECIFIED_ADDR ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID);
++      ensures \initialized(&interface->ipv4Context.addrList[index].addr) && \initialized(&interface->ipv4Context.addrList[index].state) && \initialized(&interface->ipv4Context.addrList[index].conflict);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //Other RTOS backends and mDNS responder probing remain outside this contract.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr)
+ {
+--- a/ipv4/ipv4.h
++++ b/ipv4/ipv4.h
+@@ -481,19 +481,7 @@
+ 
+ error_t ipv4SetDefaultTtl(NetInterface *interface, uint8_t ttl);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr);
+ error_t ipv4GetHostAddr(NetInterface *interface, Ipv4Addr *addr);
+ 
+--- a/core/net.c
++++ b/core/net.c
+@@ -340,7 +340,7 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires \valid(context);
++   requires \valid_read(context);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+@@ -360,7 +360,7 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires \valid(context);
++   requires \valid_read(context);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- a/core/net.h
++++ b/core/net.h
+@@ -517,7 +517,7 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires \valid(context);
++   requires \valid_read(context);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+@@ -526,7 +526,7 @@
+ void netLock(NetContext *context);
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires \valid(context);
++   requires \valid_read(context);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ipv4_host_setters_ipv4SetHostAddr.c
+@@ -0,0 +1,32 @@
++#include "ipv4/ipv4.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(Ipv4Addr)==4 && sizeof(uint_t)==4,"Reviewed integer layouts");
++#if MDNS_RESPONDER_SUPPORT == ENABLED
++#error Baseline requires the documented disabled mDNS responder profile
++#endif
++#ifndef _OS_PORT_NONE_H
++#error Baseline uses actual no-RTOS mutex bodies
++#endif
++void proofEvaGeneratedEntry(void){
++ NetContext core;NetInterface iface;iface.netContext=&core;
++ Ipv4Addr addr=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint_t index=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ error_t e=ipv4SetHostAddr(&iface,addr);
++ /*@ assert classification: e==(0>=IPV4_ADDR_LIST_SIZE ? ERROR_OUT_OF_RANGE : ipv4IsMulticastAddr(addr) ? ERROR_INVALID_ADDRESS : NO_ERROR); */
++ /*@ assert assigned: e==NO_ERROR ==> iface.ipv4Context.addrList[0].addr==addr && iface.ipv4Context.addrList[0].conflict==FALSE && iface.ipv4Context.addrList[0].state==(addr==0 ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID); */
++ /*@ assert initialized: e==NO_ERROR ==> \initialized(&iface.ipv4Context.addrList[0].addr) && \initialized(&iface.ipv4Context.addrList[0].state) && \initialized(&iface.ipv4Context.addrList[0].conflict); */
++ /*@ assert errors_untouched: e!=NO_ERROR ==> !\initialized(&iface.ipv4Context.addrList[0].addr) && !\initialized(&iface.ipv4Context.addrList[0].state) && !\initialized(&iface.ipv4Context.addrList[0].conflict); */
++ e=ipv4SetHostAddr(NULL,addr);
++ /*@ assert null: e==ERROR_INVALID_PARAMETER; */
++ const NetInterface readonly={0};
++ e=ipv4SetHostAddr((NetInterface *)&readonly,IPV4_ADDR(224,0,0,1));
++ /*@ assert multicast_readonly: e==ERROR_INVALID_ADDRESS && readonly.netContext==NULL; */
++ e=ipv4SetHostAddr(&iface,IPV4_BROADCAST_ADDR);
++ /*@ assert broadcast_accepted: e==NO_ERROR && iface.ipv4Context.addrList[0].addr==IPV4_BROADCAST_ADDR && iface.ipv4Context.addrList[0].state==IPV4_ADDR_STATE_VALID && iface.ipv4Context.addrList[0].conflict==FALSE; */
++ e=ipv4SetHostAddr(&iface,0);
++ /*@ assert zero_invalidates: e==NO_ERROR && iface.ipv4Context.addrList[0].addr==0 && iface.ipv4Context.addrList[0].state==IPV4_ADDR_STATE_INVALID && iface.ipv4Context.addrList[0].conflict==FALSE; */
++ const NetContext readonly_core={0};iface.netContext=(NetContext *)&readonly_core;
++ e=ipv4SetHostAddr(&iface,0);
++ /*@ assert readonly_core: e==NO_ERROR && iface.ipv4Context.addrList[0].addr==0 && iface.ipv4Context.addrList[0].state==IPV4_ADDR_STATE_INVALID; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ipv4_host_setters_ipv4SetHostAddrEx.c
+@@ -0,0 +1,34 @@
++#include "ipv4/ipv4.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(Ipv4Addr)==4 && sizeof(uint_t)==4,"Reviewed integer layouts");
++#if MDNS_RESPONDER_SUPPORT == ENABLED
++#error Baseline requires the documented disabled mDNS responder profile
++#endif
++#ifndef _OS_PORT_NONE_H
++#error Baseline uses actual no-RTOS mutex bodies
++#endif
++void proofEvaGeneratedEntry(void){
++ NetContext core;NetInterface iface;iface.netContext=&core;
++ Ipv4Addr addr=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint_t index=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ error_t e=ipv4SetHostAddrEx(&iface,index,addr);
++ /*@ assert classification: e==(index>=IPV4_ADDR_LIST_SIZE ? ERROR_OUT_OF_RANGE : ipv4IsMulticastAddr(addr) ? ERROR_INVALID_ADDRESS : NO_ERROR); */
++ /*@ assert assigned: e==NO_ERROR ==> iface.ipv4Context.addrList[index].addr==addr && iface.ipv4Context.addrList[index].conflict==FALSE && iface.ipv4Context.addrList[index].state==(addr==0 ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID); */
++ /*@ assert initialized: e==NO_ERROR ==> \initialized(&iface.ipv4Context.addrList[index].addr) && \initialized(&iface.ipv4Context.addrList[index].state) && \initialized(&iface.ipv4Context.addrList[index].conflict); */
++ /*@ assert errors_untouched: e!=NO_ERROR ==> !\initialized(&iface.ipv4Context.addrList[0].addr) && !\initialized(&iface.ipv4Context.addrList[0].state) && !\initialized(&iface.ipv4Context.addrList[0].conflict); */
++ e=ipv4SetHostAddrEx(NULL,index,addr);
++ /*@ assert null: e==ERROR_INVALID_PARAMETER; */
++ const NetInterface readonly={0};
++ e=ipv4SetHostAddrEx((NetInterface *)&readonly,0,IPV4_ADDR(224,0,0,1));
++ /*@ assert multicast_readonly: e==ERROR_INVALID_ADDRESS && readonly.netContext==NULL; */
++ e=ipv4SetHostAddrEx((NetInterface *)&readonly,IPV4_ADDR_LIST_SIZE,0);
++ /*@ assert bad_index_readonly: e==ERROR_OUT_OF_RANGE && readonly.netContext==NULL; */
++ e=ipv4SetHostAddrEx(&iface,0,IPV4_BROADCAST_ADDR);
++ /*@ assert broadcast_accepted: e==NO_ERROR && iface.ipv4Context.addrList[0].addr==IPV4_BROADCAST_ADDR && iface.ipv4Context.addrList[0].state==IPV4_ADDR_STATE_VALID && iface.ipv4Context.addrList[0].conflict==FALSE; */
++ e=ipv4SetHostAddrEx(&iface,0,0);
++ /*@ assert zero_invalidates: e==NO_ERROR && iface.ipv4Context.addrList[0].addr==0 && iface.ipv4Context.addrList[0].state==IPV4_ADDR_STATE_INVALID && iface.ipv4Context.addrList[0].conflict==FALSE; */
++ const NetContext readonly_core={0};iface.netContext=(NetContext *)&readonly_core;
++ e=ipv4SetHostAddrEx(&iface,0,0);
++ /*@ assert readonly_core: e==NO_ERROR && iface.ipv4Context.addrList[0].addr==0 && iface.ipv4Context.addrList[0].state==IPV4_ADDR_STATE_INVALID; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/ipv4_host_setters_contracts.h
+@@ -0,0 +1,88 @@
++/* Reviewed declarations after NetInterface and NetContext are complete.
++ * Contracts duplicate the actual definitions; both bodies are replayed. */
++#ifndef PROOF_IPV4_HOST_SETTERS_CONTRACTS_H
++#define PROOF_IPV4_HOST_SETTERS_CONTRACTS_H
++#include "core/net.h"
++
++/*@
++#if defined(_OS_PORT_NONE_H) && (MDNS_RESPONDER_SUPPORT == DISABLED)
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(&interface->netContext);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \initialized(&interface->netContext);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(interface->netContext);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].addr);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].state);
++   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].conflict);
++   terminates \true;
++   exits \false;
++   behavior null:
++      assumes interface==\null;
++      assigns \result \from indirect:interface,indirect:addr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior multicast:
++      assumes interface!=\null && 0<IPV4_ADDR_LIST_SIZE && ipv4IsMulticastAddr(addr);
++      assigns \result \from indirect:interface,indirect:addr;
++      ensures \result==ERROR_INVALID_ADDRESS;
++   behavior updated:
++      assumes interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr);
++      assigns (&interface->ipv4Context.addrList[0].addr)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from addr,indirect:interface,indirect:addr;
++      assigns (&interface->ipv4Context.addrList[0].state)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr;
++      assigns (&interface->ipv4Context.addrList[0].conflict)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr;
++      assigns \result \from indirect:interface,indirect:addr;
++      ensures \result==NO_ERROR;
++      ensures interface->ipv4Context.addrList[0].addr==addr;
++      ensures interface->ipv4Context.addrList[0].conflict==FALSE;
++      ensures interface->ipv4Context.addrList[0].state==(addr==IPV4_UNSPECIFIED_ADDR ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID);
++      ensures \initialized(&interface->ipv4Context.addrList[0].addr) && \initialized(&interface->ipv4Context.addrList[0].state) && \initialized(&interface->ipv4Context.addrList[0].conflict);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //Other RTOS backends and mDNS responder probing remain outside this contract.
++   terminates \false;
++   exits \true;
++#endif
++*/
++error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr);
++
++/*@
++#if defined(_OS_PORT_NONE_H) && (MDNS_RESPONDER_SUPPORT == DISABLED)
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(&interface->netContext);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \initialized(&interface->netContext);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(interface->netContext);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].addr);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].state);
++   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].conflict);
++   terminates \true;
++   exits \false;
++   behavior null:
++      assumes interface==\null;
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior bad_index:
++      assumes interface!=\null && index>=IPV4_ADDR_LIST_SIZE;
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==ERROR_OUT_OF_RANGE;
++   behavior multicast:
++      assumes interface!=\null && index<IPV4_ADDR_LIST_SIZE && ipv4IsMulticastAddr(addr);
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==ERROR_INVALID_ADDRESS;
++   behavior updated:
++      assumes interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr);
++      assigns (&interface->ipv4Context.addrList[index].addr)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from addr,indirect:interface,indirect:addr,indirect:index;
++      assigns (&interface->ipv4Context.addrList[index].state)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr,indirect:index;
++      assigns (&interface->ipv4Context.addrList[index].conflict)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr,indirect:index;
++      assigns \result \from indirect:interface,indirect:addr,indirect:index;
++      ensures \result==NO_ERROR;
++      ensures interface->ipv4Context.addrList[index].addr==addr;
++      ensures interface->ipv4Context.addrList[index].conflict==FALSE;
++      ensures interface->ipv4Context.addrList[index].state==(addr==IPV4_UNSPECIFIED_ADDR ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID);
++      ensures \initialized(&interface->ipv4Context.addrList[index].addr) && \initialized(&interface->ipv4Context.addrList[index].state) && \initialized(&interface->ipv4Context.addrList[index].conflict);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   //Other RTOS backends and mDNS responder probing remain outside this contract.
++   terminates \false;
++   exits \true;
++#endif
++*/
++error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr);
++#endif

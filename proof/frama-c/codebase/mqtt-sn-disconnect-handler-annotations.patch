@@ -1,0 +1,147 @@
+--- a/mqtt_sn/mqtt_sn_client_message.c
++++ b/mqtt_sn/mqtt_sn_client_message.c
+@@ -932,10 +932,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
++   requires (size_t)(message->length-message->pos) != 1 ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior truncated:
++      assumes (size_t)(message->length-message->pos) == 1;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==ERROR_INVALID_LENGTH;
++   behavior accepted:
++      assumes (size_t)(message->length-message->pos) != 1;
++      assigns (&context->state)[0 .. ((size_t)(message->length-message->pos) != 1 ? 0 : -1)] \from indirect:context,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==NO_ERROR;
++      ensures context->state==MQTT_SN_CLIENT_STATE_DISCONNECTING;
++      ensures \initialized(&context->state);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientProcessDisconnect(MqttSnClientContext *context,
+    const MqttSnMessage *message)
+--- a/mqtt_sn/mqtt_sn_client_message.h
++++ b/mqtt_sn/mqtt_sn_client_message.h
+@@ -193,10 +193,27 @@
+    const MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(message);
++   requires \initialized(&message->pos) && \initialized(&message->length);
++   requires message->pos <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
++   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
++   requires (size_t)(message->length-message->pos) != 1 ==> \valid(context);
++   terminates \true;
++   exits \false;
++   behavior truncated:
++      assumes (size_t)(message->length-message->pos) == 1;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==ERROR_INVALID_LENGTH;
++   behavior accepted:
++      assumes (size_t)(message->length-message->pos) != 1;
++      assigns (&context->state)[0 .. ((size_t)(message->length-message->pos) != 1 ? 0 : -1)] \from indirect:context,indirect:message,indirect:message->length,indirect:message->pos;
++      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
++      ensures \result==NO_ERROR;
++      ensures context->state==MQTT_SN_CLIENT_STATE_DISCONNECTING;
++      ensures \initialized(&context->state);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSnClientProcessDisconnect(MqttSnClientContext *context,
+    const MqttSnMessage *message);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13490,5 +13490,19 @@
+     "units": [
+       "../Common/cpu_endian.c"
+     ]
++  },
++  {
++    "file": "mqtt_sn/mqtt_sn_client_message.c",
++    "name": "mqttSnClientProcessDisconnect",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "units": [
++      "mqtt_sn/mqtt_sn_message.c",
++      "../Common/cpu_endian.c"
++    ]
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3067,3 +3067,5 @@
+ EVA_CONTEXTS[('core/net.c', 'netSetHostname')] = {'path': 'proof/frama-c/codebase/contexts/net_name_setters_netSetHostname.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual no-RTOS locks. NULL interface/name with unreadable or unwritten counterpart; too-long name with one-past unreadable interface. Arbitrary non-NUL byte values at lengths0/1/23/24, unwritten output suffixes, initialized copied prefix, NUL, same-container disjoint other-member source, arbitrary ID and context/mutex frames. Companion Eva uses ilevel256 to preserve all255 non-NUL bytes through signed conversion. strcpy overlap is excluded only on actual copying paths.'}
+ 
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_message.c', 'mqttSnParseDisconnect')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_disconnect_mqttSnParseDisconnect.c', 'units': [], 'lib_entry': False, 'coverage': 'Absent zero-duration with old output unwritten and payload unread, one-past payload formation, one-byte failure with NULL/one-past output, all two-octet values at odd position, full size_t lengths with modulo wrap, exact output and frames. No output/source separation required; bounded caller uses disjoint output. Actual swapInt16 body.'}
++
++EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_message.c', 'mqttSnClientProcessDisconnect')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_disconnect_handler_mqttSnClientProcessDisconnect.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual DISCONNECT parser and swapInt16; one-byte failure permits NULL/one-past context and old state unwritten; absent success initializes state without payload reads; arbitrary byte pairs, full size_t lengths and uint32 old states; embedded message, unchanged unrelated fields.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mqtt_sn_disconnect_handler_mqttSnClientProcessDisconnect.c
+@@ -0,0 +1,46 @@
++#include "mqtt_sn/mqtt_sn_client_message.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(MqttSnClientState)==4 && (MqttSnClientState)-1>0 && sizeof(MqttSnDisconnect)==2 && sizeof(size_t)==8,"Reviewed enum and packed layouts");
++void proofEvaGeneratedEntry(void) {
++ MqttSnClientContext context;MqttSnMessage message;error_t result;
++ message.pos=sizeof(message.buffer);message.length=message.pos+1;
++ result=mqttSnClientProcessDisconnect(NULL,&message);
++ /*@ assert truncated_null: result==ERROR_INVALID_LENGTH; */
++ result=mqttSnClientProcessDisconnect(&context+1,&message);
++ /*@ assert truncated_one_past: result==ERROR_INVALID_LENGTH; */
++ result=mqttSnClientProcessDisconnect(&context,&message);
++ /*@ assert truncated_fresh: result==ERROR_INVALID_LENGTH; */
++ /*@ assert state_unwritten: !\initialized(&context.state); */
++ message.length=message.pos;
++ result=mqttSnClientProcessDisconnect(&context,&message);
++ /*@ assert absent_success: result==NO_ERROR && context.state==MQTT_SN_CLIENT_STATE_DISCONNECTING; */
++ /*@ assert state_initialized: \initialized(&context.state); */
++ /*@ assert input_unwritten: !\initialized(&message.buffer[0]); */
++ /*@ assert unused_type: !\initialized(&context.msgType); */
++ uint8_t high=Frama_C_interval(0,255),low=Frama_C_interval(0,255);
++ message.pos=1;message.length=3;message.buffer[1]=high;message.buffer[2]=low;
++ MqttSnClientState old=Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ context.state=old;result=mqttSnClientProcessDisconnect(&context,&message);
++ /*@ assert pair_success: result==NO_ERROR && context.state==MQTT_SN_CLIENT_STATE_DISCONNECTING; */
++ /*@ assert input_preserved: message.pos==1 && message.length==3 && message.buffer[1]==high && message.buffer[2]==low; */
++ message.length=0;context.state=old;result=mqttSnClientProcessDisconnect(&context,&message);
++ /*@ assert wrap_success: result==NO_ERROR && context.state==MQTT_SN_CLIENT_STATE_DISCONNECTING; */
++ message.length=SIZE_MAX;context.state=old;result=mqttSnClientProcessDisconnect(&context,&message);
++ /*@ assert huge_success: result==NO_ERROR && context.state==MQTT_SN_CLIENT_STATE_DISCONNECTING; */
++ message.length=Frama_C_unsigned_long_long_interval(0,SIZE_MAX);size_t length=message.length;context.state=old;
++ if(length==0)result=mqttSnClientProcessDisconnect(&context,&message);
++ else if(length==1)result=mqttSnClientProcessDisconnect(&context,&message);
++ else if(length==2)result=mqttSnClientProcessDisconnect(&context,&message);
++ else result=mqttSnClientProcessDisconnect(&context,&message);
++ /*@ assert arbitrary_status: result==(length==2 ? ERROR_INVALID_LENGTH : NO_ERROR); */
++ /*@ assert arbitrary_state: context.state==(length==2 ? old : MQTT_SN_CLIENT_STATE_DISCONNECTING); */
++ context.message.pos=1;context.message.length=3;context.message.buffer[1]=high;context.message.buffer[2]=low;
++ result=mqttSnClientProcessDisconnect(&context,&context.message);
++ /*@ assert embedded_success: result==NO_ERROR && context.state==MQTT_SN_CLIENT_STATE_DISCONNECTING; */
++ /*@ assert embedded_preserved: context.message.pos==1 && context.message.length==3 && context.message.buffer[1]==high && context.message.buffer[2]==low; */
++ /*@ assert unused_counter: !\initialized(&context.keepAliveCounter); */
++ /*@ assert unused_id: !\initialized(&context.msgId); */
++ /*@ assert unused_socket: !\initialized(&context.socket); */
++ /*@ assert unused_buffer: !\initialized(&context.message.buffer[0]); */
++}

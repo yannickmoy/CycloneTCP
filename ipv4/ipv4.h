@@ -481,19 +481,7 @@ error_t ipv4Init(NetInterface *interface);
 
 error_t ipv4SetDefaultTtl(NetInterface *interface, uint8_t ttl);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
 error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr);
 error_t ipv4GetHostAddr(NetInterface *interface, Ipv4Addr *addr);
 

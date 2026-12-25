@@ -33,7 +33,7 @@ class FeatureTests(unittest.TestCase):
         flags=self.module().entry_overrides('dns_sd/dns_sd_responder.c','#if DNS_SD_RESPONDER_SUPPORT == ENABLED',100)
         self.assertEqual(flags.get('MDNS_RESPONDER_SUPPORT'),'ENABLED')
     def test_snmp_mibs_enable_the_struct_fields_they_access(self):
-        for feature in ('SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
+        for feature in ('SNMP_MIB_SUPPORT', 'SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
                         'SNMP_USM_MIB_SUPPORT', 'SNMP_VACM_MIB_SUPPORT', 'SNMP_AGENT_VACM_SUPPORT'):
             with self.subTest(feature=feature):
                 text='#if '+feature+' == ENABLED\n'
@@ -93,3 +93,9 @@ class FeatureTests(unittest.TestCase):
         m=self.module()
         self.assertEqual(m.entry_overrides('core/socket.c', ''), {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'})
         self.assertEqual(m.entry_overrides('core/tcp.c', ''), {})
+
+    def test_lldp_mib_enables_its_actual_management_implementation(self):
+        m=self.module()
+        flags=m.entry_overrides('mibs/lldp_mib_impl.c', (m.ROOT/'mibs/lldp_mib_impl.c').read_text())
+        self.assertEqual(flags['LLDP_MIB_SUPPORT'], 'ENABLED')
+        self.assertEqual(flags['LLDP_SUPPORT'], 'ENABLED')

@@ -1,0 +1,285 @@
+--- a/lldp/lldp_fsm.c
++++ b/lldp/lldp_fsm.c
+@@ -138,10 +138,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (LLDP_TRACE_LEVEL < 2)
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++
++#else
++   //Logging effects and backend termination require a separate proof.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpFsmError(LldpAgentContext *context)
+ {
+--- a/lldp/lldp_fsm.h
++++ b/lldp/lldp_fsm.h
+@@ -56,10 +56,16 @@
+ */
+ void lldpFsm(LldpAgentContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (LLDP_TRACE_LEVEL < 2)
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++
++#else
++   //Logging effects and backend termination require a separate proof.
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void lldpFsmError(LldpAgentContext *context);
+ 
+--- a/mqtt_sn/mqtt_sn_debug.c
++++ b/mqtt_sn/mqtt_sn_debug.c
+@@ -594,10 +594,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_TRACE_LEVEL < 5)
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result==NO_ERROR;
++
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mqttSnDumpWillMsg(const MqttSnWillMsg *message, size_t length)
+ {
+@@ -1027,10 +1034,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_TRACE_LEVEL < 5)
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result==NO_ERROR;
++
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mqttSnDumpPingReq(const MqttSnPingReq *message, size_t length)
+ {
+@@ -1159,10 +1173,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_TRACE_LEVEL < 5)
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result==NO_ERROR;
++
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mqttSnDumpWillMsgUpd(const MqttSnWillMsgUpd *message, size_t length)
+ {
+--- a/mqtt_sn/mqtt_sn_debug.h
++++ b/mqtt_sn/mqtt_sn_debug.h
+@@ -106,10 +106,17 @@
+ */
+ error_t mqttSnDumpWillMsgReq(const MqttSnWillMsgReq *message, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_TRACE_LEVEL < 5)
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result==NO_ERROR;
++
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mqttSnDumpWillMsg(const MqttSnWillMsg *message, size_t length);
+ /*@
+@@ -190,10 +197,17 @@
+ */
+ error_t mqttSnDumpUnsubAck(const MqttSnUnsubAck *message, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_TRACE_LEVEL < 5)
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result==NO_ERROR;
++
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mqttSnDumpPingReq(const MqttSnPingReq *message, size_t length);
+ /*@
+@@ -225,10 +239,17 @@
+ */
+ error_t mqttSnDumpWillTopicResp(const MqttSnWillTopicResp *message, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (MQTT_SN_TRACE_LEVEL < 5)
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result==NO_ERROR;
++
++#else
++   //Logging effects and backend termination require a separate proof.
++   terminates \false;
++   exits \true;
++#endif
+ */
+ error_t mqttSnDumpWillMsgUpd(const MqttSnWillMsgUpd *message, size_t length);
+ /*@
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/trace_noops_lldpFsmError.c
+@@ -0,0 +1,23 @@
++#include "lldp/lldp_fsm.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++#if LLDP_TRACE_LEVEL>=2
++#error Expected current low-trace profile
++#endif
++_Static_assert(TRACE_LEVEL_ERROR==2 && TRACE_LEVEL_DEBUG==5 && sizeof(size_t)==8,"Reviewed trace levels and size_t");
++void proofEvaGeneratedEntry(void){
++ LldpAgentContext context;
++ lldpFsmError(NULL);
++ /*@ assert null_returns: \true; */
++ lldpFsmError(&context);
++ /*@ assert unwritten: !\initialized(&context.busy) && !\initialized(&context.ports); */
++ lldpFsmError(&context+1);
++ /*@ assert one_past_returns: !\initialized(&context.numPorts); */
++ bool_t marker=Frama_C_interval(INT_MIN,INT_MAX);context.busy=marker;
++ lldpFsmError(&context);
++ /*@ assert preserved: context.busy==marker; */
++ const LldpAgentContext readonly;
++ lldpFsmError((LldpAgentContext *)&readonly);
++ /*@ assert readonly_preserved: !\initialized(&readonly.busy); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/trace_noops_mqttSnDumpPingReq.c
+@@ -0,0 +1,24 @@
++#include "mqtt_sn/mqtt_sn_debug.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++#if MQTT_SN_TRACE_LEVEL>=5
++#error Expected current low-trace profile
++#endif
++_Static_assert(TRACE_LEVEL_ERROR==2 && TRACE_LEVEL_DEBUG==5 && sizeof(size_t)==8,"Reviewed trace levels and size_t");
++void proofEvaGeneratedEntry(void){
++ size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ uint8_t bytes[16],fresh[1];uint8_t marker=(uint8_t)Frama_C_interval(0,255);bytes[0]=marker;
++ error_t e=mqttSnDumpPingReq(bytes,length);
++ /*@ assert success: e==NO_ERROR; */
++ /*@ assert frame: bytes[0]==marker; */
++ e=mqttSnDumpPingReq(fresh,length);
++ /*@ assert fresh_untouched: e==NO_ERROR && !\initialized(fresh+0); */
++ e=mqttSnDumpPingReq(NULL,SIZE_MAX);
++ /*@ assert null_success: e==NO_ERROR; */
++ e=mqttSnDumpPingReq(bytes+16,SIZE_MAX);
++ /*@ assert one_past_success: e==NO_ERROR; */
++ const uint8_t readonly[1];
++ e=mqttSnDumpPingReq(readonly,length);
++ /*@ assert readonly_preserved: e==NO_ERROR && !\initialized(readonly+0); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/trace_noops_mqttSnDumpWillMsg.c
+@@ -0,0 +1,24 @@
++#include "mqtt_sn/mqtt_sn_debug.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++#if MQTT_SN_TRACE_LEVEL>=5
++#error Expected current low-trace profile
++#endif
++_Static_assert(TRACE_LEVEL_ERROR==2 && TRACE_LEVEL_DEBUG==5 && sizeof(size_t)==8,"Reviewed trace levels and size_t");
++void proofEvaGeneratedEntry(void){
++ size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ uint8_t bytes[16],fresh[1];uint8_t marker=(uint8_t)Frama_C_interval(0,255);bytes[0]=marker;
++ error_t e=mqttSnDumpWillMsg(bytes,length);
++ /*@ assert success: e==NO_ERROR; */
++ /*@ assert frame: bytes[0]==marker; */
++ e=mqttSnDumpWillMsg(fresh,length);
++ /*@ assert fresh_untouched: e==NO_ERROR && !\initialized(fresh+0); */
++ e=mqttSnDumpWillMsg(NULL,SIZE_MAX);
++ /*@ assert null_success: e==NO_ERROR; */
++ e=mqttSnDumpWillMsg(bytes+16,SIZE_MAX);
++ /*@ assert one_past_success: e==NO_ERROR; */
++ const uint8_t readonly[1];
++ e=mqttSnDumpWillMsg(readonly,length);
++ /*@ assert readonly_preserved: e==NO_ERROR && !\initialized(readonly+0); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/trace_noops_mqttSnDumpWillMsgUpd.c
+@@ -0,0 +1,24 @@
++#include "mqtt_sn/mqtt_sn_debug.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++#if MQTT_SN_TRACE_LEVEL>=5
++#error Expected current low-trace profile
++#endif
++_Static_assert(TRACE_LEVEL_ERROR==2 && TRACE_LEVEL_DEBUG==5 && sizeof(size_t)==8,"Reviewed trace levels and size_t");
++void proofEvaGeneratedEntry(void){
++ size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ uint8_t bytes[16],fresh[1];uint8_t marker=(uint8_t)Frama_C_interval(0,255);bytes[0]=marker;
++ error_t e=mqttSnDumpWillMsgUpd(bytes,length);
++ /*@ assert success: e==NO_ERROR; */
++ /*@ assert frame: bytes[0]==marker; */
++ e=mqttSnDumpWillMsgUpd(fresh,length);
++ /*@ assert fresh_untouched: e==NO_ERROR && !\initialized(fresh+0); */
++ e=mqttSnDumpWillMsgUpd(NULL,SIZE_MAX);
++ /*@ assert null_success: e==NO_ERROR; */
++ e=mqttSnDumpWillMsgUpd(bytes+16,SIZE_MAX);
++ /*@ assert one_past_success: e==NO_ERROR; */
++ const uint8_t readonly[1];
++ e=mqttSnDumpWillMsgUpd(readonly,length);
++ /*@ assert readonly_preserved: e==NO_ERROR && !\initialized(readonly+0); */
++}

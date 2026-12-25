@@ -202,12 +202,72 @@ User objective: continue investigating unproved functions. This is a recovery in
 
 [NetBIOS name comparator](NBNS_NAME_COMPARE.md):149/172 independent,20 caller goals/300 Valid properties,2 From clauses,1,419,274 native calls plus an excluded wrap counterexample. Byte-pointer control172/172; original packed API remains open.
 
+[Network name setters](NET_NAME_SETTERS.md):48/50 and47/50 independent;12 actual lock goals;56,840 native calls. Libc postcondition/dependency controls close their goals only under unadopted stronger assumptions.
+
+[MQTT-SN DISCONNECT parser](MQTT_SN_DISCONNECT.md): 51/55 independent, 42/45 with actual swap, 10/12 caller goals; packed word/init gaps remain. Five target From clauses pass; 2,949,127 native calls.
+
+[MQTT-SN DISCONNECT handler](MQTT_SN_DISCONNECT_HANDLER.md): 24/25 modular, 51/53 actual parser independent; actual caller 9/9 and156 selected Valid with helper2/2. Three From clauses, 1,966,085 native calls pass. Context accepted; independent packed-read gaps remain.
+
+[MLD group matching](MLD_GROUP_MATCH.md): 32/44 independent, 6/17 caller; two From Valid/one Unknown. Libc logic/Typed gaps and pruned caller paths remain; no model adopted. Native2,359,300.
+
+[FTP root stripping](FTP_ROOT_STRIP.md): each27/29 independent,17/18 caller goals; strlen scalar-return initialization, dependencies and merged caller initialization remain open. Native1,354,564 calls; no model adopted.
+
+[FTP root membership](FTP_ROOT_MEMBERSHIP.md):50/52 independent,15/25 caller goals; string-return initialization, zero-count model and dependencies remain open. Native2,333,764 calls; no model adopted.
+
+[MIB spin-lock setters](MIB_SPIN_SETTERS.md):four targets14/14 WP but Typed union warnings remain; each caller11/11,48Valid with actual helper20/20 and16 total From rows. Qualified contexts accepted; native4,195,092 calls.
+
+[MIB OID encoders](MIB_OID_ENCODE.md):three wrappers22/22 modular; actual helper85/90 and unfolded actual contexts10/11 remain open.24 From rows valid; native2,360,028 calls.
+
+[NetBIOS name encoder](NBNS_NAME_ENCODE.md):170/183 ordinary goals; Typed false source-frame property refuted by native self-alias. Eva355Valid96Dead5Unknown; context timeout; native907,402 calls.
+
+[IPv6 MIB spin setter](IPV6_MIB_SPIN.md):enabled14/14 WP with union model open, qualified caller11/11 and helper20/20. Disabled2/2 independent and2/2 caller proved. Native1,310,918 calls.
+
+[MIB counter getters](MIB_SPIN_GETTERS.md):five targets7/7 WP with union model open; qualified callers6/6 and29Valid each,10 From rows. Disabled IPv6 getter2/2 independent and2/2 caller proved. Native2,556,120 calls.
+
+[MIB OID decoders](MIB_OID_DECODE.md): all modular caller goals pass; actual helper and variable read-prefix dependencies remain open. Native6,488,910 calls.
+
+[PPP frame header](PPP_FRAME_HEADER.md):59/59 source goals; qualified context17/17,637Valid,3From. Typed false-frame alias control prevents independent acceptance. Native2,490,378 calls.
+
+[IPv4 host setters](IPV4_HOST_SETTERS.md): two functions independently proved at capacities1and4; readonly no-RTOS lock contracts revalidated. Native2,883,756 calls; mDNS-enabled path remains open.
+
+[LLDP TLV extraction](LLDP_TLV_EXTRACT.md): wrapper23/23, actual Next59/71; contexts26/30 and21/25,12FromValid; native2,031,624calls. Padding contract corrected; packed-header model remains open.
+
+[LLDP management-address decoder](LLDP_MGMT_DECODE.md):28/40 independent, original10/20combined; partitionedEva2148Valid,895assertions,3From. Typed alias counterexample; native2,625,671calls. Remains unreviewed.
+
+[Trace profiles](TRACE_NOOPS.md): LLDP error handler registered at low tracing; three MQTT-SN functions proved only in supplementary trace0 profile, defaultDEBUG remains open.19,984low-trace native calls; enabledPINGREQ length0 unterminated input triggers ASan as expected.
+
+[WebSocket global initialization](WEBSOCKET_INIT.md):5/9 independent, byte/structure mapping open;4/4 supplemental goals,25Valid properties,2FromValid and3,073native calls. Separate memset conversion-model counterexample recorded; no model changed.
+
+[LLDP MIB mutex wrappers](LLDP_MIB_LOCKS.md): both registered;14independent,12actual helper and12supplemental goals,64Valid caller properties,3,078native calls. LLDP MIB profile now enables its actual LLDP dependency.
+
+[MQTT fixed-header serialization](MQTT_HEADER_ENCODE.md):101/116 independent,24/29RTE;18/22 supplemental goals;4FromValid1Unknown;1,108,524native calls. Full input ranges and position/output aliases retained; packed-memory effects remain open.
+
+[MQTT fixed-header decoding](MQTT_HEADER_DECODE.md):46/77 independent,31/54RTE;four loop-bound/variant goals pass.2,748Valid stated-context properties and1,128,707native calls; direct SIZE_MAX-cursor wrap and partial alias/error effects recorded. Full contract remains open.
+
+[SNMP MIB temporary-record resets](MIB_TEMP_RESET.md): 28/72 independent; 36/36 supplemental goals, 190 Valid properties, ten From clauses and 18,438 native calls. All six remain unreviewed because independent byte/structure obligations are open.
+
+[MIB uptime getters](MIB_UPTIME.md): 24/24 independent modular goals and 18/18 with actual clock body; union warnings keep both unreviewed. 4,162 Valid caller properties, four From clauses and 786,558 native calls.
+
+[Logical-interface traversal](NIC_LOGICAL.md): enabled 34/44 independent and 15/26 supplemental; 3,538,948 native cases. Bounded cycles and unread fields preserved. Supplementary VLAN-disabled identity branch passes 2/2 plus 1,280 native calls. Default remains unreviewed.
+
+[Event-backed context deinitialization](EVENT_DEINIT.md): three functions at 11/16 independent each; 18/18 supplemental goals, 87 Valid properties, three From clauses, actual no-RTOS helper checked and 13,830 native calls. All remain unreviewed.
+
+[Conditional CoAP observer clearing](COAP_OBSERVER_CLEAR.md): 9/15 full independent, 6/6 supplemental and 48 Valid properties; inactive specialization 9/9 including RTE. 786,531 native calls; inactive read-only/unwritten storage preserved. Full function remains unreviewed.
+
+[CoAP observer creation](COAP_OBSERVER_CREATE.md): 33/62 independent, 6/9 supplemental; empty-count specialization 97/97 plus actual clock 2/2. 368,643 native calls, conditional token-copy diagnostics and alias order retained. Full function remains unproved.
+
+[CoAP observer lookup](COAP_OBSERVER_LOOKUP.md): 50/80 independent, 13/15 supplemental; inactive specialization 79/79 WP with From Unknown; actual IP helper 31/35. 3,870,981 native calls. Full function remains unproved.
+
+[CoAP token-generation memory effects](COAP_TOKEN_GENERATION.md): 17/18 independent, 218 helper goals pass; readonly zero-length callee precondition corrected and18/18 rechecked. Partitioned callers478Valid/3FromUnknown;303,106native calls. Full wrapper remains unproved.
+
+[CoAP header-setting wrappers](COAP_HEADER_WRAPPERS.md): 100/100 modular goals; actual setters remain19/23 or23/25. Code callers complete with model qualification; type postcondition remains open.21From instances and2,568,231native calls pass.
+
 ## Active batch
 
-Active: netSetInterfaceName/netSetHostname guarded validity, exact copied prefix and NUL, frames, actual no-RTOS lock closure. NULL and too-long paths need no readable interface. Standard strcpy overlap restriction applies only on success.
+Next: MIB octet-string decoding and string termination, conditional output capacity and cursor advancement.
 
 ## Continuation rules
 
 Preserve the dirty tree and existing artifacts. Keep C/H/PY/PATCH/configuration/registry files frozen while runs are active; policy tests also create temporary source files and must wait until frozen runs finish. Use fresh output directories. Inspect exact JSON schedules, exit codes, model warnings and selected-function CSV rows; do not count unrelated or Dead properties. Separate independent, caller, dependency, helper and native evidence.
 
-The latest completed batches passed 31 proof-policy and 12 feature tests, native preprocessing/token comparisons and input-hash checks. Production executable C and installed models remain unchanged. The broader queue is `eva-first-investigation-queue.json`; `targets.json` stores per-target proof configuration. Many investigations remain open. No reason for the earlier chat's precaution stop has been established from these artifacts.
+The latest completed batches passed 31 proof-policy and 15 feature tests, native preprocessing/token comparisons and input-hash checks. Production executable C and installed models remain unchanged. The broader queue is `eva-first-investigation-queue.json`; `targets.json` stores per-target proof configuration. Many investigations remain open. No reason for the earlier chat's precaution stop has been established from these artifacts.

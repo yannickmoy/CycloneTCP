@@ -1,0 +1,451 @@
+--- a/mibs/ip_mib_impl.c
++++ b/mibs/ip_mib_impl.c
+@@ -1899,10 +1899,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&ipMibBase.ipAddressSpinLock);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns ipMibBase.ipAddressSpinLock \from ipMibBase.ipAddressSpinLock,indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(ipMibBase.ipAddressSpinLock) ==> ipMibBase.ipAddressSpinLock == \old(ipMibBase.ipAddressSpinLock);
++   ensures commit && \old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ==>
++      ipMibBase.ipAddressSpinLock == (\old(ipMibBase.ipAddressSpinLock) < 0 || \old(ipMibBase.ipAddressSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipAddressSpinLock)+1);
++   ensures \initialized(&ipMibBase.ipAddressSpinLock);
+ */
+ error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+--- a/mibs/ip_mib_impl.h
++++ b/mibs/ip_mib_impl.h
+@@ -145,10 +145,18 @@
+    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&ipMibBase.ipAddressSpinLock);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns ipMibBase.ipAddressSpinLock \from ipMibBase.ipAddressSpinLock,indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(ipMibBase.ipAddressSpinLock) ==> ipMibBase.ipAddressSpinLock == \old(ipMibBase.ipAddressSpinLock);
++   ensures commit && \old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ==>
++      ipMibBase.ipAddressSpinLock == (\old(ipMibBase.ipAddressSpinLock) < 0 || \old(ipMibBase.ipAddressSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipAddressSpinLock)+1);
++   ensures \initialized(&ipMibBase.ipAddressSpinLock);
+ */
+ error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+--- a/mibs/mib_common.c
++++ b/mibs/mib_common.c
+@@ -1217,7 +1217,11 @@
+ /*@
+    requires writable_counter: \valid(spinLock);
+    requires initialized_counter: \initialized(spinLock);
+-   assigns *spinLock;
++   terminates \true;
++   exits \false;
++   assigns *spinLock \from *spinLock,indirect:*spinLock,indirect:spinLock,indirect:value,indirect:commit;
++   assigns \result \from indirect:spinLock,indirect:*spinLock,indirect:value;
++   ensures \initialized(spinLock);
+    ensures result: \result == (value == \old(*spinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+    ensures unchanged: !commit || value != \old(*spinLock) ==> *spinLock == \old(*spinLock);
+    ensures incremented: commit && value == \old(*spinLock) ==>
+--- a/mibs/mib_common.h
++++ b/mibs/mib_common.h
+@@ -511,6 +511,19 @@
+ */
+ int_t mibCompIpAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2);
+ 
++/*@
++   requires writable_counter: \valid(spinLock);
++   requires initialized_counter: \initialized(spinLock);
++   terminates \true;
++   exits \false;
++   assigns *spinLock \from *spinLock,indirect:*spinLock,indirect:spinLock,indirect:value,indirect:commit;
++   assigns \result \from indirect:spinLock,indirect:*spinLock,indirect:value;
++   ensures \initialized(spinLock);
++   ensures result: \result == (value == \old(*spinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures unchanged: !commit || value != \old(*spinLock) ==> *spinLock == \old(*spinLock);
++   ensures incremented: commit && value == \old(*spinLock) ==>
++      *spinLock == (\old(*spinLock) < 0 || \old(*spinLock) == INT32_MAX ? 0 : \old(*spinLock) + 1);
++*/
+ error_t mibTestAndIncSpinLock(int32_t *spinLock, int32_t value, bool_t commit);
+ 
+ //C++ guard
+--- a/mibs/snmp_mib_impl.c
++++ b/mibs/snmp_mib_impl.c
+@@ -513,10 +513,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns snmpMibBase.setGroup.snmpSetSerialNo \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(snmpMibBase.setGroup.snmpSetSerialNo) ==> snmpMibBase.setGroup.snmpSetSerialNo == \old(snmpMibBase.setGroup.snmpSetSerialNo);
++   ensures commit && \old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ==>
++      snmpMibBase.setGroup.snmpSetSerialNo == (\old(snmpMibBase.setGroup.snmpSetSerialNo) < 0 || \old(snmpMibBase.setGroup.snmpSetSerialNo) == INT32_MAX ? 0 : \old(snmpMibBase.setGroup.snmpSetSerialNo)+1);
++   ensures \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+ */
+ error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+--- a/mibs/snmp_mib_impl.h
++++ b/mibs/snmp_mib_impl.h
+@@ -145,10 +145,18 @@
+    size_t oidLen, MibVariant *value, size_t *valueLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns snmpMibBase.setGroup.snmpSetSerialNo \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(snmpMibBase.setGroup.snmpSetSerialNo) ==> snmpMibBase.setGroup.snmpSetSerialNo == \old(snmpMibBase.setGroup.snmpSetSerialNo);
++   ensures commit && \old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ==>
++      snmpMibBase.setGroup.snmpSetSerialNo == (\old(snmpMibBase.setGroup.snmpSetSerialNo) < 0 || \old(snmpMibBase.setGroup.snmpSetSerialNo) == INT32_MAX ? 0 : \old(snmpMibBase.setGroup.snmpSetSerialNo)+1);
++   ensures \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+ */
+ error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+--- a/mibs/snmp_usm_mib_impl.c
++++ b/mibs/snmp_usm_mib_impl.c
+@@ -199,10 +199,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns snmpUsmMibBase.usmUserSpinLock \from snmpUsmMibBase.usmUserSpinLock,indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(snmpUsmMibBase.usmUserSpinLock) ==> snmpUsmMibBase.usmUserSpinLock == \old(snmpUsmMibBase.usmUserSpinLock);
++   ensures commit && \old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ==>
++      snmpUsmMibBase.usmUserSpinLock == (\old(snmpUsmMibBase.usmUserSpinLock) < 0 || \old(snmpUsmMibBase.usmUserSpinLock) == INT32_MAX ? 0 : \old(snmpUsmMibBase.usmUserSpinLock)+1);
++   ensures \initialized(&snmpUsmMibBase.usmUserSpinLock);
+ */
+ error_t snmpUsmMibSetUserSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+--- a/mibs/snmp_usm_mib_impl.h
++++ b/mibs/snmp_usm_mib_impl.h
+@@ -82,10 +82,18 @@
+ void snmpUsmMibUnlock(void);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns snmpUsmMibBase.usmUserSpinLock \from snmpUsmMibBase.usmUserSpinLock,indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(snmpUsmMibBase.usmUserSpinLock) ==> snmpUsmMibBase.usmUserSpinLock == \old(snmpUsmMibBase.usmUserSpinLock);
++   ensures commit && \old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ==>
++      snmpUsmMibBase.usmUserSpinLock == (\old(snmpUsmMibBase.usmUserSpinLock) < 0 || \old(snmpUsmMibBase.usmUserSpinLock) == INT32_MAX ? 0 : \old(snmpUsmMibBase.usmUserSpinLock)+1);
++   ensures \initialized(&snmpUsmMibBase.usmUserSpinLock);
+ */
+ error_t snmpUsmMibSetUserSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+--- a/mibs/snmp_vacm_mib_impl.c
++++ b/mibs/snmp_vacm_mib_impl.c
+@@ -1685,10 +1685,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns snmpVacmMibBase.vacmViewSpinLock \from snmpVacmMibBase.vacmViewSpinLock,indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(snmpVacmMibBase.vacmViewSpinLock) ==> snmpVacmMibBase.vacmViewSpinLock == \old(snmpVacmMibBase.vacmViewSpinLock);
++   ensures commit && \old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ==>
++      snmpVacmMibBase.vacmViewSpinLock == (\old(snmpVacmMibBase.vacmViewSpinLock) < 0 || \old(snmpVacmMibBase.vacmViewSpinLock) == INT32_MAX ? 0 : \old(snmpVacmMibBase.vacmViewSpinLock)+1);
++   ensures \initialized(&snmpVacmMibBase.vacmViewSpinLock);
+ */
+ error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+--- a/mibs/snmp_vacm_mib_impl.h
++++ b/mibs/snmp_vacm_mib_impl.h
+@@ -154,10 +154,18 @@
+    const uint8_t *oid, size_t oidLen, uint8_t *nextOid, size_t *nextOidLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
++   terminates \true;
++   exits \false;
++   assigns snmpVacmMibBase.vacmViewSpinLock \from snmpVacmMibBase.vacmViewSpinLock,indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(snmpVacmMibBase.vacmViewSpinLock) ==> snmpVacmMibBase.vacmViewSpinLock == \old(snmpVacmMibBase.vacmViewSpinLock);
++   ensures commit && \old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ==>
++      snmpVacmMibBase.vacmViewSpinLock == (\old(snmpVacmMibBase.vacmViewSpinLock) < 0 || \old(snmpVacmMibBase.vacmViewSpinLock) == INT32_MAX ? 0 : \old(snmpVacmMibBase.vacmViewSpinLock)+1);
++   ensures \initialized(&snmpVacmMibBase.vacmViewSpinLock);
+ */
+ error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13550,5 +13550,61 @@
+     "reviewed": false,
+     "inline": [],
+     "init_const": true
++  },
++  {
++    "file": "mibs/ip_mib_impl.c",
++    "name": "ipMibSetIpAddressSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/mib_common.c",
++      "mibs/ip_mib_module.c"
++    ],
++    "inline": []
++  },
++  {
++    "file": "mibs/snmp_usm_mib_impl.c",
++    "name": "snmpUsmMibSetUserSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/mib_common.c",
++      "mibs/snmp_usm_mib_module.c"
++    ],
++    "inline": []
++  },
++  {
++    "file": "mibs/snmp_vacm_mib_impl.c",
++    "name": "snmpVacmMibSetViewSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/mib_common.c",
++      "mibs/snmp_vacm_mib_module.c"
++    ],
++    "inline": []
++  },
++  {
++    "file": "mibs/snmp_mib_impl.c",
++    "name": "snmpMibSetSnmpSetSerialNo",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/mib_common.c",
++      "mibs/snmp_mib_module.c"
++    ],
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/codebase/test_features.py
++++ b/proof/frama-c/codebase/test_features.py
+@@ -33,7 +33,7 @@
+         flags=self.module().entry_overrides('dns_sd/dns_sd_responder.c','#if DNS_SD_RESPONDER_SUPPORT == ENABLED',100)
+         self.assertEqual(flags.get('MDNS_RESPONDER_SUPPORT'),'ENABLED')
+     def test_snmp_mibs_enable_the_struct_fields_they_access(self):
+-        for feature in ('SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
++        for feature in ('SNMP_MIB_SUPPORT', 'SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
+                         'SNMP_USM_MIB_SUPPORT', 'SNMP_VACM_MIB_SUPPORT', 'SNMP_AGENT_VACM_SUPPORT'):
+             with self.subTest(feature=feature):
+                 text='#if '+feature+' == ENABLED\n'
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -87,7 +87,7 @@
+     switches.discard('NET_RTOS_SUPPORT')
+     if 'DNS_SD_RESPONDER_SUPPORT' in switches:switches.add('MDNS_RESPONDER_SUPPORT')
+     # These MIBs access fields present only in the SNMPv3 agent layout.
+-    if switches & {'SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
++    if switches & {'SNMP_MIB_SUPPORT', 'SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
+                    'SNMP_USM_MIB_SUPPORT', 'SNMP_VACM_MIB_SUPPORT',
+                    'SNMP_AGENT_VACM_SUPPORT'}:
+         switches.add('SNMP_V3_SUPPORT')
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3077,3 +3077,11 @@
+ EVA_CONTEXTS[('ftp/ftp_server_misc.c', 'ftpServerStripUserRootDir')] = {'path': 'proof/frama-c/codebase/contexts/ftp_root_strip_ftpServerStripUserRootDir.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty/one-character root identity, shorter/equal/longer path, deliberately nonmatching prefix, path aliases root and suffix, full byte values including internal NUL in bounded arbitrary strings. Unused context/tails unwritten. Existing libc strlen specification/builtin, no prefix-validation claim.'}
+ 
+ EVA_CONTEXTS[('ftp/ftp_server_misc.c', 'ftpServerIsPathInRootDir')] = {'path': 'proof/frama-c/codebase/contexts/ftp_root_membership_ftpServerIsPathInRootDir.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty root with live unwritten/one-past path; short terminated paths, full bounded nonterminated mismatch, exact/slash/nonseparator boundaries, slash-ending root, root/self suffix aliases, all 256 boundary values. Conditional path[n] validity only after nonempty equal prefix; existing libc strlen/strncmp models.'}
++
++EVA_CONTEXTS[('mibs/ip_mib_impl.c', 'ipMibSetIpAddressSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_setters_ipMibSetIpAddressSpinLock.c', 'units': ['mibs/mib_common.c', 'mibs/ip_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual compare/increment helper and module global; full signed32 old/new counters and signed32 commit, arbitrary ignored lengths/NULL ignored pointers; max/negative/mismatch/dry-run and unwritten union tail controls.'}
++
++EVA_CONTEXTS[('mibs/snmp_usm_mib_impl.c', 'snmpUsmMibSetUserSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_setters_snmpUsmMibSetUserSpinLock.c', 'units': ['mibs/mib_common.c', 'mibs/snmp_usm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual compare/increment helper and module global; full signed32 old/new counters and signed32 commit, arbitrary ignored lengths/NULL ignored pointers; max/negative/mismatch/dry-run and unwritten union tail controls.'}
++
++EVA_CONTEXTS[('mibs/snmp_vacm_mib_impl.c', 'snmpVacmMibSetViewSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_setters_snmpVacmMibSetViewSpinLock.c', 'units': ['mibs/mib_common.c', 'mibs/snmp_vacm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual compare/increment helper and module global; full signed32 old/new counters and signed32 commit, arbitrary ignored lengths/NULL ignored pointers; max/negative/mismatch/dry-run and unwritten union tail controls.'}
++
++EVA_CONTEXTS[('mibs/snmp_mib_impl.c', 'snmpMibSetSnmpSetSerialNo')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_setters_snmpMibSetSnmpSetSerialNo.c', 'units': ['mibs/mib_common.c', 'mibs/snmp_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual compare/increment helper and module global; full signed32 old/new counters and signed32 commit, arbitrary ignored lengths/NULL ignored pointers; max/negative/mismatch/dry-run and unwritten union tail controls.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_setters_ipMibSetIpAddressSpinLock.c
+@@ -0,0 +1,29 @@
++#include "mibs/ip_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(sizeof(int32_t)==4 && sizeof(bool_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int32_t supplied=Frama_C_interval(INT32_MIN,INT32_MAX);bool_t commit=Frama_C_interval(INT32_MIN,INT32_MAX);
++ size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ ipMibBase.ipAddressSpinLock=old;value.integer=supplied;
++ error_t error=ipMibSetIpAddressSpinLock(NULL,NULL,ignored,&value,ignored,commit);
++ /*@ assert status: error==(supplied==old ? NO_ERROR : ERROR_INCONSISTENT_VALUE); */
++ /*@ assert unchanged: (!commit || supplied!=old) ==> ipMibBase.ipAddressSpinLock==old; */
++ /*@ assert updated: (commit && supplied==old) ==> ipMibBase.ipAddressSpinLock==(old<0 || old==INT32_MAX ? 0 : old+1); */
++ /*@ assert source_frame: value.integer==supplied; */
++ /*@ assert initialized_counter: \initialized(&ipMibBase.ipAddressSpinLock); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ ipMibBase.ipAddressSpinLock=INT32_MAX;value.integer=INT32_MAX;
++ error=ipMibSetIpAddressSpinLock(NULL,NULL,0,&value,0,-1);
++ /*@ assert maximum_wrap: error==NO_ERROR && ipMibBase.ipAddressSpinLock==0; */
++ ipMibBase.ipAddressSpinLock=INT32_MIN;value.integer=INT32_MIN;
++ error=ipMibSetIpAddressSpinLock(NULL,NULL,SIZE_MAX,&value,SIZE_MAX,2);
++ /*@ assert negative_normalized: error==NO_ERROR && ipMibBase.ipAddressSpinLock==0; */
++ ipMibBase.ipAddressSpinLock=7;value.integer=8;
++ error=ipMibSetIpAddressSpinLock(NULL,NULL,SIZE_MAX,&value,0,1);
++ /*@ assert mismatch: error==ERROR_INCONSISTENT_VALUE && ipMibBase.ipAddressSpinLock==7; */
++ value.integer=7;error=ipMibSetIpAddressSpinLock(NULL,NULL,0,&value,SIZE_MAX,0);
++ /*@ assert dry_run: error==NO_ERROR && ipMibBase.ipAddressSpinLock==7; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_setters_snmpUsmMibSetUserSpinLock.c
+@@ -0,0 +1,29 @@
++#include "mibs/snmp_usm_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(sizeof(int32_t)==4 && sizeof(bool_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int32_t supplied=Frama_C_interval(INT32_MIN,INT32_MAX);bool_t commit=Frama_C_interval(INT32_MIN,INT32_MAX);
++ size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ snmpUsmMibBase.usmUserSpinLock=old;value.integer=supplied;
++ error_t error=snmpUsmMibSetUserSpinLock(NULL,NULL,ignored,&value,ignored,commit);
++ /*@ assert status: error==(supplied==old ? NO_ERROR : ERROR_INCONSISTENT_VALUE); */
++ /*@ assert unchanged: (!commit || supplied!=old) ==> snmpUsmMibBase.usmUserSpinLock==old; */
++ /*@ assert updated: (commit && supplied==old) ==> snmpUsmMibBase.usmUserSpinLock==(old<0 || old==INT32_MAX ? 0 : old+1); */
++ /*@ assert source_frame: value.integer==supplied; */
++ /*@ assert initialized_counter: \initialized(&snmpUsmMibBase.usmUserSpinLock); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ snmpUsmMibBase.usmUserSpinLock=INT32_MAX;value.integer=INT32_MAX;
++ error=snmpUsmMibSetUserSpinLock(NULL,NULL,0,&value,0,-1);
++ /*@ assert maximum_wrap: error==NO_ERROR && snmpUsmMibBase.usmUserSpinLock==0; */
++ snmpUsmMibBase.usmUserSpinLock=INT32_MIN;value.integer=INT32_MIN;
++ error=snmpUsmMibSetUserSpinLock(NULL,NULL,SIZE_MAX,&value,SIZE_MAX,2);
++ /*@ assert negative_normalized: error==NO_ERROR && snmpUsmMibBase.usmUserSpinLock==0; */
++ snmpUsmMibBase.usmUserSpinLock=7;value.integer=8;
++ error=snmpUsmMibSetUserSpinLock(NULL,NULL,SIZE_MAX,&value,0,1);
++ /*@ assert mismatch: error==ERROR_INCONSISTENT_VALUE && snmpUsmMibBase.usmUserSpinLock==7; */
++ value.integer=7;error=snmpUsmMibSetUserSpinLock(NULL,NULL,0,&value,SIZE_MAX,0);
++ /*@ assert dry_run: error==NO_ERROR && snmpUsmMibBase.usmUserSpinLock==7; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_setters_snmpVacmMibSetViewSpinLock.c
+@@ -0,0 +1,29 @@
++#include "mibs/snmp_vacm_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(sizeof(int32_t)==4 && sizeof(bool_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int32_t supplied=Frama_C_interval(INT32_MIN,INT32_MAX);bool_t commit=Frama_C_interval(INT32_MIN,INT32_MAX);
++ size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ snmpVacmMibBase.vacmViewSpinLock=old;value.integer=supplied;
++ error_t error=snmpVacmMibSetViewSpinLock(NULL,NULL,ignored,&value,ignored,commit);
++ /*@ assert status: error==(supplied==old ? NO_ERROR : ERROR_INCONSISTENT_VALUE); */
++ /*@ assert unchanged: (!commit || supplied!=old) ==> snmpVacmMibBase.vacmViewSpinLock==old; */
++ /*@ assert updated: (commit && supplied==old) ==> snmpVacmMibBase.vacmViewSpinLock==(old<0 || old==INT32_MAX ? 0 : old+1); */
++ /*@ assert source_frame: value.integer==supplied; */
++ /*@ assert initialized_counter: \initialized(&snmpVacmMibBase.vacmViewSpinLock); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ snmpVacmMibBase.vacmViewSpinLock=INT32_MAX;value.integer=INT32_MAX;
++ error=snmpVacmMibSetViewSpinLock(NULL,NULL,0,&value,0,-1);
++ /*@ assert maximum_wrap: error==NO_ERROR && snmpVacmMibBase.vacmViewSpinLock==0; */
++ snmpVacmMibBase.vacmViewSpinLock=INT32_MIN;value.integer=INT32_MIN;
++ error=snmpVacmMibSetViewSpinLock(NULL,NULL,SIZE_MAX,&value,SIZE_MAX,2);
++ /*@ assert negative_normalized: error==NO_ERROR && snmpVacmMibBase.vacmViewSpinLock==0; */
++ snmpVacmMibBase.vacmViewSpinLock=7;value.integer=8;
++ error=snmpVacmMibSetViewSpinLock(NULL,NULL,SIZE_MAX,&value,0,1);
++ /*@ assert mismatch: error==ERROR_INCONSISTENT_VALUE && snmpVacmMibBase.vacmViewSpinLock==7; */
++ value.integer=7;error=snmpVacmMibSetViewSpinLock(NULL,NULL,0,&value,SIZE_MAX,0);
++ /*@ assert dry_run: error==NO_ERROR && snmpVacmMibBase.vacmViewSpinLock==7; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_setters_snmpMibSetSnmpSetSerialNo.c
+@@ -0,0 +1,29 @@
++#include "mibs/snmp_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(sizeof(int32_t)==4 && sizeof(bool_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int32_t supplied=Frama_C_interval(INT32_MIN,INT32_MAX);bool_t commit=Frama_C_interval(INT32_MIN,INT32_MAX);
++ size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ snmpMibBase.setGroup.snmpSetSerialNo=old;value.integer=supplied;
++ error_t error=snmpMibSetSnmpSetSerialNo(NULL,NULL,ignored,&value,ignored,commit);
++ /*@ assert status: error==(supplied==old ? NO_ERROR : ERROR_INCONSISTENT_VALUE); */
++ /*@ assert unchanged: (!commit || supplied!=old) ==> snmpMibBase.setGroup.snmpSetSerialNo==old; */
++ /*@ assert updated: (commit && supplied==old) ==> snmpMibBase.setGroup.snmpSetSerialNo==(old<0 || old==INT32_MAX ? 0 : old+1); */
++ /*@ assert source_frame: value.integer==supplied; */
++ /*@ assert initialized_counter: \initialized(&snmpMibBase.setGroup.snmpSetSerialNo); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ snmpMibBase.setGroup.snmpSetSerialNo=INT32_MAX;value.integer=INT32_MAX;
++ error=snmpMibSetSnmpSetSerialNo(NULL,NULL,0,&value,0,-1);
++ /*@ assert maximum_wrap: error==NO_ERROR && snmpMibBase.setGroup.snmpSetSerialNo==0; */
++ snmpMibBase.setGroup.snmpSetSerialNo=INT32_MIN;value.integer=INT32_MIN;
++ error=snmpMibSetSnmpSetSerialNo(NULL,NULL,SIZE_MAX,&value,SIZE_MAX,2);
++ /*@ assert negative_normalized: error==NO_ERROR && snmpMibBase.setGroup.snmpSetSerialNo==0; */
++ snmpMibBase.setGroup.snmpSetSerialNo=7;value.integer=8;
++ error=snmpMibSetSnmpSetSerialNo(NULL,NULL,SIZE_MAX,&value,0,1);
++ /*@ assert mismatch: error==ERROR_INCONSISTENT_VALUE && snmpMibBase.setGroup.snmpSetSerialNo==7; */
++ value.integer=7;error=snmpMibSetSnmpSetSerialNo(NULL,NULL,0,&value,SIZE_MAX,0);
++ /*@ assert dry_run: error==NO_ERROR && snmpMibBase.setGroup.snmpSetSerialNo==7; */
++}

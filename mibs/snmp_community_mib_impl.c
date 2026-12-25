@@ -127,10 +127,11 @@ void snmpCommunityMibUnload(void *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ((char *)&snmpCommunityMibBase.tempCommunity)[0..sizeof(snmpCommunityMibBase.tempCommunity)-1] \from \nothing;
+   ensures \initialized((char *)&snmpCommunityMibBase.tempCommunity+(0..sizeof(snmpCommunityMibBase.tempCommunity)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpCommunityMibBase.tempCommunity) ==> ((char *)&snmpCommunityMibBase.tempCommunity)[k]==0;
 */
 void snmpCommunityMibLock(void)
 {
@@ -144,10 +145,11 @@ void snmpCommunityMibLock(void)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ((char *)&snmpCommunityMibBase.tempCommunity)[0..sizeof(snmpCommunityMibBase.tempCommunity)-1] \from \nothing;
+   ensures \initialized((char *)&snmpCommunityMibBase.tempCommunity+(0..sizeof(snmpCommunityMibBase.tempCommunity)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpCommunityMibBase.tempCommunity) ==> ((char *)&snmpCommunityMibBase.tempCommunity)[k]==0;
 */
 void snmpCommunityMibUnlock(void)
 {

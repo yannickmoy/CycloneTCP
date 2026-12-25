@@ -1,4 +1,4 @@
-Latest investigations: [NetBIOS name comparator](proof/frama-c/codebase/NBNS_NAME_COMPARE.md) (packed-pointer proof open; caller closed), [UDP callbacks](proof/frama-c/codebase/UDP_CALLBACKS.md) (pointer checks open).
+Latest investigation: [CoAP header-setting wrappers](proof/frama-c/codebase/COAP_HEADER_WRAPPERS.md).
 Proof-model limitations: installed Bytes [aggregate-copy](proof/frama-c/codebase/COPY_MODEL_REVIEW.md) and [128-bit codec](proof/frama-c/codebase/BYTES_CODEC_REVIEW.md) discrepancies.
 
 # CycloneTCP

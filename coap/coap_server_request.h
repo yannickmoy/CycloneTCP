@@ -133,10 +133,31 @@ error_t coapServerReadPayload(CoapServerContext *context, void *data, size_t siz
    size_t *length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires context!=\null ==> \object_pointer(&context->response);
+   requires context!=\null ==> \valid_read(&context->response.length);
+   requires context!=\null ==> \initialized(&context->response.length);
+   requires context!=\null && context->response.length>=sizeof(CoapMessageHeader) ==> \valid(&context->response.buffer[1]);
+   requires context!=\null && context->response.length>=sizeof(CoapMessageHeader) ==> \object_pointer(&context->response.buffer[0]);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \result, context->response.buffer[1..(context!=\null && context->response.length>=sizeof(CoapMessageHeader) ? 1 : 0)];
+   behavior absent:
+      assumes context==\null;
+      assigns \result \from indirect:context;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior short:
+      assumes context!=\null && context->response.length<sizeof(CoapMessageHeader);
+      assigns \result \from indirect:context,indirect:context->response.length;
+      ensures \result==ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes context!=\null && context->response.length>=sizeof(CoapMessageHeader);
+      assigns context->response.buffer[1] \from code,indirect:context,indirect:context->response.length;
+      assigns \result \from indirect:context,indirect:context->response.length;
+      ensures \result==NO_ERROR;
+      ensures context->response.buffer[1]==(uint8_t)code;
+      ensures \initialized(&context->response.buffer[1]);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapServerSetResponseCode(CoapServerContext *context, CoapCode code);
 

@@ -1899,10 +1899,18 @@ error_t ipMibGetNextIpAddressPrefixEntry(const MibObject *object, const uint8_t 
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(value);
+   requires \initialized(&value->integer);
+   requires \initialized(&ipMibBase.ipAddressSpinLock);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ipMibBase.ipAddressSpinLock \from ipMibBase.ipAddressSpinLock,indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer,indirect:commit;
+   assigns \result \from indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer;
+   ensures \result == (\old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures !commit || \old(value->integer) != \old(ipMibBase.ipAddressSpinLock) ==> ipMibBase.ipAddressSpinLock == \old(ipMibBase.ipAddressSpinLock);
+   ensures commit && \old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ==>
+      ipMibBase.ipAddressSpinLock == (\old(ipMibBase.ipAddressSpinLock) < 0 || \old(ipMibBase.ipAddressSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipAddressSpinLock)+1);
+   ensures \initialized(&ipMibBase.ipAddressSpinLock);
 */
 error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
@@ -1924,11 +1932,15 @@ error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
  **/
 
 /*@
-   requires writable_value: \valid(value);
-   requires initialized_counter: \initialized(&ipMibBase.ipAddressSpinLock);
-   assigns value->integer;
-   ensures copied: value->integer == \old(ipMibBase.ipAddressSpinLock);
-   ensures success: \result == NO_ERROR;
+   requires \valid(&value->integer);
+   requires \initialized(&ipMibBase.ipAddressSpinLock);
+   terminates \true;
+   exits \false;
+   assigns value->integer \from ipMibBase.ipAddressSpinLock,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures value->integer == \old(ipMibBase.ipAddressSpinLock);
+   ensures \initialized(&value->integer);
 */
 error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
@@ -3687,10 +3699,25 @@ error_t ipMibGetNextIpDefaultRouterEntry(const MibObject *object, const uint8_t 
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (IPV6_SUPPORT == ENABLED)
+   requires \valid_read(value);
+   requires \initialized(&value->integer);
+   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ipMibBase.ipv6RouterAdvertSpinLock \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer,indirect:commit;
+   assigns \result \from indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer;
+   ensures \result == (\old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures !commit || \old(value->integer) != \old(ipMibBase.ipv6RouterAdvertSpinLock) ==> ipMibBase.ipv6RouterAdvertSpinLock == \old(ipMibBase.ipv6RouterAdvertSpinLock);
+   ensures commit && \old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ==>
+      ipMibBase.ipv6RouterAdvertSpinLock == (\old(ipMibBase.ipv6RouterAdvertSpinLock) < 0 || \old(ipMibBase.ipv6RouterAdvertSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipv6RouterAdvertSpinLock)+1);
+   ensures \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_WRITE_FAILED;
+#endif
 */
 error_t ipMibSetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
@@ -3717,10 +3744,22 @@ error_t ipMibSetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t 
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (IPV6_SUPPORT == ENABLED)
+   requires \valid(&value->integer);
+   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
    terminates \true;
    exits \false;
-   assigns ((char *)value)[..];
+   assigns value->integer \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures value->integer == \old(ipMibBase.ipv6RouterAdvertSpinLock);
+   ensures \initialized(&value->integer);
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_OBJECT_NOT_FOUND;
+#endif
 */
 error_t ipMibGetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)

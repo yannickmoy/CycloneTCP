@@ -932,10 +932,27 @@ error_t mqttSnClientProcessPingResp(MqttSnClientContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
+   requires (size_t)(message->length-message->pos) != 1 ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior truncated:
+      assumes (size_t)(message->length-message->pos) == 1;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==ERROR_INVALID_LENGTH;
+   behavior accepted:
+      assumes (size_t)(message->length-message->pos) != 1;
+      assigns (&context->state)[0 .. ((size_t)(message->length-message->pos) != 1 ? 0 : -1)] \from indirect:context,indirect:message,indirect:message->length,indirect:message->pos;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==NO_ERROR;
+      ensures context->state==MQTT_SN_CLIENT_STATE_DISCONNECTING;
+      ensures \initialized(&context->state);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnClientProcessDisconnect(MqttSnClientContext *context,
    const MqttSnMessage *message)

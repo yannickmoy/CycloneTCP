@@ -45,10 +45,32 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
+   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
+   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+   terminates \true;
+   exits \false;
+   behavior overflow:
+      assumes (size_t)(*pos + mibOidSubIdLength(index)) > maxOidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
+      ensures \result == ERROR_BUFFER_OVERFLOW;
+   behavior encoded:
+      assumes (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen;
+      assigns *pos \from *pos,indirect:*pos,indirect:pos,index,indirect:index,indirect:maxOidLen;
+      assigns oid[*pos .. *pos+mibOidSubIdLength(index)-1] \from index,indirect:index,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
+      ensures \result == NO_ERROR;
+      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(index));
+      ensures \initialized(pos);
+      ensures \initialized(oid + (\old(*pos) .. *pos-1));
+      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(index)) ==>
+         oid[\old(*pos)+k] == (((\old(index) >> (7*(mibOidSubIdLength(\old(index))-k-1))) & 127) |
+            (k+1 < mibOidSubIdLength(\old(index)) ? 128 : 0));
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mibEncodeIndex(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint_t index)
@@ -68,10 +90,45 @@ error_t mibEncodeIndex(uint8_t *oid, size_t maxOidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   requires ((integer)*pos+0 < oidLen) ==> \valid_read(oid+(integer)*pos+0);
+   requires ((integer)*pos+0 < oidLen) ==> \initialized(oid+(integer)*pos+0);
+   requires ((integer)*pos+1 < oidLen && oid[*pos] > 128) ==> \valid_read(oid+(integer)*pos+1);
+   requires ((integer)*pos+1 < oidLen && oid[*pos] > 128) ==> \initialized(oid+(integer)*pos+1);
+   requires ((integer)*pos+2 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128) ==> \valid_read(oid+(integer)*pos+2);
+   requires ((integer)*pos+2 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128) ==> \initialized(oid+(integer)*pos+2);
+   requires ((integer)*pos+3 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128) ==> \valid_read(oid+(integer)*pos+3);
+   requires ((integer)*pos+3 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128) ==> \initialized(oid+(integer)*pos+3);
+   requires ((integer)*pos+4 < oidLen && oid[*pos] > 128 && oid[*pos] <= 143 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128 && oid[(integer)*pos+3] >= 128) ==> \valid_read(oid+(integer)*pos+4);
+   requires ((integer)*pos+4 < oidLen && oid[*pos] > 128 && oid[*pos] <= 143 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128 && oid[(integer)*pos+3] >= 128) ==> \initialized(oid+(integer)*pos+4);
+   requires mibOidDecodeLength(oid,oidLen,*pos) > 0 ==> \valid(pos);
+   requires (mibOidDecodeLength(oid,oidLen,*pos) > 0) ==> \valid(index);
+   requires (mibOidDecodeLength(oid,oidLen,*pos) > 0) ==> \separated(pos,index);
+   terminates \true;
+   exits \false;
+   behavior empty:
+      assumes *pos >= oidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen;
+      ensures \result == ERROR_INSTANCE_NOT_FOUND;
+      ensures *pos == \old(*pos);
+   behavior malformed:
+      assumes *pos < oidLen && mibOidDecodeLength(oid,oidLen,*pos) == 0;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      ensures \result == ERROR_INVALID_SYNTAX;
+      ensures *pos == \old(*pos);
+   behavior decoded:
+      assumes mibOidDecodeLength(oid,oidLen,*pos) > 0;
+      assigns pos[0..(mibOidDecodeLength(oid,oidLen,*pos)>0 ? 0 : -1)] \from *pos,oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:pos,indirect:oid,indirect:oidLen,indirect:*pos,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      assigns index[0..((mibOidDecodeLength(oid,oidLen,*pos) > 0) ? 0 : -1)] \from oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:index,indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      ensures \result == NO_ERROR;
+      ensures *pos == \old(*pos) + \old(mibOidDecodeLength(oid,oidLen,*pos));
+      ensures \initialized(pos);
+      ensures *index == (uint_t)\old(mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)));
+      ensures \initialized(index);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mibDecodeIndex(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint_t *index)
@@ -104,10 +161,32 @@ error_t mibDecodeIndex(const uint8_t *oid, size_t oidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
+   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
+   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+   terminates \true;
+   exits \false;
+   behavior overflow:
+      assumes (size_t)(*pos + mibOidSubIdLength(value)) > maxOidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
+      ensures \result == ERROR_BUFFER_OVERFLOW;
+   behavior encoded:
+      assumes (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen;
+      assigns *pos \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
+      assigns oid[*pos .. *pos+mibOidSubIdLength(value)-1] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
+      ensures \result == NO_ERROR;
+      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(value));
+      ensures \initialized(pos);
+      ensures \initialized(oid + (\old(*pos) .. *pos-1));
+      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(value)) ==>
+         oid[\old(*pos)+k] == (((\old(value) >> (7*(mibOidSubIdLength(\old(value))-k-1))) & 127) |
+            (k+1 < mibOidSubIdLength(\old(value)) ? 128 : 0));
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mibEncodeUnsigned32(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint32_t value)
@@ -127,10 +206,50 @@ error_t mibEncodeUnsigned32(uint8_t *oid, size_t maxOidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   requires ((integer)*pos+0 < oidLen) ==> \valid_read(oid+(integer)*pos+0);
+   requires ((integer)*pos+0 < oidLen) ==> \initialized(oid+(integer)*pos+0);
+   requires ((integer)*pos+1 < oidLen && oid[*pos] > 128) ==> \valid_read(oid+(integer)*pos+1);
+   requires ((integer)*pos+1 < oidLen && oid[*pos] > 128) ==> \initialized(oid+(integer)*pos+1);
+   requires ((integer)*pos+2 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128) ==> \valid_read(oid+(integer)*pos+2);
+   requires ((integer)*pos+2 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128) ==> \initialized(oid+(integer)*pos+2);
+   requires ((integer)*pos+3 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128) ==> \valid_read(oid+(integer)*pos+3);
+   requires ((integer)*pos+3 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128) ==> \initialized(oid+(integer)*pos+3);
+   requires ((integer)*pos+4 < oidLen && oid[*pos] > 128 && oid[*pos] <= 143 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128 && oid[(integer)*pos+3] >= 128) ==> \valid_read(oid+(integer)*pos+4);
+   requires ((integer)*pos+4 < oidLen && oid[*pos] > 128 && oid[*pos] <= 143 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128 && oid[(integer)*pos+3] >= 128) ==> \initialized(oid+(integer)*pos+4);
+   requires mibOidDecodeLength(oid,oidLen,*pos) > 0 ==> \valid(pos);
+   requires \valid(value);
+   requires \separated(pos,value);
+   requires *pos < oidLen ==> \separated(value,oid+(*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1));
+   terminates \true;
+   exits \false;
+   ensures \initialized(value);
+   behavior empty:
+      assumes *pos >= oidLen;
+      assigns *value \from indirect:value;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen;
+      ensures \result == ERROR_INSTANCE_NOT_FOUND;
+      ensures *pos == \old(*pos);
+      ensures *value == 0;
+   behavior malformed:
+      assumes *pos < oidLen && mibOidDecodeLength(oid,oidLen,*pos) == 0;
+      assigns *value \from oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:value,indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:value;
+      ensures \result == ERROR_INVALID_SYNTAX;
+      ensures *pos == \old(*pos);
+   behavior decoded:
+      assumes mibOidDecodeLength(oid,oidLen,*pos) > 0;
+      assigns pos[0..(mibOidDecodeLength(oid,oidLen,*pos)>0 ? 0 : -1)] \from *pos,oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:pos,indirect:oid,indirect:oidLen,indirect:*pos,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:value;
+      assigns *value \from oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:value,indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:value;
+      ensures \result == NO_ERROR;
+      ensures *pos == \old(*pos) + \old(mibOidDecodeLength(oid,oidLen,*pos));
+      ensures \initialized(pos);
+      ensures *value == \old(mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)));
+      ensures \initialized(value);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mibDecodeUnsigned32(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint32_t *value)
@@ -580,10 +699,32 @@ error_t mibDecodeObjectIdentifier(const uint8_t *oid, size_t oidLen, size_t *pos
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
+   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
+   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+   terminates \true;
+   exits \false;
+   behavior overflow:
+      assumes (size_t)(*pos + mibOidSubIdLength(port)) > maxOidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
+      ensures \result == ERROR_BUFFER_OVERFLOW;
+   behavior encoded:
+      assumes (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen;
+      assigns *pos \from *pos,indirect:*pos,indirect:pos,port,indirect:port,indirect:maxOidLen;
+      assigns oid[*pos .. *pos+mibOidSubIdLength(port)-1] \from port,indirect:port,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
+      ensures \result == NO_ERROR;
+      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(port));
+      ensures \initialized(pos);
+      ensures \initialized(oid + (\old(*pos) .. *pos-1));
+      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(port)) ==>
+         oid[\old(*pos)+k] == (((\old(port) >> (7*(mibOidSubIdLength(\old(port))-k-1))) & 127) |
+            (k+1 < mibOidSubIdLength(\old(port)) ? 128 : 0));
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mibEncodePort(uint8_t *oid, size_t maxOidLen, size_t *pos,
    uint16_t port)
@@ -603,10 +744,52 @@ error_t mibEncodePort(uint8_t *oid, size_t maxOidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   requires ((integer)*pos+0 < oidLen) ==> \valid_read(oid+(integer)*pos+0);
+   requires ((integer)*pos+0 < oidLen) ==> \initialized(oid+(integer)*pos+0);
+   requires ((integer)*pos+1 < oidLen && oid[*pos] > 128) ==> \valid_read(oid+(integer)*pos+1);
+   requires ((integer)*pos+1 < oidLen && oid[*pos] > 128) ==> \initialized(oid+(integer)*pos+1);
+   requires ((integer)*pos+2 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128) ==> \valid_read(oid+(integer)*pos+2);
+   requires ((integer)*pos+2 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128) ==> \initialized(oid+(integer)*pos+2);
+   requires ((integer)*pos+3 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128) ==> \valid_read(oid+(integer)*pos+3);
+   requires ((integer)*pos+3 < oidLen && oid[*pos] > 128 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128) ==> \initialized(oid+(integer)*pos+3);
+   requires ((integer)*pos+4 < oidLen && oid[*pos] > 128 && oid[*pos] <= 143 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128 && oid[(integer)*pos+3] >= 128) ==> \valid_read(oid+(integer)*pos+4);
+   requires ((integer)*pos+4 < oidLen && oid[*pos] > 128 && oid[*pos] <= 143 && oid[(integer)*pos+1] >= 128 && oid[(integer)*pos+2] >= 128 && oid[(integer)*pos+3] >= 128) ==> \initialized(oid+(integer)*pos+4);
+   requires mibOidDecodeLength(oid,oidLen,*pos) > 0 ==> \valid(pos);
+   requires (mibOidDecodeLength(oid,oidLen,*pos) > 0 && mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)) <= 65535) ==> \valid(port);
+   requires (mibOidDecodeLength(oid,oidLen,*pos) > 0 && mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)) <= 65535) ==> \separated(pos,port);
+   terminates \true;
+   exits \false;
+   behavior empty:
+      assumes *pos >= oidLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen;
+      ensures \result == ERROR_INSTANCE_NOT_FOUND;
+      ensures *pos == \old(*pos);
+   behavior malformed:
+      assumes *pos < oidLen && mibOidDecodeLength(oid,oidLen,*pos) == 0;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      ensures \result == ERROR_INVALID_SYNTAX;
+      ensures *pos == \old(*pos);
+   behavior too_large:
+      assumes mibOidDecodeLength(oid,oidLen,*pos) > 0 && mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)) > 65535;
+      assigns pos[0..(mibOidDecodeLength(oid,oidLen,*pos)>0 ? 0 : -1)] \from *pos,oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:pos,indirect:oid,indirect:oidLen,indirect:*pos,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      ensures \result == ERROR_INSTANCE_NOT_FOUND;
+      ensures *pos == \old(*pos) + \old(mibOidDecodeLength(oid,oidLen,*pos));
+      ensures \initialized(pos);
+   behavior decoded:
+      assumes mibOidDecodeLength(oid,oidLen,*pos) > 0 && mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)) <= 65535;
+      assigns pos[0..(mibOidDecodeLength(oid,oidLen,*pos)>0 ? 0 : -1)] \from *pos,oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:pos,indirect:oid,indirect:oidLen,indirect:*pos,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      assigns port[0..((mibOidDecodeLength(oid,oidLen,*pos) > 0 && mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)) <= 65535) ? 0 : -1)] \from oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1],indirect:port,indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      assigns \result \from indirect:pos,indirect:*pos,indirect:oidLen,indirect:oid,indirect:oid[*pos..*pos+mibOidDecodeReadCount(oid,oidLen,*pos)-1];
+      ensures \result == NO_ERROR;
+      ensures *pos == \old(*pos) + \old(mibOidDecodeLength(oid,oidLen,*pos));
+      ensures \initialized(pos);
+      ensures *port == \old(mibOidDecodePrefix(oid,*pos,mibOidDecodeLength(oid,oidLen,*pos)));
+      ensures \initialized(port);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mibDecodePort(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint16_t *port)
@@ -1217,7 +1400,11 @@ int_t mibCompIpAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
 /*@
    requires writable_counter: \valid(spinLock);
    requires initialized_counter: \initialized(spinLock);
-   assigns *spinLock;
+   terminates \true;
+   exits \false;
+   assigns *spinLock \from *spinLock,indirect:*spinLock,indirect:spinLock,indirect:value,indirect:commit;
+   assigns \result \from indirect:spinLock,indirect:*spinLock,indirect:value;
+   ensures \initialized(spinLock);
    ensures result: \result == (value == \old(*spinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
    ensures unchanged: !commit || value != \old(*spinLock) ==> *spinLock == \old(*spinLock);
    ensures incremented: commit && value == \old(*spinLock) ==>

@@ -191,6 +191,7 @@ error_t coapParseMessageHeader(const uint8_t *p, size_t length,
    requires message->length>=sizeof(CoapMessageHeader) ==> \initialized(&message->buffer[0]);
    terminates \true;
    exits \false;
+   assigns \result, message->buffer[0..(message->length>=sizeof(CoapMessageHeader) ? 0 : -1)];
    behavior short:
       assumes message->length<sizeof(CoapMessageHeader);
       assigns \result \from indirect:message,indirect:message->length;
@@ -281,6 +282,7 @@ error_t coapGetType(const CoapMessage *message, CoapMessageType *type)
    requires message->length>=sizeof(CoapMessageHeader) ==> \object_pointer(&message->buffer[0]);
    terminates \true;
    exits \false;
+   assigns \result, message->buffer[1..(message->length>=sizeof(CoapMessageHeader) ? 1 : 0)];
    behavior short:
       assumes message->length<sizeof(CoapMessageHeader);
       assigns \result \from indirect:message,indirect:message->length;

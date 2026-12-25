@@ -1,0 +1,2858 @@
+--- a/lldp/lldp_tlv.c
++++ b/lldp/lldp_tlv.c
+@@ -463,10 +463,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires length>=2 ==> \valid_read(value) && \initialized(value);
++   requires lldpMgmtReadsOid(value,length) ==>
++      \valid_read(value+(value[0]+6)) && \initialized(value+(value[0]+6));
++   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ==> \valid(mgmtAddr1);
++   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ==> \valid(mgmtAddr2);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)mgmtAddr1)[..], ((char *)mgmtAddr2)[..];
++   assigns mgmtAddr1[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ? 0 : -1)] \from value,indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
++   assigns mgmtAddr2[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ? 0 : -1)] \from value,value[0..(length>=2 ? 0 : -1)],indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
++   assigns \result \from indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
++   ensures \result==\old(lldpMgmtStatus(value,length));
++   ensures \result==NO_ERROR && mgmtAddr1!=\null &&
++      (mgmtAddr2==\null || \separated(mgmtAddr1,mgmtAddr2)) ==>
++      \initialized(mgmtAddr1) && *mgmtAddr1==(LldpMgmtAddrTlv1 *)value;
++   ensures \result==NO_ERROR && mgmtAddr2!=\null ==>
++      \initialized(mgmtAddr2) && *mgmtAddr2==(LldpMgmtAddrTlv2 *)(value+\old(value[0])+1);
+ */
+ error_t lldpDecodeMgmtAddrTlv(const uint8_t *value, size_t length,
+    const LldpMgmtAddrTlv1 **mgmtAddr1, const LldpMgmtAddrTlv2 **mgmtAddr2)
+--- a/lldp/lldp_tlv.h
++++ b/lldp/lldp_tlv.h
+@@ -358,10 +358,34 @@
+ error_t lldpDeleteTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   predicate lldpMgmtReadsOid{L}(uint8_t *value, integer length) =
++      length >= 2 && 1 <= value[0] <= LLDP_MAX_MGMT_ADDR_LEN &&
++      length >= value[0] + 7;
++   logic integer lldpMgmtStatus{L}(uint8_t *value, integer length) =
++      length < 2 ? ERROR_INVALID_SYNTAX :
++      value[0] < 1 || value[0] > LLDP_MAX_MGMT_ADDR_LEN ? ERROR_INVALID_SYNTAX :
++      length < value[0] + 7 ? ERROR_INVALID_SYNTAX :
++      value[value[0]+6] > LLDP_MAX_OID_LEN ? ERROR_INVALID_SYNTAX :
++      length < value[0] + 7 + value[value[0]+6] ? ERROR_INVALID_SYNTAX : NO_ERROR;
++*/
++
++/*@
++   requires length>=2 ==> \valid_read(value) && \initialized(value);
++   requires lldpMgmtReadsOid(value,length) ==>
++      \valid_read(value+(value[0]+6)) && \initialized(value+(value[0]+6));
++   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ==> \valid(mgmtAddr1);
++   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ==> \valid(mgmtAddr2);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)mgmtAddr1)[..], ((char *)mgmtAddr2)[..];
++   assigns mgmtAddr1[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ? 0 : -1)] \from value,indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
++   assigns mgmtAddr2[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ? 0 : -1)] \from value,value[0..(length>=2 ? 0 : -1)],indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
++   assigns \result \from indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
++   ensures \result==\old(lldpMgmtStatus(value,length));
++   ensures \result==NO_ERROR && mgmtAddr1!=\null &&
++      (mgmtAddr2==\null || \separated(mgmtAddr1,mgmtAddr2)) ==>
++      \initialized(mgmtAddr1) && *mgmtAddr1==(LldpMgmtAddrTlv1 *)value;
++   ensures \result==NO_ERROR && mgmtAddr2!=\null ==>
++      \initialized(mgmtAddr2) && *mgmtAddr2==(LldpMgmtAddrTlv2 *)(value+\old(value[0])+1);
+ */
+ error_t lldpDecodeMgmtAddrTlv(const uint8_t *value, size_t length,
+    const LldpMgmtAddrTlv1 **mgmtAddr1, const LldpMgmtAddrTlv2 **mgmtAddr2);
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/lldp_mgmt_decode_lldpDecodeMgmtAddrTlv.c
+@@ -0,0 +1,92 @@
++#include "lldp/lldp_tlv.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <stddef.h>
++_Static_assert(sizeof(LldpMgmtAddrTlv1)==2 && sizeof(LldpMgmtAddrTlv2)==6 && offsetof(LldpMgmtAddrTlv2,oidLen)==5,"Reviewed layout");
++void proofEvaGeneratedEntry(void){
++ uint8_t a=(uint8_t)Frama_C_interval(0,255),b=(uint8_t)Frama_C_interval(0,255);
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_0: e==expected; */
++ /*@ assert success_0: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_0: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_1: e==expected; */
++ /*@ assert success_1: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_1: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_2: e==expected; */
++ /*@ assert success_2: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_2: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_3: e==expected; */
++ /*@ assert success_3: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_3: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_4: e==expected; */
++ /*@ assert success_4: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_4: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_5: e==expected; */
++ /*@ assert success_5: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_5: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_6: e==expected; */
++ /*@ assert success_6: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_6: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_7: e==expected; */
++ /*@ assert success_7: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_7: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];osMemset(value,0,sizeof value);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status_8: e==expected; */
++ /*@ assert success_8: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error_8: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ error_t e=lldpDecodeMgmtAddrTlv(NULL,1,NULL,NULL);
++ /*@ assert null_short: e==ERROR_INVALID_SYNTAX; */
++ {
++ uint8_t fresh[8];fresh[0]=1;fresh[7]=0;const LldpMgmtAddrTlv1 *one;const LldpMgmtAddrTlv2 *two;
++ e=lldpDecodeMgmtAddrTlv(fresh,8,&one,&two);
++ /*@ assert minimal_reads: e==NO_ERROR && one==(LldpMgmtAddrTlv1 *)fresh && two==(LldpMgmtAddrTlv2 *)(fresh+2); */
++ e=lldpDecodeMgmtAddrTlv(fresh,SIZE_MAX,NULL,NULL);
++ /*@ assert optional_outputs: e==NO_ERROR; */
++ const LldpMgmtAddrTlv1 * const readonly_one=NULL;const LldpMgmtAddrTlv2 * const readonly_two=NULL;
++ e=lldpDecodeMgmtAddrTlv(NULL,1,(const LldpMgmtAddrTlv1 **)&readonly_one,(const LldpMgmtAddrTlv2 **)&readonly_two);
++ /*@ assert readonly_short: e==ERROR_INVALID_SYNTAX && readonly_one==\null && readonly_two==\null; */
++ }
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/lldp_mgmt_decode_partitioned.c
+@@ -0,0 +1,2694 @@
++#include "lldp/lldp_tlv.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <stddef.h>
++_Static_assert(sizeof(LldpMgmtAddrTlv1)==2 && sizeof(LldpMgmtAddrTlv2)==6 && offsetof(LldpMgmtAddrTlv2,oidLen)==5,"Reviewed layout");
++void proofEvaGeneratedEntry(void){
++ uint8_t b=(uint8_t)Frama_C_interval(0,255);
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=0;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=1;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=2;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=3;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=4;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=5;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=6;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=7;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=8;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=9;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=10;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=11;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=12;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=13;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=14;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=15;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=16;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=17;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=18;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=19;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=20;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=21;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=22;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=23;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=24;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=25;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=26;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=27;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=28;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=29;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=30;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=31;value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=0;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=1;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=2;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=7;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=8;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=9;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=38;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=166;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ { uint8_t value[166];
++ const uint8_t a=(uint8_t)Frama_C_interval(32,255);value[0]=a;if(a>=1 && a<=31)value[a+6]=b;
++ const LldpMgmtAddrTlv1 *one=NULL;const LldpMgmtAddrTlv2 *two=NULL;
++ const size_t length=SIZE_MAX;error_t expected=(length<2 || a<1 || a>31 || length<a+7U || b>128 || length<a+7U+b)?ERROR_INVALID_SYNTAX:NO_ERROR;
++ error_t e=lldpDecodeMgmtAddrTlv(value,length,&one,&two);
++ /*@ assert status: e==expected; */
++ /*@ assert success: e==NO_ERROR ==> one==(LldpMgmtAddrTlv1 *)value && two==(LldpMgmtAddrTlv2 *)(value+a+1); */
++ /*@ assert error: e!=NO_ERROR ==> one==\null && two==\null; */
++ }
++ error_t e=lldpDecodeMgmtAddrTlv(NULL,1,NULL,NULL);
++ /*@ assert null_short: e==ERROR_INVALID_SYNTAX; */
++ {
++ uint8_t fresh[8];fresh[0]=1;fresh[7]=0;const LldpMgmtAddrTlv1 *one;const LldpMgmtAddrTlv2 *two;
++ e=lldpDecodeMgmtAddrTlv(fresh,8,&one,&two);
++ /*@ assert minimal_reads: e==NO_ERROR && one==(LldpMgmtAddrTlv1 *)fresh && two==(LldpMgmtAddrTlv2 *)(fresh+2); */
++ e=lldpDecodeMgmtAddrTlv(fresh,SIZE_MAX,NULL,NULL);
++ /*@ assert optional_outputs: e==NO_ERROR; */
++ const LldpMgmtAddrTlv1 * const readonly_one=NULL;const LldpMgmtAddrTlv2 * const readonly_two=NULL;
++ e=lldpDecodeMgmtAddrTlv(NULL,1,(const LldpMgmtAddrTlv1 **)&readonly_one,(const LldpMgmtAddrTlv2 **)&readonly_two);
++ /*@ assert readonly_short: e==ERROR_INVALID_SYNTAX && readonly_one==\null && readonly_two==\null; */
++ }
++}
++

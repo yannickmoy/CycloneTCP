@@ -128,10 +128,31 @@ void coapClientGenerateMessageId(CoapClientContext *context,
    CoapMessageHeader *header);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires \valid_read(&context->netContext);
+   requires \initialized(&context->netContext);
+   requires \valid_read((const uint8_t *)header+(0..sizeof(CoapMessageHeader)-1));
+   requires \initialized(&header->tokenLen);
+   requires \valid_read(context->netContext);
+   requires \initialized(&context->netContext->running);
+   requires header->tokenLen>0 ==> \valid(context->netContext);
+   requires header->tokenLen>0 ==> \valid(header->token+(0..header->tokenLen-1));
+   requires header->tokenLen>0 ==> \initialized(context->netContext->randState.s+(0..35));
+   requires header->tokenLen>0 ==> \initialized(&context->netContext->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->netContext->randState.s[0..(header->tokenLen>0 ? 35 : -1)],
+      header->token[0..header->tokenLen-1]
+      \from context->netContext->randState.s[0..(header->tokenLen>0 ? 35 : -1)],
+         (&context->netContext->entropy)[0..(header->tokenLen>0 ? 0 : -1)],
+         indirect:context,indirect:context->netContext,indirect:header,indirect:header->tokenLen;
+   ensures \old(header->tokenLen)>0 ==>
+      \initialized(\old(context->netContext)->randState.s+(0..35));
+   ensures \initialized(header->token+(0..\old(header->tokenLen)-1));
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void coapClientGenerateToken(CoapClientContext *context,
    CoapMessageHeader *header);

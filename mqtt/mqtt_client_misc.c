@@ -248,10 +248,38 @@ error_t mqttClientCheckKeepAlive(MqttClientContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   behavior invalid_length:
+      assumes remainingLen>=268435456;
+      assigns \result \from indirect:remainingLen;
+      ensures \result==ERROR_INVALID_LENGTH;
+      ensures *pos==\old(*pos);
+   behavior insufficient_prefix:
+      assumes remainingLen<268435456 && *pos<1+mqttProofHeaderWidth(remainingLen);
+      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+      ensures \result==ERROR_BUFFER_OVERFLOW;
+      ensures *pos==\old(*pos);
+   behavior success:
+      assumes remainingLen<268435456 && *pos>=1+mqttProofHeaderWidth(remainingLen);
+      requires \valid(pos);
+      requires \valid(buffer+(*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1));
+      assigns *pos \from *pos,remainingLen,indirect:pos,indirect:*pos,indirect:remainingLen;
+      assigns buffer[*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1] \from type,dup,qos,retain,remainingLen,*pos,indirect:buffer,indirect:pos,indirect:*pos,indirect:remainingLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+      ensures \result==NO_ERROR;
+      ensures *pos==\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen));
+      ensures \initialized(pos);
+      ensures \initialized(buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1));
+      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+         buffer[\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))]==mqttProofHeaderFlags(type,dup,qos,retain);
+      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+         (\forall integer j;0<=j<mqttProofHeaderWidth(\old(remainingLen)) ==>
+            buffer[\old(*pos)-mqttProofHeaderWidth(\old(remainingLen))+j]==mqttProofHeaderLengthByte(\old(remainingLen),mqttProofHeaderWidth(\old(remainingLen)),j));
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen)
@@ -305,6 +333,19 @@ error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
    header->retain = retain;
 
    //Encode the Remaining Length field
+   /*@
+      loop invariant 0<=i<=k && 1<=k<=4;
+      loop invariant k==mqttProofHeaderWidth(\at(remainingLen,Pre));
+      loop invariant n==\at(*pos,Pre)-1-k;
+      loop invariant 0<=n && n+k<\at(*pos,Pre);
+      loop invariant remaining_digits: remainingLen==(\at(remainingLen,Pre)>>(7*i));
+      loop invariant remainingLen>=0;
+      loop invariant \initialized(buffer+(n..n+i));
+      loop invariant buffer[n]==mqttProofHeaderFlags(type,dup,qos,retain);
+      loop invariant \forall integer j;0<=j<i ==> buffer[n+1+j]==mqttProofHeaderLengthByte(\at(remainingLen,Pre),k,j);
+      loop assigns i,remainingLen,header->length[0..k-1];
+      loop variant k-i;
+   */
    for(i = 0; i < k; i++)
    {
       //The least significant seven bits of each byte encode the data
@@ -569,8 +610,8 @@ error_t mqttSerializeData(uint8_t *buffer, size_t bufferLen,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Bounded-loop candidate; memory validity, exact effects and dependencies remain unresolved.
+   terminates \true;
    exits \false;
    assigns ((char *)pos)[..], ((char *)type)[..], ((char *)dup)[..], ((char *)qos)[..], ((char *)retain)[..], ((char *)remainingLen)[..];
 */
@@ -608,6 +649,11 @@ error_t mqttDeserializeHeader(uint8_t *buffer, size_t bufferLen, size_t *pos,
    *remainingLen = 0;
 
    //The Remaining Length is encoded using a variable length encoding scheme
+   /*@
+      loop invariant decoder_iterations: 0<=i<=4;
+      loop assigns i,n,*remainingLen;
+      loop variant 4-i;
+   */
    for(i = 0; i < 4; i++)
    {
       //Sanity check

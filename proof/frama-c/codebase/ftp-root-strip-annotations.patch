@@ -1,0 +1,308 @@
+--- a/ftp/ftp_server_misc.c
++++ b/ftp/ftp_server_misc.c
+@@ -397,10 +397,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(context);
++   requires valid_read_string(context->rootDir+0);
++   requires \initialized(context->rootDir + (0 .. strlen(context->rootDir+0)));
++   requires valid_read_string(path);
++   requires \initialized(path + (0 .. strlen(path)));
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from path,context->rootDir[0 .. strlen(context->rootDir+0)],
++      indirect:context,indirect:path[0 .. strlen(path)];
++   ensures valid_read_string(\result);
++   behavior identity:
++      assumes strlen(context->rootDir+0) <= 1;
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path;
++   behavior suffix:
++      assumes 1 < strlen(context->rootDir+0) < strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path + strlen(context->rootDir+0);
++   behavior fallback:
++      assumes strlen(context->rootDir+0) > 1 && strlen(context->rootDir+0) >= strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \valid_read(\result + (0 .. 1));
++      ensures \result[0] == '/' && \result[1] == 0;
++      ensures strlen(\result) == 1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *ftpServerStripRootDir(FtpServerContext *context,
+    const char_t *path)
+@@ -441,10 +463,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(connection);
++   requires valid_read_string(connection->rootDir+0);
++   requires \initialized(connection->rootDir + (0 .. strlen(connection->rootDir+0)));
++   requires valid_read_string(path);
++   requires \initialized(path + (0 .. strlen(path)));
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from path,connection->rootDir[0 .. strlen(connection->rootDir+0)],
++      indirect:connection,indirect:path[0 .. strlen(path)];
++   ensures valid_read_string(\result);
++   behavior identity:
++      assumes strlen(connection->rootDir+0) <= 1;
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path;
++   behavior suffix:
++      assumes 1 < strlen(connection->rootDir+0) < strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path + strlen(connection->rootDir+0);
++   behavior fallback:
++      assumes strlen(connection->rootDir+0) > 1 && strlen(connection->rootDir+0) >= strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \valid_read(\result + (0 .. 1));
++      ensures \result[0] == '/' && \result[1] == 0;
++      ensures strlen(\result) == 1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *ftpServerStripUserRootDir(FtpClientConnection *connection,
+    const char_t *path)
+--- a/ftp/ftp_server_misc.h
++++ b/ftp/ftp_server_misc.h
+@@ -97,19 +97,63 @@
+    const char_t *path);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(context);
++   requires valid_read_string(context->rootDir+0);
++   requires \initialized(context->rootDir + (0 .. strlen(context->rootDir+0)));
++   requires valid_read_string(path);
++   requires \initialized(path + (0 .. strlen(path)));
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from path,context->rootDir[0 .. strlen(context->rootDir+0)],
++      indirect:context,indirect:path[0 .. strlen(path)];
++   ensures valid_read_string(\result);
++   behavior identity:
++      assumes strlen(context->rootDir+0) <= 1;
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path;
++   behavior suffix:
++      assumes 1 < strlen(context->rootDir+0) < strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path + strlen(context->rootDir+0);
++   behavior fallback:
++      assumes strlen(context->rootDir+0) > 1 && strlen(context->rootDir+0) >= strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \valid_read(\result + (0 .. 1));
++      ensures \result[0] == '/' && \result[1] == 0;
++      ensures strlen(\result) == 1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *ftpServerStripRootDir(FtpServerContext *context,
+    const char_t *path);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires \valid_read(connection);
++   requires valid_read_string(connection->rootDir+0);
++   requires \initialized(connection->rootDir + (0 .. strlen(connection->rootDir+0)));
++   requires valid_read_string(path);
++   requires \initialized(path + (0 .. strlen(path)));
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result \from path,connection->rootDir[0 .. strlen(connection->rootDir+0)],
++      indirect:connection,indirect:path[0 .. strlen(path)];
++   ensures valid_read_string(\result);
++   behavior identity:
++      assumes strlen(connection->rootDir+0) <= 1;
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path;
++   behavior suffix:
++      assumes 1 < strlen(connection->rootDir+0) < strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \result == path + strlen(connection->rootDir+0);
++   behavior fallback:
++      assumes strlen(connection->rootDir+0) > 1 && strlen(connection->rootDir+0) >= strlen(path);
++      ensures \initialized(\result + (0 .. strlen(\result)));
++      ensures \valid_read(\result + (0 .. 1));
++      ensures \result[0] == '/' && \result[1] == 0;
++      ensures strlen(\result) == 1;
++   complete behaviors;
++   disjoint behaviors;
+ */
+ const char_t *ftpServerStripUserRootDir(FtpClientConnection *connection,
+    const char_t *path);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13517,5 +13517,27 @@
+     "units": [
+       "ipv6/ipv6.c"
+     ]
++  },
++  {
++    "file": "ftp/ftp_server_misc.c",
++    "name": "ftpServerStripRootDir",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true
++  },
++  {
++    "file": "ftp/ftp_server_misc.c",
++    "name": "ftpServerStripUserRootDir",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "inline": [],
++    "init_const": true
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3071,3 +3071,7 @@
+ EVA_CONTEXTS[('mqtt_sn/mqtt_sn_client_message.c', 'mqttSnClientProcessDisconnect')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_sn_disconnect_handler_mqttSnClientProcessDisconnect.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual DISCONNECT parser and swapInt16; one-byte failure permits NULL/one-past context and old state unwritten; absent success initializes state without payload reads; arbitrary byte pairs, full size_t lengths and uint32 old states; embedded message, unchanged unrelated fields.'}
+ 
+ EVA_CONTEXTS[('mld/mld_node_misc.c', 'mldNodeMatchGroup')] = {'path': 'proof/frama-c/codebase/contexts/mld_group_match_mldNodeMatchGroup.c', 'units': [], 'lib_entry': False, 'coverage': 'Inactive NULL/one-past search pointers with addresses unwritten; all 16 arbitrary byte values and full uint32 enum states; self alias, wildcard, first/last mismatch, unused fields; final wildcard with stored group address unwritten. Actual IPv6 constants, assumed existing libc memcmp model.'}
++
++EVA_CONTEXTS[('ftp/ftp_server_misc.c', 'ftpServerStripRootDir')] = {'path': 'proof/frama-c/codebase/contexts/ftp_root_strip_ftpServerStripRootDir.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty/one-character root identity, shorter/equal/longer path, deliberately nonmatching prefix, path aliases root and suffix, full byte values including internal NUL in bounded arbitrary strings. Unused context/tails unwritten. Existing libc strlen specification/builtin, no prefix-validation claim.'}
++
++EVA_CONTEXTS[('ftp/ftp_server_misc.c', 'ftpServerStripUserRootDir')] = {'path': 'proof/frama-c/codebase/contexts/ftp_root_strip_ftpServerStripUserRootDir.c', 'units': [], 'lib_entry': False, 'coverage': 'Empty/one-character root identity, shorter/equal/longer path, deliberately nonmatching prefix, path aliases root and suffix, full byte values including internal NUL in bounded arbitrary strings. Unused context/tails unwritten. Existing libc strlen specification/builtin, no prefix-validation claim.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ftp_root_strip_ftpServerStripUserRootDir.c
+@@ -0,0 +1,60 @@
++#include "ftp/ftp_server_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(FTP_SERVER_MAX_ROOT_DIR_LEN>=8 && sizeof(size_t)==8,"Reviewed root capacity and size_t layout");
++void proofEvaGeneratedEntry(void) {
++ FtpClientConnection ctx;char path[20];const char *result;
++ ctx.rootDir[0]=0;path[0]=0;result=ftpServerStripUserRootDir(&ctx,path);
++ /*@ assert empty_identity: result==path && result[0]==0; */
++ /*@ assert root_tail_unwritten: !\initialized(&ctx.rootDir[1]); */
++ ctx.rootDir[0]='/';ctx.rootDir[1]=0;path[0]='x';path[1]='y';path[2]='z';path[3]=0;
++ result=ftpServerStripUserRootDir(&ctx,path);
++ /*@ assert one_identity: result==path && result[0]=='x'; */
++ ctx.rootDir[0]='a';ctx.rootDir[1]='b';ctx.rootDir[2]=0;
++ result=ftpServerStripUserRootDir(&ctx,path);
++ /*@ assert nonmatching_prefix_still_suffix: result==path+2 && result[0]=='z' && result[1]==0; */
++ /*@ assert suffix_initialized: \initialized(result+(0 .. 1)); */
++ path[2]=0;result=ftpServerStripUserRootDir(&ctx,path);
++ /*@ assert equal_length_fallback: result[0]=='/' && result[1]==0; */
++ path[0]=0;result=ftpServerStripUserRootDir(&ctx,path);
++ /*@ assert shorter_path_fallback: result[0]=='/' && result[1]==0; */
++ result=ftpServerStripUserRootDir(&ctx,ctx.rootDir);
++ /*@ assert root_alias: result[0]=='/' && result[1]==0; */
++ result=ftpServerStripUserRootDir(&ctx,ctx.rootDir+1);
++ /*@ assert suffix_alias: result[0]=='/' && result[1]==0; */
++ /*@ assert original_root: ctx.rootDir[0]=='a' && ctx.rootDir[1]=='b' && ctx.rootDir[2]==0; */
++ ctx.rootDir[0]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[1]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[2]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[3]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[4]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[5]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[6]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[7]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[8]=0;
++ path[0]=(char)Frama_C_interval(0,255);
++ path[1]=(char)Frama_C_interval(0,255);
++ path[2]=(char)Frama_C_interval(0,255);
++ path[3]=(char)Frama_C_interval(0,255);
++ path[4]=(char)Frama_C_interval(0,255);
++ path[5]=(char)Frama_C_interval(0,255);
++ path[6]=(char)Frama_C_interval(0,255);
++ path[7]=(char)Frama_C_interval(0,255);
++ path[8]=(char)Frama_C_interval(0,255);
++ path[9]=(char)Frama_C_interval(0,255);
++ path[10]=(char)Frama_C_interval(0,255);
++ path[11]=(char)Frama_C_interval(0,255);
++ path[12]=0;
++ size_t n=osStrlen(ctx.rootDir),m=osStrlen(path);char old_root=ctx.rootDir[0],old_path=path[0];
++ if(n<=1)result=ftpServerStripUserRootDir(&ctx,path);
++ else if(n<m)result=ftpServerStripUserRootDir(&ctx,path);
++ else result=ftpServerStripUserRootDir(&ctx,path);
++ /*@ assert arbitrary_identity: n<=1 ==> result==path; */
++ /*@ assert arbitrary_suffix: n>1 && n<m ==> result==path+n; */
++ /*@ assert arbitrary_fallback: n>1 && n>=m ==> result[0]=='/' && result[1]==0; */
++ /*@ assert returned_string: valid_read_string(result) && \initialized(result+(0 .. strlen(result))); */
++ /*@ assert source_frame: ctx.rootDir[0]==old_root && path[0]==old_path && ctx.rootDir[8]==0 && path[12]==0; */
++ /*@ assert unused_root_tail: !\initialized(&ctx.rootDir[9]); */
++ /*@ assert unused_path_tail: !\initialized(&path[13]); */
++ /*@ assert unrelated_interface: !\initialized(&ctx.interface); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ftp_root_strip_ftpServerStripRootDir.c
+@@ -0,0 +1,60 @@
++#include "ftp/ftp_server_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(FTP_SERVER_MAX_ROOT_DIR_LEN>=8 && sizeof(size_t)==8,"Reviewed root capacity and size_t layout");
++void proofEvaGeneratedEntry(void) {
++ FtpServerContext ctx;char path[20];const char *result;
++ ctx.rootDir[0]=0;path[0]=0;result=ftpServerStripRootDir(&ctx,path);
++ /*@ assert empty_identity: result==path && result[0]==0; */
++ /*@ assert root_tail_unwritten: !\initialized(&ctx.rootDir[1]); */
++ ctx.rootDir[0]='/';ctx.rootDir[1]=0;path[0]='x';path[1]='y';path[2]='z';path[3]=0;
++ result=ftpServerStripRootDir(&ctx,path);
++ /*@ assert one_identity: result==path && result[0]=='x'; */
++ ctx.rootDir[0]='a';ctx.rootDir[1]='b';ctx.rootDir[2]=0;
++ result=ftpServerStripRootDir(&ctx,path);
++ /*@ assert nonmatching_prefix_still_suffix: result==path+2 && result[0]=='z' && result[1]==0; */
++ /*@ assert suffix_initialized: \initialized(result+(0 .. 1)); */
++ path[2]=0;result=ftpServerStripRootDir(&ctx,path);
++ /*@ assert equal_length_fallback: result[0]=='/' && result[1]==0; */
++ path[0]=0;result=ftpServerStripRootDir(&ctx,path);
++ /*@ assert shorter_path_fallback: result[0]=='/' && result[1]==0; */
++ result=ftpServerStripRootDir(&ctx,ctx.rootDir);
++ /*@ assert root_alias: result[0]=='/' && result[1]==0; */
++ result=ftpServerStripRootDir(&ctx,ctx.rootDir+1);
++ /*@ assert suffix_alias: result[0]=='/' && result[1]==0; */
++ /*@ assert original_root: ctx.rootDir[0]=='a' && ctx.rootDir[1]=='b' && ctx.rootDir[2]==0; */
++ ctx.rootDir[0]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[1]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[2]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[3]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[4]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[5]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[6]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[7]=(char)Frama_C_interval(0,255);
++ ctx.rootDir[8]=0;
++ path[0]=(char)Frama_C_interval(0,255);
++ path[1]=(char)Frama_C_interval(0,255);
++ path[2]=(char)Frama_C_interval(0,255);
++ path[3]=(char)Frama_C_interval(0,255);
++ path[4]=(char)Frama_C_interval(0,255);
++ path[5]=(char)Frama_C_interval(0,255);
++ path[6]=(char)Frama_C_interval(0,255);
++ path[7]=(char)Frama_C_interval(0,255);
++ path[8]=(char)Frama_C_interval(0,255);
++ path[9]=(char)Frama_C_interval(0,255);
++ path[10]=(char)Frama_C_interval(0,255);
++ path[11]=(char)Frama_C_interval(0,255);
++ path[12]=0;
++ size_t n=osStrlen(ctx.rootDir),m=osStrlen(path);char old_root=ctx.rootDir[0],old_path=path[0];
++ if(n<=1)result=ftpServerStripRootDir(&ctx,path);
++ else if(n<m)result=ftpServerStripRootDir(&ctx,path);
++ else result=ftpServerStripRootDir(&ctx,path);
++ /*@ assert arbitrary_identity: n<=1 ==> result==path; */
++ /*@ assert arbitrary_suffix: n>1 && n<m ==> result==path+n; */
++ /*@ assert arbitrary_fallback: n>1 && n>=m ==> result[0]=='/' && result[1]==0; */
++ /*@ assert returned_string: valid_read_string(result) && \initialized(result+(0 .. strlen(result))); */
++ /*@ assert source_frame: ctx.rootDir[0]==old_root && path[0]==old_path && ctx.rootDir[8]==0 && path[12]==0; */
++ /*@ assert unused_root_tail: !\initialized(&ctx.rootDir[9]); */
++ /*@ assert unused_path_tail: !\initialized(&path[13]); */
++ /*@ assert unrelated_interface: !\initialized(&ctx.interface); */
++}

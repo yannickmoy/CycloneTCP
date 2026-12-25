@@ -1,0 +1,484 @@
+--- a/mibs/ip_mib_impl.c
++++ b/mibs/ip_mib_impl.c
+@@ -1932,11 +1932,15 @@
+  **/
+ 
+ /*@
+-   requires writable_value: \valid(value);
+-   requires initialized_counter: \initialized(&ipMibBase.ipAddressSpinLock);
+-   assigns value->integer;
+-   ensures copied: value->integer == \old(ipMibBase.ipAddressSpinLock);
+-   ensures success: \result == NO_ERROR;
++   requires \valid(&value->integer);
++   requires \initialized(&ipMibBase.ipAddressSpinLock);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from ipMibBase.ipAddressSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(ipMibBase.ipAddressSpinLock);
++   ensures \initialized(&value->integer);
+ */
+ error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+@@ -3740,10 +3744,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (IPV6_SUPPORT == ENABLED)
++   requires \valid(&value->integer);
++   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)value)[..];
++   assigns value->integer \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(ipMibBase.ipv6RouterAdvertSpinLock);
++   ensures \initialized(&value->integer);
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_OBJECT_NOT_FOUND;
++#endif
+ */
+ error_t ipMibGetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+--- a/mibs/ip_mib_impl.h
++++ b/mibs/ip_mib_impl.h
+@@ -161,6 +161,17 @@
+ error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+ 
++/*@
++   requires \valid(&value->integer);
++   requires \initialized(&ipMibBase.ipAddressSpinLock);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from ipMibBase.ipAddressSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(ipMibBase.ipAddressSpinLock);
++   ensures \initialized(&value->integer);
++*/
+ error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen);
+ 
+@@ -267,10 +278,22 @@
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)value)[..];
++#if (IPV6_SUPPORT == ENABLED)
++   requires \valid(&value->integer);
++   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(ipMibBase.ipv6RouterAdvertSpinLock);
++   ensures \initialized(&value->integer);
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_OBJECT_NOT_FOUND;
++#endif
+ */
+ error_t ipMibGetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen);
+--- a/mibs/snmp_mib_impl.c
++++ b/mibs/snmp_mib_impl.c
+@@ -546,11 +546,15 @@
+  **/
+ 
+ /*@
+-   requires writable_value: \valid(value);
+-   requires initialized_counter: \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+-   assigns value->integer;
+-   ensures copied: value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
+-   ensures success: \result == NO_ERROR;
++   requires \valid(&value->integer);
++   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
++   ensures \initialized(&value->integer);
+ */
+ error_t snmpMibGetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+--- a/mibs/snmp_mib_impl.h
++++ b/mibs/snmp_mib_impl.h
+@@ -161,6 +161,17 @@
+ error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+ 
++/*@
++   requires \valid(&value->integer);
++   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
++   ensures \initialized(&value->integer);
++*/
+ error_t snmpMibGetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen);
+ 
+--- a/mibs/snmp_usm_mib_impl.c
++++ b/mibs/snmp_usm_mib_impl.c
+@@ -232,11 +232,15 @@
+  **/
+ 
+ /*@
+-   requires writable_value: \valid(value);
+-   requires initialized_counter: \initialized(&snmpUsmMibBase.usmUserSpinLock);
+-   assigns value->integer;
+-   ensures copied: value->integer == \old(snmpUsmMibBase.usmUserSpinLock);
+-   ensures success: \result == NO_ERROR;
++   requires \valid(&value->integer);
++   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from snmpUsmMibBase.usmUserSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(snmpUsmMibBase.usmUserSpinLock);
++   ensures \initialized(&value->integer);
+ */
+ error_t snmpUsmMibGetUserSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen)
+--- a/mibs/snmp_usm_mib_impl.h
++++ b/mibs/snmp_usm_mib_impl.h
+@@ -98,6 +98,17 @@
+ error_t snmpUsmMibSetUserSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+ 
++/*@
++   requires \valid(&value->integer);
++   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from snmpUsmMibBase.usmUserSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(snmpUsmMibBase.usmUserSpinLock);
++   ensures \initialized(&value->integer);
++*/
+ error_t snmpUsmMibGetUserSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, MibVariant *value, size_t *valueLen);
+ 
+--- a/mibs/snmp_vacm_mib_impl.c
++++ b/mibs/snmp_vacm_mib_impl.c
+@@ -1718,11 +1718,15 @@
+  **/
+ 
+ /*@
+-   requires writable_value: \valid(value);
+-   requires initialized_counter: \initialized(&snmpVacmMibBase.vacmViewSpinLock);
+-   assigns value->integer;
+-   ensures copied: value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
+-   ensures success: \result == NO_ERROR;
++   requires \valid(&value->integer);
++   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from snmpVacmMibBase.vacmViewSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
++   ensures \initialized(&value->integer);
+ */
+ error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
+    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
+--- a/mibs/snmp_vacm_mib_impl.h
++++ b/mibs/snmp_vacm_mib_impl.h
+@@ -170,6 +170,17 @@
+ error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+ 
++/*@
++   requires \valid(&value->integer);
++   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
++   terminates \true;
++   exits \false;
++   assigns value->integer \from snmpVacmMibBase.vacmViewSpinLock,indirect:value;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
++   ensures \initialized(&value->integer);
++*/
+ error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
+    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -877,12 +877,6 @@
+   },
+   {
+     "file": "mibs/ip_mib_impl.c",
+-    "name": "ipMibGetIpAddressSpinLock",
+-    "reviewed": true,
+-    "model": "Bytes+raw"
+-  },
+-  {
+-    "file": "mibs/ip_mib_impl.c",
+     "name": "ipMibSetIpAddressEntry",
+     "reviewed": true,
+     "allow_no_rte": true,
+@@ -1036,12 +1030,6 @@
+   },
+   {
+     "file": "mibs/snmp_mib_impl.c",
+-    "name": "snmpMibGetSnmpSetSerialNo",
+-    "reviewed": true,
+-    "model": "Bytes+raw"
+-  },
+-  {
+-    "file": "mibs/snmp_mib_impl.c",
+     "name": "snmpMibLoad",
+     "model": "Bytes",
+     "strategy": "SMT",
+@@ -1082,12 +1070,6 @@
+   },
+   {
+     "file": "mibs/snmp_usm_mib_impl.c",
+-    "name": "snmpUsmMibGetUserSpinLock",
+-    "reviewed": true,
+-    "model": "Bytes+raw"
+-  },
+-  {
+-    "file": "mibs/snmp_usm_mib_impl.c",
+     "name": "snmpUsmMibLoad",
+     "model": "Bytes",
+     "strategy": "SMT",
+@@ -1112,12 +1094,6 @@
+     "inline": [],
+     "allow_no_rte": true,
+     "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof."
+-  },
+-  {
+-    "file": "mibs/snmp_vacm_mib_impl.c",
+-    "name": "snmpVacmMibGetViewSpinLock",
+-    "reviewed": true,
+-    "model": "Bytes+raw"
+   },
+   {
+     "file": "mibs/snmp_vacm_mib_impl.c",
+@@ -13674,5 +13650,70 @@
+       "mibs/ip_mib_module.c"
+     ],
+     "inline": []
++  },
++  {
++    "file": "mibs/ip_mib_impl.c",
++    "name": "ipMibGetIpAddressSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/ip_mib_module.c"
++    ],
++    "inline": []
++  },
++  {
++    "file": "mibs/snmp_usm_mib_impl.c",
++    "name": "snmpUsmMibGetUserSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/snmp_usm_mib_module.c"
++    ],
++    "inline": []
++  },
++  {
++    "file": "mibs/snmp_vacm_mib_impl.c",
++    "name": "snmpVacmMibGetViewSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/snmp_vacm_mib_module.c"
++    ],
++    "inline": []
++  },
++  {
++    "file": "mibs/snmp_mib_impl.c",
++    "name": "snmpMibGetSnmpSetSerialNo",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/snmp_mib_module.c"
++    ],
++    "inline": []
++  },
++  {
++    "file": "mibs/ip_mib_impl.c",
++    "name": "ipMibGetIpv6RouterAdvertSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/ip_mib_module.c"
++    ],
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3095,3 +3095,13 @@
+ EVA_CONTEXTS[('netbios/nbns_common.c','nbnsEncodeName')] = {'path': 'proof/frama-c/codebase/contexts/nbns_name_encode_nbnsEncodeName.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary fifteen bytes followed by NUL, fresh34-byte output plus unwritten guard,15-byte self-alias, wildcard and empty literal cases. Short strings require disjoint output; long strings allow overlap except first output byte on original terminator. This is a sufficient domain, not all safe alias configurations.'}
+ 
+ EVA_CONTEXTS[('mibs/ip_mib_impl.c', 'ipMibSetIpv6RouterAdvertSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_mib_spin_ipMibSetIpv6RouterAdvertSpinLock.c', 'units': ['mibs/mib_common.c', 'mibs/ip_mib_module.c'], 'lib_entry': False, 'coverage': 'IPv6-enabled actual setter/helper/global, full signed32 old/new counters and commit; ignored NULL pointers/lengths. Separate disabled profile admits NULL value and no reads/writes.'}
++
++EVA_CONTEXTS[('mibs/ip_mib_impl.c', 'ipMibGetIpAddressSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_getters_ipMibGetIpAddressSpinLock.c', 'units': ['mibs/ip_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual module global with full signed32 counter, fresh disjoint MibVariant integer output and unwritten tail; ignored NULL object/OID/valueLen, arbitrary ignored length, uninitialized or unchanged output-length pointer. Contract only requires writable integer member; no separation assumption.'}
++
++EVA_CONTEXTS[('mibs/snmp_usm_mib_impl.c', 'snmpUsmMibGetUserSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_getters_snmpUsmMibGetUserSpinLock.c', 'units': ['mibs/snmp_usm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual module global with full signed32 counter, fresh disjoint MibVariant integer output and unwritten tail; ignored NULL object/OID/valueLen, arbitrary ignored length, uninitialized or unchanged output-length pointer. Contract only requires writable integer member; no separation assumption.'}
++
++EVA_CONTEXTS[('mibs/snmp_vacm_mib_impl.c', 'snmpVacmMibGetViewSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_getters_snmpVacmMibGetViewSpinLock.c', 'units': ['mibs/snmp_vacm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual module global with full signed32 counter, fresh disjoint MibVariant integer output and unwritten tail; ignored NULL object/OID/valueLen, arbitrary ignored length, uninitialized or unchanged output-length pointer. Contract only requires writable integer member; no separation assumption.'}
++
++EVA_CONTEXTS[('mibs/snmp_mib_impl.c', 'snmpMibGetSnmpSetSerialNo')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_getters_snmpMibGetSnmpSetSerialNo.c', 'units': ['mibs/snmp_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual module global with full signed32 counter, fresh disjoint MibVariant integer output and unwritten tail; ignored NULL object/OID/valueLen, arbitrary ignored length, uninitialized or unchanged output-length pointer. Contract only requires writable integer member; no separation assumption.'}
++
++EVA_CONTEXTS[('mibs/ip_mib_impl.c', 'ipMibGetIpv6RouterAdvertSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_getters_ipMibGetIpv6RouterAdvertSpinLock.c', 'units': ['mibs/ip_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual module global with full signed32 counter, fresh disjoint MibVariant integer output and unwritten tail; ignored NULL object/OID/valueLen, arbitrary ignored length, uninitialized or unchanged output-length pointer. Contract only requires writable integer member; no separation assumption.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_getters_snmpVacmMibGetViewSpinLock.c
+@@ -0,0 +1,18 @@
++#include "mibs/snmp_vacm_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(SNMP_VACM_MIB_SUPPORT==ENABLED,"Reviewed enabled profile");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ snmpVacmMibBase.vacmViewSpinLock=old;error_t e=snmpVacmMibGetViewSpinLock(NULL,NULL,ignored,&value,NULL);
++ /*@ assert copied: e==NO_ERROR && value.integer==old; */
++ /*@ assert initialized: \initialized(&value.integer); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ /*@ assert global_frame: snmpVacmMibBase.vacmViewSpinLock==old; */
++ size_t length;e=snmpVacmMibGetViewSpinLock(NULL,NULL,SIZE_MAX,&value,&length);
++ /*@ assert length_unwritten: !\initialized(&length); */
++ /*@ assert repeated: e==NO_ERROR && value.integer==old; */
++ length=SIZE_MAX;e=snmpVacmMibGetViewSpinLock(NULL,NULL,0,&value,&length);
++ /*@ assert length_unchanged: length==SIZE_MAX; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_getters_snmpUsmMibGetUserSpinLock.c
+@@ -0,0 +1,18 @@
++#include "mibs/snmp_usm_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(SNMP_USM_MIB_SUPPORT==ENABLED,"Reviewed enabled profile");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ snmpUsmMibBase.usmUserSpinLock=old;error_t e=snmpUsmMibGetUserSpinLock(NULL,NULL,ignored,&value,NULL);
++ /*@ assert copied: e==NO_ERROR && value.integer==old; */
++ /*@ assert initialized: \initialized(&value.integer); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ /*@ assert global_frame: snmpUsmMibBase.usmUserSpinLock==old; */
++ size_t length;e=snmpUsmMibGetUserSpinLock(NULL,NULL,SIZE_MAX,&value,&length);
++ /*@ assert length_unwritten: !\initialized(&length); */
++ /*@ assert repeated: e==NO_ERROR && value.integer==old; */
++ length=SIZE_MAX;e=snmpUsmMibGetUserSpinLock(NULL,NULL,0,&value,&length);
++ /*@ assert length_unchanged: length==SIZE_MAX; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_getters_snmpMibGetSnmpSetSerialNo.c
+@@ -0,0 +1,18 @@
++#include "mibs/snmp_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(SNMP_MIB_SUPPORT==ENABLED,"Reviewed enabled profile");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ snmpMibBase.setGroup.snmpSetSerialNo=old;error_t e=snmpMibGetSnmpSetSerialNo(NULL,NULL,ignored,&value,NULL);
++ /*@ assert copied: e==NO_ERROR && value.integer==old; */
++ /*@ assert initialized: \initialized(&value.integer); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ /*@ assert global_frame: snmpMibBase.setGroup.snmpSetSerialNo==old; */
++ size_t length;e=snmpMibGetSnmpSetSerialNo(NULL,NULL,SIZE_MAX,&value,&length);
++ /*@ assert length_unwritten: !\initialized(&length); */
++ /*@ assert repeated: e==NO_ERROR && value.integer==old; */
++ length=SIZE_MAX;e=snmpMibGetSnmpSetSerialNo(NULL,NULL,0,&value,&length);
++ /*@ assert length_unchanged: length==SIZE_MAX; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_getters_ipMibGetIpv6RouterAdvertSpinLock.c
+@@ -0,0 +1,18 @@
++#include "mibs/ip_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IP_MIB_SUPPORT==ENABLED && IPV6_SUPPORT==ENABLED,"Reviewed enabled profile");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ ipMibBase.ipv6RouterAdvertSpinLock=old;error_t e=ipMibGetIpv6RouterAdvertSpinLock(NULL,NULL,ignored,&value,NULL);
++ /*@ assert copied: e==NO_ERROR && value.integer==old; */
++ /*@ assert initialized: \initialized(&value.integer); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ /*@ assert global_frame: ipMibBase.ipv6RouterAdvertSpinLock==old; */
++ size_t length;e=ipMibGetIpv6RouterAdvertSpinLock(NULL,NULL,SIZE_MAX,&value,&length);
++ /*@ assert length_unwritten: !\initialized(&length); */
++ /*@ assert repeated: e==NO_ERROR && value.integer==old; */
++ length=SIZE_MAX;e=ipMibGetIpv6RouterAdvertSpinLock(NULL,NULL,0,&value,&length);
++ /*@ assert length_unchanged: length==SIZE_MAX; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_getters_ipMibGetIpAddressSpinLock.c
+@@ -0,0 +1,18 @@
++#include "mibs/ip_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IP_MIB_SUPPORT==ENABLED,"Reviewed enabled profile");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ ipMibBase.ipAddressSpinLock=old;error_t e=ipMibGetIpAddressSpinLock(NULL,NULL,ignored,&value,NULL);
++ /*@ assert copied: e==NO_ERROR && value.integer==old; */
++ /*@ assert initialized: \initialized(&value.integer); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ /*@ assert global_frame: ipMibBase.ipAddressSpinLock==old; */
++ size_t length;e=ipMibGetIpAddressSpinLock(NULL,NULL,SIZE_MAX,&value,&length);
++ /*@ assert length_unwritten: !\initialized(&length); */
++ /*@ assert repeated: e==NO_ERROR && value.integer==old; */
++ length=SIZE_MAX;e=ipMibGetIpAddressSpinLock(NULL,NULL,0,&value,&length);
++ /*@ assert length_unchanged: length==SIZE_MAX; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_spin_getters_ipv6_disabled.c
+@@ -0,0 +1,11 @@
++#include "mibs/ip_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(IPV6_SUPPORT==DISABLED,"Reviewed disabled profile");
++void proofEvaGeneratedEntry(void) {
++ size_t n=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ error_t e=ipMibGetIpv6RouterAdvertSpinLock(NULL,NULL,n,NULL,NULL);
++ /*@ assert unavailable: e==ERROR_OBJECT_NOT_FOUND; */
++ MibVariant value;size_t length;e=ipMibGetIpv6RouterAdvertSpinLock(NULL,NULL,0,&value,&length);
++ /*@ assert no_write: e==ERROR_OBJECT_NOT_FOUND && !\initialized(value.octetString+0) && !\initialized(&length); */
++}

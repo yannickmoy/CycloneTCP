@@ -1,0 +1,509 @@
+--- a/../CycloneCRYPTO/encoding/oid.c
++++ b/../CycloneCRYPTO/encoding/oid.c
+@@ -412,6 +412,34 @@
+  * @return Error code
+  **/
+ 
++/*@
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - oidSubIdLength(value);
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+oidSubIdLength(value)-1));
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+oidSubIdLength(value)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + oidSubIdLength(value)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen;
++      assigns pos[0 .. ((size_t)(*pos+oidSubIdLength(value)) <= maxOidLen ? 0 : -1)] \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
++      assigns oid[*pos .. ((size_t)(*pos+oidSubIdLength(value)) <= maxOidLen ? *pos+oidSubIdLength(value)-1 : *pos-1)] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + oidSubIdLength(\old(value));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < oidSubIdLength(\old(value)) ==>
++         oid[\old(*pos)+k] == (((\old(value) >> (7*(oidSubIdLength(\old(value))-k-1))) & 127) |
++            (k+1 < oidSubIdLength(\old(value)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t oidEncodeSubIdentifier(uint8_t *oid, size_t maxOidLen,
+    size_t *pos, uint32_t value)
+ {
+@@ -425,6 +453,20 @@
+    value >>= 7;
+ 
+    //Encode the remaining bytes
++   /*@
++      loop invariant 1 <= n <= 5;
++      loop invariant n <= oidSubIdLength(\at(value,Pre));
++      loop invariant value == (n==1 ? (\at(value,Pre)>>7) : n==2 ? (\at(value,Pre)>>14) : n==3 ? (\at(value,Pre)>>21) : n==4 ? (\at(value,Pre)>>28) : 0);
++      loop invariant (value == 0) <==> (n == oidSubIdLength(\at(value,Pre)));
++      loop invariant \initialized(temp + (0 .. n-1));
++      loop invariant temp[0] == (\at(value,Pre) & 127);
++      loop invariant n > 1 ==> temp[1] == (128 | ((\at(value,Pre) >> 7) & 127));
++      loop invariant n > 2 ==> temp[2] == (128 | ((\at(value,Pre) >> 14) & 127));
++      loop invariant n > 3 ==> temp[3] == (128 | ((\at(value,Pre) >> 21) & 127));
++      loop invariant n > 4 ==> temp[4] == (128 | ((\at(value,Pre) >> 28) & 127));
++      loop assigns n,value,temp[1..4];
++      loop variant 5-n;
++   */
+    for(n = 1; value != 0; n++)
+    {
+       //Encode current byte
+@@ -440,6 +482,18 @@
+    }
+ 
+    //Write the current sub-identifier
++   /*@
++      loop invariant 0 <= i <= n;
++      loop invariant 1 <= n <= 5;
++      loop invariant n == oidSubIdLength(\at(value,Pre));
++      loop invariant *pos == \at(*pos,Pre);
++      loop invariant \initialized(temp + (0 .. n-1));
++      loop invariant \initialized(oid + (\at(*pos,Pre) .. \at(*pos,Pre)+i-1));
++      loop invariant \forall integer k; 0 <= k < i ==>
++         oid[\at(*pos,Pre)+k] == (((\at(value,Pre) >> (7*(n-k-1))) & 127) | (k+1<n ? 128 : 0));
++      loop assigns i,oid[\at(*pos,Pre) .. \at(*pos,Pre)+n-1];
++      loop variant n-i;
++   */
+    for(i = 0; i < n; i++)
+    {
+       oid[*pos + i] = temp[n - i - 1];
+--- a/../CycloneCRYPTO/encoding/oid.h
++++ b/../CycloneCRYPTO/encoding/oid.h
+@@ -46,6 +46,8 @@
+ extern "C" {
+ #endif
+ 
++/*@ logic integer oidSubIdLength(integer v) = v < 128 ? 1 : v < 16384 ? 2 : v < 2097152 ? 3 : v < 268435456 ? 4 : 5; */
++
+ //OID related functions
+ error_t oidCheck(const uint8_t *oid, size_t oidLen);
+ 
+@@ -57,6 +59,34 @@
+ 
+ uint_t oidCountArcs(const uint8_t *oid, size_t oidLen);
+ 
++/*@
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - oidSubIdLength(value);
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+oidSubIdLength(value)-1));
++   requires (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+oidSubIdLength(value)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + oidSubIdLength(value)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + oidSubIdLength(value)) <= maxOidLen;
++      assigns pos[0 .. ((size_t)(*pos+oidSubIdLength(value)) <= maxOidLen ? 0 : -1)] \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
++      assigns oid[*pos .. ((size_t)(*pos+oidSubIdLength(value)) <= maxOidLen ? *pos+oidSubIdLength(value)-1 : *pos-1)] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + oidSubIdLength(\old(value));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < oidSubIdLength(\old(value)) ==>
++         oid[\old(*pos)+k] == (((\old(value) >> (7*(oidSubIdLength(\old(value))-k-1))) & 127) |
++            (k+1 < oidSubIdLength(\old(value)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
++*/
+ error_t oidEncodeSubIdentifier(uint8_t *oid, size_t maxOidLen,
+    size_t *pos, uint32_t value);
+ 
+--- a/mibs/mib_common.c
++++ b/mibs/mib_common.c
+@@ -45,10 +45,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + mibOidSubIdLength(index)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,index,indirect:index,indirect:maxOidLen;
++      assigns oid[*pos .. *pos+mibOidSubIdLength(index)-1] \from index,indirect:index,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(index));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(index)) ==>
++         oid[\old(*pos)+k] == (((\old(index) >> (7*(mibOidSubIdLength(\old(index))-k-1))) & 127) |
++            (k+1 < mibOidSubIdLength(\old(index)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mibEncodeIndex(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    uint_t index)
+@@ -104,10 +126,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + mibOidSubIdLength(value)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
++      assigns oid[*pos .. *pos+mibOidSubIdLength(value)-1] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(value));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(value)) ==>
++         oid[\old(*pos)+k] == (((\old(value) >> (7*(mibOidSubIdLength(\old(value))-k-1))) & 127) |
++            (k+1 < mibOidSubIdLength(\old(value)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mibEncodeUnsigned32(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    uint32_t value)
+@@ -580,10 +624,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + mibOidSubIdLength(port)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,port,indirect:port,indirect:maxOidLen;
++      assigns oid[*pos .. *pos+mibOidSubIdLength(port)-1] \from port,indirect:port,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(port));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(port)) ==>
++         oid[\old(*pos)+k] == (((\old(port) >> (7*(mibOidSubIdLength(\old(port))-k-1))) & 127) |
++            (k+1 < mibOidSubIdLength(\old(port)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mibEncodePort(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    uint16_t port)
+--- a/mibs/mib_common.h
++++ b/mibs/mib_common.h
+@@ -303,12 +303,36 @@
+ } MibModule;
+ 
+ 
++/*@ logic integer mibOidSubIdLength(integer v) = v < 128 ? 1 : v < 16384 ? 2 : v < 2097152 ? 3 : v < 268435456 ? 4 : 5; */
++
+ //MIB related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + mibOidSubIdLength(index)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,index,indirect:index,indirect:maxOidLen;
++      assigns oid[*pos .. *pos+mibOidSubIdLength(index)-1] \from index,indirect:index,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(index));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(index)) ==>
++         oid[\old(*pos)+k] == (((\old(index) >> (7*(mibOidSubIdLength(\old(index))-k-1))) & 127) |
++            (k+1 < mibOidSubIdLength(\old(index)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mibEncodeIndex(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    uint_t index);
+@@ -323,10 +347,32 @@
+    uint_t *index);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + mibOidSubIdLength(value)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
++      assigns oid[*pos .. *pos+mibOidSubIdLength(value)-1] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(value));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(value)) ==>
++         oid[\old(*pos)+k] == (((\old(value) >> (7*(mibOidSubIdLength(\old(value))-k-1))) & 127) |
++            (k+1 < mibOidSubIdLength(\old(value)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mibEncodeUnsigned32(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    uint32_t value);
+@@ -395,10 +441,32 @@
+    uint8_t *objectId, size_t maxObjectIdLen, size_t *objectIdLen, bool_t implied);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   terminates \true;
++   exits \false;
++   behavior overflow:
++      assumes (size_t)(*pos + mibOidSubIdLength(port)) > maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++   behavior encoded:
++      assumes (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen;
++      assigns *pos \from *pos,indirect:*pos,indirect:pos,port,indirect:port,indirect:maxOidLen;
++      assigns oid[*pos .. *pos+mibOidSubIdLength(port)-1] \from port,indirect:port,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
++      ensures \result == NO_ERROR;
++      ensures *pos == \old(*pos) + mibOidSubIdLength(\old(port));
++      ensures \initialized(pos);
++      ensures \initialized(oid + (\old(*pos) .. *pos-1));
++      ensures \forall integer k; 0 <= k < mibOidSubIdLength(\old(port)) ==>
++         oid[\old(*pos)+k] == (((\old(port) >> (7*(mibOidSubIdLength(\old(port))-k-1))) & 127) |
++            (k+1 < mibOidSubIdLength(\old(port)) ? 128 : 0));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mibEncodePort(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    uint16_t port);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13606,5 +13606,50 @@
+       "mibs/snmp_mib_module.c"
+     ],
+     "inline": []
++  },
++  {
++    "file": "mibs/mib_common.c",
++    "name": "mibEncodeIndex",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "../CycloneCRYPTO/encoding/oid.c"
++    ],
++    "inline": [],
++    "allow_no_rte": true,
++    "scope_note": "Direct-call forwarding wrapper has no direct RTE-generating operation; actual oidEncodeSubIdentifier safety/initialization and functional closure verified separately. Full helper proof required for independent acceptance."
++  },
++  {
++    "file": "mibs/mib_common.c",
++    "name": "mibEncodeUnsigned32",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "../CycloneCRYPTO/encoding/oid.c"
++    ],
++    "inline": [],
++    "allow_no_rte": true,
++    "scope_note": "Direct-call forwarding wrapper has no direct RTE-generating operation; actual oidEncodeSubIdentifier safety/initialization and functional closure verified separately. Full helper proof required for independent acceptance."
++  },
++  {
++    "file": "mibs/mib_common.c",
++    "name": "mibEncodePort",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "../CycloneCRYPTO/encoding/oid.c"
++    ],
++    "inline": [],
++    "allow_no_rte": true,
++    "scope_note": "Direct-call forwarding wrapper has no direct RTE-generating operation; actual oidEncodeSubIdentifier safety/initialization and functional closure verified separately. Full helper proof required for independent acceptance."
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3085,3 +3085,9 @@
+ EVA_CONTEXTS[('mibs/snmp_vacm_mib_impl.c', 'snmpVacmMibSetViewSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_setters_snmpVacmMibSetViewSpinLock.c', 'units': ['mibs/mib_common.c', 'mibs/snmp_vacm_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual compare/increment helper and module global; full signed32 old/new counters and signed32 commit, arbitrary ignored lengths/NULL ignored pointers; max/negative/mismatch/dry-run and unwritten union tail controls.'}
+ 
+ EVA_CONTEXTS[('mibs/snmp_mib_impl.c', 'snmpMibSetSnmpSetSerialNo')] = {'path': 'proof/frama-c/codebase/contexts/mib_spin_setters_snmpMibSetSnmpSetSerialNo.c', 'units': ['mibs/mib_common.c', 'mibs/snmp_mib_module.c'], 'lib_entry': False, 'coverage': 'Actual compare/increment helper and module global; full signed32 old/new counters and signed32 commit, arbitrary ignored lengths/NULL ignored pointers; max/negative/mismatch/dry-run and unwritten union tail controls.'}
++
++EVA_CONTEXTS[('mibs/mib_common.c', 'mibEncodeIndex')] = {'path': 'proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodeIndex.c', 'units': ['../CycloneCRYPTO/encoding/oid.c'], 'lib_entry': False, 'coverage': 'Actual OID encoder; full value domain (uint32 or uint16), fresh output and exact encoding, NULL/one-past output on insufficient capacity, read-only cursor on error, very large cursor and wrapped-but-rejected sum. Success cursor/output separation; only write-admitting cursor wrap excluded.'}
++
++EVA_CONTEXTS[('mibs/mib_common.c', 'mibEncodeUnsigned32')] = {'path': 'proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodeUnsigned32.c', 'units': ['../CycloneCRYPTO/encoding/oid.c'], 'lib_entry': False, 'coverage': 'Actual OID encoder; full value domain (uint32 or uint16), fresh output and exact encoding, NULL/one-past output on insufficient capacity, read-only cursor on error, very large cursor and wrapped-but-rejected sum. Success cursor/output separation; only write-admitting cursor wrap excluded.'}
++
++EVA_CONTEXTS[('mibs/mib_common.c', 'mibEncodePort')] = {'path': 'proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodePort.c', 'units': ['../CycloneCRYPTO/encoding/oid.c'], 'lib_entry': False, 'coverage': 'Actual OID encoder; full value domain (uint32 or uint16), fresh output and exact encoding, NULL/one-past output on insufficient capacity, read-only cursor on error, very large cursor and wrapped-but-rejected sum. Success cursor/output separation; only write-admitting cursor wrap excluded.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodeIndex.c
+@@ -0,0 +1,28 @@
++#include "mibs/mib_common.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(size_t)==8 && sizeof(uint_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ uint8_t out[7];size_t pos=1;uint32_t value=(uint32_t)Frama_C_unsigned_long_long_interval(0,4294967295ULL);
++ error_t error;
++ if(value<128U) error=mibEncodeIndex(out,6,&pos,value);
++ else if(value<16384U) error=mibEncodeIndex(out,6,&pos,value);
++ else if(value<2097152U) error=mibEncodeIndex(out,6,&pos,value);
++ else if(value<268435456U) error=mibEncodeIndex(out,6,&pos,value);
++ else error=mibEncodeIndex(out,6,&pos,value);
++ /*@ assert success: error==NO_ERROR && pos==1+mibOidSubIdLength(value); */
++ /*@ assert initialized_output: \initialized(out+(1..pos-1)); */
++ /*@ assert prefix_unwritten: !\initialized(out+0); */
++ /*@ assert suffix_unwritten: !\initialized(out+6); */
++ /*@ assert encoded_bytes: \forall integer k; 0<=k<mibOidSubIdLength(value) ==> out[1+k]==(((value>>(7*(mibOidSubIdLength(value)-k-1)))&127)|(k+1<mibOidSubIdLength(value)?128:0)); */
++ pos=0;error=mibEncodeIndex(NULL,0,&pos,value);
++ /*@ assert insufficient: error==ERROR_BUFFER_OVERFLOW && pos==0; */
++ pos=SIZE_MAX-5;error=mibEncodeIndex(NULL,0,&pos,value);
++ /*@ assert large_error: error==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX-5; */
++ const size_t readonly=0;error=mibEncodeIndex(out+7,0,(size_t *)&readonly,value);
++ /*@ assert readonly_error: error==ERROR_BUFFER_OVERFLOW && readonly==0; */
++ pos=SIZE_MAX;error=mibEncodeIndex(NULL,0,&pos,128);
++ /*@ assert wrapped_but_rejected: error==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX; */
++ pos=2;error=mibEncodeIndex(out,7,&pos,0);
++ /*@ assert zero_encoded: error==NO_ERROR && pos==3 && out[2]==0; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodePort.c
+@@ -0,0 +1,26 @@
++#include "mibs/mib_common.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(size_t)==8 && sizeof(uint_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ uint8_t out[7];size_t pos=1;uint32_t value=(uint32_t)Frama_C_unsigned_long_long_interval(0,65535ULL);
++ error_t error;
++ if(value<128U) error=mibEncodePort(out,6,&pos,value);
++ else if(value<16384U) error=mibEncodePort(out,6,&pos,value);
++ else error=mibEncodePort(out,6,&pos,value);
++ /*@ assert success: error==NO_ERROR && pos==1+mibOidSubIdLength(value); */
++ /*@ assert initialized_output: \initialized(out+(1..pos-1)); */
++ /*@ assert prefix_unwritten: !\initialized(out+0); */
++ /*@ assert suffix_unwritten: !\initialized(out+6); */
++ /*@ assert encoded_bytes: \forall integer k; 0<=k<mibOidSubIdLength(value) ==> out[1+k]==(((value>>(7*(mibOidSubIdLength(value)-k-1)))&127)|(k+1<mibOidSubIdLength(value)?128:0)); */
++ pos=0;error=mibEncodePort(NULL,0,&pos,value);
++ /*@ assert insufficient: error==ERROR_BUFFER_OVERFLOW && pos==0; */
++ pos=SIZE_MAX-5;error=mibEncodePort(NULL,0,&pos,value);
++ /*@ assert large_error: error==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX-5; */
++ const size_t readonly=0;error=mibEncodePort(out+7,0,(size_t *)&readonly,value);
++ /*@ assert readonly_error: error==ERROR_BUFFER_OVERFLOW && readonly==0; */
++ pos=SIZE_MAX;error=mibEncodePort(NULL,0,&pos,128);
++ /*@ assert wrapped_but_rejected: error==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX; */
++ pos=2;error=mibEncodePort(out,7,&pos,0);
++ /*@ assert zero_encoded: error==NO_ERROR && pos==3 && out[2]==0; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodeUnsigned32.c
+@@ -0,0 +1,28 @@
++#include "mibs/mib_common.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(size_t)==8 && sizeof(uint_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ uint8_t out[7];size_t pos=1;uint32_t value=(uint32_t)Frama_C_unsigned_long_long_interval(0,4294967295ULL);
++ error_t error;
++ if(value<128U) error=mibEncodeUnsigned32(out,6,&pos,value);
++ else if(value<16384U) error=mibEncodeUnsigned32(out,6,&pos,value);
++ else if(value<2097152U) error=mibEncodeUnsigned32(out,6,&pos,value);
++ else if(value<268435456U) error=mibEncodeUnsigned32(out,6,&pos,value);
++ else error=mibEncodeUnsigned32(out,6,&pos,value);
++ /*@ assert success: error==NO_ERROR && pos==1+mibOidSubIdLength(value); */
++ /*@ assert initialized_output: \initialized(out+(1..pos-1)); */
++ /*@ assert prefix_unwritten: !\initialized(out+0); */
++ /*@ assert suffix_unwritten: !\initialized(out+6); */
++ /*@ assert encoded_bytes: \forall integer k; 0<=k<mibOidSubIdLength(value) ==> out[1+k]==(((value>>(7*(mibOidSubIdLength(value)-k-1)))&127)|(k+1<mibOidSubIdLength(value)?128:0)); */
++ pos=0;error=mibEncodeUnsigned32(NULL,0,&pos,value);
++ /*@ assert insufficient: error==ERROR_BUFFER_OVERFLOW && pos==0; */
++ pos=SIZE_MAX-5;error=mibEncodeUnsigned32(NULL,0,&pos,value);
++ /*@ assert large_error: error==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX-5; */
++ const size_t readonly=0;error=mibEncodeUnsigned32(out+7,0,(size_t *)&readonly,value);
++ /*@ assert readonly_error: error==ERROR_BUFFER_OVERFLOW && readonly==0; */
++ pos=SIZE_MAX;error=mibEncodeUnsigned32(NULL,0,&pos,128);
++ /*@ assert wrapped_but_rejected: error==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX; */
++ pos=2;error=mibEncodeUnsigned32(out,7,&pos,0);
++ /*@ assert zero_encoded: error==NO_ERROR && pos==3 && out[2]==0; */
++}

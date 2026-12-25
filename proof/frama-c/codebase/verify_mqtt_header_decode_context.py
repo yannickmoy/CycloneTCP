@@ -1,0 +1,16 @@
+"""Validate decoder RTE and caller assertions with actual bodies in explicit contexts; no independent certificate."""
+import argparse,pathlib,json,sys,shlex,csv,collections,subprocess,re
+r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();profile=run/'mqtt__mqtt_client_misc.c';fn='mqttDeserializeHeader' if (profile/'mqttDeserializeHeader/eva/mqttDeserializeHeader/command.txt').exists() else 'mqttSerializeHeader';source=profile/fn/'eva'/fn/'command.txt';entry=b/'contexts/mqtt_header_decode_partitioned.c';a=shlex.split(source.read_text());a=[str(entry) if x.endswith('/entry.c') else x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
+for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]='mqttDeserializeHeader'
+a[a.index('-eva-split-return-function')+1]='mqttDeserializeHeader:full';a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav')
+builtin=pathlib.Path('/opt/frama-c/share/frama-c/share/libc/__fc_builtin.h');s=builtin.read_text();assert re.search(r'extern int Frama_C_interval\(int min, int max\)',s);assert re.search(r'extern unsigned long long Frama_C_unsigned_long_long_interval\(\s*unsigned long long min, unsigned long long max\)',s);view=out/'native-context.c';view.write_text(entry.read_text().replace('#include <__fc_builtin.h>','extern int Frama_C_interval(int min,int max);\nextern unsigned long long Frama_C_unsigned_long_long_interval(unsigned long long min,unsigned long long max);'))
+extra={source,entry,profile/'config/net_config.h',run/'run-inputs.json',run/'why3.conf',builtin,view,pathlib.Path(__file__).resolve(),profile/'native-command.txt'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);status={}
+try:
+ native=shlex.split((profile/'native-command.txt').read_text());native[-1]=str(view);native[1:1]=['-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration'];v.command_run(native,out,'native');v.command_run(a,out)
+except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
+finally:
+ after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);assert before==after;status['inputs_unchanged']=True;v.write_json(out/'status.json',status)
+if status.get('error'):raise RuntimeError(status['error'])
+rs=[x for x in csv.DictReader((out/'properties.csv').open(),delimiter='\t') if x['function'] in ['mqttDeserializeHeader','proofEvaGeneratedEntry']];v.write_json(out/'result.json',{'checks':rs,'inputs_unchanged':True,'scope':'Eva-only actual-body RTE and caller checks. Header byte partition covers all256 values; four following bytes and bufferLen retain full domains in allocated five-byte caller with cursor0 and separate outputs. Additional minimal-prefix, read-only error, alias-error and high-cursor early-return controls. No production contract or independent proof added.'});print(dict(collections.Counter((x['function'],x['status']) for x in rs)),flush=True)
+if not rs or any(x['status']!='Valid' for x in rs):raise SystemExit(1)

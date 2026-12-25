@@ -340,7 +340,7 @@ error_t netInit(NetContext *context, const NetSettings *settings)
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-   requires \valid(context);
+   requires \valid_read(context);
    terminates \true;
    exits \false;
    assigns \nothing;
@@ -360,7 +360,7 @@ void netLock(NetContext *context)
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-   requires \valid(context);
+   requires \valid_read(context);
    terminates \true;
    exits \false;
    assigns \nothing;
@@ -608,7 +608,7 @@ uint32_t netGetRandRange(NetContext *context, uint32_t min, uint32_t max)
 
 /*@
 #if defined(_OS_PORT_NONE_H)
-   requires \valid(context);
+   requires \valid_read(context);
    requires \initialized(&context->running);
    requires length > 0 ==> \valid(context);
    requires length > 0 ==> \valid(data + (0 .. length - 1));

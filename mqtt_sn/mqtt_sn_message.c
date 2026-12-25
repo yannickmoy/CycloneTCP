@@ -1788,10 +1788,34 @@ error_t mqttSnParsePingResp(const MqttSnMessage *message)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(message);
+   requires \initialized(&message->pos) && \initialized(&message->length);
+   requires message->pos <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> message->pos+2 <= sizeof(message->buffer);
+   requires (size_t)(message->length-message->pos) >= 2 ==> \initialized(message->buffer+(message->pos .. message->pos+1));
+   requires (size_t)(message->length-message->pos) != 1 ==> \valid(duration);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes (size_t)(message->length-message->pos) == 0;
+      assigns *duration \from indirect:message,indirect:message->length,indirect:message->pos,indirect:duration;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==NO_ERROR;
+      ensures *duration==0;
+      ensures \initialized(duration);
+   behavior truncated:
+      assumes (size_t)(message->length-message->pos) == 1;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==ERROR_INVALID_LENGTH;
+   behavior present:
+      assumes (size_t)(message->length-message->pos) >= 2;
+      assigns *duration \from message->buffer[message->pos .. message->pos+1],indirect:message,indirect:message->length,indirect:message->pos,indirect:duration;
+      assigns \result \from indirect:message,indirect:message->length,indirect:message->pos;
+      ensures \result==NO_ERROR;
+      ensures *duration==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
+      ensures \initialized(duration);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSnParseDisconnect(const MqttSnMessage *message,
    uint16_t *duration)

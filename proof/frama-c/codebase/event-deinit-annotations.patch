@@ -1,0 +1,249 @@
+--- a/dhcpv6/dhcpv6_relay.c
++++ b/dhcpv6/dhcpv6_relay.c
+@@ -445,10 +445,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context==\null;
++      assigns \nothing;
++   behavior present:
++      assumes context!=\null;
++      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
++      ensures \initialized((char *)context+(0..sizeof(*context)-1));
++      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void dhcpv6RelayDeinit(Dhcpv6RelayContext *context)
+ {
+--- a/dhcpv6/dhcpv6_relay.h
++++ b/dhcpv6/dhcpv6_relay.h
+@@ -166,10 +166,24 @@
+ void dhcpv6RelayTask(Dhcpv6RelayContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context==\null;
++      assigns \nothing;
++   behavior present:
++      assumes context!=\null;
++      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
++      ensures \initialized((char *)context+(0..sizeof(*context)-1));
++      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void dhcpv6RelayDeinit(Dhcpv6RelayContext *context);
+ 
+--- a/echo/echo_server.c
++++ b/echo/echo_server.c
+@@ -530,10 +530,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context==\null;
++      assigns \nothing;
++   behavior present:
++      assumes context!=\null;
++      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
++      ensures \initialized((char *)context+(0..sizeof(*context)-1));
++      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void echoServerDeinit(EchoServerContext *context)
+ {
+--- a/echo/echo_server.h
++++ b/echo/echo_server.h
+@@ -212,6 +212,26 @@
+ 
+ void echoServerTask(EchoServerContext *context);
+ 
++/*@
++#if defined(_OS_PORT_NONE_H)
++   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context==\null;
++      assigns \nothing;
++   behavior present:
++      assumes context!=\null;
++      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
++      ensures \initialized((char *)context+(0..sizeof(*context)-1));
++      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \false;
++   exits \true;
++#endif
++*/
+ void echoServerDeinit(EchoServerContext *context);
+ 
+ //C++ guard
+--- a/tftp/tftp_server.c
++++ b/tftp/tftp_server.c
+@@ -446,10 +446,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if defined(_OS_PORT_NONE_H)
++   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context==\null;
++      assigns \nothing;
++   behavior present:
++      assumes context!=\null;
++      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
++      ensures \initialized((char *)context+(0..sizeof(*context)-1));
++      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
++   complete behaviors;
++   disjoint behaviors;
++#else
+    terminates \false;
+    exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#endif
+ */
+ void tftpServerDeinit(TftpServerContext *context)
+ {
+--- a/tftp/tftp_server.h
++++ b/tftp/tftp_server.h
+@@ -262,6 +262,26 @@
+ 
+ void tftpServerTask(TftpServerContext *context);
+ 
++/*@
++#if defined(_OS_PORT_NONE_H)
++   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
++   terminates \true;
++   exits \false;
++   behavior absent:
++      assumes context==\null;
++      assigns \nothing;
++   behavior present:
++      assumes context!=\null;
++      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
++      ensures \initialized((char *)context+(0..sizeof(*context)-1));
++      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \false;
++   exits \true;
++#endif
++*/
+ void tftpServerDeinit(TftpServerContext *context);
+ 
+ //C++ guard
+--- /dev/null
++++ b/proof/frama-c/codebase/event_deinit_helpers.h
+@@ -0,0 +1,9 @@
++/* Contract for the actual empty no-RTOS event-deletion body only. */
++#ifndef PROOF_EVENT_DEINIT_HELPERS_H
++#define PROOF_EVENT_DEINIT_HELPERS_H
++#include "os_port.h"
++#if defined(_OS_PORT_NONE_H)
++/*@ terminates \true; exits \false; assigns \nothing; */
++void osDeleteEvent(OsEvent *event);
++#endif
++#endif
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/event_deinit_dhcpv6RelayDeinit.c
+@@ -0,0 +1,18 @@
++#include "dhcpv6/dhcpv6_relay.c"
++#include <__fc_builtin.h>
++#include <limits.h>
++void proofEvaGeneratedEntry(void) {
++ Dhcpv6RelayContext context;
++ char pattern=(char)Frama_C_interval(CHAR_MIN,CHAR_MAX);
++ dhcpv6RelayDeinit(NULL);
++ dhcpv6RelayDeinit(&context);
++ /*@ assert initialized_0: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_0: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++ osMemset(&context,pattern,sizeof context);
++ dhcpv6RelayDeinit(&context);
++ /*@ assert initialized_1: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_1: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++ dhcpv6RelayDeinit(&context);
++ /*@ assert initialized_2: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_2: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/event_deinit_echoServerDeinit.c
+@@ -0,0 +1,18 @@
++#include "echo/echo_server.c"
++#include <__fc_builtin.h>
++#include <limits.h>
++void proofEvaGeneratedEntry(void) {
++ EchoServerContext context;
++ char pattern=(char)Frama_C_interval(CHAR_MIN,CHAR_MAX);
++ echoServerDeinit(NULL);
++ echoServerDeinit(&context);
++ /*@ assert initialized_0: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_0: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++ osMemset(&context,pattern,sizeof context);
++ echoServerDeinit(&context);
++ /*@ assert initialized_1: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_1: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++ echoServerDeinit(&context);
++ /*@ assert initialized_2: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_2: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/event_deinit_tftpServerDeinit.c
+@@ -0,0 +1,18 @@
++#include "tftp/tftp_server.c"
++#include <__fc_builtin.h>
++#include <limits.h>
++void proofEvaGeneratedEntry(void) {
++ TftpServerContext context;
++ char pattern=(char)Frama_C_interval(CHAR_MIN,CHAR_MAX);
++ tftpServerDeinit(NULL);
++ tftpServerDeinit(&context);
++ /*@ assert initialized_0: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_0: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++ osMemset(&context,pattern,sizeof context);
++ tftpServerDeinit(&context);
++ /*@ assert initialized_1: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_1: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++ tftpServerDeinit(&context);
++ /*@ assert initialized_2: \initialized((char *)&context+(0..sizeof(context)-1)); */
++ /*@ assert zero_2: \forall integer k;0<=k<sizeof(context) ==> ((char *)&context)[k]==0; */
++}

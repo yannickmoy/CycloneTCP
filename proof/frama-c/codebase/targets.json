@@ -877,12 +877,6 @@
   },
   {
     "file": "mibs/ip_mib_impl.c",
-    "name": "ipMibGetIpAddressSpinLock",
-    "reviewed": true,
-    "model": "Bytes+raw"
-  },
-  {
-    "file": "mibs/ip_mib_impl.c",
     "name": "ipMibSetIpAddressEntry",
     "reviewed": true,
     "allow_no_rte": true,
@@ -1036,12 +1030,6 @@
   },
   {
     "file": "mibs/snmp_mib_impl.c",
-    "name": "snmpMibGetSnmpSetSerialNo",
-    "reviewed": true,
-    "model": "Bytes+raw"
-  },
-  {
-    "file": "mibs/snmp_mib_impl.c",
     "name": "snmpMibLoad",
     "model": "Bytes",
     "strategy": "SMT",
@@ -1082,12 +1070,6 @@
   },
   {
     "file": "mibs/snmp_usm_mib_impl.c",
-    "name": "snmpUsmMibGetUserSpinLock",
-    "reviewed": true,
-    "model": "Bytes+raw"
-  },
-  {
-    "file": "mibs/snmp_usm_mib_impl.c",
     "name": "snmpUsmMibLoad",
     "model": "Bytes",
     "strategy": "SMT",
@@ -1112,12 +1094,6 @@
     "inline": [],
     "allow_no_rte": true,
     "zero_rte_reason": "The actual body only stores to a statically allocated global pointer field, with no parameter dereference or unsafe arithmetic. Nonempty exact pointer, initialization and frame goals remain required; generic unsupported alignment guards remain outside the proof."
-  },
-  {
-    "file": "mibs/snmp_vacm_mib_impl.c",
-    "name": "snmpVacmMibGetViewSpinLock",
-    "reviewed": true,
-    "model": "Bytes+raw"
   },
   {
     "file": "mibs/snmp_vacm_mib_impl.c",
@@ -1677,16 +1653,6 @@
   },
   {
     "file": "lldp/lldp_tlv.c",
-    "name": "lldpGetFirstTlv",
-    "reviewed": true
-  },
-  {
-    "file": "lldp/lldp_tlv.c",
-    "name": "lldpGetNextTlv",
-    "reviewed": true
-  },
-  {
-    "file": "lldp/lldp_tlv.c",
     "name": "lldpGetTlv",
     "reviewed": true
   },
@@ -2008,13 +1974,6 @@
   },
   {
     "file": "ipv4/ipv4.c",
-    "name": "ipv4SetHostAddr",
-    "reviewed": false,
-    "model": "Bytes",
-    "strategy": "SMT"
-  },
-  {
-    "file": "ipv4/ipv4.c",
     "name": "ipv4SendPacket",
     "reviewed": false,
     "model": "Bytes+raw",
@@ -2040,23 +1999,6 @@
     "reviewed": false,
     "model": "Bytes",
     "strategy": "SMT"
-  },
-  {
-    "file": "ipv4/ipv4.c",
-    "name": "ipv4SetHostAddrEx",
-    "reviewed": false,
-    "model": "Bytes",
-    "strategy": "SMT",
-    "units": [
-      "core/net.c",
-      "../Common/os_port_none.c"
-    ],
-    "inline": [
-      "netLock",
-      "netUnlock",
-      "osAcquireMutex",
-      "osReleaseMutex"
-    ]
   },
   {
     "file": "ipv4/ipv4.c",
@@ -13476,6 +13418,875 @@
     "inline": [],
     "model_headers": [
       "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "mqtt_sn/mqtt_sn_message.c",
+    "name": "mqttSnParseDisconnect",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "../Common/cpu_endian.c"
+    ]
+  },
+  {
+    "file": "mqtt_sn/mqtt_sn_client_message.c",
+    "name": "mqttSnClientProcessDisconnect",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "mqtt_sn/mqtt_sn_message.c",
+      "../Common/cpu_endian.c"
+    ]
+  },
+  {
+    "file": "mld/mld_node_misc.c",
+    "name": "mldNodeMatchGroup",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "ipv6/ipv6.c"
+    ]
+  },
+  {
+    "file": "ftp/ftp_server_misc.c",
+    "name": "ftpServerStripRootDir",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "init_const": true
+  },
+  {
+    "file": "ftp/ftp_server_misc.c",
+    "name": "ftpServerStripUserRootDir",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "init_const": true
+  },
+  {
+    "file": "ftp/ftp_server_misc.c",
+    "name": "ftpServerIsPathInRootDir",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "init_const": true
+  },
+  {
+    "file": "mibs/ip_mib_impl.c",
+    "name": "ipMibSetIpAddressSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/mib_common.c",
+      "mibs/ip_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/snmp_usm_mib_impl.c",
+    "name": "snmpUsmMibSetUserSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/mib_common.c",
+      "mibs/snmp_usm_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/snmp_vacm_mib_impl.c",
+    "name": "snmpVacmMibSetViewSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/mib_common.c",
+      "mibs/snmp_vacm_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/snmp_mib_impl.c",
+    "name": "snmpMibSetSnmpSetSerialNo",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/mib_common.c",
+      "mibs/snmp_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/mib_common.c",
+    "name": "mibEncodeIndex",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../CycloneCRYPTO/encoding/oid.c"
+    ],
+    "inline": [],
+    "allow_no_rte": true,
+    "scope_note": "Direct-call forwarding wrapper has no direct RTE-generating operation; actual oidEncodeSubIdentifier safety/initialization and functional closure verified separately. Full helper proof required for independent acceptance."
+  },
+  {
+    "file": "mibs/mib_common.c",
+    "name": "mibEncodeUnsigned32",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../CycloneCRYPTO/encoding/oid.c"
+    ],
+    "inline": [],
+    "allow_no_rte": true,
+    "scope_note": "Direct-call forwarding wrapper has no direct RTE-generating operation; actual oidEncodeSubIdentifier safety/initialization and functional closure verified separately. Full helper proof required for independent acceptance."
+  },
+  {
+    "file": "mibs/mib_common.c",
+    "name": "mibEncodePort",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../CycloneCRYPTO/encoding/oid.c"
+    ],
+    "inline": [],
+    "allow_no_rte": true,
+    "scope_note": "Direct-call forwarding wrapper has no direct RTE-generating operation; actual oidEncodeSubIdentifier safety/initialization and functional closure verified separately. Full helper proof required for independent acceptance."
+  },
+  {
+    "file": "netbios/nbns_common.c",
+    "name": "nbnsEncodeName",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false
+  },
+  {
+    "file": "mibs/ip_mib_impl.c",
+    "name": "ipMibSetIpv6RouterAdvertSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/mib_common.c",
+      "mibs/ip_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/ip_mib_impl.c",
+    "name": "ipMibGetIpAddressSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/ip_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/snmp_usm_mib_impl.c",
+    "name": "snmpUsmMibGetUserSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/snmp_usm_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/snmp_vacm_mib_impl.c",
+    "name": "snmpVacmMibGetViewSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/snmp_vacm_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/snmp_mib_impl.c",
+    "name": "snmpMibGetSnmpSetSerialNo",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/snmp_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/ip_mib_impl.c",
+    "name": "ipMibGetIpv6RouterAdvertSpinLock",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "mibs/ip_mib_module.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/mib_common.c",
+    "name": "mibDecodeIndex",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../CycloneCRYPTO/encoding/oid.c",
+      "proof/frama-c/codebase/strategies/mib_oid_decode.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "mibs/mib_common.c",
+    "name": "mibDecodeUnsigned32",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../CycloneCRYPTO/encoding/oid.c",
+      "proof/frama-c/codebase/strategies/mib_oid_decode.c"
+    ],
+    "inline": [],
+    "allow_no_rte": true
+  },
+  {
+    "file": "mibs/mib_common.c",
+    "name": "mibDecodePort",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../CycloneCRYPTO/encoding/oid.c",
+      "proof/frama-c/codebase/strategies/mib_oid_decode.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "ppp/ppp.c",
+    "name": "pppParseFrameHeader",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "proof/frama-c/codebase/strategies/ppp_frame_header.c"
+    ],
+    "inline": []
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4SetHostAddr",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h",
+      "proof/frama-c/codebase/ipv4_host_setters_contracts.h"
+    ],
+    "allow_no_rte": true
+  },
+  {
+    "file": "ipv4/ipv4.c",
+    "name": "ipv4SetHostAddrEx",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "units": [
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h",
+      "proof/frama-c/codebase/ipv4_host_setters_contracts.h"
+    ]
+  },
+  {
+    "file": "lldp/lldp_tlv.c",
+    "name": "lldpGetFirstTlv",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h",
+      "proof/frama-c/codebase/lldp_tlv_extract_contracts.h"
+    ]
+  },
+  {
+    "file": "lldp/lldp_tlv.c",
+    "name": "lldpGetNextTlv",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h",
+      "proof/frama-c/codebase/lldp_tlv_extract_contracts.h"
+    ]
+  },
+  {
+    "file": "lldp/lldp_tlv.c",
+    "name": "lldpDecodeMgmtAddrTlv",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "lldp/lldp_fsm.c",
+    "name": "lldpFsmError",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "allow_no_rte": true,
+    "units": [],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "mqtt_sn/mqtt_sn_debug.c",
+    "name": "mqttSnDumpWillMsg",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "allow_no_rte": true,
+    "units": [],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "mqtt_sn/mqtt_sn_debug.c",
+    "name": "mqttSnDumpWillMsgUpd",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "allow_no_rte": true,
+    "units": [],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "mqtt_sn/mqtt_sn_debug.c",
+    "name": "mqttSnDumpPingReq",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "allow_no_rte": true,
+    "units": [],
+    "inline": [],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "web_socket/web_socket.c",
+    "name": "webSocketInit",
+    "model": "Typed",
+    "strategy": "Memory",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "model_headers": [
+      "proof/frama-c/codebase/websocket_init_contracts.h"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "The body calls memset on a declared static-storage array with its sizeof and returns a constant. No direct dereference or arithmetic: memset destination-validity, postcondition, initialization and frame goals retained; libc remains an external model assumption."
+  },
+  {
+    "file": "mibs/lldp_mib_impl.c",
+    "name": "lldpMibLock",
+    "model": "Typed",
+    "strategy": "Memory",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "inline": [],
+    "units": [
+      "lldp/lldp_mgmt.c",
+      "mibs/lldp_mib_module.c",
+      "../Common/os_port_none.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h",
+      "proof/frama-c/codebase/lldp_mib_locks_contracts.h"
+    ]
+  },
+  {
+    "file": "mibs/lldp_mib_impl.c",
+    "name": "lldpMibUnlock",
+    "model": "Typed",
+    "strategy": "Memory",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "inline": [],
+    "units": [
+      "lldp/lldp_mgmt.c",
+      "mibs/lldp_mib_module.c",
+      "../Common/os_port_none.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h",
+      "proof/frama-c/codebase/lldp_mib_locks_contracts.h"
+    ]
+  },
+  {
+    "file": "mqtt/mqtt_client_misc.c",
+    "name": "mqttSerializeHeader",
+    "model": "Typed",
+    "strategy": "MqttHeaderSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "proof/frama-c/codebase/strategies/mqtt_header_encode.c"
+    ]
+  },
+  {
+    "file": "mqtt/mqtt_client_misc.c",
+    "name": "mqttDeserializeHeader",
+    "model": "Typed",
+    "strategy": "MqttHeaderSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "proof/frama-c/codebase/strategies/mqtt_header_encode.c"
+    ]
+  },
+  {
+    "file": "mibs/snmp_usm_mib_impl.c",
+    "name": "snmpUsmMibLock",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "model_headers": [
+      "proof/frama-c/codebase/mib_temp_reset_snmpUsmMibLock_contracts.h"
+    ],
+    "units": [
+      "mibs/snmp_usm_mib_module.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only memset calls on declared global subobjects with matching sizeof. No direct dereference or arithmetic in the target; callee destination-validity, initialization, byte-zero and frame obligations retained. External libc contract assumption."
+  },
+  {
+    "file": "mibs/snmp_usm_mib_impl.c",
+    "name": "snmpUsmMibUnlock",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "model_headers": [
+      "proof/frama-c/codebase/mib_temp_reset_snmpUsmMibUnlock_contracts.h"
+    ],
+    "units": [
+      "mibs/snmp_usm_mib_module.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only memset calls on declared global subobjects with matching sizeof. No direct dereference or arithmetic in the target; callee destination-validity, initialization, byte-zero and frame obligations retained. External libc contract assumption."
+  },
+  {
+    "file": "mibs/snmp_community_mib_impl.c",
+    "name": "snmpCommunityMibLock",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "model_headers": [
+      "proof/frama-c/codebase/mib_temp_reset_snmpCommunityMibLock_contracts.h"
+    ],
+    "units": [
+      "mibs/snmp_community_mib_module.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only memset calls on declared global subobjects with matching sizeof. No direct dereference or arithmetic in the target; callee destination-validity, initialization, byte-zero and frame obligations retained. External libc contract assumption."
+  },
+  {
+    "file": "mibs/snmp_community_mib_impl.c",
+    "name": "snmpCommunityMibUnlock",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "model_headers": [
+      "proof/frama-c/codebase/mib_temp_reset_snmpCommunityMibUnlock_contracts.h"
+    ],
+    "units": [
+      "mibs/snmp_community_mib_module.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only memset calls on declared global subobjects with matching sizeof. No direct dereference or arithmetic in the target; callee destination-validity, initialization, byte-zero and frame obligations retained. External libc contract assumption."
+  },
+  {
+    "file": "mibs/snmp_vacm_mib_impl.c",
+    "name": "snmpVacmMibLock",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "model_headers": [
+      "proof/frama-c/codebase/mib_temp_reset_snmpVacmMibLock_contracts.h"
+    ],
+    "units": [
+      "mibs/snmp_vacm_mib_module.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only memset calls on declared global subobjects with matching sizeof. No direct dereference or arithmetic in the target; callee destination-validity, initialization, byte-zero and frame obligations retained. External libc contract assumption."
+  },
+  {
+    "file": "mibs/snmp_vacm_mib_impl.c",
+    "name": "snmpVacmMibUnlock",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "model_headers": [
+      "proof/frama-c/codebase/mib_temp_reset_snmpVacmMibUnlock_contracts.h"
+    ],
+    "units": [
+      "mibs/snmp_vacm_mib_module.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only memset calls on declared global subobjects with matching sizeof. No direct dereference or arithmetic in the target; callee destination-validity, initialization, byte-zero and frame obligations retained. External libc contract assumption."
+  },
+  {
+    "file": "mibs/mib2_impl_sys.c",
+    "name": "mib2GetSysUpTime",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "../Common/os_port_none.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/snmp_boot_clock.h"
+    ],
+    "alias_vars": [
+      "systemTicks"
+    ]
+  },
+  {
+    "file": "mibs/snmp_mib_impl.c",
+    "name": "snmpMibGetSysUpTime",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "../Common/os_port_none.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/snmp_boot_clock.h"
+    ],
+    "alias_vars": [
+      "systemTicks"
+    ]
+  },
+  {
+    "file": "core/nic.c",
+    "name": "nicGetLogicalInterface",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "init_const": true,
+    "units": [
+      "core/ethernet.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/codebase/nic_logical_contracts.h"
+    ]
+  },
+  {
+    "file": "echo/echo_server.c",
+    "name": "echoServerDeinit",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../Common/os_port_none.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/codebase/event_deinit_helpers.h"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "NULL guard and calls only: empty actual no-RTOS osDeleteEvent and modeled memset. Retain generated pointer-value and callee-validity checks where present; no direct memory access in the target."
+  },
+  {
+    "file": "tftp/tftp_server.c",
+    "name": "tftpServerDeinit",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../Common/os_port_none.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/codebase/event_deinit_helpers.h"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "NULL guard and calls only: empty actual no-RTOS osDeleteEvent and modeled memset. Retain generated pointer-value and callee-validity checks where present; no direct memory access in the target."
+  },
+  {
+    "file": "dhcpv6/dhcpv6_relay.c",
+    "name": "dhcpv6RelayDeinit",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../Common/os_port_none.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/codebase/event_deinit_helpers.h"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "NULL guard and calls only: empty actual no-RTOS osDeleteEvent and modeled memset. Retain generated pointer-value and callee-validity checks where present; no direct memory access in the target."
+  },
+  {
+    "file": "coap/coap_server_observe.c",
+    "name": "coapServerDeleteObserver",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ]
+  },
+  {
+    "file": "coap/coap_server_observe.c",
+    "name": "coapServerCreateObserver",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "../Common/os_port_none.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/snmp_boot_clock.h"
+    ],
+    "alias_vars": [
+      "systemTicks"
+    ]
+  },
+  {
+    "file": "coap/coap_server_observe.c",
+    "name": "coapServerFindObserver",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "core/ip.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ]
+  },
+  {
+    "file": "coap/coap_client_misc.c",
+    "name": "coapClientGenerateToken",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "filter_init": false,
+    "units": [
+      "core/net.c",
+      "core/net_misc.c",
+      "../Common/os_port_none.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ]
+  },
+  {
+    "file": "coap/coap_client_request.c",
+    "name": "coapClientSetType",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "coap/coap_message.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only a NULL comparison and delegation of unchanged arguments to the actual packed-header setter. No direct target memory access or arithmetic. Callee RTE/initialization and wrapper call preconditions remain required; callee proof gaps are retained."
+  },
+  {
+    "file": "coap/coap_client_request.c",
+    "name": "coapClientSetMethodCode",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "coap/coap_message.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
+    ],
+    "allow_no_rte": true,
+    "reviewed_no_direct_rte_reason": "Only a NULL comparison and delegation of unchanged arguments to the actual packed-header setter. No direct target memory access or arithmetic. Callee RTE/initialization and wrapper call preconditions remain required; callee proof gaps are retained."
+  },
+  {
+    "file": "coap/coap_server_request.c",
+    "name": "coapServerSetResponseCode",
+    "model": "Typed",
+    "strategy": "MibResetSMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "units": [
+      "coap/coap_message.c",
+      "proof/frama-c/codebase/strategies/mib_temp_reset.c"
     ]
   }
 ]

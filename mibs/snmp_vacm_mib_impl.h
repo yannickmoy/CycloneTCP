@@ -66,19 +66,9 @@ error_t snmpVacmMibLoad(void *context);
    ensures \initialized(&snmpVacmMibBase.context);
 */
 void snmpVacmMibUnload(void *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/*@ terminates \true; exits \false; */
 void snmpVacmMibLock(void);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/*@ terminates \true; exits \false; */
 void snmpVacmMibUnlock(void);
 
 /*@
@@ -154,14 +144,33 @@ error_t snmpVacmMibGetNextAccessEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, uint8_t *nextOid, size_t *nextOidLen);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(value);
+   requires \initialized(&value->integer);
+   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns snmpVacmMibBase.vacmViewSpinLock \from snmpVacmMibBase.vacmViewSpinLock,indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer,indirect:commit;
+   assigns \result \from indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer;
+   ensures \result == (\old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures !commit || \old(value->integer) != \old(snmpVacmMibBase.vacmViewSpinLock) ==> snmpVacmMibBase.vacmViewSpinLock == \old(snmpVacmMibBase.vacmViewSpinLock);
+   ensures commit && \old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ==>
+      snmpVacmMibBase.vacmViewSpinLock == (\old(snmpVacmMibBase.vacmViewSpinLock) < 0 || \old(snmpVacmMibBase.vacmViewSpinLock) == INT32_MAX ? 0 : \old(snmpVacmMibBase.vacmViewSpinLock)+1);
+   ensures \initialized(&snmpVacmMibBase.vacmViewSpinLock);
 */
 error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
 
+/*@
+   requires \valid(&value->integer);
+   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
+   terminates \true;
+   exits \false;
+   assigns value->integer \from snmpVacmMibBase.vacmViewSpinLock,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
+   ensures \initialized(&value->integer);
+*/
 error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen);
 

@@ -234,10 +234,22 @@ void nbnsProcessMessage(NetInterface *interface,
    void *param);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires valid_read_string(src);
+   requires \valid(dest+(0..33));
+   requires strlen(src) < 15 ==> \separated(src+(0..strlen(src)),dest+(0..33));
+   requires strlen(src) >= 15 ==> \separated(dest,src+strlen(src));
+   terminates \true;
    exits \false;
-   assigns ((char *)dest)[..];
+   assigns dest[0..33] \from src[0..strlen(src)],indirect:src,indirect:dest;
+   assigns \result \from \nothing;
+   ensures \result == 34;
+   ensures \initialized(dest+(0..33));
+   ensures dest[0] == 32;
+   ensures dest[31] == 'A' && dest[32] == 'A' && dest[33] == 0;
+   ensures \forall integer k; 1 <= k <= 32 ==> 'A' <= dest[k] <= 'P';
+   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> dest[1]=='C' && dest[2]=='K';
+   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> (\forall integer k;3<=k<=32 ==> dest[k]=='A');
+   ensures \old(strlen(src)) == 0 ==> (\forall integer k;0<=k<15 ==> dest[2*k+1]=='C' && dest[2*k+2]=='A');
 */
 size_t nbnsEncodeName(const char_t *src, uint8_t *dest);
 

@@ -595,10 +595,50 @@ error_t pppSendFrame(NetInterface *interface, NetBuffer *buffer, size_t offset,
    uint16_t protocol);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+ logic integer pppFrameHeaderOffset{L}(uint8_t *f,integer length) =
+   length>=2 && f[0]==255 && f[1]==3 ? 2 : 0;
+ logic integer pppFrameHeaderSize{L}(uint8_t *f,integer length) =
+   length<pppFrameHeaderOffset(f,length)+1 ? 0 :
+   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? pppFrameHeaderOffset(f,length)+1 :
+   length>=pppFrameHeaderOffset(f,length)+2 ? pppFrameHeaderOffset(f,length)+2 : 0;
+ logic integer pppFrameHeaderValue{L}(uint8_t *f,integer length) =
+   pppFrameHeaderSize(f,length)==0 ? 0 :
+   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? f[pppFrameHeaderOffset(f,length)] :
+   ((f[pppFrameHeaderOffset(f,length)] << 8) | f[pppFrameHeaderOffset(f,length)+1]);
+ logic integer pppFrameHeaderReadCount{L}(uint8_t *f,integer length) =
+   length==0 ? 0 : length==1 ? 1 :
+   f[0]==255 ? (f[1]==3 ? (length==2 ? 2 :
+      (length>=4 && (f[2]&1)==0 ? 4 : 3)) : 2) :
+   (f[0]&1)==0 ? 2 : 1;
+*/
+
+/*@
+   requires length>0 ==> \valid_read(frame);
+   requires length>0 ==> \initialized(frame);
+   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \valid_read(frame+1);
+   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \initialized(frame+1);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \valid_read(frame+2);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \initialized(frame+2);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \valid_read(frame+3);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \initialized(frame+3);
+   requires pppFrameHeaderSize(frame,length)>0 ==> \valid(protocol);
    terminates \true;
    exits \false;
-   assigns ((char *)protocol)[..];
+   ensures 0<=\result<=4 && \result<=length;
+   ensures \result==\old(pppFrameHeaderSize(frame,length));
+   behavior incomplete:
+      assumes pppFrameHeaderSize(frame,length)==0;
+      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      ensures \result==0;
+   behavior parsed:
+      assumes pppFrameHeaderSize(frame,length)>0;
+      assigns protocol[0..(pppFrameHeaderSize(frame,length)>0 ? 0 : -1)] \from frame[0..pppFrameHeaderReadCount(frame,length)-1],indirect:protocol,indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      ensures \result>0;
+      ensures \initialized(protocol);
+      ensures *protocol==\old(pppFrameHeaderValue(frame,length));
+   complete behaviors;
+   disjoint behaviors;
 */
 size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protocol);
 

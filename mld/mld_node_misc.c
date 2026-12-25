@@ -1634,10 +1634,36 @@ MldNodeGroup *mldNodeFindGroup(MldNodeContext *context,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(group);
+   requires \initialized(&group->state);
+   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \valid_read(multicastAddr);
+   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized((char *)multicastAddr + (0 .. 15));
+   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER &&
+      memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0 ==>
+      \initialized((char *)&group->addr + (0 .. 15));
    terminates \true;
    exits \false;
-   assigns \nothing;
+   ensures \result == FALSE || \result == TRUE;
+   behavior inactive:
+      assumes group->state == MLD_NODE_GROUP_STATE_NON_LISTENER;
+      assigns \result \from indirect:group,indirect:group->state;
+      ensures \result == FALSE;
+   behavior wildcard:
+      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
+      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) == 0;
+      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
+         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
+      ensures \result == TRUE;
+   behavior compare:
+      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
+      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0;
+      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
+         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&group->addr)[0 .. 15],
+         indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
+      ensures (\result == TRUE) <==>
+         (memcmp{Here,Here}((char *)multicastAddr,(char *)&group->addr,16) == 0);
+   complete behaviors;
+   disjoint behaviors;
 */
 bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr)
 {

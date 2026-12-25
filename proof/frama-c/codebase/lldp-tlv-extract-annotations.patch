@@ -1,0 +1,288 @@
+--- a/lldp/lldp_tlv.c
++++ b/lldp/lldp_tlv.c
+@@ -269,18 +269,27 @@
+  **/
+ 
+ /*@
+-   requires \valid(lldpdu);
+-   requires \initialized(lldpdu);
++   requires \valid_read(lldpdu);
++   requires \initialized(&lldpdu->length);
+    requires lldpdu->length <= sizeof(lldpdu->data);
+-   requires lldpdu->pos <= lldpdu->length;
++   requires \initialized(lldpdu->data+(0..0+lldpTlvReadCount(lldpdu->length,0)-1));
++   requires \valid(&lldpdu->pos);
+    requires \valid(tlv);
+    requires \separated(lldpdu,tlv);
+    terminates \true;
+    exits \false;
+-   assigns lldpdu->pos, *tlv;
+-   ensures \initialized(tlv);
+-   ensures lldpdu->pos <= lldpdu->length;
+-   ensures \result == NO_ERROR ==> tlv->length <= lldpdu->length;
++   assigns tlv->pos \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns tlv->type,tlv->length \from lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns tlv->value \from lldpdu,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns lldpdu->pos \from lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns \result \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   ensures \result==\old(lldpTlvStatus(lldpdu->data+0,lldpdu->length,0));
++   ensures \initialized(&tlv->pos) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
++   ensures tlv->pos==0;
++   ensures \result!=NO_ERROR ==> lldpdu->pos==0 && tlv->type==0 && tlv->length==0 && tlv->value==\null;
++   ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,0) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,0);
++   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+0+2 && lldpdu->pos==0+2+tlv->length && lldpdu->pos<=lldpdu->length;
++   ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
+ */
+ error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
+ {
+@@ -300,19 +309,28 @@
+  **/
+ 
+ /*@
+-   requires \valid(lldpdu);
+-   requires \initialized(lldpdu);
++   requires \valid_read(lldpdu);
++   requires \initialized(&lldpdu->length);
+    requires lldpdu->length <= sizeof(lldpdu->data);
+-   requires lldpdu->pos <= lldpdu->length;
++   requires \initialized(&lldpdu->pos);
++   requires \initialized(lldpdu->data+(lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1));
++   requires lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos)==NO_ERROR ==> \valid(&lldpdu->pos);
+    requires \valid(tlv);
+    requires \separated(lldpdu,tlv);
+    terminates \true;
+    exits \false;
+-   assigns lldpdu->pos, *tlv;
+-   ensures \initialized(tlv);
+-   ensures lldpdu->pos <= lldpdu->length;
+-   ensures \result == NO_ERROR ==> tlv->length <= lldpdu->length;
+-   ensures \result == NO_ERROR ==> lldpdu->pos > \old(lldpdu->pos);
++   assigns tlv->pos \from lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns tlv->type,tlv->length \from lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns tlv->value \from lldpdu,lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns (&lldpdu->pos)[0..(lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos)==NO_ERROR ? 0 : -1)] \from lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1],lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns \result \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   ensures \result==\old(lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos));
++   ensures \initialized(&tlv->pos) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
++   ensures tlv->pos==\old(lldpdu->pos);
++   ensures \result!=NO_ERROR ==> lldpdu->pos==\old(lldpdu->pos) && tlv->type==0 && tlv->length==0 && tlv->value==\null;
++   ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,\old(lldpdu->pos)) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,\old(lldpdu->pos));
++   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+\old(lldpdu->pos)+2 && lldpdu->pos==\old(lldpdu->pos)+2+tlv->length && lldpdu->pos<=lldpdu->length;
++   ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
+ */
+ error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
+ {
+--- a/lldp/lldp_tlv.h
++++ b/lldp/lldp_tlv.h
+@@ -333,6 +333,19 @@
+ error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
+    const uint8_t **value, size_t *length);
+ 
++/*@
++   logic integer lldpTlvReadCount(integer length, integer pos) =
++      pos < length && pos + 2 <= length ? 2 : 0;
++   logic integer lldpTlvWireLength{L}(uint8_t *data, integer pos) =
++      256 * (data[pos] & 1) + data[pos + 1];
++   logic integer lldpTlvWireType{L}(uint8_t *data, integer pos) = data[pos] >> 1;
++   logic integer lldpTlvStatus{L}(uint8_t *data, integer length, integer pos) =
++      pos >= length ? ERROR_END_OF_STREAM :
++      pos + 2 > length ? ERROR_INVALID_SYNTAX :
++      lldpTlvWireLength(data,pos) > length - pos - 2 ? ERROR_INVALID_SYNTAX :
++      lldpTlvWireType(data,pos) == 0 ? ERROR_END_OF_STREAM : NO_ERROR;
++*/
++
+ error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
+ error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
+ 
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/lldp_tlv_extract_lldpGetFirstTlv.c
+@@ -0,0 +1,63 @@
++#include "lldp/lldp_tlv.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(LldpTlvHeader)==2 && LLDP_MAX_LLDPDU_SIZE>=6,"Reviewed wire header/storage layout");
++void proofEvaGeneratedEntry(void){
++ uint8_t first=(uint8_t)Frama_C_interval(0,255),second=(uint8_t)Frama_C_interval(0,255);
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=0;
++ error_t e=lldpGetFirstTlv(&du,&tlv);
++ /*@ assert bounds_0: du.pos<=0; */
++ /*@ assert initialized_0: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_0: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_0: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=1;
++ error_t e=lldpGetFirstTlv(&du,&tlv);
++ /*@ assert bounds_1: du.pos<=1; */
++ /*@ assert initialized_1: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_1: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_1: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=2;
++ error_t e=lldpGetFirstTlv(&du,&tlv);
++ /*@ assert bounds_2: du.pos<=2; */
++ /*@ assert initialized_2: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_2: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_2: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=3;
++ error_t e=lldpGetFirstTlv(&du,&tlv);
++ /*@ assert bounds_3: du.pos<=3; */
++ /*@ assert initialized_3: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_3: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_3: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=4;
++ error_t e=lldpGetFirstTlv(&du,&tlv);
++ /*@ assert bounds_4: du.pos<=4; */
++ /*@ assert initialized_4: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_4: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_4: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=5;
++ error_t e=lldpGetFirstTlv(&du,&tlv);
++ /*@ assert bounds_5: du.pos<=5; */
++ /*@ assert initialized_5: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_5: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_5: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=6;
++ error_t e=lldpGetFirstTlv(&du,&tlv);
++ /*@ assert bounds_6: du.pos<=6; */
++ /*@ assert initialized_6: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_6: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_6: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/lldp_tlv_extract_lldpGetNextTlv.c
+@@ -0,0 +1,67 @@
++#include "lldp/lldp_tlv.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(LldpTlvHeader)==2 && LLDP_MAX_LLDPDU_SIZE>=6,"Reviewed wire header/storage layout");
++void proofEvaGeneratedEntry(void){
++ uint8_t first=(uint8_t)Frama_C_interval(0,255),second=(uint8_t)Frama_C_interval(0,255);
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=0;du.pos=0;
++ error_t e=lldpGetNextTlv(&du,&tlv);
++ /*@ assert bounds_0: du.pos<=0; */
++ /*@ assert initialized_0: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_0: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_0: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=1;du.pos=0;
++ error_t e=lldpGetNextTlv(&du,&tlv);
++ /*@ assert bounds_1: du.pos<=1; */
++ /*@ assert initialized_1: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_1: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_1: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=2;du.pos=0;
++ error_t e=lldpGetNextTlv(&du,&tlv);
++ /*@ assert bounds_2: du.pos<=2; */
++ /*@ assert initialized_2: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_2: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_2: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=3;du.pos=0;
++ error_t e=lldpGetNextTlv(&du,&tlv);
++ /*@ assert bounds_3: du.pos<=3; */
++ /*@ assert initialized_3: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_3: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_3: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=4;du.pos=0;
++ error_t e=lldpGetNextTlv(&du,&tlv);
++ /*@ assert bounds_4: du.pos<=4; */
++ /*@ assert initialized_4: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_4: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_4: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=5;du.pos=0;
++ error_t e=lldpGetNextTlv(&du,&tlv);
++ /*@ assert bounds_5: du.pos<=5; */
++ /*@ assert initialized_5: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_5: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_5: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { LldpDataUnit du;LldpTlv tlv;
++ du.data[0]=first;du.data[1]=second;du.length=6;du.pos=0;
++ error_t e=lldpGetNextTlv(&du,&tlv);
++ /*@ assert bounds_6: du.pos<=6; */
++ /*@ assert initialized_6: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value); */
++ /*@ assert success_6: e==NO_ERROR ==> tlv.pos==0 && 1<=tlv.type<=127 && tlv.length<=511 && tlv.value==du.data+2 && du.pos==2+tlv.length; */
++ /*@ assert error_6: e!=NO_ERROR ==> du.pos==0 && tlv.pos==0 && tlv.type==0 && tlv.length==0 && tlv.value==\null; */
++ }
++ { const LldpDataUnit du={.length=0,.pos=SIZE_MAX};LldpTlv tlv;
++ error_t e=lldpGetNextTlv((LldpDataUnit *)&du,&tlv);
++ /*@ assert readonly_eof: e==ERROR_END_OF_STREAM && tlv.pos==SIZE_MAX && tlv.type==0 && tlv.length==0 && tlv.value==\null && du.pos==SIZE_MAX; */
++ }
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/lldp_tlv_extract_contracts.h
+@@ -0,0 +1,53 @@
++#ifndef PROOF_LLDP_TLV_EXTRACT_CONTRACTS_H
++#define PROOF_LLDP_TLV_EXTRACT_CONTRACTS_H
++#include "lldp/lldp.h"
++/*@
++   requires \valid_read(lldpdu);
++   requires \initialized(&lldpdu->length);
++   requires lldpdu->length <= sizeof(lldpdu->data);
++   requires \initialized(lldpdu->data+(0..0+lldpTlvReadCount(lldpdu->length,0)-1));
++   requires \valid(&lldpdu->pos);
++   requires \valid(tlv);
++   requires \separated(lldpdu,tlv);
++   terminates \true;
++   exits \false;
++   assigns tlv->pos \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns tlv->type,tlv->length \from lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns tlv->value \from lldpdu,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns lldpdu->pos \from lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   assigns \result \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
++   ensures \result==\old(lldpTlvStatus(lldpdu->data+0,lldpdu->length,0));
++   ensures \initialized(&tlv->pos) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
++   ensures tlv->pos==0;
++   ensures \result!=NO_ERROR ==> lldpdu->pos==0 && tlv->type==0 && tlv->length==0 && tlv->value==\null;
++   ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,0) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,0);
++   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+0+2 && lldpdu->pos==0+2+tlv->length && lldpdu->pos<=lldpdu->length;
++   ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
++*/
++error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
++/*@
++   requires \valid_read(lldpdu);
++   requires \initialized(&lldpdu->length);
++   requires lldpdu->length <= sizeof(lldpdu->data);
++   requires \initialized(&lldpdu->pos);
++   requires \initialized(lldpdu->data+(lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1));
++   requires lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos)==NO_ERROR ==> \valid(&lldpdu->pos);
++   requires \valid(tlv);
++   requires \separated(lldpdu,tlv);
++   terminates \true;
++   exits \false;
++   assigns tlv->pos \from lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns tlv->type,tlv->length \from lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns tlv->value \from lldpdu,lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns (&lldpdu->pos)[0..(lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos)==NO_ERROR ? 0 : -1)] \from lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1],lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   assigns \result \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
++   ensures \result==\old(lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos));
++   ensures \initialized(&tlv->pos) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
++   ensures tlv->pos==\old(lldpdu->pos);
++   ensures \result!=NO_ERROR ==> lldpdu->pos==\old(lldpdu->pos) && tlv->type==0 && tlv->length==0 && tlv->value==\null;
++   ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,\old(lldpdu->pos)) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,\old(lldpdu->pos));
++   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+\old(lldpdu->pos)+2 && lldpdu->pos==\old(lldpdu->pos)+2+tlv->length && lldpdu->pos<=lldpdu->length;
++   ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
++*/
++error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv);
++#endif

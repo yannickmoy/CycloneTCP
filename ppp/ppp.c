@@ -1303,10 +1303,32 @@ error_t pppSendFrame(NetInterface *interface, NetBuffer *buffer, size_t offset,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires length>0 ==> \valid_read(frame);
+   requires length>0 ==> \initialized(frame);
+   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \valid_read(frame+1);
+   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \initialized(frame+1);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \valid_read(frame+2);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \initialized(frame+2);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \valid_read(frame+3);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \initialized(frame+3);
+   requires pppFrameHeaderSize(frame,length)>0 ==> \valid(protocol);
    terminates \true;
    exits \false;
-   assigns ((char *)protocol)[..];
+   ensures 0<=\result<=4 && \result<=length;
+   ensures \result==\old(pppFrameHeaderSize(frame,length));
+   behavior incomplete:
+      assumes pppFrameHeaderSize(frame,length)==0;
+      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      ensures \result==0;
+   behavior parsed:
+      assumes pppFrameHeaderSize(frame,length)>0;
+      assigns protocol[0..(pppFrameHeaderSize(frame,length)>0 ? 0 : -1)] \from frame[0..pppFrameHeaderReadCount(frame,length)-1],indirect:protocol,indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      ensures \result>0;
+      ensures \initialized(protocol);
+      ensures *protocol==\old(pppFrameHeaderValue(frame,length));
+   complete behaviors;
+   disjoint behaviors;
 */
 size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protocol)
 {
@@ -1329,6 +1351,8 @@ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protoc
       }
    }
 
+   /*@ assert ppp_header_offset: n==pppFrameHeaderOffset{Pre}(frame,length); */
+   /*@ assert ppp_header_bounds: n==0 || n==2; */
    //Check the length of the PPP frame
    if(length >= (n + 1))
    {
@@ -1350,6 +1374,9 @@ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protoc
          if(length >= (n + 2))
          {
             //The Protocol field is not compressed
+            /*@ assert ppp_shift: (frame[n] << 8)==256*(integer)frame[n]; */
+            /*@ assert ppp_shift_fits: (uint16_t)(frame[n]<<8)==(frame[n]<<8); */
+            /*@ assert ppp_next_byte_bounds: 0<=frame[n+1]<=255; */
             *protocol = (frame[n] << 8) | frame[n + 1];
 
             //Update the length of the header

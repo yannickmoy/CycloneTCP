@@ -1,0 +1,384 @@
+--- a/ppp/ppp.c
++++ b/ppp/ppp.c
+@@ -1303,10 +1303,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires length>0 ==> \valid_read(frame);
++   requires length>0 ==> \initialized(frame);
++   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \valid_read(frame+1);
++   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \initialized(frame+1);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \valid_read(frame+2);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \initialized(frame+2);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \valid_read(frame+3);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \initialized(frame+3);
++   requires pppFrameHeaderSize(frame,length)>0 ==> \valid(protocol);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)protocol)[..];
++   ensures 0<=\result<=4 && \result<=length;
++   ensures \result==\old(pppFrameHeaderSize(frame,length));
++   behavior incomplete:
++      assumes pppFrameHeaderSize(frame,length)==0;
++      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
++      ensures \result==0;
++   behavior parsed:
++      assumes pppFrameHeaderSize(frame,length)>0;
++      assigns protocol[0..(pppFrameHeaderSize(frame,length)>0 ? 0 : -1)] \from frame[0..pppFrameHeaderReadCount(frame,length)-1],indirect:protocol,indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
++      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
++      ensures \result>0;
++      ensures \initialized(protocol);
++      ensures *protocol==\old(pppFrameHeaderValue(frame,length));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protocol)
+ {
+@@ -1329,6 +1351,8 @@
+       }
+    }
+ 
++   /*@ assert ppp_header_offset: n==pppFrameHeaderOffset{Pre}(frame,length); */
++   /*@ assert ppp_header_bounds: n==0 || n==2; */
+    //Check the length of the PPP frame
+    if(length >= (n + 1))
+    {
+@@ -1350,6 +1374,9 @@
+          if(length >= (n + 2))
+          {
+             //The Protocol field is not compressed
++            /*@ assert ppp_shift: (frame[n] << 8)==256*(integer)frame[n]; */
++            /*@ assert ppp_shift_fits: (uint16_t)(frame[n]<<8)==(frame[n]<<8); */
++            /*@ assert ppp_next_byte_bounds: 0<=frame[n+1]<=255; */
+             *protocol = (frame[n] << 8) | frame[n + 1];
+ 
+             //Update the length of the header
+--- a/ppp/ppp.h
++++ b/ppp/ppp.h
+@@ -595,10 +595,50 @@
+    uint16_t protocol);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++ logic integer pppFrameHeaderOffset{L}(uint8_t *f,integer length) =
++   length>=2 && f[0]==255 && f[1]==3 ? 2 : 0;
++ logic integer pppFrameHeaderSize{L}(uint8_t *f,integer length) =
++   length<pppFrameHeaderOffset(f,length)+1 ? 0 :
++   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? pppFrameHeaderOffset(f,length)+1 :
++   length>=pppFrameHeaderOffset(f,length)+2 ? pppFrameHeaderOffset(f,length)+2 : 0;
++ logic integer pppFrameHeaderValue{L}(uint8_t *f,integer length) =
++   pppFrameHeaderSize(f,length)==0 ? 0 :
++   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? f[pppFrameHeaderOffset(f,length)] :
++   ((f[pppFrameHeaderOffset(f,length)] << 8) | f[pppFrameHeaderOffset(f,length)+1]);
++ logic integer pppFrameHeaderReadCount{L}(uint8_t *f,integer length) =
++   length==0 ? 0 : length==1 ? 1 :
++   f[0]==255 ? (f[1]==3 ? (length==2 ? 2 :
++      (length>=4 && (f[2]&1)==0 ? 4 : 3)) : 2) :
++   (f[0]&1)==0 ? 2 : 1;
++*/
++
++/*@
++   requires length>0 ==> \valid_read(frame);
++   requires length>0 ==> \initialized(frame);
++   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \valid_read(frame+1);
++   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \initialized(frame+1);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \valid_read(frame+2);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \initialized(frame+2);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \valid_read(frame+3);
++   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \initialized(frame+3);
++   requires pppFrameHeaderSize(frame,length)>0 ==> \valid(protocol);
+    terminates \true;
+    exits \false;
+-   assigns ((char *)protocol)[..];
++   ensures 0<=\result<=4 && \result<=length;
++   ensures \result==\old(pppFrameHeaderSize(frame,length));
++   behavior incomplete:
++      assumes pppFrameHeaderSize(frame,length)==0;
++      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
++      ensures \result==0;
++   behavior parsed:
++      assumes pppFrameHeaderSize(frame,length)>0;
++      assigns protocol[0..(pppFrameHeaderSize(frame,length)>0 ? 0 : -1)] \from frame[0..pppFrameHeaderReadCount(frame,length)-1],indirect:protocol,indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
++      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
++      ensures \result>0;
++      ensures \initialized(protocol);
++      ensures *protocol==\old(pppFrameHeaderValue(frame,length));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protocol);
+ 
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ppp_frame_header_pppParseFrameHeader.c
+@@ -0,0 +1,262 @@
++#include "ppp/ppp.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(size_t)==8 && sizeof(uint16_t)==2,"Reviewed x86_64 profile");
++void proofEvaGeneratedEntry(void) {
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,0,&protocol);
++ /*@ assert bounds_even_0: n<=0 && n<=4; */
++ /*@ assert initialized_even_0: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_even_0: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_even_0: n==pppFrameHeaderSize(frame+0,0); */
++ /*@ assert exact_value_even_0: n>0 ==> protocol==pppFrameHeaderValue(frame+0,0); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,1,&protocol);
++ /*@ assert bounds_even_1: n<=1 && n<=4; */
++ /*@ assert initialized_even_1: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_even_1: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_even_1: n==pppFrameHeaderSize(frame+0,1); */
++ /*@ assert exact_value_even_1: n>0 ==> protocol==pppFrameHeaderValue(frame+0,1); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,2,&protocol);
++ /*@ assert bounds_even_2: n<=2 && n<=4; */
++ /*@ assert initialized_even_2: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_even_2: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_even_2: n==pppFrameHeaderSize(frame+0,2); */
++ /*@ assert exact_value_even_2: n>0 ==> protocol==pppFrameHeaderValue(frame+0,2); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,3,&protocol);
++ /*@ assert bounds_even_3: n<=3 && n<=4; */
++ /*@ assert initialized_even_3: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_even_3: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_even_3: n==pppFrameHeaderSize(frame+0,3); */
++ /*@ assert exact_value_even_3: n>0 ==> protocol==pppFrameHeaderValue(frame+0,3); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,4,&protocol);
++ /*@ assert bounds_even_4: n<=4 && n<=4; */
++ /*@ assert initialized_even_4: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_even_4: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_even_4: n==pppFrameHeaderSize(frame+0,4); */
++ /*@ assert exact_value_even_4: n>0 ==> protocol==pppFrameHeaderValue(frame+0,4); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,126)+1),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,0,&protocol);
++ /*@ assert bounds_odd_non_ff_0: n<=0 && n<=4; */
++ /*@ assert initialized_odd_non_ff_0: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_odd_non_ff_0: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_odd_non_ff_0: n==pppFrameHeaderSize(frame+0,0); */
++ /*@ assert exact_value_odd_non_ff_0: n>0 ==> protocol==pppFrameHeaderValue(frame+0,0); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,126)+1),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,1,&protocol);
++ /*@ assert bounds_odd_non_ff_1: n<=1 && n<=4; */
++ /*@ assert initialized_odd_non_ff_1: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_odd_non_ff_1: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_odd_non_ff_1: n==pppFrameHeaderSize(frame+0,1); */
++ /*@ assert exact_value_odd_non_ff_1: n>0 ==> protocol==pppFrameHeaderValue(frame+0,1); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,126)+1),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,2,&protocol);
++ /*@ assert bounds_odd_non_ff_2: n<=2 && n<=4; */
++ /*@ assert initialized_odd_non_ff_2: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_odd_non_ff_2: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_odd_non_ff_2: n==pppFrameHeaderSize(frame+0,2); */
++ /*@ assert exact_value_odd_non_ff_2: n>0 ==> protocol==pppFrameHeaderValue(frame+0,2); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,126)+1),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,3,&protocol);
++ /*@ assert bounds_odd_non_ff_3: n<=3 && n<=4; */
++ /*@ assert initialized_odd_non_ff_3: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_odd_non_ff_3: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_odd_non_ff_3: n==pppFrameHeaderSize(frame+0,3); */
++ /*@ assert exact_value_odd_non_ff_3: n>0 ==> protocol==pppFrameHeaderValue(frame+0,3); */
++ }
++ { uint8_t frame[4]={(uint8_t)(2*Frama_C_interval(0,126)+1),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,4,&protocol);
++ /*@ assert bounds_odd_non_ff_4: n<=4 && n<=4; */
++ /*@ assert initialized_odd_non_ff_4: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_odd_non_ff_4: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_odd_non_ff_4: n==pppFrameHeaderSize(frame+0,4); */
++ /*@ assert exact_value_odd_non_ff_4: n>0 ==> protocol==pppFrameHeaderValue(frame+0,4); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(0,2),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,0,&protocol);
++ /*@ assert bounds_ff_second_low_0: n<=0 && n<=4; */
++ /*@ assert initialized_ff_second_low_0: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_low_0: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_low_0: n==pppFrameHeaderSize(frame+0,0); */
++ /*@ assert exact_value_ff_second_low_0: n>0 ==> protocol==pppFrameHeaderValue(frame+0,0); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(0,2),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,1,&protocol);
++ /*@ assert bounds_ff_second_low_1: n<=1 && n<=4; */
++ /*@ assert initialized_ff_second_low_1: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_low_1: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_low_1: n==pppFrameHeaderSize(frame+0,1); */
++ /*@ assert exact_value_ff_second_low_1: n>0 ==> protocol==pppFrameHeaderValue(frame+0,1); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(0,2),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,2,&protocol);
++ /*@ assert bounds_ff_second_low_2: n<=2 && n<=4; */
++ /*@ assert initialized_ff_second_low_2: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_low_2: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_low_2: n==pppFrameHeaderSize(frame+0,2); */
++ /*@ assert exact_value_ff_second_low_2: n>0 ==> protocol==pppFrameHeaderValue(frame+0,2); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(0,2),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,3,&protocol);
++ /*@ assert bounds_ff_second_low_3: n<=3 && n<=4; */
++ /*@ assert initialized_ff_second_low_3: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_low_3: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_low_3: n==pppFrameHeaderSize(frame+0,3); */
++ /*@ assert exact_value_ff_second_low_3: n>0 ==> protocol==pppFrameHeaderValue(frame+0,3); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(0,2),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,4,&protocol);
++ /*@ assert bounds_ff_second_low_4: n<=4 && n<=4; */
++ /*@ assert initialized_ff_second_low_4: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_low_4: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_low_4: n==pppFrameHeaderSize(frame+0,4); */
++ /*@ assert exact_value_ff_second_low_4: n>0 ==> protocol==pppFrameHeaderValue(frame+0,4); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(4,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,0,&protocol);
++ /*@ assert bounds_ff_second_high_0: n<=0 && n<=4; */
++ /*@ assert initialized_ff_second_high_0: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_high_0: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_high_0: n==pppFrameHeaderSize(frame+0,0); */
++ /*@ assert exact_value_ff_second_high_0: n>0 ==> protocol==pppFrameHeaderValue(frame+0,0); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(4,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,1,&protocol);
++ /*@ assert bounds_ff_second_high_1: n<=1 && n<=4; */
++ /*@ assert initialized_ff_second_high_1: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_high_1: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_high_1: n==pppFrameHeaderSize(frame+0,1); */
++ /*@ assert exact_value_ff_second_high_1: n>0 ==> protocol==pppFrameHeaderValue(frame+0,1); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(4,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,2,&protocol);
++ /*@ assert bounds_ff_second_high_2: n<=2 && n<=4; */
++ /*@ assert initialized_ff_second_high_2: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_high_2: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_high_2: n==pppFrameHeaderSize(frame+0,2); */
++ /*@ assert exact_value_ff_second_high_2: n>0 ==> protocol==pppFrameHeaderValue(frame+0,2); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(4,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,3,&protocol);
++ /*@ assert bounds_ff_second_high_3: n<=3 && n<=4; */
++ /*@ assert initialized_ff_second_high_3: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_high_3: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_high_3: n==pppFrameHeaderSize(frame+0,3); */
++ /*@ assert exact_value_ff_second_high_3: n>0 ==> protocol==pppFrameHeaderValue(frame+0,3); */
++ }
++ { uint8_t frame[4]={255,(uint8_t)Frama_C_interval(4,255),(uint8_t)Frama_C_interval(0,255),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,4,&protocol);
++ /*@ assert bounds_ff_second_high_4: n<=4 && n<=4; */
++ /*@ assert initialized_ff_second_high_4: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_ff_second_high_4: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_ff_second_high_4: n==pppFrameHeaderSize(frame+0,4); */
++ /*@ assert exact_value_ff_second_high_4: n>0 ==> protocol==pppFrameHeaderValue(frame+0,4); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)+1),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,0,&protocol);
++ /*@ assert bounds_prefix_odd_0: n<=0 && n<=4; */
++ /*@ assert initialized_prefix_odd_0: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_odd_0: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_odd_0: n==pppFrameHeaderSize(frame+0,0); */
++ /*@ assert exact_value_prefix_odd_0: n>0 ==> protocol==pppFrameHeaderValue(frame+0,0); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)+1),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,1,&protocol);
++ /*@ assert bounds_prefix_odd_1: n<=1 && n<=4; */
++ /*@ assert initialized_prefix_odd_1: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_odd_1: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_odd_1: n==pppFrameHeaderSize(frame+0,1); */
++ /*@ assert exact_value_prefix_odd_1: n>0 ==> protocol==pppFrameHeaderValue(frame+0,1); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)+1),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,2,&protocol);
++ /*@ assert bounds_prefix_odd_2: n<=2 && n<=4; */
++ /*@ assert initialized_prefix_odd_2: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_odd_2: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_odd_2: n==pppFrameHeaderSize(frame+0,2); */
++ /*@ assert exact_value_prefix_odd_2: n>0 ==> protocol==pppFrameHeaderValue(frame+0,2); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)+1),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,3,&protocol);
++ /*@ assert bounds_prefix_odd_3: n<=3 && n<=4; */
++ /*@ assert initialized_prefix_odd_3: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_odd_3: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_odd_3: n==pppFrameHeaderSize(frame+0,3); */
++ /*@ assert exact_value_prefix_odd_3: n>0 ==> protocol==pppFrameHeaderValue(frame+0,3); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)+1),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,4,&protocol);
++ /*@ assert bounds_prefix_odd_4: n<=4 && n<=4; */
++ /*@ assert initialized_prefix_odd_4: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_odd_4: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_odd_4: n==pppFrameHeaderSize(frame+0,4); */
++ /*@ assert exact_value_prefix_odd_4: n>0 ==> protocol==pppFrameHeaderValue(frame+0,4); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,0,&protocol);
++ /*@ assert bounds_prefix_even_0: n<=0 && n<=4; */
++ /*@ assert initialized_prefix_even_0: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_even_0: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_even_0: n==pppFrameHeaderSize(frame+0,0); */
++ /*@ assert exact_value_prefix_even_0: n>0 ==> protocol==pppFrameHeaderValue(frame+0,0); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,1,&protocol);
++ /*@ assert bounds_prefix_even_1: n<=1 && n<=4; */
++ /*@ assert initialized_prefix_even_1: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_even_1: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_even_1: n==pppFrameHeaderSize(frame+0,1); */
++ /*@ assert exact_value_prefix_even_1: n>0 ==> protocol==pppFrameHeaderValue(frame+0,1); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,2,&protocol);
++ /*@ assert bounds_prefix_even_2: n<=2 && n<=4; */
++ /*@ assert initialized_prefix_even_2: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_even_2: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_even_2: n==pppFrameHeaderSize(frame+0,2); */
++ /*@ assert exact_value_prefix_even_2: n>0 ==> protocol==pppFrameHeaderValue(frame+0,2); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,3,&protocol);
++ /*@ assert bounds_prefix_even_3: n<=3 && n<=4; */
++ /*@ assert initialized_prefix_even_3: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_even_3: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_even_3: n==pppFrameHeaderSize(frame+0,3); */
++ /*@ assert exact_value_prefix_even_3: n>0 ==> protocol==pppFrameHeaderValue(frame+0,3); */
++ }
++ { uint8_t frame[4]={255,3,(uint8_t)(2*Frama_C_interval(0,127)),(uint8_t)Frama_C_interval(0,255)};uint16_t protocol;
++ size_t n=pppParseFrameHeader(frame,4,&protocol);
++ /*@ assert bounds_prefix_even_4: n<=4 && n<=4; */
++ /*@ assert initialized_prefix_even_4: n>0 ==> \initialized(&protocol); */
++ /*@ assert untouched_prefix_even_4: n==0 ==> !\initialized(&protocol); */
++ /*@ assert exact_size_prefix_even_4: n==pppFrameHeaderSize(frame+0,4); */
++ /*@ assert exact_value_prefix_even_4: n>0 ==> protocol==pppFrameHeaderValue(frame+0,4); */
++ }
++ size_t n=pppParseFrameHeader(NULL,0,NULL);
++ /*@ assert empty: n==0; */
++ uint8_t incomplete[3]={255,3,0};const uint16_t readonly=42;
++ n=pppParseFrameHeader(incomplete,2,(uint16_t *)&readonly);
++ /*@ assert readonly_short: n==0 && readonly==42; */
++ n=pppParseFrameHeader(incomplete,3,NULL);
++ /*@ assert null_short: n==0; */
++ uint8_t compressed[1]={33};uint16_t protocol;
++ n=pppParseFrameHeader(compressed,SIZE_MAX,&protocol);
++ /*@ assert compressed_large: n==1 && protocol==33; */
++ uint8_t ordinary[2]={2,0};
++ n=pppParseFrameHeader(ordinary,2,&protocol);
++ /*@ assert even_second: n==2 && protocol==512; */
++ uint16_t alias=0;uint8_t *alias_bytes=(uint8_t *)&alias;alias_bytes[0]=2;alias_bytes[1]=0;
++ n=pppParseFrameHeader(alias_bytes,2,&alias);
++ /*@ assert alias_result: n==2 && alias==512 && alias_bytes[0]==0; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/ppp_frame_header.c
+@@ -0,0 +1,5 @@
++/*@ \wp::strategy PppByteSMT: \prover("alt-ergo","z3","cvc5",1);
++ \wp::strategy PppByteRange:
++   \tactic("Wp.range", \ingoal((x << 8)), \select(x), \param("inf",0), \param("sup",255), \children(PppByteSMT)), PppByteSMT;
++ \wp::proof PppByteRange: ppp_shift;
++*/

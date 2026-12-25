@@ -215,10 +215,20 @@ void snmpMibUnlock(void)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires writable_ticks: \valid(&value->timeTicks);
+   requires clock_initialized: \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns value->timeTicks \from systemTicks,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized(&value->timeTicks);
+   ensures value->timeTicks <= 429496729;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t snmpMibGetSysUpTime(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
@@ -513,10 +523,18 @@ error_t snmpv2MibGetSnmpTrapEnterprise(const MibObject *object, const uint8_t *o
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(value);
+   requires \initialized(&value->integer);
+   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns snmpMibBase.setGroup.snmpSetSerialNo \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer,indirect:commit;
+   assigns \result \from indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer;
+   ensures \result == (\old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures !commit || \old(value->integer) != \old(snmpMibBase.setGroup.snmpSetSerialNo) ==> snmpMibBase.setGroup.snmpSetSerialNo == \old(snmpMibBase.setGroup.snmpSetSerialNo);
+   ensures commit && \old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ==>
+      snmpMibBase.setGroup.snmpSetSerialNo == (\old(snmpMibBase.setGroup.snmpSetSerialNo) < 0 || \old(snmpMibBase.setGroup.snmpSetSerialNo) == INT32_MAX ? 0 : \old(snmpMibBase.setGroup.snmpSetSerialNo)+1);
+   ensures \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
 */
 error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
@@ -538,11 +556,15 @@ error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
  **/
 
 /*@
-   requires writable_value: \valid(value);
-   requires initialized_counter: \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
-   assigns value->integer;
-   ensures copied: value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
-   ensures success: \result == NO_ERROR;
+   requires \valid(&value->integer);
+   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+   terminates \true;
+   exits \false;
+   assigns value->integer \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
+   ensures \initialized(&value->integer);
 */
 error_t snmpMibGetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)

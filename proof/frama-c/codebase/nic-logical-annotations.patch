@@ -1,0 +1,168 @@
+--- a/core/nic.c
++++ b/core/nic.c
+@@ -49,10 +49,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   requires \valid_read(&interface->netContext);
++   requires \initialized(&interface->netContext);
++   requires \valid_read(&interface->netContext->numInterfaces);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires \forall NetInterface *node; \forall integer k;
++      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) ==>
++      \valid_read((char *)&node->macAddr+(0..5)) &&
++      \initialized((char *)&node->macAddr+(0..5));
++   requires \forall NetInterface *node; \forall integer k;
++      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) && nicLogicalZero(node) ==>
++      \valid_read(&node->parent) && \initialized(&node->parent) &&
++      (node->parent==\null || \object_pointer(node->parent));
++   terminates \true;
++   exits \false;
++   assigns \result;
++   ensures \exists integer k; 0<=k<=\old(interface->netContext->numInterfaces) &&
++      nicLogicalReached{Pre}(\old(interface),\result,k);
++   ensures \old(interface->netContext->numInterfaces)==0 ==> \result==\old(interface);
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from interface;
++   ensures \result==interface;
++#endif
+ */
+ NetInterface *nicGetLogicalInterface(NetInterface *interface)
+ {
+@@ -64,6 +85,13 @@
+    context = interface->netContext;
+ 
+    //A virtual interface can inherit from multiple parent interfaces
++   /*@
++      loop invariant logical_bound: 0<=i<=context->numInterfaces;
++      loop invariant original_context: context==\at(interface,Pre)->netContext;
++      loop invariant reached: nicLogicalReached{Pre}(\at(interface,Pre),interface,i);
++      loop assigns i,interface;
++      loop variant context->numInterfaces-i;
++   */
+    for(i = 0; i < context->numInterfaces; i++)
+    {
+       //Check whether a valid MAC address has been assigned to the interface
+@@ -79,6 +107,8 @@
+       }
+ 
+       //Point to the interface on top of which the virtual interface runs
++      /*@ assert compared_zero: nicLogicalZero(interface); */
++      /*@ assert next_reached: nicLogicalReached{Pre}(\at(interface,Pre),interface->parent,i+1); */
+       interface = interface->parent;
+    }
+ #endif
+--- a/core/nic.h
++++ b/core/nic.h
+@@ -402,12 +402,7 @@
+ } ExtIntDriver;
+ 
+ //NIC abstraction layer
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/*@ terminates \true; exits \false; */
+ NetInterface *nicGetLogicalInterface(NetInterface *interface);
+ /*@
+    requires \valid(interface);
+--- a/core/net.h
++++ b/core/net.h
+@@ -505,6 +505,27 @@
+ */
+ 
+ 
++/*@
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   predicate nicLogicalZero{L}(NetInterface *node) =
++      \forall integer k; 0<=k<6 ==> node->macAddr.b[k]==0;
++#endif
++
++   // Exact number of parent steps taken while addresses remain unspecified.
++   // This relation permits cycles and does not assume storage validity.
++   inductive nicLogicalReached{L}(NetInterface *root, NetInterface *node, integer steps) {
++      case nic_logical_self{L}:
++         \forall NetInterface *root; nicLogicalReached(root,root,0);
++#if (ETH_VLAN_SUPPORT == ENABLED)
++      case nic_logical_step{L}:
++         \forall NetInterface *root,*node; \forall integer steps;
++            steps>=0 && nicLogicalReached(root,node,steps) &&
++            nicLogicalZero(node) && node->parent!=\null ==>
++            nicLogicalReached(root,node->parent,steps+1);
++#endif
++   }
++*/
++
+ //TCP/IP stack related functions
+ void netGetDefaultSettings(NetSettings *settings);
+ /*@
+--- /dev/null
++++ b/proof/frama-c/codebase/nic_logical_contracts.h
+@@ -0,0 +1,32 @@
++#ifndef PROOF_NIC_LOGICAL_CONTRACTS_H
++#define PROOF_NIC_LOGICAL_CONTRACTS_H
++#include "core/net.h"
++/*@
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   requires \valid_read(&interface->netContext);
++   requires \initialized(&interface->netContext);
++   requires \valid_read(&interface->netContext->numInterfaces);
++   requires \initialized(&interface->netContext->numInterfaces);
++   requires \forall NetInterface *node; \forall integer k;
++      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) ==>
++      \valid_read((char *)&node->macAddr+(0..5)) &&
++      \initialized((char *)&node->macAddr+(0..5));
++   requires \forall NetInterface *node; \forall integer k;
++      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) && nicLogicalZero(node) ==>
++      \valid_read(&node->parent) && \initialized(&node->parent) &&
++      (node->parent==\null || \object_pointer(node->parent));
++   terminates \true;
++   exits \false;
++   assigns \result;
++   ensures \exists integer k; 0<=k<=\old(interface->netContext->numInterfaces) &&
++      nicLogicalReached{Pre}(\old(interface),\result,k);
++   ensures \old(interface->netContext->numInterfaces)==0 ==> \result==\old(interface);
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from interface;
++   ensures \result==interface;
++#endif
++*/
++NetInterface *nicGetLogicalInterface(NetInterface *interface);
++#endif
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nic_logical.c
+@@ -0,0 +1,23 @@
++#include "core/nic.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++void proofEvaGeneratedEntry(void) {
++ NetContext context; static NetInterface nodes[3];
++ nodes[0].netContext=&context; nodes[1].netContext=&context; nodes[2].netContext=&context;
++ nodes[0].parent=&nodes[1];nodes[1].parent=&nodes[2];nodes[2].parent=NULL;
++ context.numInterfaces=3;nodes[2].macAddr.b[0]=2;
++ NetInterface *result=nicGetLogicalInterface(&nodes[0]);
++ /*@ assert found: result==&nodes[2]; */
++ context.numInterfaces=0;
++ result=nicGetLogicalInterface(&nodes[0]);
++ /*@ assert empty: result==&nodes[0]; */
++ context.numInterfaces=1;
++ result=nicGetLogicalInterface(&nodes[0]);
++ /*@ assert bounded: result==&nodes[1]; */
++ nodes[1].parent=&nodes[0];context.numInterfaces=3;
++ result=nicGetLogicalInterface(&nodes[0]);
++ /*@ assert cycle_bounded: result==&nodes[1]; */
++ nodes[0].macAddr.b[0]=2;context.numInterfaces=Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ result=nicGetLogicalInterface(&nodes[0]);
++ /*@ assert arbitrary_count_first_match: result==&nodes[0]; */
++}

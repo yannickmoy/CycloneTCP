@@ -184,10 +184,22 @@ void nbnsProcessMessage(NetInterface *interface,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires valid_read_string(src);
+   requires \valid(dest+(0..33));
+   requires strlen(src) < 15 ==> \separated(src+(0..strlen(src)),dest+(0..33));
+   requires strlen(src) >= 15 ==> \separated(dest,src+strlen(src));
+   terminates \true;
    exits \false;
-   assigns ((char *)dest)[..];
+   assigns dest[0..33] \from src[0..strlen(src)],indirect:src,indirect:dest;
+   assigns \result \from \nothing;
+   ensures \result == 34;
+   ensures \initialized(dest+(0..33));
+   ensures dest[0] == 32;
+   ensures dest[31] == 'A' && dest[32] == 'A' && dest[33] == 0;
+   ensures \forall integer k; 1 <= k <= 32 ==> 'A' <= dest[k] <= 'P';
+   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> dest[1]=='C' && dest[2]=='K';
+   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> (\forall integer k;3<=k<=32 ==> dest[k]=='A');
+   ensures \old(strlen(src)) == 0 ==> (\forall integer k;0<=k<15 ==> dest[2*k+1]=='C' && dest[2*k+2]=='A');
 */
 size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
 {
@@ -210,6 +222,17 @@ size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
 
       //The '*' character (hexadecimal 2A) is followed by 15 bytes of
       //hexidecimal 00 (refer to RFC 1001, section 17.2)
+      /*@
+         loop invariant 1 <= i <= 15;
+         loop invariant j == 2*i+1;
+         loop invariant dest[0] == 32;
+         loop invariant \initialized(dest+(0..j-1));
+         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
+         loop invariant dest[1]=='C' && dest[2]=='K';
+         loop invariant \forall integer k;3<=k<j ==> dest[k]=='A';
+         loop assigns i,j,dest[3..30];
+         loop variant 15-i;
+      */
       for(i = 1; i < 15; i++)
       {
          dest[j++] = NBNS_ENCODE_H(0);
@@ -221,6 +244,19 @@ size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
       //The 16 byte NetBIOS name is mapped into a 32 byte wide field using a
       //reversible, half-ASCII, biased encoding (refer to RFC 1001,
       //section 14.1)
+      /*@
+         loop invariant 0 <= i <= 15;
+         loop invariant i <= strlen{Pre}(src);
+         loop invariant i < 15 ==> \valid_read(src+i);
+         loop invariant i < 15 ==> \initialized(src+i);
+         loop invariant strlen{Pre}(src)<15 ==> (\forall integer k;0<=k<=strlen{Pre}(src) ==> src[k]==\at(src[k],Pre));
+         loop invariant j == 2*i+1;
+         loop invariant dest[0] == 32;
+         loop invariant \initialized(dest+(0..j-1));
+         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
+         loop assigns i,j,c,dest[1..30];
+         loop variant 15-i;
+      */
       for(i = 0; i < 15 && src[i] != '\0'; i++)
       {
          //Convert current character to uppercase
@@ -234,6 +270,16 @@ size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
       }
 
       //Pad NetBIOS name with space characters
+      /*@
+         loop invariant 0 <= i <= 15;
+         loop invariant j == 2*i+1;
+         loop invariant dest[0] == 32;
+         loop invariant \initialized(dest+(0..j-1));
+         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
+         loop invariant strlen{Pre}(src)==0 ==> (\forall integer k;0<=k<i ==> dest[2*k+1]=='C' && dest[2*k+2]=='A');
+         loop assigns i,j,dest[1..30];
+         loop variant 15-i;
+      */
       for(; i < 15; i++)
       {
          dest[j++] = NBNS_ENCODE_H(' ');

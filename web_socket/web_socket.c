@@ -58,10 +58,13 @@ WebSocketRandCallback webSockRandCallback;
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ((char *)webSocketTable)[0..sizeof(webSocketTable)-1] \from \nothing;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized((char *)webSocketTable+(0..sizeof(webSocketTable)-1));
+   ensures \forall integer k; 0<=k<sizeof(webSocketTable) ==> ((char *)webSocketTable)[k]==0;
 */
 error_t webSocketInit(void)
 {

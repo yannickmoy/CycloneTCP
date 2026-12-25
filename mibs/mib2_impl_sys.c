@@ -57,10 +57,20 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires writable_ticks: \valid(&value->timeTicks);
+   requires clock_initialized: \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns value->timeTicks \from systemTicks,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized(&value->timeTicks);
+   ensures value->timeTicks <= 429496729;
+#else
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t mib2GetSysUpTime(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)

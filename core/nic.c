@@ -49,10 +49,31 @@
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   requires \valid_read(&interface->netContext);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(&interface->netContext->numInterfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \forall NetInterface *node; \forall integer k;
+      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) ==>
+      \valid_read((char *)&node->macAddr+(0..5)) &&
+      \initialized((char *)&node->macAddr+(0..5));
+   requires \forall NetInterface *node; \forall integer k;
+      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) && nicLogicalZero(node) ==>
+      \valid_read(&node->parent) && \initialized(&node->parent) &&
+      (node->parent==\null || \object_pointer(node->parent));
+   terminates \true;
    exits \false;
-   assigns \nothing;
+   assigns \result;
+   ensures \exists integer k; 0<=k<=\old(interface->netContext->numInterfaces) &&
+      nicLogicalReached{Pre}(\old(interface),\result,k);
+   ensures \old(interface->netContext->numInterfaces)==0 ==> \result==\old(interface);
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from interface;
+   ensures \result==interface;
+#endif
 */
 NetInterface *nicGetLogicalInterface(NetInterface *interface)
 {
@@ -64,6 +85,13 @@ NetInterface *nicGetLogicalInterface(NetInterface *interface)
    context = interface->netContext;
 
    //A virtual interface can inherit from multiple parent interfaces
+   /*@
+      loop invariant logical_bound: 0<=i<=context->numInterfaces;
+      loop invariant original_context: context==\at(interface,Pre)->netContext;
+      loop invariant reached: nicLogicalReached{Pre}(\at(interface,Pre),interface,i);
+      loop assigns i,interface;
+      loop variant context->numInterfaces-i;
+   */
    for(i = 0; i < context->numInterfaces; i++)
    {
       //Check whether a valid MAC address has been assigned to the interface
@@ -79,6 +107,8 @@ NetInterface *nicGetLogicalInterface(NetInterface *interface)
       }
 
       //Point to the interface on top of which the virtual interface runs
+      /*@ assert compared_zero: nicLogicalZero(interface); */
+      /*@ assert next_reached: nicLogicalReached{Pre}(\at(interface,Pre),interface->parent,i+1); */
       interface = interface->parent;
    }
 #endif

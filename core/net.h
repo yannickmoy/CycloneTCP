@@ -505,6 +505,27 @@ struct _NetContext
 */
 
 
+/*@
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   predicate nicLogicalZero{L}(NetInterface *node) =
+      \forall integer k; 0<=k<6 ==> node->macAddr.b[k]==0;
+#endif
+
+   // Exact number of parent steps taken while addresses remain unspecified.
+   // This relation permits cycles and does not assume storage validity.
+   inductive nicLogicalReached{L}(NetInterface *root, NetInterface *node, integer steps) {
+      case nic_logical_self{L}:
+         \forall NetInterface *root; nicLogicalReached(root,root,0);
+#if (ETH_VLAN_SUPPORT == ENABLED)
+      case nic_logical_step{L}:
+         \forall NetInterface *root,*node; \forall integer steps;
+            steps>=0 && nicLogicalReached(root,node,steps) &&
+            nicLogicalZero(node) && node->parent!=\null ==>
+            nicLogicalReached(root,node->parent,steps+1);
+#endif
+   }
+*/
+
 //TCP/IP stack related functions
 void netGetDefaultSettings(NetSettings *settings);
 /*@
@@ -517,7 +538,7 @@ error_t netInit(NetContext *context, const NetSettings *settings);
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-   requires \valid(context);
+   requires \valid_read(context);
    terminates \true;
    exits \false;
    assigns \nothing;
@@ -526,7 +547,7 @@ error_t netInit(NetContext *context, const NetSettings *settings);
 void netLock(NetContext *context);
 #if defined(_OS_PORT_NONE_H)
 /*@
-   requires \valid(context);
+   requires \valid_read(context);
    terminates \true;
    exits \false;
    assigns \nothing;
@@ -594,7 +615,7 @@ uint32_t netGetRand(NetContext *context);
 uint32_t netGetRandRange(NetContext *context, uint32_t min, uint32_t max);
 /*@
 #if defined(_OS_PORT_NONE_H)
-   requires \valid(context);
+   requires \valid_read(context);
    requires \initialized(&context->running);
    requires length > 0 ==> \valid(context);
    requires length > 0 ==> \valid(data + (0 .. length - 1));

@@ -594,10 +594,17 @@ error_t mqttSnDumpWillMsgReq(const MqttSnWillMsgReq *message, size_t length)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (MQTT_SN_TRACE_LEVEL < 5)
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==NO_ERROR;
+
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t mqttSnDumpWillMsg(const MqttSnWillMsg *message, size_t length)
 {
@@ -1027,10 +1034,17 @@ error_t mqttSnDumpUnsubAck(const MqttSnUnsubAck *message, size_t length)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (MQTT_SN_TRACE_LEVEL < 5)
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==NO_ERROR;
+
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t mqttSnDumpPingReq(const MqttSnPingReq *message, size_t length)
 {
@@ -1159,10 +1173,17 @@ error_t mqttSnDumpWillTopicResp(const MqttSnWillTopicResp *message, size_t lengt
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if (MQTT_SN_TRACE_LEVEL < 5)
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==NO_ERROR;
+
+#else
+   //Logging effects and backend termination require a separate proof.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 error_t mqttSnDumpWillMsgUpd(const MqttSnWillMsgUpd *message, size_t length)
 {

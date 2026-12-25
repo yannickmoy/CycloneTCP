@@ -133,10 +133,17 @@ void snmpVacmMibUnload(void *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ((char *)&snmpVacmMibBase.tempGroupEntry)[0..sizeof(snmpVacmMibBase.tempGroupEntry)-1] \from \nothing;
+   assigns ((char *)&snmpVacmMibBase.tempAccessEntry)[0..sizeof(snmpVacmMibBase.tempAccessEntry)-1] \from \nothing;
+   assigns ((char *)&snmpVacmMibBase.tempViewEntry)[0..sizeof(snmpVacmMibBase.tempViewEntry)-1] \from \nothing;
+   ensures \initialized((char *)&snmpVacmMibBase.tempGroupEntry+(0..sizeof(snmpVacmMibBase.tempGroupEntry)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempGroupEntry) ==> ((char *)&snmpVacmMibBase.tempGroupEntry)[k]==0;
+   ensures \initialized((char *)&snmpVacmMibBase.tempAccessEntry+(0..sizeof(snmpVacmMibBase.tempAccessEntry)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempAccessEntry) ==> ((char *)&snmpVacmMibBase.tempAccessEntry)[k]==0;
+   ensures \initialized((char *)&snmpVacmMibBase.tempViewEntry+(0..sizeof(snmpVacmMibBase.tempViewEntry)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempViewEntry) ==> ((char *)&snmpVacmMibBase.tempViewEntry)[k]==0;
 */
 void snmpVacmMibLock(void)
 {
@@ -152,10 +159,17 @@ void snmpVacmMibLock(void)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns ((char *)&snmpVacmMibBase.tempGroupEntry)[0..sizeof(snmpVacmMibBase.tempGroupEntry)-1] \from \nothing;
+   assigns ((char *)&snmpVacmMibBase.tempAccessEntry)[0..sizeof(snmpVacmMibBase.tempAccessEntry)-1] \from \nothing;
+   assigns ((char *)&snmpVacmMibBase.tempViewEntry)[0..sizeof(snmpVacmMibBase.tempViewEntry)-1] \from \nothing;
+   ensures \initialized((char *)&snmpVacmMibBase.tempGroupEntry+(0..sizeof(snmpVacmMibBase.tempGroupEntry)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempGroupEntry) ==> ((char *)&snmpVacmMibBase.tempGroupEntry)[k]==0;
+   ensures \initialized((char *)&snmpVacmMibBase.tempAccessEntry+(0..sizeof(snmpVacmMibBase.tempAccessEntry)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempAccessEntry) ==> ((char *)&snmpVacmMibBase.tempAccessEntry)[k]==0;
+   ensures \initialized((char *)&snmpVacmMibBase.tempViewEntry+(0..sizeof(snmpVacmMibBase.tempViewEntry)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempViewEntry) ==> ((char *)&snmpVacmMibBase.tempViewEntry)[k]==0;
 */
 void snmpVacmMibUnlock(void)
 {
@@ -1685,10 +1699,18 @@ error_t snmpVacmMibGetNextAccessEntry(const MibObject *object,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(value);
+   requires \initialized(&value->integer);
+   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns snmpVacmMibBase.vacmViewSpinLock \from snmpVacmMibBase.vacmViewSpinLock,indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer,indirect:commit;
+   assigns \result \from indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer;
+   ensures \result == (\old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures !commit || \old(value->integer) != \old(snmpVacmMibBase.vacmViewSpinLock) ==> snmpVacmMibBase.vacmViewSpinLock == \old(snmpVacmMibBase.vacmViewSpinLock);
+   ensures commit && \old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ==>
+      snmpVacmMibBase.vacmViewSpinLock == (\old(snmpVacmMibBase.vacmViewSpinLock) < 0 || \old(snmpVacmMibBase.vacmViewSpinLock) == INT32_MAX ? 0 : \old(snmpVacmMibBase.vacmViewSpinLock)+1);
+   ensures \initialized(&snmpVacmMibBase.vacmViewSpinLock);
 */
 error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
@@ -1710,11 +1732,15 @@ error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
  **/
 
 /*@
-   requires writable_value: \valid(value);
-   requires initialized_counter: \initialized(&snmpVacmMibBase.vacmViewSpinLock);
-   assigns value->integer;
-   ensures copied: value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
-   ensures success: \result == NO_ERROR;
+   requires \valid(&value->integer);
+   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
+   terminates \true;
+   exits \false;
+   assigns value->integer \from snmpVacmMibBase.vacmViewSpinLock,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
+   ensures \initialized(&value->integer);
 */
 error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)

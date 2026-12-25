@@ -1,0 +1,376 @@
+--- a/coap/coap_client_request.c
++++ b/coap/coap_client_request.c
+@@ -558,10 +558,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires message!=\null ==> \valid_read(&(*message).length);
++   requires message!=\null ==> \initialized(&(*message).length);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[0]);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[0]);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result, (*message).buffer[0..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 0 : -1)];
++   behavior absent:
++      assumes message==\null;
++      assigns \result \from indirect:message;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior short:
++      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
++      assigns (*message).buffer[0] \from type,(*message).buffer[0],indirect:message,indirect:(*message).length;
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==NO_ERROR;
++      ensures (*message).buffer[0]==(\old((*message).buffer[0])/64)*64+((integer)type%4)*16+\old((*message).buffer[0])%16;
++      ensures \initialized(&(*message).buffer[0]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientSetType(CoapMessage *message, CoapMessageType type)
+ {
+@@ -616,10 +636,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires message!=\null ==> \valid_read(&(*message).length);
++   requires message!=\null ==> \initialized(&(*message).length);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[1]);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \object_pointer(&(*message).buffer[0]);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result, (*message).buffer[1..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 1 : 0)];
++   behavior absent:
++      assumes message==\null;
++      assigns \result \from indirect:message;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior short:
++      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
++      assigns (*message).buffer[1] \from code,indirect:message,indirect:(*message).length;
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==NO_ERROR;
++      ensures (*message).buffer[1]==(uint8_t)code;
++      ensures \initialized(&(*message).buffer[1]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientSetMethodCode(CoapMessage *message, CoapCode code)
+ {
+--- a/coap/coap_client_request.h
++++ b/coap/coap_client_request.h
+@@ -143,10 +143,30 @@
+ CoapMessage *coapClientGetResponseMessage(CoapClientRequest *request);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires message!=\null ==> \valid_read(&(*message).length);
++   requires message!=\null ==> \initialized(&(*message).length);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[0]);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[0]);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result, (*message).buffer[0..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 0 : -1)];
++   behavior absent:
++      assumes message==\null;
++      assigns \result \from indirect:message;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior short:
++      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
++      assigns (*message).buffer[0] \from type,(*message).buffer[0],indirect:message,indirect:(*message).length;
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==NO_ERROR;
++      ensures (*message).buffer[0]==(\old((*message).buffer[0])/64)*64+((integer)type%4)*16+\old((*message).buffer[0])%16;
++      ensures \initialized(&(*message).buffer[0]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientSetType(CoapMessage *message, CoapMessageType type);
+ /*@
+@@ -164,10 +184,30 @@
+ error_t coapClientGetType(const CoapMessage *message, CoapMessageType *type);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires message!=\null ==> \valid_read(&(*message).length);
++   requires message!=\null ==> \initialized(&(*message).length);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[1]);
++   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \object_pointer(&(*message).buffer[0]);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result, (*message).buffer[1..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 1 : 0)];
++   behavior absent:
++      assumes message==\null;
++      assigns \result \from indirect:message;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior short:
++      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
++      assigns (*message).buffer[1] \from code,indirect:message,indirect:(*message).length;
++      assigns \result \from indirect:message,indirect:(*message).length;
++      ensures \result==NO_ERROR;
++      ensures (*message).buffer[1]==(uint8_t)code;
++      ensures \initialized(&(*message).buffer[1]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapClientSetMethodCode(CoapMessage *message, CoapCode code);
+ /*@
+--- a/coap/coap_message.c
++++ b/coap/coap_message.c
+@@ -191,6 +191,7 @@
+    requires message->length>=sizeof(CoapMessageHeader) ==> \initialized(&message->buffer[0]);
+    terminates \true;
+    exits \false;
++   assigns \result, message->buffer[0..(message->length>=sizeof(CoapMessageHeader) ? 0 : -1)];
+    behavior short:
+       assumes message->length<sizeof(CoapMessageHeader);
+       assigns \result \from indirect:message,indirect:message->length;
+@@ -281,6 +282,7 @@
+    requires message->length>=sizeof(CoapMessageHeader) ==> \object_pointer(&message->buffer[0]);
+    terminates \true;
+    exits \false;
++   assigns \result, message->buffer[1..(message->length>=sizeof(CoapMessageHeader) ? 1 : 0)];
+    behavior short:
+       assumes message->length<sizeof(CoapMessageHeader);
+       assigns \result \from indirect:message,indirect:message->length;
+--- a/coap/coap_message.h
++++ b/coap/coap_message.h
+@@ -93,6 +93,7 @@
+    requires message->length>=sizeof(CoapMessageHeader) ==> \initialized(&message->buffer[0]);
+    terminates \true;
+    exits \false;
++   assigns \result, message->buffer[0..(message->length>=sizeof(CoapMessageHeader) ? 0 : -1)];
+    behavior short:
+       assumes message->length<sizeof(CoapMessageHeader);
+       assigns \result \from indirect:message,indirect:message->length;
+@@ -131,6 +132,7 @@
+    requires message->length>=sizeof(CoapMessageHeader) ==> \object_pointer(&message->buffer[0]);
+    terminates \true;
+    exits \false;
++   assigns \result, message->buffer[1..(message->length>=sizeof(CoapMessageHeader) ? 1 : 0)];
+    behavior short:
+       assumes message->length<sizeof(CoapMessageHeader);
+       assigns \result \from indirect:message,indirect:message->length;
+--- a/coap/coap_server_request.c
++++ b/coap/coap_server_request.c
+@@ -301,10 +301,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   requires context!=\null ==> \object_pointer(&context->response);
++   requires context!=\null ==> \valid_read(&context->response.length);
++   requires context!=\null ==> \initialized(&context->response.length);
++   requires context!=\null && context->response.length>=sizeof(CoapMessageHeader) ==> \valid(&context->response.buffer[1]);
++   requires context!=\null && context->response.length>=sizeof(CoapMessageHeader) ==> \object_pointer(&context->response.buffer[0]);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns \result, context->response.buffer[1..(context!=\null && context->response.length>=sizeof(CoapMessageHeader) ? 1 : 0)];
++   behavior absent:
++      assumes context==\null;
++      assigns \result \from indirect:context;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior short:
++      assumes context!=\null && context->response.length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:context,indirect:context->response.length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes context!=\null && context->response.length>=sizeof(CoapMessageHeader);
++      assigns context->response.buffer[1] \from code,indirect:context,indirect:context->response.length;
++      assigns \result \from indirect:context,indirect:context->response.length;
++      ensures \result==NO_ERROR;
++      ensures context->response.buffer[1]==(uint8_t)code;
++      ensures \initialized(&context->response.buffer[1]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapServerSetResponseCode(CoapServerContext *context, CoapCode code)
+ {
+--- a/coap/coap_server_request.h
++++ b/coap/coap_server_request.h
+@@ -133,10 +133,31 @@
+    size_t *length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires context!=\null ==> \object_pointer(&context->response);
++   requires context!=\null ==> \valid_read(&context->response.length);
++   requires context!=\null ==> \initialized(&context->response.length);
++   requires context!=\null && context->response.length>=sizeof(CoapMessageHeader) ==> \valid(&context->response.buffer[1]);
++   requires context!=\null && context->response.length>=sizeof(CoapMessageHeader) ==> \object_pointer(&context->response.buffer[0]);
++   terminates \true;
++   exits \false;
++   assigns \result, context->response.buffer[1..(context!=\null && context->response.length>=sizeof(CoapMessageHeader) ? 1 : 0)];
++   behavior absent:
++      assumes context==\null;
++      assigns \result \from indirect:context;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior short:
++      assumes context!=\null && context->response.length<sizeof(CoapMessageHeader);
++      assigns \result \from indirect:context,indirect:context->response.length;
++      ensures \result==ERROR_INVALID_MESSAGE;
++   behavior present:
++      assumes context!=\null && context->response.length>=sizeof(CoapMessageHeader);
++      assigns context->response.buffer[1] \from code,indirect:context,indirect:context->response.length;
++      assigns \result \from indirect:context,indirect:context->response.length;
++      ensures \result==NO_ERROR;
++      ensures context->response.buffer[1]==(uint8_t)code;
++      ensures \initialized(&context->response.buffer[1]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t coapServerSetResponseCode(CoapServerContext *context, CoapCode code);
+ 
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/coap_header_wrappers_coapClientSetType.c
+@@ -0,0 +1,41 @@
++#include "coap/coap_client_request.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(CoapMessageHeader)==4 && sizeof(size_t)==8 && sizeof(CoapMessageType)==4 && (CoapMessageType)-1>0,"Reviewed CoAP layout and unsigned enum representation");
++void proofEvaGeneratedEntry(void) {
++ CoapMessage message;error_t result;CoapMessageType value=(CoapMessageType)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ result=coapClientSetType(NULL,value);
++ /*@ assert null_error: result==ERROR_INVALID_PARAMETER; */
++ message.length=(size_t)Frama_C_interval(0,3);
++ result=coapClientSetType(&message,value);
++ /*@ assert short_error: result==ERROR_INVALID_MESSAGE; */
++ /*@ assert unused_header: !\initialized(&message.buffer[0]); */
++ message.length=(size_t)Frama_C_unsigned_long_long_interval(4,SIZE_MAX);
++ message.buffer[0]=(uint8_t)Frama_C_interval(0,255);
++ message.buffer[1]=123;message.buffer[2]=89;message.buffer[3]=45;
++ uint8_t old=message.buffer[0];
++ result=coapClientSetType(&message,value);
++ /*@ assert success: result==NO_ERROR; */
++ /*@ assert exact_byte: message.buffer[0]==(old/64)*64+((integer)value%4)*16+old%16; */
++ /*@ assert initialized_byte: \initialized(&message.buffer[0]); */
++ /*@ assert neighbors: message.buffer[2]==89 && message.buffer[3]==45; */
++ /*@ assert code_preserved: message.buffer[1]==123; */
++ result=coapClientSetType(&message,(CoapMessageType)0);
++ /*@ assert zero_success: result==NO_ERROR; */
++ /*@ assert zero_type: message.buffer[0]==(old/64)*64+old%16; */
++ result=coapClientSetType(&message,(CoapMessageType)UINT32_MAX);
++ /*@ assert maximum_success: result==NO_ERROR; */
++ /*@ assert maximum_type: message.buffer[0]==(old/64)*64+48+old%16; */
++ message.length=SIZE_MAX;result=coapClientSetType(&message,(CoapMessageType)256);
++ /*@ assert huge_length: result==NO_ERROR; */
++ /*@ assert metadata_unchanged: message.length==SIZE_MAX; */
++ static const CoapMessage readonly={.length=3};
++ result=coapClientSetType((CoapMessage *)&readonly,value);
++ /*@ assert readonly_short: result==ERROR_INVALID_MESSAGE; */
++ CoapMessage fresh;fresh.length=4;
++ fresh.buffer[0]=50;
++ result=coapClientSetType(&fresh,value);
++ /*@ assert fresh_success: result==NO_ERROR; */
++ /*@ assert fresh_init: \initialized(&fresh.buffer[0]); */
++ /*@ assert other_unwritten: !\initialized(&fresh.buffer[1]); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/coap_header_wrappers_coapClientSetMethodCode.c
+@@ -0,0 +1,40 @@
++#include "coap/coap_client_request.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(CoapMessageHeader)==4 && sizeof(size_t)==8 && sizeof(CoapCode)==4 && (CoapCode)-1>0,"Reviewed CoAP layout and unsigned enum representation");
++void proofEvaGeneratedEntry(void) {
++ CoapMessage message;error_t result;CoapCode value=(CoapCode)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ result=coapClientSetMethodCode(NULL,value);
++ /*@ assert null_error: result==ERROR_INVALID_PARAMETER; */
++ message.length=(size_t)Frama_C_interval(0,3);
++ result=coapClientSetMethodCode(&message,value);
++ /*@ assert short_error: result==ERROR_INVALID_MESSAGE; */
++ /*@ assert unused_header: !\initialized(&message.buffer[1]); */
++ message.length=(size_t)Frama_C_unsigned_long_long_interval(4,SIZE_MAX);
++ message.buffer[0]=(uint8_t)Frama_C_interval(0,255);
++ message.buffer[1]=123;message.buffer[2]=89;message.buffer[3]=45;
++ uint8_t old=message.buffer[0];
++ result=coapClientSetMethodCode(&message,value);
++ /*@ assert success: result==NO_ERROR; */
++ /*@ assert exact_byte: message.buffer[1]==(uint8_t)value; */
++ /*@ assert initialized_byte: \initialized(&message.buffer[1]); */
++ /*@ assert neighbors: message.buffer[2]==89 && message.buffer[3]==45; */
++ /*@ assert first_preserved: message.buffer[0]==old; */
++ result=coapClientSetMethodCode(&message,(CoapCode)0);
++ /*@ assert zero_success: result==NO_ERROR; */
++ /*@ assert zero_byte: message.buffer[1]==0; */
++ result=coapClientSetMethodCode(&message,(CoapCode)UINT32_MAX);
++ /*@ assert maximum_success: result==NO_ERROR; */
++ /*@ assert maximum_byte: message.buffer[1]==255; */
++ message.length=SIZE_MAX;result=coapClientSetMethodCode(&message,(CoapCode)256);
++ /*@ assert huge_length: result==NO_ERROR; */
++ /*@ assert metadata_unchanged: message.length==SIZE_MAX; */
++ static const CoapMessage readonly={.length=3};
++ result=coapClientSetMethodCode((CoapMessage *)&readonly,value);
++ /*@ assert readonly_short: result==ERROR_INVALID_MESSAGE; */
++ CoapMessage fresh;fresh.length=4;
++ result=coapClientSetMethodCode(&fresh,value);
++ /*@ assert fresh_success: result==NO_ERROR; */
++ /*@ assert fresh_init: \initialized(&fresh.buffer[1]); */
++ /*@ assert other_unwritten: !\initialized(&fresh.buffer[0]); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/coap_header_wrappers_coapServerSetResponseCode.c
+@@ -0,0 +1,40 @@
++#include "coap/coap_server_request.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(CoapMessageHeader)==4 && sizeof(size_t)==8 && sizeof(CoapCode)==4 && (CoapCode)-1>0,"Reviewed CoAP layout and unsigned enum representation");
++void proofEvaGeneratedEntry(void) {
++ CoapServerContext container;error_t result;CoapCode value=(CoapCode)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ result=coapServerSetResponseCode(NULL,value);
++ /*@ assert null_error: result==ERROR_INVALID_PARAMETER; */
++ container.response.length=(size_t)Frama_C_interval(0,3);
++ result=coapServerSetResponseCode(&container,value);
++ /*@ assert short_error: result==ERROR_INVALID_MESSAGE; */
++ /*@ assert unused_header: !\initialized(&container.response.buffer[1]); */
++ container.response.length=(size_t)Frama_C_unsigned_long_long_interval(4,SIZE_MAX);
++ container.response.buffer[0]=(uint8_t)Frama_C_interval(0,255);
++ container.response.buffer[1]=123;container.response.buffer[2]=89;container.response.buffer[3]=45;
++ uint8_t old=container.response.buffer[0];
++ result=coapServerSetResponseCode(&container,value);
++ /*@ assert success: result==NO_ERROR; */
++ /*@ assert exact_byte: container.response.buffer[1]==(uint8_t)value; */
++ /*@ assert initialized_byte: \initialized(&container.response.buffer[1]); */
++ /*@ assert neighbors: container.response.buffer[2]==89 && container.response.buffer[3]==45; */
++ /*@ assert first_preserved: container.response.buffer[0]==old; */
++ result=coapServerSetResponseCode(&container,(CoapCode)0);
++ /*@ assert zero_success: result==NO_ERROR; */
++ /*@ assert zero_byte: container.response.buffer[1]==0; */
++ result=coapServerSetResponseCode(&container,(CoapCode)UINT32_MAX);
++ /*@ assert maximum_success: result==NO_ERROR; */
++ /*@ assert maximum_byte: container.response.buffer[1]==255; */
++ container.response.length=SIZE_MAX;result=coapServerSetResponseCode(&container,(CoapCode)256);
++ /*@ assert huge_length: result==NO_ERROR; */
++ /*@ assert metadata_unchanged: container.response.length==SIZE_MAX; */
++ static const CoapServerContext readonly={.response={.length=3}};
++ result=coapServerSetResponseCode((CoapServerContext *)&readonly,value);
++ /*@ assert readonly_short: result==ERROR_INVALID_MESSAGE; */
++ CoapServerContext fresh;fresh.response.length=4;
++ result=coapServerSetResponseCode(&fresh,value);
++ /*@ assert fresh_success: result==NO_ERROR; */
++ /*@ assert fresh_init: \initialized(&fresh.response.buffer[1]); */
++ /*@ assert other_unwritten: !\initialized(&fresh.response.buffer[0]); */
++}

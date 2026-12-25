@@ -30,3 +30,5 @@ python3 proof/frama-c/codebase/verify_coap_header_setters_dependencies.py --run 
 python3 proof/frama-c/codebase/verify_coap_header_setters_native.py --run FRESH --out FRESH_NATIVE
 python3 proof/frama-c/codebase/verify_coap_header_setters_native_contexts.py --run FRESH --out FRESH_NATIVE_CONTEXTS
 ~~~
+
+Later source-bound update: [CoAP header wrappers](COAP_HEADER_WRAPPERS.md) adds equivalent conditional common frames and rechecks the actual setters at19/23 (type) and23/25 (code). Historical results above retain their original source hashes.

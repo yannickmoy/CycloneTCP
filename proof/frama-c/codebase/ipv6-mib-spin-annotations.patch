@@ -1,0 +1,136 @@
+--- a/mibs/ip_mib_impl.c
++++ b/mibs/ip_mib_impl.c
+@@ -3695,10 +3695,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (IPV6_SUPPORT == ENABLED)
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns ipMibBase.ipv6RouterAdvertSpinLock \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(ipMibBase.ipv6RouterAdvertSpinLock) ==> ipMibBase.ipv6RouterAdvertSpinLock == \old(ipMibBase.ipv6RouterAdvertSpinLock);
++   ensures commit && \old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ==>
++      ipMibBase.ipv6RouterAdvertSpinLock == (\old(ipMibBase.ipv6RouterAdvertSpinLock) < 0 || \old(ipMibBase.ipv6RouterAdvertSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipv6RouterAdvertSpinLock)+1);
++   ensures \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t ipMibSetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
+--- a/mibs/ip_mib_impl.h
++++ b/mibs/ip_mib_impl.h
+@@ -243,10 +243,25 @@
+    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++#if (IPV6_SUPPORT == ENABLED)
++   requires \valid_read(value);
++   requires \initialized(&value->integer);
++   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
+    terminates \true;
+    exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   assigns ipMibBase.ipv6RouterAdvertSpinLock \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer,indirect:commit;
++   assigns \result \from indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer;
++   ensures \result == (\old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
++   ensures !commit || \old(value->integer) != \old(ipMibBase.ipv6RouterAdvertSpinLock) ==> ipMibBase.ipv6RouterAdvertSpinLock == \old(ipMibBase.ipv6RouterAdvertSpinLock);
++   ensures commit && \old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ==>
++      ipMibBase.ipv6RouterAdvertSpinLock == (\old(ipMibBase.ipv6RouterAdvertSpinLock) < 0 || \old(ipMibBase.ipv6RouterAdvertSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipv6RouterAdvertSpinLock)+1);
++   ensures \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_WRITE_FAILED;
++#endif
+ */
+ error_t ipMibSetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
+    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13660,5 +13660,19 @@
+     "split": false,
+     "pruning": true,
+     "reviewed": false
++  },
++  {
++    "file": "mibs/ip_mib_impl.c",
++    "name": "ipMibSetIpv6RouterAdvertSpinLock",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "mibs/mib_common.c",
++      "mibs/ip_mib_module.c"
++    ],
++    "inline": []
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3093,3 +3093,5 @@
+ EVA_CONTEXTS[('mibs/mib_common.c', 'mibEncodePort')] = {'path': 'proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodePort.c', 'units': ['../CycloneCRYPTO/encoding/oid.c'], 'lib_entry': False, 'coverage': 'Actual OID encoder; full value domain (uint32 or uint16), fresh output and exact encoding, NULL/one-past output on insufficient capacity, read-only cursor on error, very large cursor and wrapped-but-rejected sum. Success cursor/output separation; only write-admitting cursor wrap excluded.'}
+ 
+ EVA_CONTEXTS[('netbios/nbns_common.c','nbnsEncodeName')] = {'path': 'proof/frama-c/codebase/contexts/nbns_name_encode_nbnsEncodeName.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary fifteen bytes followed by NUL, fresh34-byte output plus unwritten guard,15-byte self-alias, wildcard and empty literal cases. Short strings require disjoint output; long strings allow overlap except first output byte on original terminator. This is a sufficient domain, not all safe alias configurations.'}
++
++EVA_CONTEXTS[('mibs/ip_mib_impl.c', 'ipMibSetIpv6RouterAdvertSpinLock')] = {'path': 'proof/frama-c/codebase/contexts/ipv6_mib_spin_ipMibSetIpv6RouterAdvertSpinLock.c', 'units': ['mibs/mib_common.c', 'mibs/ip_mib_module.c'], 'lib_entry': False, 'coverage': 'IPv6-enabled actual setter/helper/global, full signed32 old/new counters and commit; ignored NULL pointers/lengths. Separate disabled profile admits NULL value and no reads/writes.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ipv6_mib_spin_disabled.c
+@@ -0,0 +1,11 @@
++#include "mibs/ip_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(IPV6_SUPPORT==DISABLED,"Reviewed disabled profile");
++void proofEvaGeneratedEntry(void) {
++ size_t n=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);int c=Frama_C_interval(INT32_MIN,INT32_MAX);
++ error_t e=ipMibSetIpv6RouterAdvertSpinLock(NULL,NULL,n,NULL,n,c);
++ /*@ assert unavailable: e==ERROR_WRITE_FAILED; */
++ MibVariant value;e=ipMibSetIpv6RouterAdvertSpinLock(NULL,NULL,0,&value,SIZE_MAX,c);
++ /*@ assert no_read: e==ERROR_WRITE_FAILED && !\initialized(value.octetString+0); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ipv6_mib_spin_ipMibSetIpv6RouterAdvertSpinLock.c
+@@ -0,0 +1,29 @@
++#include "mibs/ip_mib_impl.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(IPV6_SUPPORT==ENABLED && sizeof(int32_t)==4 && sizeof(bool_t)==4,"Reviewed integer layouts");
++void proofEvaGeneratedEntry(void) {
++ MibVariant value;int32_t old=Frama_C_interval(INT32_MIN,INT32_MAX);
++ int32_t supplied=Frama_C_interval(INT32_MIN,INT32_MAX);bool_t commit=Frama_C_interval(INT32_MIN,INT32_MAX);
++ size_t ignored=(size_t)Frama_C_unsigned_long_long_interval(0,UINT64_MAX);
++ ipMibBase.ipv6RouterAdvertSpinLock=old;value.integer=supplied;
++ error_t error=ipMibSetIpv6RouterAdvertSpinLock(NULL,NULL,ignored,&value,ignored,commit);
++ /*@ assert status: error==(supplied==old ? NO_ERROR : ERROR_INCONSISTENT_VALUE); */
++ /*@ assert unchanged: (!commit || supplied!=old) ==> ipMibBase.ipv6RouterAdvertSpinLock==old; */
++ /*@ assert updated: (commit && supplied==old) ==> ipMibBase.ipv6RouterAdvertSpinLock==(old<0 || old==INT32_MAX ? 0 : old+1); */
++ /*@ assert source_frame: value.integer==supplied; */
++ /*@ assert initialized_counter: \initialized(&ipMibBase.ipv6RouterAdvertSpinLock); */
++ /*@ assert unwritten_tail: !\initialized(value.octetString+4); */
++ ipMibBase.ipv6RouterAdvertSpinLock=INT32_MAX;value.integer=INT32_MAX;
++ error=ipMibSetIpv6RouterAdvertSpinLock(NULL,NULL,0,&value,0,-1);
++ /*@ assert maximum_wrap: error==NO_ERROR && ipMibBase.ipv6RouterAdvertSpinLock==0; */
++ ipMibBase.ipv6RouterAdvertSpinLock=INT32_MIN;value.integer=INT32_MIN;
++ error=ipMibSetIpv6RouterAdvertSpinLock(NULL,NULL,SIZE_MAX,&value,SIZE_MAX,2);
++ /*@ assert negative_normalized: error==NO_ERROR && ipMibBase.ipv6RouterAdvertSpinLock==0; */
++ ipMibBase.ipv6RouterAdvertSpinLock=7;value.integer=8;
++ error=ipMibSetIpv6RouterAdvertSpinLock(NULL,NULL,SIZE_MAX,&value,0,1);
++ /*@ assert mismatch: error==ERROR_INCONSISTENT_VALUE && ipMibBase.ipv6RouterAdvertSpinLock==7; */
++ value.integer=7;error=ipMibSetIpv6RouterAdvertSpinLock(NULL,NULL,0,&value,SIZE_MAX,0);
++ /*@ assert dry_run: error==NO_ERROR && ipMibBase.ipv6RouterAdvertSpinLock==7; */
++}

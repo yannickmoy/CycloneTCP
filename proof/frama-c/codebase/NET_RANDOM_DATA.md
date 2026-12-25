@@ -30,3 +30,5 @@ python 3 proof/frama-c/codebase/verify_net_random_data_independent.py --run FRES
 ~~~
 
 Other companion drivers are verify_net_random_data_{context,dependencies,helpers,native,native_contexts}.py with --run FRESH --out FRESH_MODE. Exact failed/diagnostic argv and source views remain under out-net-random-data-next. Caller/dependency and ordinary dry-script failures are expected and remain separate from the complete independent replay.
+
+Later source-bound update: [CoAP token generation](COAP_TOKEN_GENERATION.md) weakens only the no-RTOS netGetRandData zero-length storage requirement from writable to readable, rechecks its18goals and the full218-goal helper chain, and retains open dependency review. This historical report describes its original source hashes.

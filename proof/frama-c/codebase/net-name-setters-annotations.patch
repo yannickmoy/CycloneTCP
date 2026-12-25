@@ -1,0 +1,398 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -921,12 +921,37 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && name != \null ==> valid_read_string(name);
++   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \initialized(&interface->netContext);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface->netContext);
++   //strcpy requires disjoint source/destination regions on the copying path.
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->name + (0 .. strlen(name)));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || name == \null;
++      assigns \result \from indirect:interface, indirect:name;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior too_long:
++      assumes interface != \null && name != \null && strlen(name) > NET_MAX_IF_NAME_LEN;
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior copy:
++      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN;
++      assigns { interface->name[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == NO_ERROR;
++      ensures \initialized(interface->name + (0 .. \old(strlen(name))));
++      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->name[k] == \old(name[k]);
++      ensures interface->name[\old(strlen(name))] == 0;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetInterfaceName(NetInterface *interface, const char_t *name)
+ {
+    //Check parameters
+@@ -960,12 +985,37 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && name != \null ==> valid_read_string(name);
++   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \initialized(&interface->netContext);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface->netContext);
++   //strcpy requires disjoint source/destination regions on the copying path.
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->hostname + (0 .. strlen(name)));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || name == \null;
++      assigns \result \from indirect:interface, indirect:name;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior too_long:
++      assumes interface != \null && name != \null && strlen(name) > NET_MAX_HOSTNAME_LEN;
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior copy:
++      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN;
++      assigns { interface->hostname[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == NO_ERROR;
++      ensures \initialized(interface->hostname + (0 .. \old(strlen(name))));
++      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->hostname[k] == \old(name[k]);
++      ensures interface->hostname[\old(strlen(name))] == 0;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetHostname(NetInterface *interface, const char_t *name)
+ {
+    //Check parameters
+--- a/core/net.h
++++ b/core/net.h
+@@ -665,19 +665,69 @@
+ */
+ #endif
+ error_t netSetInterfaceId(NetInterface *interface, uint32_t id);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && name != \null ==> valid_read_string(name);
++   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \initialized(&interface->netContext);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface->netContext);
++   //strcpy requires disjoint source/destination regions on the copying path.
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->name + (0 .. strlen(name)));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || name == \null;
++      assigns \result \from indirect:interface, indirect:name;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior too_long:
++      assumes interface != \null && name != \null && strlen(name) > NET_MAX_IF_NAME_LEN;
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior copy:
++      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN;
++      assigns { interface->name[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == NO_ERROR;
++      ensures \initialized(interface->name + (0 .. \old(strlen(name))));
++      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->name[k] == \old(name[k]);
++      ensures interface->name[\old(strlen(name))] == 0;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetInterfaceName(NetInterface *interface, const char_t *name);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && name != \null ==> valid_read_string(name);
++   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \initialized(&interface->netContext);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface->netContext);
++   //strcpy requires disjoint source/destination regions on the copying path.
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->hostname + (0 .. strlen(name)));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || name == \null;
++      assigns \result \from indirect:interface, indirect:name;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior too_long:
++      assumes interface != \null && name != \null && strlen(name) > NET_MAX_HOSTNAME_LEN;
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior copy:
++      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN;
++      assigns { interface->hostname[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == NO_ERROR;
++      ensures \initialized(interface->hostname + (0 .. \old(strlen(name))));
++      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->hostname[k] == \old(name[k]);
++      ensures interface->hostname[\old(strlen(name))] == 0;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetHostname(NetInterface *interface, const char_t *name);
+ 
+ #if defined(_OS_PORT_NONE_H)
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3061,3 +3061,7 @@
+ EVA_CONTEXTS[('core/udp.c', 'udpUnregisterRxCallback')] = {'path': 'proof/frama-c/codebase/contexts/udp_callbacks_udpUnregisterRxCallback.c', 'units': [], 'lib_entry': False, 'coverage': 'NULL/empty errors, full uint16 exact matches at positions0/10/19 with duplicate removal and other interfaces retained, repeat miss and constant port53/query54 miss. Inactive metadata and all opaque parameters may remain unwritten; callbacks never invoked. Separate valid interface/context caller objects; untouched network fields and opaque bytes.'}
+ 
+ EVA_CONTEXTS[('netbios/nbns_common.c', 'nbnsCompareName')] = {'path': 'proof/frama-c/codebase/contexts/nbns_name_compare_nbnsCompareName.c', 'units': ['proof/frama-c/codebase/strategies/nbns_name_compare.c'], 'lib_entry': False, 'coverage': 'NULL early errors including wrapped rejected offsets, invalid label/nibble with NULL reference,64 arbitrary input bytes at offsets0/12/30 and all15 arbitrary reference bytes plus one/two-byte NUL-terminated buffers; exact15-byte match without terminator, ASCII case mismatch, padding stop, readonly frames. Checked caller hints expose empty/short reference bounds and initialized two-byte range. Installed toupper contract is an external libc assumption; no body replacement. Packed original API kept.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetInterfaceName')] = {'path': 'proof/frama-c/codebase/contexts/net_name_setters_netSetInterfaceName.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual no-RTOS locks. NULL interface/name with unreadable or unwritten counterpart; too-long name with one-past unreadable interface. Arbitrary non-NUL byte values at lengths0/1/7/8, unwritten output suffixes, initialized copied prefix, NUL, same-container disjoint other-member source, arbitrary ID and context/mutex frames. Companion Eva uses ilevel256 to preserve all255 non-NUL bytes through signed conversion. strcpy overlap is excluded only on actual copying paths.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetHostname')] = {'path': 'proof/frama-c/codebase/contexts/net_name_setters_netSetHostname.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Actual no-RTOS locks. NULL interface/name with unreadable or unwritten counterpart; too-long name with one-past unreadable interface. Arbitrary non-NUL byte values at lengths0/1/23/24, unwritten output suffixes, initialized copied prefix, NUL, same-container disjoint other-member source, arbitrary ID and context/mutex frames. Companion Eva uses ilevel256 to preserve all255 non-NUL bytes through signed conversion. strcpy overlap is excluded only on actual copying paths.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/net_name_setters_netSetInterfaceName.c
+@@ -0,0 +1,80 @@
++#include "core/net.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(NET_MAX_IF_NAME_LEN==8,"Reviewed name capacity");
++void proofEvaGeneratedEntry(void) {
++ NetContext context;NetInterface iface,unused;iface.netContext=&context;
++ uint32_t marker=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);iface.id=marker;
++ char_t opaque[1];
++ error_t error=netSetInterfaceName(NULL,opaque+1);
++ /*@ assert null_interface: error==ERROR_INVALID_PARAMETER; */
++ error=netSetInterfaceName(&unused,NULL);
++ /*@ assert null_name: error==ERROR_INVALID_PARAMETER; */
++ /*@ assert unused_interface: !\initialized(&unused.netContext); */
++ char_t source[11];
++ source[0]=(char_t)Frama_C_interval(1,255);
++ source[1]=(char_t)Frama_C_interval(1,255);
++ source[2]=(char_t)Frama_C_interval(1,255);
++ source[3]=(char_t)Frama_C_interval(1,255);
++ source[4]=(char_t)Frama_C_interval(1,255);
++ source[5]=(char_t)Frama_C_interval(1,255);
++ source[6]=(char_t)Frama_C_interval(1,255);
++ source[7]=(char_t)Frama_C_interval(1,255);
++ source[8]=(char_t)Frama_C_interval(1,255);
++ source[9]=(char_t)Frama_C_interval(1,255);
++ source[10]=0;
++ error=netSetInterfaceName(&unused+1,source);
++ /*@ assert long_unreadable_interface: error==ERROR_INVALID_LENGTH; */
++ /*@ assert long_unused: !\initialized(&unused.netContext); */
++ source[0]=0;
++ error=netSetInterfaceName(&iface,source);
++ /*@ assert success_0: error==NO_ERROR; */
++ /*@ assert copied_0: \forall integer k; 0<=k<=0 ==> iface.name[k]==source[k]; */
++ /*@ assert initialized_0: \initialized(iface.name+(0..0)); */
++ /*@ assert terminator_0: iface.name[0]==0; */
++ /*@ assert suffix_unwritten_0: !\initialized(&iface.name[1]); */
++ source[1]=0;
++ source[0]=(char_t)Frama_C_interval(1,255);
++ error=netSetInterfaceName(&iface,source);
++ /*@ assert success_1: error==NO_ERROR; */
++ /*@ assert copied_1: \forall integer k; 0<=k<=1 ==> iface.name[k]==source[k]; */
++ /*@ assert initialized_1: \initialized(iface.name+(0..1)); */
++ /*@ assert terminator_1: iface.name[1]==0; */
++ /*@ assert suffix_unwritten_1: !\initialized(&iface.name[2]); */
++ source[7]=0;
++ source[0]=(char_t)Frama_C_interval(1,255);
++ source[1]=(char_t)Frama_C_interval(1,255);
++ source[2]=(char_t)Frama_C_interval(1,255);
++ source[3]=(char_t)Frama_C_interval(1,255);
++ source[4]=(char_t)Frama_C_interval(1,255);
++ source[5]=(char_t)Frama_C_interval(1,255);
++ source[6]=(char_t)Frama_C_interval(1,255);
++ error=netSetInterfaceName(&iface,source);
++ /*@ assert success_7: error==NO_ERROR; */
++ /*@ assert copied_7: \forall integer k; 0<=k<=7 ==> iface.name[k]==source[k]; */
++ /*@ assert initialized_7: \initialized(iface.name+(0..7)); */
++ /*@ assert terminator_7: iface.name[7]==0; */
++ /*@ assert suffix_unwritten_7: !\initialized(&iface.name[8]); */
++ source[8]=0;
++ source[0]=(char_t)Frama_C_interval(1,255);
++ source[1]=(char_t)Frama_C_interval(1,255);
++ source[2]=(char_t)Frama_C_interval(1,255);
++ source[3]=(char_t)Frama_C_interval(1,255);
++ source[4]=(char_t)Frama_C_interval(1,255);
++ source[5]=(char_t)Frama_C_interval(1,255);
++ source[6]=(char_t)Frama_C_interval(1,255);
++ source[7]=(char_t)Frama_C_interval(1,255);
++ error=netSetInterfaceName(&iface,source);
++ /*@ assert success_8: error==NO_ERROR; */
++ /*@ assert copied_8: \forall integer k; 0<=k<=8 ==> iface.name[k]==source[k]; */
++ /*@ assert initialized_8: \initialized(iface.name+(0..8)); */
++ /*@ assert terminator_8: iface.name[8]==0; */
++ iface.hostname[0]='X';iface.hostname[1]=0;
++ error=netSetInterfaceName(&iface,iface.hostname);
++ /*@ assert other_member_copy: error==NO_ERROR && iface.name[0]=='X' && iface.name[1]==0; */
++ /*@ assert other_member_frame: iface.hostname[0]=='X' && iface.hostname[1]==0; */
++ /*@ assert metadata_frame: iface.id==marker && iface.netContext==&context; */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ /*@ assert context_frame: !\initialized(&context.running) && !\initialized(&context.timestamp); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/net_name_setters_netSetHostname.c
+@@ -0,0 +1,128 @@
++#include "core/net.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <limits.h>
++_Static_assert(NET_MAX_HOSTNAME_LEN==24,"Reviewed name capacity");
++void proofEvaGeneratedEntry(void) {
++ NetContext context;NetInterface iface,unused;iface.netContext=&context;
++ uint32_t marker=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);iface.id=marker;
++ char_t opaque[1];
++ error_t error=netSetHostname(NULL,opaque+1);
++ /*@ assert null_interface: error==ERROR_INVALID_PARAMETER; */
++ error=netSetHostname(&unused,NULL);
++ /*@ assert null_name: error==ERROR_INVALID_PARAMETER; */
++ /*@ assert unused_interface: !\initialized(&unused.netContext); */
++ char_t source[27];
++ source[0]=(char_t)Frama_C_interval(1,255);
++ source[1]=(char_t)Frama_C_interval(1,255);
++ source[2]=(char_t)Frama_C_interval(1,255);
++ source[3]=(char_t)Frama_C_interval(1,255);
++ source[4]=(char_t)Frama_C_interval(1,255);
++ source[5]=(char_t)Frama_C_interval(1,255);
++ source[6]=(char_t)Frama_C_interval(1,255);
++ source[7]=(char_t)Frama_C_interval(1,255);
++ source[8]=(char_t)Frama_C_interval(1,255);
++ source[9]=(char_t)Frama_C_interval(1,255);
++ source[10]=(char_t)Frama_C_interval(1,255);
++ source[11]=(char_t)Frama_C_interval(1,255);
++ source[12]=(char_t)Frama_C_interval(1,255);
++ source[13]=(char_t)Frama_C_interval(1,255);
++ source[14]=(char_t)Frama_C_interval(1,255);
++ source[15]=(char_t)Frama_C_interval(1,255);
++ source[16]=(char_t)Frama_C_interval(1,255);
++ source[17]=(char_t)Frama_C_interval(1,255);
++ source[18]=(char_t)Frama_C_interval(1,255);
++ source[19]=(char_t)Frama_C_interval(1,255);
++ source[20]=(char_t)Frama_C_interval(1,255);
++ source[21]=(char_t)Frama_C_interval(1,255);
++ source[22]=(char_t)Frama_C_interval(1,255);
++ source[23]=(char_t)Frama_C_interval(1,255);
++ source[24]=(char_t)Frama_C_interval(1,255);
++ source[25]=(char_t)Frama_C_interval(1,255);
++ source[26]=0;
++ error=netSetHostname(&unused+1,source);
++ /*@ assert long_unreadable_interface: error==ERROR_INVALID_LENGTH; */
++ /*@ assert long_unused: !\initialized(&unused.netContext); */
++ source[0]=0;
++ error=netSetHostname(&iface,source);
++ /*@ assert success_0: error==NO_ERROR; */
++ /*@ assert copied_0: \forall integer k; 0<=k<=0 ==> iface.hostname[k]==source[k]; */
++ /*@ assert initialized_0: \initialized(iface.hostname+(0..0)); */
++ /*@ assert terminator_0: iface.hostname[0]==0; */
++ /*@ assert suffix_unwritten_0: !\initialized(&iface.hostname[1]); */
++ source[1]=0;
++ source[0]=(char_t)Frama_C_interval(1,255);
++ error=netSetHostname(&iface,source);
++ /*@ assert success_1: error==NO_ERROR; */
++ /*@ assert copied_1: \forall integer k; 0<=k<=1 ==> iface.hostname[k]==source[k]; */
++ /*@ assert initialized_1: \initialized(iface.hostname+(0..1)); */
++ /*@ assert terminator_1: iface.hostname[1]==0; */
++ /*@ assert suffix_unwritten_1: !\initialized(&iface.hostname[2]); */
++ source[23]=0;
++ source[0]=(char_t)Frama_C_interval(1,255);
++ source[1]=(char_t)Frama_C_interval(1,255);
++ source[2]=(char_t)Frama_C_interval(1,255);
++ source[3]=(char_t)Frama_C_interval(1,255);
++ source[4]=(char_t)Frama_C_interval(1,255);
++ source[5]=(char_t)Frama_C_interval(1,255);
++ source[6]=(char_t)Frama_C_interval(1,255);
++ source[7]=(char_t)Frama_C_interval(1,255);
++ source[8]=(char_t)Frama_C_interval(1,255);
++ source[9]=(char_t)Frama_C_interval(1,255);
++ source[10]=(char_t)Frama_C_interval(1,255);
++ source[11]=(char_t)Frama_C_interval(1,255);
++ source[12]=(char_t)Frama_C_interval(1,255);
++ source[13]=(char_t)Frama_C_interval(1,255);
++ source[14]=(char_t)Frama_C_interval(1,255);
++ source[15]=(char_t)Frama_C_interval(1,255);
++ source[16]=(char_t)Frama_C_interval(1,255);
++ source[17]=(char_t)Frama_C_interval(1,255);
++ source[18]=(char_t)Frama_C_interval(1,255);
++ source[19]=(char_t)Frama_C_interval(1,255);
++ source[20]=(char_t)Frama_C_interval(1,255);
++ source[21]=(char_t)Frama_C_interval(1,255);
++ source[22]=(char_t)Frama_C_interval(1,255);
++ error=netSetHostname(&iface,source);
++ /*@ assert success_23: error==NO_ERROR; */
++ /*@ assert copied_23: \forall integer k; 0<=k<=23 ==> iface.hostname[k]==source[k]; */
++ /*@ assert initialized_23: \initialized(iface.hostname+(0..23)); */
++ /*@ assert terminator_23: iface.hostname[23]==0; */
++ /*@ assert suffix_unwritten_23: !\initialized(&iface.hostname[24]); */
++ source[24]=0;
++ source[0]=(char_t)Frama_C_interval(1,255);
++ source[1]=(char_t)Frama_C_interval(1,255);
++ source[2]=(char_t)Frama_C_interval(1,255);
++ source[3]=(char_t)Frama_C_interval(1,255);
++ source[4]=(char_t)Frama_C_interval(1,255);
++ source[5]=(char_t)Frama_C_interval(1,255);
++ source[6]=(char_t)Frama_C_interval(1,255);
++ source[7]=(char_t)Frama_C_interval(1,255);
++ source[8]=(char_t)Frama_C_interval(1,255);
++ source[9]=(char_t)Frama_C_interval(1,255);
++ source[10]=(char_t)Frama_C_interval(1,255);
++ source[11]=(char_t)Frama_C_interval(1,255);
++ source[12]=(char_t)Frama_C_interval(1,255);
++ source[13]=(char_t)Frama_C_interval(1,255);
++ source[14]=(char_t)Frama_C_interval(1,255);
++ source[15]=(char_t)Frama_C_interval(1,255);
++ source[16]=(char_t)Frama_C_interval(1,255);
++ source[17]=(char_t)Frama_C_interval(1,255);
++ source[18]=(char_t)Frama_C_interval(1,255);
++ source[19]=(char_t)Frama_C_interval(1,255);
++ source[20]=(char_t)Frama_C_interval(1,255);
++ source[21]=(char_t)Frama_C_interval(1,255);
++ source[22]=(char_t)Frama_C_interval(1,255);
++ source[23]=(char_t)Frama_C_interval(1,255);
++ error=netSetHostname(&iface,source);
++ /*@ assert success_24: error==NO_ERROR; */
++ /*@ assert copied_24: \forall integer k; 0<=k<=24 ==> iface.hostname[k]==source[k]; */
++ /*@ assert initialized_24: \initialized(iface.hostname+(0..24)); */
++ /*@ assert terminator_24: iface.hostname[24]==0; */
++ iface.name[0]='X';iface.name[1]=0;
++ error=netSetHostname(&iface,iface.name);
++ /*@ assert other_member_copy: error==NO_ERROR && iface.hostname[0]=='X' && iface.hostname[1]==0; */
++ /*@ assert other_member_frame: iface.name[0]=='X' && iface.name[1]==0; */
++ /*@ assert metadata_frame: iface.id==marker && iface.netContext==&context; */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ /*@ assert context_frame: !\initialized(&context.running) && !\initialized(&context.timestamp); */
++}

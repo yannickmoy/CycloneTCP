@@ -1,0 +1,160 @@
+--- a/netbios/nbns_common.c
++++ b/netbios/nbns_common.c
+@@ -184,10 +184,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires valid_read_string(src);
++   requires \valid(dest+(0..33));
++   requires strlen(src) < 15 ==> \separated(src+(0..strlen(src)),dest+(0..33));
++   requires strlen(src) >= 15 ==> \separated(dest,src+strlen(src));
++   terminates \true;
+    exits \false;
+-   assigns ((char *)dest)[..];
++   assigns dest[0..33] \from src[0..strlen(src)],indirect:src,indirect:dest;
++   assigns \result \from \nothing;
++   ensures \result == 34;
++   ensures \initialized(dest+(0..33));
++   ensures dest[0] == 32;
++   ensures dest[31] == 'A' && dest[32] == 'A' && dest[33] == 0;
++   ensures \forall integer k; 1 <= k <= 32 ==> 'A' <= dest[k] <= 'P';
++   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> dest[1]=='C' && dest[2]=='K';
++   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> (\forall integer k;3<=k<=32 ==> dest[k]=='A');
++   ensures \old(strlen(src)) == 0 ==> (\forall integer k;0<=k<15 ==> dest[2*k+1]=='C' && dest[2*k+2]=='A');
+ */
+ size_t nbnsEncodeName(const char_t *src, uint8_t *dest)
+ {
+@@ -210,6 +222,17 @@
+ 
+       //The '*' character (hexadecimal 2A) is followed by 15 bytes of
+       //hexidecimal 00 (refer to RFC 1001, section 17.2)
++      /*@
++         loop invariant 1 <= i <= 15;
++         loop invariant j == 2*i+1;
++         loop invariant dest[0] == 32;
++         loop invariant \initialized(dest+(0..j-1));
++         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
++         loop invariant dest[1]=='C' && dest[2]=='K';
++         loop invariant \forall integer k;3<=k<j ==> dest[k]=='A';
++         loop assigns i,j,dest[3..30];
++         loop variant 15-i;
++      */
+       for(i = 1; i < 15; i++)
+       {
+          dest[j++] = NBNS_ENCODE_H(0);
+@@ -221,6 +244,19 @@
+       //The 16 byte NetBIOS name is mapped into a 32 byte wide field using a
+       //reversible, half-ASCII, biased encoding (refer to RFC 1001,
+       //section 14.1)
++      /*@
++         loop invariant 0 <= i <= 15;
++         loop invariant i <= strlen{Pre}(src);
++         loop invariant i < 15 ==> \valid_read(src+i);
++         loop invariant i < 15 ==> \initialized(src+i);
++         loop invariant strlen{Pre}(src)<15 ==> (\forall integer k;0<=k<=strlen{Pre}(src) ==> src[k]==\at(src[k],Pre));
++         loop invariant j == 2*i+1;
++         loop invariant dest[0] == 32;
++         loop invariant \initialized(dest+(0..j-1));
++         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
++         loop assigns i,j,c,dest[1..30];
++         loop variant 15-i;
++      */
+       for(i = 0; i < 15 && src[i] != '\0'; i++)
+       {
+          //Convert current character to uppercase
+@@ -234,6 +270,16 @@
+       }
+ 
+       //Pad NetBIOS name with space characters
++      /*@
++         loop invariant 0 <= i <= 15;
++         loop invariant j == 2*i+1;
++         loop invariant dest[0] == 32;
++         loop invariant \initialized(dest+(0..j-1));
++         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
++         loop invariant strlen{Pre}(src)==0 ==> (\forall integer k;0<=k<i ==> dest[2*k+1]=='C' && dest[2*k+2]=='A');
++         loop assigns i,j,dest[1..30];
++         loop variant 15-i;
++      */
+       for(; i < 15; i++)
+       {
+          dest[j++] = NBNS_ENCODE_H(' ');
+--- a/netbios/nbns_common.h
++++ b/netbios/nbns_common.h
+@@ -234,10 +234,22 @@
+    void *param);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
++   requires valid_read_string(src);
++   requires \valid(dest+(0..33));
++   requires strlen(src) < 15 ==> \separated(src+(0..strlen(src)),dest+(0..33));
++   requires strlen(src) >= 15 ==> \separated(dest,src+strlen(src));
++   terminates \true;
+    exits \false;
+-   assigns ((char *)dest)[..];
++   assigns dest[0..33] \from src[0..strlen(src)],indirect:src,indirect:dest;
++   assigns \result \from \nothing;
++   ensures \result == 34;
++   ensures \initialized(dest+(0..33));
++   ensures dest[0] == 32;
++   ensures dest[31] == 'A' && dest[32] == 'A' && dest[33] == 0;
++   ensures \forall integer k; 1 <= k <= 32 ==> 'A' <= dest[k] <= 'P';
++   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> dest[1]=='C' && dest[2]=='K';
++   ensures \old(strlen(src)) == 1 && \old(src[0]) == '*' ==> (\forall integer k;3<=k<=32 ==> dest[k]=='A');
++   ensures \old(strlen(src)) == 0 ==> (\forall integer k;0<=k<15 ==> dest[2*k+1]=='C' && dest[2*k+2]=='A');
+ */
+ size_t nbnsEncodeName(const char_t *src, uint8_t *dest);
+ 
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -13651,5 +13651,14 @@
+     "inline": [],
+     "allow_no_rte": true,
+     "scope_note": "Direct-call forwarding wrapper has no direct RTE-generating operation; actual oidEncodeSubIdentifier safety/initialization and functional closure verified separately. Full helper proof required for independent acceptance."
++  },
++  {
++    "file": "netbios/nbns_common.c",
++    "name": "nbnsEncodeName",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false
+   }
+ ]
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3091,3 +3091,5 @@
+ EVA_CONTEXTS[('mibs/mib_common.c', 'mibEncodeUnsigned32')] = {'path': 'proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodeUnsigned32.c', 'units': ['../CycloneCRYPTO/encoding/oid.c'], 'lib_entry': False, 'coverage': 'Actual OID encoder; full value domain (uint32 or uint16), fresh output and exact encoding, NULL/one-past output on insufficient capacity, read-only cursor on error, very large cursor and wrapped-but-rejected sum. Success cursor/output separation; only write-admitting cursor wrap excluded.'}
+ 
+ EVA_CONTEXTS[('mibs/mib_common.c', 'mibEncodePort')] = {'path': 'proof/frama-c/codebase/contexts/mib_oid_encode_mibEncodePort.c', 'units': ['../CycloneCRYPTO/encoding/oid.c'], 'lib_entry': False, 'coverage': 'Actual OID encoder; full value domain (uint32 or uint16), fresh output and exact encoding, NULL/one-past output on insufficient capacity, read-only cursor on error, very large cursor and wrapped-but-rejected sum. Success cursor/output separation; only write-admitting cursor wrap excluded.'}
++
++EVA_CONTEXTS[('netbios/nbns_common.c','nbnsEncodeName')] = {'path': 'proof/frama-c/codebase/contexts/nbns_name_encode_nbnsEncodeName.c', 'units': [], 'lib_entry': False, 'coverage': 'Arbitrary fifteen bytes followed by NUL, fresh34-byte output plus unwritten guard,15-byte self-alias, wildcard and empty literal cases. Short strings require disjoint output; long strings allow overlap except first output byte on original terminator. This is a sufficient domain, not all safe alias configurations.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/nbns_name_encode_nbnsEncodeName.c
+@@ -0,0 +1,21 @@
++#include "netbios/nbns_common.c"
++#include <__fc_builtin.h>
++void proofEvaGeneratedEntry(void) {
++ char src[16];uint8_t dest[35];
++ for(unsigned k=0;k<15;k++)src[k]=(char)Frama_C_interval(0,255);
++ src[15]=0;
++ size_t n=nbnsEncodeName(src,dest);
++ /*@ assert length: n==34; */
++ /*@ assert initialized: \initialized(dest+(0..33)); */
++ /*@ assert envelope: dest[0]==32 && dest[31]=='A' && dest[32]=='A' && dest[33]==0; */
++ /*@ assert untouched: !\initialized(dest+34); */
++ /*@ assert letters: \forall integer k;1<=k<=32 ==> 'A'<=dest[k]<='P'; */
++ uint8_t alias[35];for(unsigned k=0;k<15;k++)alias[k]=(uint8_t)Frama_C_interval(1,255);alias[15]=0;
++ n=nbnsEncodeName((char *)alias,alias);
++ /*@ assert alias_result: n==34 && alias[0]==32 && alias[33]==0 && !\initialized(alias+34); */
++ uint8_t wildcard[35];n=nbnsEncodeName("*",wildcard);
++ /*@ assert broadcast: n==34 && wildcard[1]=='C' && wildcard[2]=='K' && wildcard[33]==0; */
++ /*@ assert broadcast_zero: \forall integer k;3<=k<=32 ==> wildcard[k]=='A'; */
++ uint8_t empty[35];n=nbnsEncodeName("",empty);
++ /*@ assert empty_result: n==34 && empty[1]=='C' && empty[2]=='A' && empty[33]==0; */
++}

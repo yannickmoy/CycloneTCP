@@ -558,10 +558,30 @@ CoapMessage *coapClientGetResponseMessage(CoapClientRequest *request)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires message!=\null ==> \valid_read(&(*message).length);
+   requires message!=\null ==> \initialized(&(*message).length);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[0]);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[0]);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \result, (*message).buffer[0..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 0 : -1)];
+   behavior absent:
+      assumes message==\null;
+      assigns \result \from indirect:message;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior short:
+      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
+      assigns (*message).buffer[0] \from type,(*message).buffer[0],indirect:message,indirect:(*message).length;
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==NO_ERROR;
+      ensures (*message).buffer[0]==(\old((*message).buffer[0])/64)*64+((integer)type%4)*16+\old((*message).buffer[0])%16;
+      ensures \initialized(&(*message).buffer[0]);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapClientSetType(CoapMessage *message, CoapMessageType type)
 {
@@ -616,10 +636,30 @@ error_t coapClientGetType(const CoapMessage *message, CoapMessageType *type)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires message!=\null ==> \valid_read(&(*message).length);
+   requires message!=\null ==> \initialized(&(*message).length);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[1]);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \object_pointer(&(*message).buffer[0]);
    terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns \result, (*message).buffer[1..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 1 : 0)];
+   behavior absent:
+      assumes message==\null;
+      assigns \result \from indirect:message;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior short:
+      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
+      assigns (*message).buffer[1] \from code,indirect:message,indirect:(*message).length;
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==NO_ERROR;
+      ensures (*message).buffer[1]==(uint8_t)code;
+      ensures \initialized(&(*message).buffer[1]);
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t coapClientSetMethodCode(CoapMessage *message, CoapCode code)
 {

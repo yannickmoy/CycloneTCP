@@ -68,10 +68,46 @@ error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout);
 error_t mqttClientCheckKeepAlive(MqttClientContext *context);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   logic integer mqttProofHeaderWidth(integer n) = n<128?1:n<16384?2:n<2097152?3:4;
+   logic integer mqttProofHeaderFactor(integer i) = i<=0?1:i==1?128:i==2?16384:i==3?2097152:268435456;
+   logic integer mqttProofHeaderFlags(integer type,integer dup,integer qos,integer retain) =
+      ((type&15)<<4)|((dup&1)<<3)|((qos&3)<<1)|(retain&1);
+   logic integer mqttProofHeaderLengthByte(integer n,integer k,integer i) =
+      (n/mqttProofHeaderFactor(i))%128+(i+1<k?128:0);
+*/
+/*@
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   behavior invalid_length:
+      assumes remainingLen>=268435456;
+      assigns \result \from indirect:remainingLen;
+      ensures \result==ERROR_INVALID_LENGTH;
+      ensures *pos==\old(*pos);
+   behavior insufficient_prefix:
+      assumes remainingLen<268435456 && *pos<1+mqttProofHeaderWidth(remainingLen);
+      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+      ensures \result==ERROR_BUFFER_OVERFLOW;
+      ensures *pos==\old(*pos);
+   behavior success:
+      assumes remainingLen<268435456 && *pos>=1+mqttProofHeaderWidth(remainingLen);
+      requires \valid(pos);
+      requires \valid(buffer+(*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1));
+      assigns *pos \from *pos,remainingLen,indirect:pos,indirect:*pos,indirect:remainingLen;
+      assigns buffer[*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1] \from type,dup,qos,retain,remainingLen,*pos,indirect:buffer,indirect:pos,indirect:*pos,indirect:remainingLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+      ensures \result==NO_ERROR;
+      ensures *pos==\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen));
+      ensures \initialized(pos);
+      ensures \initialized(buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1));
+      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+         buffer[\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))]==mqttProofHeaderFlags(type,dup,qos,retain);
+      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+         (\forall integer j;0<=j<mqttProofHeaderWidth(\old(remainingLen)) ==>
+            buffer[\old(*pos)-mqttProofHeaderWidth(\old(remainingLen))+j]==mqttProofHeaderLengthByte(\old(remainingLen),mqttProofHeaderWidth(\old(remainingLen)),j));
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
@@ -174,8 +210,8 @@ error_t mqttSerializeData(uint8_t *buffer, size_t bufferLen,
    size_t *pos, const void *data, size_t dataLen);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Bounded-loop candidate; memory validity, exact effects and dependencies remain unresolved.
+   terminates \true;
    exits \false;
    assigns ((char *)pos)[..], ((char *)type)[..], ((char *)dup)[..], ((char *)qos)[..], ((char *)retain)[..], ((char *)remainingLen)[..];
 */

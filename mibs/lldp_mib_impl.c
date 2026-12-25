@@ -75,10 +75,17 @@ error_t lldpMibInit(void)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires \initialized(&lldpMibBase.lldpAgentContext);
+   requires \valid_read(lldpMibBase.lldpAgentContext);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Other RTOS backends require their actual mutex effects and termination.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lldpMibLock(void)
 {
@@ -92,10 +99,17 @@ void lldpMibLock(void)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+#if defined(_OS_PORT_NONE_H)
+   requires \initialized(&lldpMibBase.lldpAgentContext);
+   requires \valid_read(lldpMibBase.lldpAgentContext);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Other RTOS backends require their actual mutex effects and termination.
    terminates \false;
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
 */
 void lldpMibUnlock(void)
 {

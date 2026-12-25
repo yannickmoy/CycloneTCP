@@ -86,8 +86,10 @@ def entry_overrides(file,text,first_definition=None):
     switches.update(re.findall(r'\b(\w+_(?:TLS|DTLS)_SUPPORT)\s*==\s*ENABLED',text))
     switches.discard('NET_RTOS_SUPPORT')
     if 'DNS_SD_RESPONDER_SUPPORT' in switches:switches.add('MDNS_RESPONDER_SUPPORT')
+    # LLDP MIB operations call the actual LLDP management implementation.
+    if 'LLDP_MIB_SUPPORT' in switches:switches.add('LLDP_SUPPORT')
     # These MIBs access fields present only in the SNMPv3 agent layout.
-    if switches & {'SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
+    if switches & {'SNMP_MIB_SUPPORT', 'SNMP_COMMUNITY_MIB_SUPPORT', 'SNMP_FRAMEWORK_MIB_SUPPORT',
                    'SNMP_USM_MIB_SUPPORT', 'SNMP_VACM_MIB_SUPPORT',
                    'SNMP_AGENT_VACM_SUPPORT'}:
         switches.add('SNMP_V3_SUPPORT')
