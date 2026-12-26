@@ -1,0 +1,349 @@
+--- a/dns/dns_cache.c
++++ b/dns/dns_cache.c
+@@ -174,10 +174,37 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires entry!=\null ==> \valid(&entry->state);
++ requires entry!=\null ==> \initialized(&entry->state);
++ requires entry!=\null ==> \valid(&entry->refCount);
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS ==> \valid_read(&entry->port);
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS ==> \initialized(&entry->port);
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> \valid_read(&entry->interface);
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> \initialized(&entry->interface);
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> (entry->interface==\null || \object_pointer(entry->interface));
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \valid_read((entry->interface)));
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \initialized(&(entry->interface)->netContext));
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \valid_read((entry->interface)->netContext));
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \initialized(&(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback));
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (entry->interface)->netContext->udpCallbackTable[k].callback != \null ==> \initialized(&(entry->interface)->netContext->udpCallbackTable[k].port)));
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (entry->interface)->netContext->udpCallbackTable[k].callback != \null && (entry->interface)->netContext->udpCallbackTable[k].port == (entry->port) ==> \initialized(&(entry->interface)->netContext->udpCallbackTable[k].interface)));
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && ((entry->interface)->netContext->udpCallbackTable[k].callback != \null && (entry->interface)->netContext->udpCallbackTable[k].port == (entry->port) && (entry->interface)->netContext->udpCallbackTable[k].interface == (entry->interface)) ==> \valid(&(entry->interface)->netContext->udpCallbackTable[k].callback)));
++ terminates \true;
++ exits \false;
++ ensures entry!=\null ==> entry->state==DNS_STATE_NONE && entry->refCount==0;
++ ensures entry!=\null ==> \initialized(&entry->state) && \initialized(&entry->refCount);
++ behavior null_entry:
++  assumes entry==\null;
++  assigns \nothing;
++ behavior passive:
++  assumes entry!=\null && (entry->state!=DNS_STATE_IN_PROGRESS || entry->port==0 || entry->interface==\null);
++  assigns entry->state,entry->refCount \from indirect:entry;
++ behavior active:
++  assumes entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 && entry->interface!=\null;
++  assigns entry->state,entry->refCount \from indirect:entry;
++  assigns { (entry->interface)->netContext->udpCallbackTable[k].callback | integer k; (entry->interface) != \null && 0 <= k < UDP_CALLBACK_TABLE_SIZE && ((entry->interface)->netContext->udpCallbackTable[k].callback != \null && (entry->interface)->netContext->udpCallbackTable[k].port == (entry->port) && (entry->interface)->netContext->udpCallbackTable[k].interface == (entry->interface)) } \from indirect:(entry->interface), indirect:(entry->interface)->netContext, indirect:(entry->port), indirect:(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].port, indirect:(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].interface;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ void dnsDeleteEntry(DnsCacheEntry *entry)
+ {
+--- a/dns/dns_cache.h
++++ b/dns/dns_cache.h
+@@ -133,12 +133,8 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ DnsCacheEntry *dnsCreateEntry(NetContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Detailed contract: dns/dns_cache.c. Imported after complete structure
++ * definitions by --contract-interfaces. */
+ void dnsDeleteEntry(DnsCacheEntry *entry);
+ 
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3201,3 +3201,5 @@
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttSerializeString')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_string_encode_mqttSerializeString.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual modular capacity test, readonly/NULL no-access errors spanning size_t, arbitrary payload bytes, uninitialized header-as-source initialized by the two header writes, one-past zero-copy source and disjoint slices of one buffer. Existing memcpy model remains external.'}
+ 
+ EVA_CONTEXTS[('core/net.c', 'netSetMacAddr')] = {'path': 'proof/frama-c/codebase/contexts/net_mac_netSetMacAddr.c', 'units': ['../Common/os_port_none.c', 'core/ethernet.c'], 'lib_entry': False, 'coverage': 'No-RTOS, Ethernet enabled: arbitrary six-byte ordinary and exact self-copy, unused NULL/error paths, actual MAC conversion and lock/mutex bodies. Separate body views investigate source/EUI overlap excluded by the existing helper contract.'}
++
++EVA_CONTEXTS[('dns/dns_cache.c', 'dnsDeleteEntry')] = {'path': 'proof/frama-c/codebase/contexts/dns_delete_dnsDeleteEntry.c', 'units': ['core/udp.c'], 'lib_entry': False, 'coverage': 'NULL, inactive arbitrary states, unread short-circuit fields, pending zero-port/null-interface cases, empty/duplicate-match tables, embedded DNS entry and readonly empty context. Actual UDP removal body; no callback invocation. Separate companion carries a negative assertion; helper pointer-model closure remains open.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -14446,5 +14446,21 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "dns/dns_cache.c",
++    "name": "dnsDeleteEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "core/udp.c"
++    ],
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_dns_delete.py
+@@ -0,0 +1,99 @@
++"""Check DNS entry deletion with the actual UDP callback-removal body and branch-sensitive contracts."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--baseline',action='store_true');args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;fn='dnsDeleteEntry';view=w/'view';view.mkdir()
++udp=(r/'core/udp.c').read_text();i=udp.index('error_t udpUnregisterRxCallback(');start=udp.rfind('/*@',0,i);helper=udp[start:i];requirements=re.findall(r'   requires (.*);',helper);assert len(requirements)==7
++swap=lambda s:re.sub(r'(?<!->)(?<!\.)\b(interface|port)\b',lambda m:'(entry->'+m[0]+')',s)
++called=r'entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0'
++active=called+r' && entry->interface!=\null'
++frame=next(line.strip() for line in helper.splitlines() if line.strip().startswith('assigns {'))
++spec=r'''/*@
++ requires entry!=\null ==> \valid(&entry->state);
++ requires entry!=\null ==> \initialized(&entry->state);
++ requires entry!=\null ==> \valid(&entry->refCount);
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS ==> \valid_read(&entry->port);
++ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS ==> \initialized(&entry->port);
++'''+f' requires {called} ==> \\valid_read(&entry->interface);\n requires {called} ==> \\initialized(&entry->interface);\n requires {called} ==> (entry->interface==\\null || \\object_pointer(entry->interface));\n'+''.join(' requires '+called+' ==> ('+swap(x)+');\n' for x in requirements)+r''' terminates \true;
++ exits \false;
++ ensures entry!=\null ==> entry->state==DNS_STATE_NONE && entry->refCount==0;
++ ensures entry!=\null ==> \initialized(&entry->state) && \initialized(&entry->refCount);
++ behavior null_entry:
++  assumes entry==\null;
++  assigns \nothing;
++ behavior passive:
++  assumes entry!=\null && (entry->state!=DNS_STATE_IN_PROGRESS || entry->port==0 || entry->interface==\null);
++  assigns entry->state,entry->refCount \from indirect:entry;
++ behavior active:
++  assumes '''+active+r''';
++  assigns entry->state,entry->refCount \from indirect:entry;
++  '''+swap(frame)+r'''
++ complete behaviors;
++ disjoint behaviors;
++*/'''
++def replace(s,new):
++ i=s.index('void dnsDeleteEntry(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2
++ if s[end:i].strip():
++  assert 'Detailed contract: dns/dns_cache.c.' in s[end:i] and 'Full definition contract' in new;return s
++ return s[:start]+new+'\n'+s[i:]
++files=['core/net.h','dns/dns_client.h','dns/dns_cache.h','dns/dns_cache.c','core/udp.c'];mapping={file:view/pathlib.Path(file).name for file in files}
++for file in files:
++ old=(r/file).read_text();s=old
++ if not args.baseline and file.startswith('dns/dns_cache.'):
++  s=replace(s,spec if file.endswith('.c') else '/* Full definition contract follows complete NetContext in the analysis unit. */')
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ for original,new in mapping.items():s=s.replace('#include "'+original+'"',f'#include "{new}"')
++ mapping[file].write_text(s)
++native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P']
++for file in ['dns/dns_cache.c','core/udp.c']:
++ native[-1]=file;old=subprocess.check_output(native,cwd=r);native[-1]=str(mapping[file]);new=subprocess.check_output(native,cwd=r);assert old==new;v.write_json(w/(pathlib.Path(file).name+'.native.json'),{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';entry.write_text(f'''#include "{view/'dns_cache.c'}"
++#include <__fc_builtin.h>
++#include <stdint.h>
++static unsigned invoked;
++static void callback(NetInterface *i,const IpPseudoHeader *p,const UdpHeader *h,const NetBuffer *b,size_t o,const NetRxAncillary *a,void *v){{invoked++;}}
++void proofEvaGeneratedEntry(void) {{
++ NetContext ctx;NetInterface iface;DnsCacheEntry e;
++ dnsDeleteEntry(NULL);
++ e.state=DNS_STATE_NONE;dnsDeleteEntry(&e);
++ /*@ assert passive: e.state==DNS_STATE_NONE && e.refCount==0 && !\\initialized(&e.port) && !\\initialized(&e.interface); */
++ e.state=(DnsState)Frama_C_interval(2,INT32_MAX);dnsDeleteEntry(&e);
++ /*@ assert arbitrary_passive: e.state==DNS_STATE_NONE && e.refCount==0; */
++ e.state=DNS_STATE_IN_PROGRESS;e.port=0;dnsDeleteEntry(&e);
++ /*@ assert zero_port: e.state==DNS_STATE_NONE && e.refCount==0 && !\\initialized(&e.interface); */
++ e.state=DNS_STATE_IN_PROGRESS;e.port=55;e.interface=NULL;dnsDeleteEntry(&e);
++ /*@ assert null_interface: e.state==DNS_STATE_NONE && e.refCount==0; */
++ for(unsigned k=0;k<UDP_CALLBACK_TABLE_SIZE;k++)ctx.udpCallbackTable[k].callback=NULL;
++ iface.netContext=&ctx;e.state=DNS_STATE_IN_PROGRESS;e.interface=&iface;dnsDeleteEntry(&e);
++ /*@ assert empty: e.state==DNS_STATE_NONE && e.refCount==0 && !\\initialized(&ctx.udpCallbackTable[0].port); */
++ ctx.udpCallbackTable[0].callback=callback;ctx.udpCallbackTable[0].port=55;ctx.udpCallbackTable[0].interface=&iface;
++ ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].callback=callback;ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].port=55;ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].interface=&iface;
++ ctx.dnsCache[0].state=DNS_STATE_IN_PROGRESS;ctx.dnsCache[0].port=55;ctx.dnsCache[0].interface=&iface;dnsDeleteEntry(&ctx.dnsCache[0]);
++ /*@ assert duplicate: ctx.dnsCache[0].state==DNS_STATE_NONE && ctx.dnsCache[0].refCount==0 && ctx.udpCallbackTable[0].callback==\\null && ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].callback==\\null && invoked==0; */
++ static const NetContext readonly_context={{0}};iface.netContext=(NetContext *)&readonly_context;e.state=DNS_STATE_IN_PROGRESS;dnsDeleteEntry(&e);
++ /*@ assert readonly_empty: e.state==DNS_STATE_NONE && e.refCount==0; */
++ /*@ assert deliberately_false: e.refCount==17; */
++}}
++''')
++src=target/'command.txt';a=shlex.split(src.read_text());a[a.index('core/net.c')]=str(view/'dns_cache.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')];a[a.index('-then'):a.index('-then')]=[str(view/'udp.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-print']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c'];ev[ev.index('-main'):ev.index('-main')]=[str(view/'udp.c')]
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=fn+',udpUnregisterRxCallback'
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns']
++extra={src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if not args.baseline:
++  h=list(a);h[h.index('-wp-fct')+1]='udpUnregisterRxCallback';h[h.index('-rte-initialized')+1]='udpUnregisterRxCallback';h[h.index('-wp-report-json')+1]=str(w/'helper/report.json');h[h.index('-wp-session')+1]=str(w/'helper/session');jobs.append(('helper',h))
++  c=['-no-eva']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',udpUnregisterRxCallback,proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if mode in ['eva','combined'] and (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'udpUnregisterRxCallback','proofEvaGeneratedEntry']];v.write_json(w/mode/'result.json',{'checks':rs});print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if mode!='eva' and (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_dns_delete_context.py
+@@ -0,0 +1,18 @@
++"""Replay annotated DNS callers with actual helper RTE checks and a deliberately false final assertion."""
++import argparse,pathlib,json,sys,shlex,csv,collections,re,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();target=run/'dns__dns_cache.c/dnsDeleteEntry';profile=target.parent;original=r/'proof/frama-c/codebase/contexts/dns_delete_dnsDeleteEntry.c';entry=w/'entry.c';s=original.read_text();i=s.rfind('}');entry.write_text(s[:i]+' /*@ assert deliberately_false: e.refCount==17; */\n'+s[i:]);esrc=target/'eva/dnsDeleteEntry/command.txt';ev=shlex.split(esrc.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev]
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]='dnsDeleteEntry,udpUnregisterRxCallback'
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];wsrc=target/'command.txt';a=shlex.split(wsrc.read_text());c=['-no-eva']+a[a.index('-wp'):];c.remove('-wp-rte');c[c.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=c.index('-wp-strategy');del c[i:i+2];c[c.index('-wp-script')+1]='init';c[c.index('-wp-fct')+1]='dnsDeleteEntry,udpUnregisterRxCallback,proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];extra={esrc,wsrc,original,entry,pathlib.Path(__file__),target/'interfaces/callee-contracts.c',run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ for mode,a in [('eva',ev),('combined',ev+['-then']+c)]:
++  try:v.command_run(a,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in ['dnsDeleteEntry','udpUnregisterRxCallback','proofEvaGeneratedEntry']];v.write_json(w/mode/'result.json',{'checks':rs});print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print('WP',sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_dns_delete_native.py
+@@ -0,0 +1,58 @@
++"""ASan/UBSan DNS deletion with the original UDP removal body and an independent table/frame oracle."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "dns/dns_cache.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++static unsigned long calls;
++static unsigned invoked;
++static void callback(NetInterface *i,const IpPseudoHeader *p,const UdpHeader *h,const NetBuffer *b,size_t o,const NetRxAncillary *a,void *v){(void)i;(void)p;(void)h;(void)b;(void)o;(void)a;(void)v;invoked++;}
++static NetContext context,expected_context;
++static NetInterface interfaces[2],expected_interfaces[2];
++static DnsCacheEntry standalone,expected_entry;
++static const NetContext readonly_context={0};
++static void check(DnsState state,uint16_t port,unsigned pattern,unsigned embedded,unsigned seed){
++ memset(&context,seed,sizeof context);memset(interfaces,seed+1,sizeof interfaces);interfaces[0].netContext=&context;
++ for(unsigned k=0;k<UDP_CALLBACK_TABLE_SIZE;k++){
++  UdpRxCallbackEntry *e=&context.udpCallbackTable[k];e->callback=NULL;
++  if(pattern==1 && k==port%UDP_CALLBACK_TABLE_SIZE){e->callback=callback;e->port=port;e->interface=&interfaces[0];}
++  if(pattern==2){e->callback=callback;e->port=(k%2==0)?port:(uint16_t)(port+1);e->interface=&interfaces[0];}
++  if(pattern==3){e->callback=callback;e->port=port;e->interface=(k%2==0)?&interfaces[1]:interfaces+2;}
++ }
++ DnsCacheEntry *entry=embedded?&context.dnsCache[0]:&standalone;memset(entry,seed+2,sizeof *entry);entry->state=state;entry->port=port;entry->interface=&interfaces[0];
++ memcpy(&expected_context,&context,sizeof context);memcpy(expected_interfaces,interfaces,sizeof interfaces);memcpy(&expected_entry,entry,sizeof *entry);
++ if(state==DNS_STATE_IN_PROGRESS && port!=0){
++  for(unsigned k=0;k<UDP_CALLBACK_TABLE_SIZE;k++){
++   UdpRxCallbackEntry *e=&expected_context.udpCallbackTable[k];
++   if(e->callback && e->port==port && e->interface==&interfaces[0])e->callback=NULL;
++  }
++ }
++ if(embedded){expected_context.dnsCache[0].state=DNS_STATE_NONE;expected_context.dnsCache[0].refCount=0;}
++ else{expected_entry.state=DNS_STATE_NONE;expected_entry.refCount=0;}
++ dnsDeleteEntry(entry);calls++;
++ assert(entry->state==DNS_STATE_NONE && entry->refCount==0 && !invoked);
++ assert(!memcmp(&context,&expected_context,sizeof context) && !memcmp(interfaces,expected_interfaces,sizeof interfaces));
++ if(!embedded)assert(!memcmp(entry,&expected_entry,sizeof *entry));
++}
++int main(void){
++ for(uint32_t port=0;port<=UINT16_MAX;port++)for(unsigned pattern=0;pattern<4;pattern++)for(unsigned embedded=0;embedded<2;embedded++)check(DNS_STATE_IN_PROGRESS,port,pattern,embedded,port);
++ const DnsState states[]={DNS_STATE_NONE,DNS_STATE_IN_PROGRESS,DNS_STATE_RESOLVED,DNS_STATE_FAILED,(DnsState)UINT32_MAX,(DnsState)INT32_MAX,(DnsState)2147483648U};
++ const uint16_t ports[]={0,1,53,UINT16_MAX};
++ for(unsigned i=0;i<7;i++)for(unsigned p=0;p<4;p++)for(unsigned mode=0;mode<4;mode++)for(unsigned embedded=0;embedded<2;embedded++)check(states[i],ports[p],mode,embedded,i+p);
++ for(unsigned seed=0;seed<256;seed++){
++  memset(&standalone,seed,sizeof standalone);standalone.state=DNS_STATE_IN_PROGRESS;standalone.port=(uint16_t)(seed+1);standalone.interface=&interfaces[0];interfaces[0].netContext=(NetContext *)&readonly_context;memcpy(&expected_entry,&standalone,sizeof standalone);expected_entry.state=DNS_STATE_NONE;expected_entry.refCount=0;dnsDeleteEntry(&standalone);calls++;assert(!memcmp(&standalone,&expected_entry,sizeof standalone) && !invoked);
++ }
++ DnsCacheEntry partial;partial.state=DNS_STATE_NONE;dnsDeleteEntry(&partial);calls++;assert(partial.state==DNS_STATE_NONE && partial.refCount==0);
++ partial.state=DNS_STATE_IN_PROGRESS;partial.port=0;dnsDeleteEntry(&partial);calls++;assert(partial.state==DNS_STATE_NONE && partial.refCount==0);
++ partial.state=DNS_STATE_IN_PROGRESS;partial.port=UINT16_MAX;partial.interface=NULL;dnsDeleteEntry(&partial);calls++;assert(partial.state==DNS_STATE_NONE && partial.refCount==0);
++ dnsDeleteEntry(NULL);calls++;
++ assert(calls==524772UL);printf("actual_calls=%lu; every16bitport, duplicate/all-miss/empty tables, embedded/standalone entries, readonly empty contexts, partial fields and full frames passed; callbacks never invoked\n",calls);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['dns/dns_cache.c','core/udp.c','../Common/os_port_none.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');assert 'actual_calls=524772;' in (w/'run.log').read_text();v.write_json(w/'result.json',{'actual_calls':524772,'scope':'Actual DNS and UDP bodies; all65536 ports; four table shapes; standalone/embedded cache entries; multiple enum representations; readonly empty contexts; partial short-circuit fields; full context/interface/entry frames; callback invocations remain zero.'});print((w/'run.log').read_text(),flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/dns_delete_dnsDeleteEntry.c
+@@ -0,0 +1,33 @@
++#include "dns/dns_cache.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++static unsigned invoked;
++static void callback(NetInterface *i,const IpPseudoHeader *p,const UdpHeader *h,const NetBuffer *b,size_t o,const NetRxAncillary *a,void *v){invoked++;}
++void proofEvaGeneratedEntry(void) {
++ NetContext ctx;NetInterface iface;DnsCacheEntry e;
++ dnsDeleteEntry(NULL);
++ e.state=DNS_STATE_NONE;dnsDeleteEntry(&e);
++ /*@ assert passive: e.state==DNS_STATE_NONE && e.refCount==0 && !\initialized(&e.port) && !\initialized(&e.interface); */
++ e.state=(DnsState)Frama_C_interval(2,INT32_MAX);dnsDeleteEntry(&e);
++ /*@ assert arbitrary_passive: e.state==DNS_STATE_NONE && e.refCount==0; */
++ e.state=DNS_STATE_IN_PROGRESS;e.port=0;dnsDeleteEntry(&e);
++ /*@ assert zero_port: e.state==DNS_STATE_NONE && e.refCount==0 && !\initialized(&e.interface); */
++ e.state=DNS_STATE_IN_PROGRESS;e.port=55;e.interface=NULL;dnsDeleteEntry(&e);
++ /*@ assert null_interface: e.state==DNS_STATE_NONE && e.refCount==0; */
++ /*@
++  loop invariant 0<=k<=UDP_CALLBACK_TABLE_SIZE;
++  loop invariant \forall integer j;0<=j<k ==> ctx.udpCallbackTable[j].callback==\null;
++  loop invariant \forall integer j;0<=j<k ==> \initialized(&ctx.udpCallbackTable[j].callback);
++  loop assigns k,ctx.udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback;
++  loop variant UDP_CALLBACK_TABLE_SIZE-k;
++ */
++ for(unsigned k=0;k<UDP_CALLBACK_TABLE_SIZE;k++)ctx.udpCallbackTable[k].callback=NULL;
++ iface.netContext=&ctx;e.state=DNS_STATE_IN_PROGRESS;e.interface=&iface;dnsDeleteEntry(&e);
++ /*@ assert empty: e.state==DNS_STATE_NONE && e.refCount==0 && !\initialized(&ctx.udpCallbackTable[0].port); */
++ ctx.udpCallbackTable[0].callback=callback;ctx.udpCallbackTable[0].port=55;ctx.udpCallbackTable[0].interface=&iface;
++ ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].callback=callback;ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].port=55;ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].interface=&iface;
++ ctx.dnsCache[0].state=DNS_STATE_IN_PROGRESS;ctx.dnsCache[0].port=55;ctx.dnsCache[0].interface=&iface;dnsDeleteEntry(&ctx.dnsCache[0]);
++ /*@ assert duplicate: ctx.dnsCache[0].state==DNS_STATE_NONE && ctx.dnsCache[0].refCount==0 && ctx.udpCallbackTable[0].callback==\null && ctx.udpCallbackTable[UDP_CALLBACK_TABLE_SIZE-1].callback==\null && invoked==0; */
++ static const NetContext readonly_context={0};iface.netContext=(NetContext *)&readonly_context;e.state=DNS_STATE_IN_PROGRESS;dnsDeleteEntry(&e);
++ /*@ assert readonly_empty: e.state==DNS_STATE_NONE && e.refCount==0; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/dns-delete-targets.json
+@@ -0,0 +1,18 @@
++[
++  {
++    "file": "dns/dns_cache.c",
++    "name": "dnsDeleteEntry",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "core/udp.c"
++    ],
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  }
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/dns-delete-selection.json
+@@ -0,0 +1,3 @@
++[
++  "dns/dns_cache.c:dnsDeleteEntry:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/dns-delete-contexts.json
+@@ -0,0 +1,6 @@
++[
++  {
++    "file": "dns/dns_cache.c",
++    "fn": "dnsDeleteEntry"
++  }
++]

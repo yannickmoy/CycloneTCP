@@ -37,8 +37,10 @@ def tokens(text):
     hook = (r'!defined\((?:ARP_CHANGE_STATE_HOOK|NDP_CHANGE_STATE_HOOK|'
             r'IPV6_CHANGE_ADDR_STATE_HOOK)\)')
     port = r'defined\(_OS_PORT_NONE_H\)'
+    ethernet = r'\(ETH_SUPPORT[ \t]*==[ \t]*ENABLED\)'
     trace = r'TRACE_LEVEL[ \t]*<[ \t]*TRACE_LEVEL_(?:DEBUG|INFO|WARNING)'
-    condition = r'(?:' + trace + '|' + hook + '|' + port + r'(?:[ \t]+&&[ \t]+' + hook + r')?)'
+    condition = (r'(?:' + trace + '|' + hook + '|' + port
+                 + r'(?:[ \t]+&&[ \t]+(?:' + hook + '|' + ethernet + r'))?)')
     guard = (r'^[ \t]*#if[ \t]+' + condition + r'[ \t]*\r?\n'
              r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
              r'[ \t]*#endif[ \t]*(?=\r?$)')

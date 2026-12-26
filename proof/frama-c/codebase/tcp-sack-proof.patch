@@ -1,0 +1,353 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -1848,39 +1848,36 @@
+  **/
+ 
+ /*@
+-   requires socket: \valid(socket);
+-   requires edges: \valid(leftEdge) && \valid(rightEdge) &&
+-      \initialized(leftEdge) && \initialized(rightEdge);
+-   requires initialized: \initialized(&socket->sackBlockCount) &&
+-      \initialized(&socket->rcvNxt) &&
+-      \initialized(socket->sackBlock + (0 .. TCP_MAX_SACK_BLOCKS - 1));
+-   requires count: socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
+-   requires separation: \separated(socket, leftEdge, rightEdge);
+-   assigns *leftEdge, *rightEdge, socket->sackBlockCount,
+-      socket->sackBlock[0 .. TCP_MAX_SACK_BLOCKS - 1];
+-   ensures count: socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
++ requires \valid_read(&socket->sackBlockCount) && \initialized(&socket->sackBlockCount);
++ requires \valid_read(&socket->rcvNxt) && \initialized(&socket->rcvNxt);
++ requires \valid_read(leftEdge) && \initialized(leftEdge);
++ requires socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS;
++ requires socket->sackBlockCount>0 ==> \valid_read(rightEdge);
++ requires socket->sackBlockCount>0 ==> \initialized(rightEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount ==> \valid_read(&socket->sackBlock[j].leftEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount ==> \initialized(&socket->sackBlock[j].leftEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount && (int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)>=0 ==> \valid_read(&socket->sackBlock[j].rightEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount && (int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)>=0 ==> \initialized(&socket->sackBlock[j].rightEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount ==> ((int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)<0 || (int32_t)(uint32_t)(*leftEdge-socket->sackBlock[j].rightEdge)>0);
++ requires (int32_t)(uint32_t)(*leftEdge-socket->rcvNxt)<=0;
++ terminates \true;
++ exits \false;
++ assigns \nothing;
++ ensures count: socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS;
+ */
+ void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge)
+ {
+    uint_t i = 0;
+ 
+    //Loop through the blocks
+-   /*@
+-      loop invariant bounds: 0 <= i <= socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
+-      loop invariant initialized: \initialized(&i) &&
+-         \initialized(&socket->sackBlockCount) && \initialized(leftEdge) &&
+-         \initialized(rightEdge) &&
+-         \initialized(socket->sackBlock + (0 .. TCP_MAX_SACK_BLOCKS - 1));
+-      loop assigns i, *leftEdge, *rightEdge, socket->sackBlockCount,
+-         socket->sackBlock[0 .. TCP_MAX_SACK_BLOCKS - 1];
+-      loop variant socket->sackBlockCount - i;
+-   */
++   /*@ loop invariant 0<=i<=socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS; loop invariant \initialized(&i); loop assigns i; loop variant socket->sackBlockCount-i; */
+    while(i < socket->sackBlockCount)
+    {
+       //Find each block that overlaps the specified one
+       if(TCP_CMP_SEQ(*rightEdge, socket->sackBlock[i].leftEdge) >= 0 &&
+          TCP_CMP_SEQ(*leftEdge, socket->sackBlock[i].rightEdge) <= 0)
+       {
++      /*@ assert scope_no_merge: \false; */
+          //Merge blocks to form a contiguous one
+          if(TCP_CMP_SEQ(socket->sackBlock[i].leftEdge, *leftEdge) < 0)
+          {
+@@ -1909,6 +1906,7 @@
+    //Check whether the incoming segment was received out of order
+    if(TCP_CMP_SEQ(*leftEdge, socket->rcvNxt) > 0)
+    {
++      /*@ assert scope_no_insert: \false; */
+       //Make room for the new non-contiguous block
+       osMemmove(socket->sackBlock + 1, socket->sackBlock,
+          (TCP_MAX_SACK_BLOCKS - 1) * sizeof(TcpSackBlock));
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -221,6 +221,24 @@
+ */
+ void tcpComputeWindowScaleFactor(Socket *socket);
+ 
++/*@
++ requires \valid_read(&socket->sackBlockCount) && \initialized(&socket->sackBlockCount);
++ requires \valid_read(&socket->rcvNxt) && \initialized(&socket->rcvNxt);
++ requires \valid_read(leftEdge) && \initialized(leftEdge);
++ requires socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS;
++ requires socket->sackBlockCount>0 ==> \valid_read(rightEdge);
++ requires socket->sackBlockCount>0 ==> \initialized(rightEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount ==> \valid_read(&socket->sackBlock[j].leftEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount ==> \initialized(&socket->sackBlock[j].leftEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount && (int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)>=0 ==> \valid_read(&socket->sackBlock[j].rightEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount && (int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)>=0 ==> \initialized(&socket->sackBlock[j].rightEdge);
++ requires \forall integer j; 0<=j<socket->sackBlockCount ==> ((int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)<0 || (int32_t)(uint32_t)(*leftEdge-socket->sackBlock[j].rightEdge)>0);
++ requires (int32_t)(uint32_t)(*leftEdge-socket->rcvNxt)<=0;
++ terminates \true;
++ exits \false;
++ assigns \nothing;
++ ensures count: socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS;
++*/
+ void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_sack.py
+@@ -0,0 +1,149 @@
++"""Investigate SACK updates without changing executable source or libc models."""
++import argparse, pathlib, sys, json, shlex, re, subprocess, collections, csv, hashlib
++r=pathlib.Path.cwd(); b=r/'proof/frama-c/codebase'; sys.path.insert(0,str(b))
++import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__)
++p.add_argument('--run',type=pathlib.Path,required=True)
++p.add_argument('--out',type=pathlib.Path,required=True)
++p.add_argument('--scope',choices=['baseline','general','no-op','no-copy'],required=True)
++args=p.parse_args(); run=args.run.resolve(); w=args.out.resolve(); w.mkdir()
++target=run/'core__net.c/netSetMacAddr'; profile=target.parent
++fn='tcpUpdateSackBlocks'; view=w/'view'; view.mkdir()
++active='(socket->sackBlockCount>0 || (int32_t)(uint32_t)(*leftEdge-socket->rcvNxt)>0)'
++lines=[r' requires \valid_read(&socket->sackBlockCount) && \initialized(&socket->sackBlockCount);',
++ r' requires \valid_read(&socket->rcvNxt) && \initialized(&socket->rcvNxt);',
++ r' requires \valid_read(leftEdge) && \initialized(leftEdge);',
++ r' requires socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS;']
++if args.scope=='no-copy':
++ lines += [r' requires socket->sackBlockCount>0 ==> \valid_read(rightEdge);',r' requires socket->sackBlockCount>0 ==> \initialized(rightEdge);',r' requires \forall integer j; 0<=j<socket->sackBlockCount ==> \valid_read(&socket->sackBlock[j].leftEdge);',r' requires \forall integer j; 0<=j<socket->sackBlockCount ==> \initialized(&socket->sackBlock[j].leftEdge);',r' requires \forall integer j; 0<=j<socket->sackBlockCount && (int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)>=0 ==> \valid_read(&socket->sackBlock[j].rightEdge);',r' requires \forall integer j; 0<=j<socket->sackBlockCount && (int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)>=0 ==> \initialized(&socket->sackBlock[j].rightEdge);',r' requires \forall integer j; 0<=j<socket->sackBlockCount ==> ((int32_t)(uint32_t)(*rightEdge-socket->sackBlock[j].leftEdge)<0 || (int32_t)(uint32_t)(*leftEdge-socket->sackBlock[j].rightEdge)>0);',r' requires (int32_t)(uint32_t)(*leftEdge-socket->rcvNxt)<=0;',r' assigns \nothing;']
++elif args.scope=='no-op':
++ lines += [r' requires socket->sackBlockCount==0;',
++ r' requires (int32_t)(uint32_t)(*leftEdge-socket->rcvNxt)<=0;',r' assigns \nothing;']
++else:
++ lines += [' requires '+active+r' ==> (\valid(&socket->sackBlockCount) && \valid(socket->sackBlock+(0 .. TCP_MAX_SACK_BLOCKS-1)));',
++ ' requires '+active+r' ==> \initialized(socket->sackBlock+(0 .. TCP_MAX_SACK_BLOCKS-1));',
++ ' requires '+active+r' ==> (\valid_read(rightEdge) && \initialized(rightEdge));',
++ r' requires socket->sackBlockCount>0 ==> (\valid(leftEdge) && \valid(rightEdge));',
++ r' requires socket->sackBlockCount>0 ==> (\separated(&socket->sackBlockCount,leftEdge) && \separated(&socket->sackBlockCount,rightEdge));',
++ r' assigns leftEdge[0 .. (\at(socket->sackBlockCount,Pre)>0?0:-1)], rightEdge[0 .. (\at(socket->sackBlockCount,Pre)>0?0:-1)], (&socket->sackBlockCount)[0 .. (\at('+active+r',Pre)?0:-1)], socket->sackBlock[0 .. (\at('+active+r',Pre)?TCP_MAX_SACK_BLOCKS-1:-1)];']
++lines[-1:-1] = [r' terminates \true;',r' exits \false;']
++lines += [r' ensures count: socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS;']
++spec='/*@\n'+'\n'.join(lines)+'\n*/'
++for name in ['tcp_misc.c','tcp_misc.h']:
++ original=(r/'core'/name).read_text(); s=original; i=s.index('void '+fn+'(')
++ if args.scope!='baseline':
++  if name.endswith('.c'):
++   start=s.rfind('/*@',0,i); end=s.index('*/',start)+2
++   assert not s[end:i].strip(); s=s[:start]+spec+'\n'+s[i:]
++  else: s=s[:i]+spec+'\n'+s[i:]
++ if args.scope!='baseline' and name.endswith('.c'):
++  i=s.index('void '+fn+'('); start=s.index('/*@',i); end=s.index('*/',start)+2
++  if args.scope=='no-copy':
++   inv=r'/*@ loop invariant 0<=i<=socket->sackBlockCount<=TCP_MAX_SACK_BLOCKS; loop invariant \initialized(&i); loop assigns i; loop variant socket->sackBlockCount-i; */'
++  elif args.scope=='no-op':
++   inv=r'/*@ loop invariant socket->sackBlockCount==0; loop assigns i; loop variant 0; */'
++  else:
++   inv=r'''/*@
++ loop invariant bounds: 0<=i<=socket->sackBlockCount<=\at(socket->sackBlockCount,Pre)<=TCP_MAX_SACK_BLOCKS;
++ loop invariant \initialized(&i) && \initialized(&socket->sackBlockCount) && \initialized(leftEdge) && \initialized(&socket->rcvNxt);
++ loop invariant \at('''+active+r''',Pre) ==> (\initialized(rightEdge) && \initialized(socket->sackBlock+(0 .. TCP_MAX_SACK_BLOCKS-1)));
++ loop assigns i,leftEdge[0 .. (\at(socket->sackBlockCount,Pre)>0?0:-1)],rightEdge[0 .. (\at(socket->sackBlockCount,Pre)>0?0:-1)],(&socket->sackBlockCount)[0 .. (\at(socket->sackBlockCount,Pre)>0?0:-1)],socket->sackBlock[0 .. (\at(socket->sackBlockCount,Pre)>0?TCP_MAX_SACK_BLOCKS-1:-1)];
++ loop variant socket->sackBlockCount-i;
++ */'''
++  s=s[:start]+inv+s[end:]
++  if args.scope in ['no-op','no-copy']:
++   loop_marker=('      //Find each block','scope_empty_loop') if args.scope=='no-op' else ('         //Merge blocks','scope_no_merge')
++   for marker,label in [loop_marker,('      //Make room for the new non-contiguous block','scope_no_insert')]:
++    k=s.index(marker,i); s=s[:k]+'      /*@ assert '+label+r': \false; */'+'\n'+s[k:]
++ assert v.verify.tokens(original)==v.verify.tokens(s)
++ if name.endswith('.c'):s=s.replace('#include "core/tcp_misc.h"',f'#include "{view/"tcp_misc.h"}"')
++ (view/name).write_text(s)
++native=shlex.split((profile/'native-command.txt').read_text()); native.remove('-fsyntax-only'); native[1:1]=['-E','-P']
++native[-1]='core/tcp_misc.c'; old=subprocess.check_output(native,cwd=r)
++native[-1]=str(view/'tcp_misc.c'); new=subprocess.check_output(native,cwd=r)
++assert old==new
++v.write_json(w/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c'
++body=r'''Socket socket; socket.sackBlockCount=0;socket.rcvNxt=9;uint32_t left=9;
++'''
++if args.scope in ['no-op','no-copy']:
++ body+=r'''tcpUpdateSackBlocks(&socket,&left,0);
++ /*@ assert still_empty: socket.sackBlockCount==0; */
++ /*@ assert unused_blocks: !\initialized(&socket.sackBlock[0].leftEdge); */
++ static const Socket ro={.sackBlockCount=0,.rcvNxt=UINT32_MAX};
++ static const uint32_t roleft=UINT32_MAX;
++ tcpUpdateSackBlocks((Socket *)&ro,(uint32_t *)&roleft,0);
++'''
++else:
++ body+=r'''uint32_t right=20;
++ /*@ loop invariant 0<=j<=TCP_MAX_SACK_BLOCKS;
++ loop invariant \initialized(socket.sackBlock+(0 .. j-1));
++ loop assigns j,socket.sackBlock[0 .. TCP_MAX_SACK_BLOCKS-1],Frama_C_entropy_source;
++ loop variant TCP_MAX_SACK_BLOCKS-j; */
++ for(uint_t j=0;j<TCP_MAX_SACK_BLOCKS;j++){
++ socket.sackBlock[j].leftEdge=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ socket.sackBlock[j].rightEdge=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ }
++ socket.sackBlockCount=(uint_t)Frama_C_interval(0,TCP_MAX_SACK_BLOCKS);
++ socket.rcvNxt=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ left=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ right=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ tcpUpdateSackBlocks(&socket,&left,&right);
++ /*@ assert count_bound: socket.sackBlockCount<=TCP_MAX_SACK_BLOCKS; */
++'''
++if args.scope=='no-copy':
++ body+=r"""uint32_t right=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ left=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);socket.rcvNxt=left;
++ /*@ loop invariant 0<=j<=TCP_MAX_SACK_BLOCKS;
++ loop invariant \forall integer k; 0<=k<j ==> \initialized(&socket.sackBlock[k].leftEdge);
++ loop invariant \forall integer k; 0<=k<j ==> socket.sackBlock[k].leftEdge==(uint32_t)(right+1);
++ loop assigns j,socket.sackBlock[0 .. TCP_MAX_SACK_BLOCKS-1].leftEdge;
++ loop variant TCP_MAX_SACK_BLOCKS-j; */
++ for(uint_t j=0;j<TCP_MAX_SACK_BLOCKS;j++)socket.sackBlock[j].leftEdge=right+1;
++ socket.sackBlockCount=(uint_t)Frama_C_interval(1,TCP_MAX_SACK_BLOCKS);
++ uint_t oldcount=socket.sackBlockCount;
++ tcpUpdateSackBlocks(&socket,&left,&right);
++ /*@ assert unchanged_count: socket.sackBlockCount==oldcount; */
++ /*@ assert unused_right_fields: !\initialized(&socket.sackBlock[0].rightEdge); */
++ """
++body+=r'/*@ assert deliberately_false: \false; */'
++entry.write_text('#include "'+str(view/'tcp_misc.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt'; a=shlex.split(wp_src.read_text())
++a[a.index('core/net.c')]=str(view/'tcp_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5'; i=a.index('-wp-strategy');del a[i:i+2]
++a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json')
++a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-print']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text())
++ev=[str(entry) if x.endswith('/entry.c') else x for x in ev]
++ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=fn
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav')
++i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all']
++extra={wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'))
++before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if args.scope!='baseline':
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print')
++  c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry'
++  c[c.index('-wp-report-json')+1]=str(w/'combined/report.json')
++  c[c.index('-wp-session')+1]=str(w/'combined/session')
++  c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')]
++  jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']]
++   v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g
++   assert len({(x['goal'],x.get('behavior')) for x in g})==len(g)
++   assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))]
++   print(args.scope,mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after)
++ status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_sack_context.py
+@@ -0,0 +1,32 @@
++"""Partition full-width right edges into four nonoverlap caller contexts; preserve partial blocks and aliases."""
++import argparse,pathlib,json,sys,re,csv,collections,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();fn='tcpUpdateSackBlocks'
++for name,lo,hi,edge in [('lower',0,0x7ffffffe,0x7fffffff),('middle',0x7fffffff,0x7fffffff,0x80000000),('upper',0x80000000,0xfffffffe,0xffffffff),('wrap',0xffffffff,0xffffffff,0)]:
++ d=w/name;d.mkdir();entry=d/'entry.c';entry.write_text('#include "'+str(proof/'view/tcp_misc.c')+'"\n#include <__fc_builtin.h>\nvoid proofEvaGeneratedEntry(void) {\n'+f'''Socket socket;socket.sackBlockCount=(uint_t)Frama_C_interval(1,TCP_MAX_SACK_BLOCKS);
++ socket.rcvNxt=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint32_t right=(uint32_t)Frama_C_unsigned_long_long_interval({lo}ULL,{hi}ULL);
++ /*@ loop invariant 0<=j<=TCP_MAX_SACK_BLOCKS;
++ loop invariant \\forall integer k; 0<=k<j ==> \\initialized(&socket.sackBlock[k].leftEdge);
++ loop invariant \\forall integer k; 0<=k<j ==> socket.sackBlock[k].leftEdge=={edge};
++ loop assigns j,socket.sackBlock[0 .. TCP_MAX_SACK_BLOCKS-1].leftEdge;
++ loop variant TCP_MAX_SACK_BLOCKS-j; */
++ for(uint_t j=0;j<TCP_MAX_SACK_BLOCKS;j++)socket.sackBlock[j].leftEdge={edge}U;
++ uint_t before=socket.sackBlockCount;
++ tcpUpdateSackBlocks(&socket,&socket.rcvNxt,&right);
++ /*@ assert unchanged_count: socket.sackBlockCount==before; */
++ /*@ assert unused_right_fields: !\\initialized(&socket.sackBlock[0].rightEdge); */
++ /*@ assert deliberately_false: \\false; */
++}}\n''')
++ a=json.load((proof/'combined/command.json').open());a=[str(entry) if x==str(proof/'entry.c') else x for x in a]
++ a=[x.replace(str(proof/'eva'),str(d/'eva')).replace(str(proof/'combined'),str(d/'combined')) for x in a]
++ (d/'eva').mkdir();(d/'combined').mkdir();extra={pathlib.Path(__file__),entry,proof/'combined/command.json'}|set((proof/'view').glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before)
++ try:
++  status={}
++  try:v.command_run(a,d)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status['failure']=str(e)
++  if (d/'combined/report.json').exists():
++   g=json.load((d/'combined/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((d/'combined/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];status.update(goals=g,checks=rs);print(name,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++  v.write_json(d/'result.json',status)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_sack_native.py
+@@ -0,0 +1,68 @@
++"""ASan/UBSan original SACK update: scalar-copy oracle, permitted aliases and complete object frames."""
++import argparse,pathlib,json,sys,shlex,subprocess,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/tcp_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(sizeof(TcpSackBlock)==8 && TCP_MAX_SACK_BLOCKS==4 && sizeof(uint_t)==4,"Reviewed profile");
++static Socket actual,expected;
++static unsigned long calls;
++static int cmp(uint32_t a,uint32_t b){uint32_t d=a-b;return d==0?0:((d&0x80000000U)?-1:1);}
++static void ref(Socket *s,uint32_t *l,uint32_t *r){
++ unsigned i=0;
++ while(i<s->sackBlockCount){
++  if(cmp(*r,s->sackBlock[i].leftEdge)>=0 && cmp(*l,s->sackBlock[i].rightEdge)<=0){
++   if(cmp(s->sackBlock[i].leftEdge,*l)<0)*l=s->sackBlock[i].leftEdge;
++   if(cmp(s->sackBlock[i].rightEdge,*r)>0)*r=s->sackBlock[i].rightEdge;
++   TcpSackBlock snapshot[4];for(unsigned j=0;j<4;j++)snapshot[j]=s->sackBlock[j];
++   for(unsigned j=i;j<3;j++)s->sackBlock[j]=snapshot[j+1];
++   s->sackBlockCount--;
++  }else i++;
++ }
++ if(cmp(*l,s->rcvNxt)>0){
++  TcpSackBlock snapshot[4];for(unsigned j=0;j<4;j++)snapshot[j]=s->sackBlock[j];
++  for(unsigned j=1;j<4;j++)s->sackBlock[j]=snapshot[j-1];
++  s->sackBlock[0].leftEdge=*l;s->sackBlock[0].rightEdge=*r;
++  if(s->sackBlockCount<4)s->sackBlockCount++;
++ }
++}
++static void run(uint32_t bits,unsigned count,unsigned alias){
++ memset(&actual,0x39,sizeof actual);actual.sackBlockCount=count;
++ actual.rcvNxt=bits*65537U;
++ for(unsigned j=0;j<4;j++){actual.sackBlock[j].leftEdge=bits+j*0x3fffffffU;actual.sackBlock[j].rightEdge=bits*65537U+j*0x80000001U;}
++ uint32_t l=bits*65537U+1,r=bits*0xffff0001U+0x80000000U;
++ uint32_t el=l,er=r;memcpy(&expected,&actual,sizeof actual);
++ uint32_t *lp=&l,*rp=&r,*elp=&el,*erp=&er;
++ switch(alias){
++ case 1:rp=lp;erp=elp;break;
++ case 2:lp=&actual.sackBlock[bits%4].leftEdge;elp=&expected.sackBlock[bits%4].leftEdge;break;
++ case 3:rp=&actual.sackBlock[bits%4].rightEdge;erp=&expected.sackBlock[bits%4].rightEdge;break;
++ case 4:lp=&actual.rcvNxt;elp=&expected.rcvNxt;break;
++ case 5:rp=&actual.rcvNxt;erp=&expected.rcvNxt;break;
++ case 6:lp=&actual.sackBlock[bits%4].rightEdge;elp=&expected.sackBlock[bits%4].rightEdge;rp=lp;erp=elp;break;
++ }
++ ref(&expected,elp,erp);tcpUpdateSackBlocks(&actual,lp,rp);
++ assert(actual.sackBlockCount<=4 && !memcmp(&actual,&expected,sizeof actual) && l==el && r==er);calls++;
++}
++int main(void){
++ for(uint32_t bits=0;bits<65536;bits++)for(unsigned count=0;count<=4;count++)for(unsigned alias=0;alias<7;alias++)run(bits,count,alias);
++ static const Socket ro={.sackBlockCount=0,.rcvNxt=UINT32_MAX};static const uint32_t rl=UINT32_MAX;
++ tcpUpdateSackBlocks((Socket *)&ro,(uint32_t *)&rl,NULL);calls++;
++ Socket partial;partial.sackBlockCount=0;partial.rcvNxt=0;
++ tcpUpdateSackBlocks(&partial,(uint32_t *)&partial.sackBlockCount,NULL);assert(partial.sackBlockCount==0);calls++;
++ memset(&actual,0,sizeof actual);actual.sackBlock[0].leftEdge=0x12345678U;actual.sackBlock[1].leftEdge=0x87654321U;
++ uint32_t left=1,right=2;tcpUpdateSackBlocks(&actual,&left,&right);assert(actual.sackBlock[1].leftEdge==0x12345678U);calls++;
++ memset(&actual,0,sizeof actual);static const uint32_t il=1,ir=2;
++ tcpUpdateSackBlocks(&actual,(uint32_t *)&il,(uint32_t *)&ir);assert(actual.sackBlockCount==1);calls++;
++ memset(&actual,0,sizeof actual);left=1;tcpUpdateSackBlocks(&actual,&left,(uint32_t *)&actual.sackBlockCount);assert(actual.sackBlockCount==1 && actual.sackBlock[0].rightEdge==0);calls++;
++ printf("actual_calls=%lu; fullwidth patterns, scalar-copy oracle, aliases, readonly/partial inputs, complete frames passed\n",calls);
++}
++''')
++extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/tcp_misc.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();m=re.search(r'actual_calls=(\d+);',text);assert m;v.write_json(w/'result.json',{'actual_calls':int(m[1]),'scope':'Actual source and native libc memmove; scalar-copy oracle shares branch structure, not an independent SACK semantics specification. Complete object/edge comparisons; count bound; seven alias modes and readonly/partial controls.'});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

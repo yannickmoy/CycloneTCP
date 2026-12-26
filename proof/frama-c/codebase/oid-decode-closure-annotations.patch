@@ -1,0 +1,91 @@
+--- a/CycloneCRYPTO/encoding/oid.c
++++ b/CycloneCRYPTO/encoding/oid.c
+@@ -573,6 +573,12 @@
+ {
+    size_t i;
+ 
++   /*@ assert decode_shift_rule: \forall uint32_t a; a<=33554431 ==>
++      ((a<<7)==128*(integer)a && a < 128*(a/128+1)); */
++   /*@ assert decode_disjoint_rule: \forall uint32_t a; \forall uint8_t b;
++      0<=a<=33554431 && 0<=b<=255 ==>
++      (((a<<7)&(b&127))==0 && a < 128*(a/128+1)); */
++
+    //Initialize the value of the sub-identifier
+    *value = 0;
+ 
+@@ -589,6 +595,8 @@
+    {
+       return ERROR_INVALID_SYNTAX;
+    }
++
++   /*@ assert decode_first_digit: (oid[*pos]&127)==(oid[*pos]<128 ? oid[*pos] : oid[*pos]-128); */
+ 
+    //Read the OID until the last byte of the sub-identifier is found
+    /*@
+@@ -598,13 +606,23 @@
+       loop invariant *pos == \at(*pos,Pre);
+       loop invariant \initialized(value);
+       loop invariant *value == oidDecodePrefix{Pre}(oid,\at(*pos,Pre),i-\at(*pos,Pre));
+-      loop invariant \forall integer k;0<=k<i-\at(*pos,Pre) ==> oid[\at(*pos,Pre)+k]>=128;
++      loop invariant \forall integer k;\at(*pos,Pre)<=k<i ==> oid[k]>=128;
+       loop invariant \forall integer k;0<=k<oidDecodeReadCount{Pre}(oid,oidLen,\at(*pos,Pre)) ==> oid[\at(*pos,Pre)+k]==\at(oid[\at(*pos,Pre)+k],Pre);
+       loop invariant \initialized(oid+(\at(*pos,Pre)..\at(*pos,Pre)+oidDecodeReadCount{Pre}(oid,oidLen,\at(*pos,Pre))-1));
+       loop invariant i>\at(*pos,Pre) ==> oid[\at(*pos,Pre)]>128;
+       loop invariant oidDecodeLength{Pre}(oid,oidLen,\at(*pos,Pre))>0 ==> i-\at(*pos,Pre)<oidDecodeLength{Pre}(oid,oidLen,\at(*pos,Pre));
+-      loop invariant i<oidLen && i-\at(*pos,Pre)==oidDecodeReadCount{Pre}(oid,oidLen,\at(*pos,Pre)) ==> *value>33554431;
+-      loop invariant i-\at(*pos,Pre)==5 ==> *value>33554431;
++      loop invariant decode_overflow_read: i<oidLen && i-\at(*pos,Pre)==oidDecodeReadCount{Pre}(oid,oidLen,\at(*pos,Pre)) ==> *value>33554431;
++      loop invariant decode_overflow_count: i-\at(*pos,Pre)==5 ==> *value>33554431;
++      loop invariant i-\at(*pos,Pre)<=1 ==> *value<=(oid[\at(*pos,Pre)]<=143 ? 15 : 127);
++      loop invariant i-\at(*pos,Pre)<=2 ==> *value<=(oid[\at(*pos,Pre)]<=143 ? 2047 : 16383);
++      loop invariant i-\at(*pos,Pre)<=3 ==> *value<=(oid[\at(*pos,Pre)]<=143 ? 262143 : 2097151);
++      loop invariant i-\at(*pos,Pre)<=4 && oid[\at(*pos,Pre)]<=143 ==> *value<=33554431;
++      loop invariant oidDecodeLength{Pre}(oid,oidLen,\at(*pos,Pre))>0 ==> *value<=33554431;
++      loop invariant decode_lower_1: i-\at(*pos,Pre)>=1 ==> *value >= 1*(oid[\at(*pos,Pre)]&127);
++      loop invariant decode_lower_2: i-\at(*pos,Pre)>=2 ==> *value >= 128*(oid[\at(*pos,Pre)]&127);
++      loop invariant decode_lower_3: i-\at(*pos,Pre)>=3 ==> *value >= 16384*(oid[\at(*pos,Pre)]&127);
++      loop invariant decode_lower_4: i-\at(*pos,Pre)>=4 ==> *value >= 2097152*(oid[\at(*pos,Pre)]&127);
++      loop invariant decode_lower_5: i-\at(*pos,Pre)>=5 ==> *value >= 268435456*(oid[\at(*pos,Pre)]&127);
+       loop assigns i,*value,pos[0..(oidDecodeLength{Pre}(oid,oidLen,\at(*pos,Pre))>0 ? 0 : -1)];
+       loop variant oidLen-i;
+    */
+@@ -617,9 +635,14 @@
+       }
+ 
+       //Shift the value to the left
++      /*@ assert decode_disjoint: ((*value << 7)&(oid[i]&127))==0; */
++      /*@ assert decode_binary: (*value << 7)==128*(integer)*value && *value < 128*(*value/128+1); */
++      /*@ assert decode_shift: ((uint32_t)(*value << 7) | (oid[i] & 127)) == 128*(integer)*value+(oid[i]&127); */
++      /*@ assert decode_digit: (oid[i]&127)==(oid[i]<128 ? oid[i] : oid[i]-128); */
+       *value <<= 7;
+       //Update value of the sub-identifier
+       *value |= oid[i] & OID_VALUE_MASK;
++      /*@ assert decode_prefix: *value == oidDecodePrefix{Pre}(oid,\at(*pos,Pre),i-\at(*pos,Pre)+1); */
+ 
+       //Bit b8 is set to zero to indicate the last byte
+       /*@ assert continuation_bit: ((oid[i] & 128) == 0) <==> (oid[i] < 128); */
+--- /dev/null
++++ b/CycloneTCP/proof/frama-c/codebase/strategies/oid_decode_arithmetic.c
+@@ -0,0 +1,22 @@
++/*@ \wp::strategy DecodeArithSMT: \prover("alt-ergo","z3","cvc5",1);
++ \wp::strategy DecodeArithBits:
++  \tactic("Wp.bitwised",\ingoal(p:((_ | _) == _)),\select(p),\param("Wp.bitwised.range",33),\children(DecodeArithSMT)),DecodeArithSMT;
++ \wp::strategy DecodeArithShift:
++  \tactic("Wp.shift",\ingoal(x:(_ << _)),\select(x),\children(DecodeArithBits)),DecodeArithBits;
++ \wp::strategy DecodeDisjoint:
++  \tactic("Wp.bitwised",\ingoal(p:((_ & _) == _)),\select(p),\param("Wp.bitwised.range",8),\children(DecodeArithSMT)),DecodeArithSMT;
++ \wp::proof DecodeDisjoint: decode_disjoint;
++ \wp::proof DecodeArithShift: decode_binary,decode_shift;
++*/
++/*@ \wp::strategy DigitSMT: \prover("alt-ergo","z3","cvc5",1);
++ \wp::strategy DigitMask:
++  \tactic("Wp.modmask",\ingoal(x:(_ & 127)),\select(x),\children(DigitSMT)),DigitSMT;
++ \wp::proof DigitMask: decode_first_digit,decode_digit;
++*/
++/*@ \wp::proof DecodeArithShift: decode_shift_rule;
++ \wp::strategy DecodeRuleChild:
++ \tactic("Wp.filter",\children(DecodeArithSMT)),DecodeArithSMT;
++ \wp::strategy DecodeRule:
++ \tactic("Wp.bitwised",\ingoal(p:((_ & _) == _)),\select(p),\param("Wp.bitwised.range",8),\children(DecodeRuleChild)),DecodeArithSMT;
++ \wp::proof DecodeRule: decode_disjoint_rule;
++*/

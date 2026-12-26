@@ -1,5 +1,7 @@
 # MIB OID integer encoders
 
+**Later result:** [OID encoder closure](OID_ENCODE_CLOSURE.md) proves the actual helper95/95 and registers the three independent wrapper proofs. The following is the preserved earlier85/90checkpoint.
+
 [Evidence](mib-oid-encode-results.json), [annotation patch](mib-oid-encode-annotations.patch).
 
 The three wrappers mibEncodeIndex, mibEncodeUnsigned32 and mibEncodePort each pass **22/22 modular WP goals**. They remain **unproved overall**: the actual oidEncodeSubIdentifier helper passes **85/90 independent goals**, with five invariant obligations open. Its 21 runtime/initialization goals are included. Pure forwarding wrappers have an explicit no-direct-RTE exception; this does not exempt their helper from checking.

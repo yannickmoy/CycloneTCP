@@ -1,0 +1,205 @@
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -833,10 +833,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&dest->chunkCount);
++ requires \initialized(&dest->chunkCount);
++ requires \valid_read(dest->chunk + (0 .. dest->chunkCount-1));
++ requires \forall integer k; 0<=k<dest->chunkCount ==> \initialized(&dest->chunk[k].length);
++ requires dest->chunkCount>0 ==> (\forall integer k; 0<=k<=dest->chunkCount ==> netBufferLengthSum(&dest->chunk[0],k)<=destOffset);
++ terminates \true;
++ exits \false;
++ assigns \result \from dest->chunkCount,dest->chunk[0 .. dest->chunkCount-1].length,destOffset,indirect:dest,indirect:dest->chunkCount,indirect:dest->chunk[0 .. dest->chunkCount-1].length,indirect:destOffset;
++ ensures \result==ERROR_INVALID_PARAMETER;
+ */
+ error_t netBufferCopy(NetBuffer *dest, size_t destOffset,
+    const NetBuffer *src, size_t srcOffset, size_t length)
+@@ -848,11 +853,20 @@
+    uint8_t *q;
+ 
+    //Skip the beginning of the source data
++   /*@
++      loop invariant bounds: 0<=i<=dest->chunkCount;
++      loop invariant progress: destOffset+netBufferLengthSum(&dest->chunk[0],i)==\at(destOffset,Pre);
++      loop assigns i,destOffset;
++      loop variant dest->chunkCount-i;
++   */
+    for(i = 0; i < dest->chunkCount; i++)
+    {
+       //The data at the specified offset resides in the current chunk?
++      /*@ assert prefix_step: netBufferLengthSum(&dest->chunk[0],i+1)==netBufferLengthSum(&dest->chunk[0],i)+dest->chunk[i].length; */
++      /*@ assert prefix_bound: netBufferLengthSum(&dest->chunk[0],i+1)<=\at(destOffset,Pre); */
+       if(destOffset < dest->chunk[i].length)
+       {
++         /*@ assert scope_invalid_dest: \false; */
+          break;
+       }
+ 
+@@ -867,6 +881,8 @@
+    }
+ 
+    //Skip the beginning of the source data
++   /*@ assert scope_source_unused: \false; */
++   /*@ loop assigns j,srcOffset; loop variant 0; */
+    for(j = 0; j < src->chunkCount; j++)
+    {
+       //The data at the specified offset resides in the current chunk?
+@@ -885,6 +901,7 @@
+       return ERROR_INVALID_PARAMETER;
+    }
+ 
++   /*@ loop assigns i,j,n,p,q,length,destOffset,srcOffset; loop variant 0; */
+    while(length > 0 && i < dest->chunkCount && j < src->chunkCount)
+    {
+       //Point to the first data byte
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -301,10 +301,15 @@
+    const NetBuffer *src, size_t srcOffset, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&dest->chunkCount);
++ requires \initialized(&dest->chunkCount);
++ requires \valid_read(dest->chunk + (0 .. dest->chunkCount-1));
++ requires \forall integer k; 0<=k<dest->chunkCount ==> \initialized(&dest->chunk[k].length);
++ requires dest->chunkCount>0 ==> (\forall integer k; 0<=k<=dest->chunkCount ==> netBufferLengthSum(&dest->chunk[0],k)<=destOffset);
++ terminates \true;
++ exits \false;
++ assigns \result \from dest->chunkCount,dest->chunk[0 .. dest->chunkCount-1].length,destOffset,indirect:dest,indirect:dest->chunkCount,indirect:dest->chunk[0 .. dest->chunkCount-1].length,indirect:destOffset;
++ ensures \result==ERROR_INVALID_PARAMETER;
+ */
+ error_t netBufferCopy(NetBuffer *dest, size_t destOffset,
+    const NetBuffer *src, size_t srcOffset, size_t length);
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_buffer_copy.py
+@@ -0,0 +1,75 @@
++'''Investigate actual multipart-copy rejection before any source or payload read.'''
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--scope',choices=['baseline','invalid-dest'],required=True);p.add_argument('--context',choices=['mixed','empty'],default='mixed');args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';view.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;functions=['netBufferCopy'];checked=args.scope=='invalid-dest'
++spec=r'''/*@
++ requires \valid_read(&dest->chunkCount);
++ requires \initialized(&dest->chunkCount);
++ requires \valid_read(dest->chunk + (0 .. dest->chunkCount-1));
++ requires \forall integer k; 0<=k<dest->chunkCount ==> \initialized(&dest->chunk[k].length);
++ requires dest->chunkCount>0 ==> (\forall integer k; 0<=k<=dest->chunkCount ==> netBufferLengthSum(&dest->chunk[0],k)<=destOffset);
++ terminates \true;
++ exits \false;
++ assigns \result \from dest->chunkCount,dest->chunk[0 .. dest->chunkCount-1].length,destOffset,indirect:dest,indirect:dest->chunkCount,indirect:dest->chunk[0 .. dest->chunkCount-1].length,indirect:destOffset;
++ ensures \result==ERROR_INVALID_PARAMETER;
++*/'''
++for file in ['net_mem.c','net_mem.h']:
++ old=(r/'core'/file).read_text();s=old
++ if checked:
++  i=s.index('error_t netBufferCopy(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+spec+'\n'+s[i:]
++  if file.endswith('.c'):
++   i=s.index('error_t netBufferCopy(');k=s.index('   for(i = 0;',i);ann=r'''   /*@
++      loop invariant bounds: 0<=i<=dest->chunkCount;
++      loop invariant progress: destOffset+netBufferLengthSum(&dest->chunk[0],i)==\at(destOffset,Pre);
++      loop assigns i,destOffset;
++      loop variant dest->chunkCount-i;
++   */
++''';s=s[:k]+ann+s[k:];k=s.index('      if(destOffset < ',i);hints=r'''      /*@ assert prefix_step: netBufferLengthSum(&dest->chunk[0],i+1)==netBufferLengthSum(&dest->chunk[0],i)+dest->chunk[i].length; */
++      /*@ assert prefix_bound: netBufferLengthSum(&dest->chunk[0],i+1)<=\at(destOffset,Pre); */
++''';s=s[:k]+hints+s[k:];k=s.index('{',s.index('      if(destOffset < ',i))+1;s=s[:k]+'\n'+r'         /*@ assert scope_invalid_dest: \false; */'+s[k:]
++   k=s.index('   for(j = 0;',i);s=s[:k]+r'''   /*@ assert scope_source_unused: \false; */
++   /*@ loop assigns j,srcOffset; loop variant 0; */
++'''+s[k:];k=s.index('   while(length > 0',i);s=s[:k]+r'''   /*@ loop assigns i,j,n,p,q,length,destOffset,srcOffset; loop variant 0; */
++'''+s[k:]
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ if file.endswith('.c'):s=s.replace('#include "core/net_mem.h"','#include "'+str(view/'net_mem.h')+'"')
++ (view/file).write_text(s)
++a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]='core/net_mem.c';old=subprocess.check_output(a);a[-1]=str(view/'net_mem.c');new=subprocess.check_output(a);assert old==new;v.write_json(w/'native-preprocessing.json',{'identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r'''NetBuffer empty;empty.chunkCount=0;size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX),offset=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX),srcOffset=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ error_t error=netBufferCopy(&empty,offset,NULL,srcOffset,length);
++ /*@ assert empty_result: error==ERROR_INVALID_PARAMETER; */
++ /*@ assert empty_count: empty.chunkCount==0; */
++ /*@ assert unused_capacity: !\initialized(&empty.maxChunkCount); */
++ NetBuffer *buf=malloc(sizeof(NetBuffer)+4*sizeof(ChunkDesc));
++ if(buf!=NULL){
++ buf->chunkCount=4;
++ buf->chunk[0].length=(uint16_t)Frama_C_interval(0,65535);buf->chunk[1].length=(uint16_t)Frama_C_interval(0,65535);buf->chunk[2].length=(uint16_t)Frama_C_interval(0,65535);buf->chunk[3].length=(uint16_t)Frama_C_interval(0,65535);
++ error=netBufferCopy(buf,SIZE_MAX,NULL,srcOffset,length);
++ /*@ assert past_result: error==ERROR_INVALID_PARAMETER; */
++ /*@ assert count_preserved: buf->chunkCount==4; */
++ /*@ assert unused_payload: !\initialized(&buf->chunk[0].address); */
++ free(buf);
++ }
++ /*@ assert deliberately_false: \false; */
++''';body=body if args.context=='mixed' else body[:body.index(' NetBuffer *buf=')]+r' /*@ assert deliberately_false: \false; */';entry.write_text('#include "'+str(view/'net_mem.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\n#include <stdlib.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'net_mem.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')];selected=','.join(functions)
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=selected
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5' if checked else 'qed';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-print','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=selected
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all'];a=[x+' -include '+str(view/'net_mem.h') if x.startswith('-cpp-extra-args=') else x for x in a];ev=[x+' -include '+str(view/'net_mem.h') if x.startswith('-cpp-extra-args=') else x for x in ev];extra={pathlib.Path(__file__),entry,wp_src,eva_src,run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if checked:
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=selected+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c));c=list(c);c[c.index('-wp-fct')+1]=selected;c[c.index('-wp-report-json')+1]=str(w/'target-only/report.json');c[c.index('-wp-session')+1]=str(w/'target-only/session');c[c.index('-report-csv')+1]=str(w/'target-only/properties.csv');jobs.append(('target-only',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in functions+['proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['function'] for x in g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_buffer_copy_native.py
+@@ -0,0 +1,42 @@
++"""Original multipart-copy invalid-offset checks and separate active-copy diagnostics."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++static unsigned long scoped,active;static unsigned char payload[8][32],expected[8][32],data[256];
++static void rejected(NetBuffer *buf,unsigned char *saved,size_t bytes,uint32_t seed,unsigned count){
++ memset(buf,(seed+11)&255,bytes);buf->chunkCount=count;size_t total=0;
++ for(unsigned i=0;i<count;i++){buf->chunk[i].length=(uint16_t)(seed*65537U+i*997U);total+=buf->chunk[i].length;}
++ memcpy(saved,buf,bytes);
++ const size_t offsets[3]={total,SIZE_MAX,total+1};const size_t lengths[3]={0,SIZE_MAX,seed*65537U};
++ for(unsigned k=0;k<3;k++)for(unsigned n=0;n<3;n++){
++ assert(netBufferCopy(buf,offsets[k],NULL,~(size_t)seed,lengths[n])==ERROR_INVALID_PARAMETER);scoped++;
++ assert(netBufferCopy(buf,offsets[k],buf,seed,lengths[n])==ERROR_INVALID_PARAMETER);scoped++;assert(!memcmp(saved,buf,bytes));
++ }
++}
++static void copying(NetBuffer *buf,NetBuffer *source,unsigned char *saved,size_t bytes,uint32_t seed,unsigned count){
++ memset(buf,0,bytes);buf->chunkCount=count;size_t total=0;
++ for(unsigned i=0;i<count;i++){buf->chunk[i].address=payload[i];buf->chunk[i].length=(uint16_t)((seed+i*7)%33);total+=buf->chunk[i].length;}
++ source->chunkCount=1;source->chunk[0].address=data;source->chunk[0].length=256;memcpy(saved,buf,bytes);size_t offset=seed%270;size_t request=(seed&1)?SIZE_MAX:(seed*17U)%270;size_t n=offset<total?(request<total-offset?request:total-offset):0;
++ memset(payload,0x55,sizeof payload);memset(data,0x77,sizeof data);memcpy(expected,payload,sizeof payload);size_t pos=0,used=0;
++ for(unsigned i=0;i<count;i++)for(unsigned j=0;j<buf->chunk[i].length;j++,pos++)if(pos>=offset&&used<n)expected[i][j]=data[used++];
++ error_t want=offset>=total?ERROR_INVALID_PARAMETER:(request>n?ERROR_FAILURE:NO_ERROR);
++ assert(netBufferCopy(buf,offset,source,0,request)==want);active++;assert(!memcmp(expected,payload,sizeof payload));assert(!memcmp(saved,buf,bytes));
++ source->chunkCount=0;memset(payload,0x55,sizeof payload);memcpy(expected,payload,sizeof payload);assert(netBufferCopy(buf,offset,source,SIZE_MAX,request)==ERROR_INVALID_PARAMETER);active++;assert(!memcmp(expected,payload,sizeof payload));assert(!memcmp(saved,buf,bytes));
++}
++int main(void){
++ size_t bytes=sizeof(NetBuffer)+8*sizeof(ChunkDesc);NetBuffer *buf=malloc(bytes),*source=malloc(sizeof(NetBuffer)+sizeof(ChunkDesc));unsigned char *saved=malloc(bytes);assert(buf&&source&&saved);
++ for(uint32_t seed=0;seed<65536;seed++){rejected(buf,saved,bytes,seed,seed%9);copying(buf,source,saved,bytes,seed,seed%9);}
++ NetBuffer partial;partial.chunkCount=0;assert(netBufferCopy(&partial,SIZE_MAX,NULL,SIZE_MAX,SIZE_MAX)==ERROR_INVALID_PARAMETER);scoped++;
++ static const NetBuffer readonly={.chunkCount=0};assert(netBufferCopy((NetBuffer*)&readonly,0,NULL,0,0)==ERROR_INVALID_PARAMETER);scoped++;
++ free(buf);free(source);free(saved);printf("scoped_calls=%lu; active_diagnostic_calls=%lu; original bodies, full metadata frames, exact boundaries, readonly/partial empty objects, NULL/self source and SIZE_MAX requests passed\n",scoped,active);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/net_mem.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(scoped_calls|active_diagnostic_calls)=(\d+);',text)};assert len(counts)==2;v.write_json(w/'result.json',{**counts,'original_sources':True,'omitted_definitions':[],'traps':[],'active_copy_not_proof_closure':True});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

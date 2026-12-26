@@ -261,10 +261,40 @@ void tcpUpdateReceiveWindow(Socket *socket);
 void tcpStartPersistTimer(Socket *socket);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32) && defined(TCP_TRACE_LEVEL) && (TCP_TRACE_LEVEL < 5)
+ requires \valid_read(&socket->rttBusy);
+ requires \initialized(&socket->rttBusy);
+ requires socket->rttBusy!=0 ==> \valid_read(&socket->sndUna) && \valid_read(&socket->rttSeqNum);
+ requires socket->rttBusy!=0 ==> \initialized(&socket->sndUna) && \initialized(&socket->rttSeqNum);
+ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid_read(&socket->rttStartTime);
+ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->rttStartTime);
+ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid(&socket->srtt) && \valid(&socket->rttvar) && \valid(&socket->rto) && \valid(&socket->rttBusy);
+ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->srtt) && \initialized(&socket->rttvar);
+ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&systemTicks);
+ terminates \true;
+ exits \false;
+ ensures \result==(\old((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0)) ? TRUE : FALSE);
+ assigns \result \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
+ assigns (&socket->rttBusy)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
+ assigns (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
+ assigns (&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
+ assigns (&socket->rto)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
+ behavior inactive:
+  assumes !(socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
+ behavior update:
+  assumes (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
+  ensures socket->rttBusy==FALSE;
+  ensures \initialized(&socket->srtt) && \initialized(&socket->rttvar) && \initialized(&socket->rto) && \initialized(&socket->rttBusy);
+  ensures TCP_MIN_RTO<=socket->rto<=TCP_MAX_RTO;
+  ensures \old(socket->srtt)==0 && \old(socket->rttvar)==0 ==> socket->rttvar==socket->srtt/2;
+  ensures \old(socket->srtt)!=0 || \old(socket->rttvar)!=0 ==> socket->srtt<=UINT32_MAX/8 && socket->rttvar<=UINT32_MAX/4;
+ complete behaviors;
+ disjoint behaviors;
+#else
+ terminates \false;
+ exits \true;
+ //Other clock backends and DEBUG tracing remain unproved.
+#endif
 */
 bool_t tcpComputeRto(Socket *socket);
 /*@

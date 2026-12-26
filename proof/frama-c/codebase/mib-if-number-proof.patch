@@ -1,0 +1,168 @@
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_if_number_body.py
+@@ -0,0 +1,53 @@
++"""Check interface counts with the actual private default-context getter in an annotation-only amalgamation."""
++import argparse,pathlib,sys,json,shlex,re,subprocess,hashlib,concurrent.futures,shutil
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;config=w/'config';config.mkdir();h=config/'net_config.h';h.write_text((profile/'config/net_config.h').read_text()+'\n#undef IF_MIB_SUPPORT\n#define IF_MIB_SUPPORT ENABLED\n#undef MIB2_SUPPORT\n#define MIB2_SUPPORT ENABLED\n#undef MIB2_IF_GROUP_SUPPORT\n#define MIB2_IF_GROUP_SUPPORT ENABLED\n');jobs=[]
++spec=r'''/*@
++ requires \initialized(&netDefaultContext);
++ requires netDefaultContext!=\null;
++ requires \object_pointer(netDefaultContext);
++ requires \valid_read(&netDefaultContext->numInterfaces);
++ requires \initialized(&netDefaultContext->numInterfaces);
++ requires \valid(&value->integer);
++ terminates \true;
++ exits \false;
++ assigns value->integer \from netDefaultContext->numInterfaces,indirect:value,indirect:netDefaultContext;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures \initialized(&value->integer);
++ ensures value->integer==(int32_t)\old(netDefaultContext->numInterfaces);
++*/'''
++def replace(s,fn,prefix,new):
++ i=s.index(prefix+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();return s[:start]+new+'\n'+s[i:]
++for file,fn in [('mibs/if_mib_impl.c','ifMibGetIfNumber'),('mibs/mib2_impl_if.c','mib2GetIfNumber')]:
++ d=w/fn;d.mkdir();view=d/'view';view.mkdir();net=view/'net.c';original=(r/'core/net.c').read_text();s=replace(original,'netGetDefaultContext','NetContext *','');assert v.verify.tokens(original)==v.verify.tokens(s);net.write_text(s)
++ for source in [file,file[:-2]+'.h']:
++  old=(r/source).read_text();new=replace(old,fn,'error_t ',spec);assert v.verify.tokens(old)==v.verify.tokens(new)
++  if source.endswith('.c'):new=new.replace('#include "'+file[:-2]+'.h"',f'#include "{view/pathlib.Path(file).with_suffix(".h").name}"')
++  (view/pathlib.Path(source).name).write_text(new)
++ unit=d/'unit.c';unit.write_text(f'#include "{net}"\n#undef TRACE_LEVEL\n#include "{view/pathlib.Path(file).name}"\n');originalunit=d/'original-unit.c';originalunit.write_text(f'#include "core/net.c"\n#undef TRACE_LEVEL\n#include "{file}"\n')
++ nativefile=profile/'native-command.txt';native=shlex.split(nativefile.read_text());native=[x.replace(str(profile/'config'),str(config)) for x in native];native.remove('-fsyntax-only');native[1:1]=['-E','-P'];native[-1]=str(originalunit);old=subprocess.check_output(native,cwd=r);native[-1]=str(unit);new=subprocess.check_output(native,cwd=r);assert old==new
++ # Check selected function bodies also match their original separately preprocessed units.
++ checks=[]
++ for source,name in [(file,fn),('core/net.c','netGetDefaultContext')]:
++  native[-1]=source;single=subprocess.check_output(native,cwd=r).decode();merged=new.decode();ss=next(x for x in v.verify.inventory.definitions(single) if x['name']==name) if hasattr(v.verify,'inventory') else None
++  import inventory
++  ss=next(x for x in inventory.definitions(single) if x['name']==name);mm=next(x for x in inventory.definitions(merged) if x['name']==name);assert v.verify.tokens(single[ss['start']:ss['end']])==v.verify.tokens(merged[mm['start']:mm['end']]);checks.append(name)
++ v.write_json(d/'native.json',{'amalgamation_preprocessing_identical':True,'selected_bodies_match_separate_units':checks,'sha256':hashlib.sha256(new).hexdigest()})
++ src=target/'command.txt';a=shlex.split(src.read_text());a[a.index('core/net.c')]=str(unit);a=[x.replace(str(profile/'config'),str(config)) if x.startswith('-cpp-extra-args=') else x for x in a];a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')];a[a.index('-then'):a.index('-then')]=['-inline-calls','netGetDefaultContext']
++ for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++ a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(d/'report.json');a[a.index('-wp-session')+1]=str(d/'session');a+=['-wp-alias-vars','netDefaultContext','-wp-print'];jobs.append((fn,d,src,a,view,unit,originalunit))
++def task(job):
++ fn,d,src,a,view,unit,originalunit=job;extra={src,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt',h,unit,originalunit}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'report.json').exists():
++  g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];assert any('_assert_rte' in x['goal'] for x in g);v.write_json(d/'result.json',{'goals':g,'accepted_general':False,'all_wp_goals_passed':all(x['passed'] for x in g)});print(fn,sum(x['passed'] for x in g),len(g),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  return all(x['passed'] for x in g)
++ print(fn,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++if not all(passed):raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_if_number_context.py
+@@ -0,0 +1,55 @@
++"""Validate interface-count callers and dependencies with actual private default-context state."""
++import argparse,pathlib,json,shlex,sys,csv,collections,re,concurrent.futures,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--eva-only',action='store_true');args=p.parse_args();run=args.run.resolve();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;src=target/'eva/netSetMacAddr/command.txt';jobs=[]
++for fn in ['ifMibGetIfNumber','mib2GetIfNumber']:
++ d=w/fn;d.mkdir();entry=d/'entry.c';unit=proof/fn/'unit.c';entry.write_text(f'''#include "{unit}"
++#include <__fc_builtin.h>
++#include <stdint.h>
++void proofEvaGeneratedEntry(void) {{
++ NetContext ctx;MibVariant output;error_t e;
++ ctx.numInterfaces=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);netDefaultContext=&ctx;
++ e={fn}(NULL,NULL,SIZE_MAX,&output,NULL);
++ /*@ assert full_width: e==NO_ERROR && output.integer==(int32_t)ctx.numInterfaces; */
++ /*@ assert initialized_field: \\initialized(&output.integer); */
++ /*@ assert partial_context: !\\initialized(&ctx.mutex); */
++ ctx.numInterfaces=UINT32_MAX;
++ e={fn}(NULL,NULL,0,(MibVariant *)&ctx.numInterfaces,(size_t *)&netDefaultContext);
++ /*@ assert count_alias: e==NO_ERROR && ctx.numInterfaces==UINT32_MAX && netDefaultContext==&ctx; */
++ static const NetContext readonly_context={{.numInterfaces=UINT32_MAX}};
++ netDefaultContext=(NetContext *)&readonly_context;
++ e={fn}(NULL,(const uint8_t *)&netDefaultContext,SIZE_MAX,&output,(size_t *)&netDefaultContext);
++ /*@ assert readonly_context: e==NO_ERROR && output.integer==-1 && netDefaultContext==&readonly_context; */
++ union {{MibVariant value;size_t length;}} alias;alias.length=SIZE_MAX;ctx.numInterfaces=0;netDefaultContext=&ctx;
++ e={fn}(NULL,NULL,SIZE_MAX,&alias.value,&alias.length);
++ /*@ assert ignored_length_alias: e==NO_ERROR && alias.value.integer==0 && alias.length==(SIZE_MAX ^ UINT32_MAX); */
++ int32_t exact;const size_t readonly_length=SIZE_MAX;ctx.numInterfaces=2147483648u;
++ e={fn}(NULL,NULL,0,(MibVariant *)&exact,(size_t *)&readonly_length);
++ /*@ assert exact_member: e==NO_ERROR && exact==INT32_MIN && readonly_length==SIZE_MAX; */
++ /*@ assert deliberately_false: e==17; */
++}}
++''');a=shlex.split(src.read_text());a=[str(entry) if x.endswith('.c') and ('contexts/net_mac_' in x or x.endswith('/entry.c')) else x.replace(str(profile/'config'),str(proof/'config')) if x.startswith('-cpp-extra-args=') else x for x in a];a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c'];a[a.index('-main'):a.index('-main')]=['-inline-calls','netGetDefaultContext']
++ for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]=fn
++ a[a.index('-report-csv')+1]=str(d/('properties.csv' if args.eva_only else 'eva-properties.csv'));a[a.index('-save')+1]=str(d/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];wp=proof/fn/'command.json'
++ if not args.eva_only:
++  c=json.load(wp.open());c=['-no-eva']+c[c.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(d/'report.json');c[c.index('-wp-session')+1]=str(d/'session');c+=['-then','-report','-report-csv',str(d/'properties.csv')];a+=['-then']+c
++ jobs.append((fn,d,entry,a,wp,unit))
++def task(job):
++ fn,d,entry,a,wp,unit=job;extra={src,wp,unit,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',proof/'config/net_config.h'}|set((proof/fn/'view').glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'properties.csv').exists():
++  g=[]
++  if not args.eva_only:
++   g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))]
++  rs=[x for x in csv.DictReader((d/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(d/'result.json',{'goals':g,'checks':rs});print(fn,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  false_line=next(k for k,line in enumerate(entry.read_text().splitlines(),1) if 'deliberately_false:' in line);cs=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];false_rows=[x for x in cs if int(x['line'])==false_line];assert len(false_rows)==1 and false_rows[0]['status']=='Invalid or unreachable'
++  return (args.eva_only or all(x['passed'] for x in g)) and bool(rs) and all(x['status'] in ['Valid','Dead'] or x in false_rows for x in rs)
++ print(fn,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++v.write_json(w/'summary.json',{'all_stated_context_checks_passed':all(passed),'accepted_general':False})
++if not all(passed):raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_if_number_native.py
+@@ -0,0 +1,51 @@
++"""ASan/UBSan interface-count conversion and frame checks using the actual private context getter."""
++import argparse,pathlib,json,sys,shlex,re,concurrent.futures
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';jobs=[]
++for fn in ['ifMibGetIfNumber','mib2GetIfNumber']:
++ d=w/fn;d.mkdir();unit=proof/fn/'original-unit.c';control=d/'control.c';control.write_text(f'''#include "{unit}"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(sizeof(uint_t)==4 && sizeof(int32_t)==4 && sizeof(MibVariant)==8 && _Alignof(MibVariant)==1 && sizeof(size_t)==8,"Reviewed layout");
++static unsigned long calls;
++static NetContext ctx,expected_context;
++static int32_t oracle(uint32_t n){{return n<=INT32_MAX?(int32_t)n:-1-(int32_t)(UINT32_MAX-n);}}
++static void check(uint32_t n,unsigned seed,unsigned slot,unsigned ignored_alias){{
++ union {{unsigned char bytes[16];MibVariant zero;struct __attribute__((packed)) {{unsigned char pad;MibVariant value;}} one;struct __attribute__((packed)) {{unsigned char pad[3];MibVariant value;}} three;}} storage;
++ unsigned char *bytes=storage.bytes,expected[16];MibVariant *out=slot==0?&storage.zero:slot==1?&storage.one.value:&storage.three.value;assert((unsigned char *)(void *)out==bytes+slot);memset(bytes,seed,16);memcpy(expected,bytes,16);int32_t value=oracle(n);memcpy(expected+slot,&value,4);ctx.numInterfaces=n;expected_context.numInterfaces=n;netDefaultContext=&ctx;static const size_t readonly_length=SIZE_MAX;
++ error_t e={fn}(NULL,(const uint8_t *)&netDefaultContext,SIZE_MAX,out,ignored_alias?(size_t *)&netDefaultContext:(size_t *)&readonly_length);calls++;
++ assert(e==NO_ERROR && !memcmp(bytes,expected,16) && !memcmp(&ctx,&expected_context,sizeof ctx) && netDefaultContext==&ctx && readonly_length==SIZE_MAX);
++}}
++int main(void){{
++ memset(&ctx,0x39,sizeof ctx);memcpy(&expected_context,&ctx,sizeof ctx);unsigned slots[]={{0,1,3}};
++ for(uint32_t bits=0;bits<65536;bits++)for(unsigned slot=0;slot<3;slot++)for(unsigned alias=0;alias<2;alias++)check(bits*65537U,bits,slots[slot],alias);
++ const uint32_t edges[]={{0,1,INT32_MAX-1,INT32_MAX,2147483648u,2147483649u,UINT32_MAX-1,UINT32_MAX}};
++ for(unsigned k=0;k<8;k++)for(unsigned slot=0;slot<3;slot++)for(unsigned alias=0;alias<2;alias++)check(edges[k],k,slots[slot],alias);
++ for(uint32_t bits=0;bits<65536;bits++){{
++  ctx.numInterfaces=bits*65537U;expected_context.numInterfaces=ctx.numInterfaces;netDefaultContext=&ctx;error_t e={fn}(NULL,NULL,0,(MibVariant *)(void *)&ctx.numInterfaces,(size_t *)&netDefaultContext);calls++;assert(e==NO_ERROR && !memcmp(&ctx,&expected_context,sizeof ctx) && netDefaultContext==&ctx);
++ }}
++ for(unsigned k=0;k<8;k++){{
++  const NetContext readonly_context={{.numInterfaces=edges[k]}};netDefaultContext=(NetContext *)&readonly_context;MibVariant output;size_t unused;
++  assert({fn}(NULL,NULL,SIZE_MAX,&output,&unused)==NO_ERROR && output.integer==oracle(edges[k]) && netDefaultContext==&readonly_context);calls++;
++ }}
++ union {{MibVariant value;size_t length;}} alias;
++ for(unsigned k=0;k<8;k++){{
++  alias.length=SIZE_MAX;unsigned char expected[sizeof alias];memcpy(expected,&alias,sizeof alias);int32_t value=oracle(edges[k]);memcpy(expected,&value,4);ctx.numInterfaces=edges[k];expected_context.numInterfaces=edges[k];netDefaultContext=&ctx;
++  assert({fn}(NULL,NULL,SIZE_MAX,&alias.value,&alias.length)==NO_ERROR && !memcmp(expected,&alias,sizeof alias) && !memcmp(&ctx,&expected_context,sizeof ctx));calls++;
++ }}
++ int32_t exact;ctx.numInterfaces=2147483648u;netDefaultContext=&ctx;
++ assert({fn}(NULL,NULL,0,(MibVariant *)(void *)&exact,NULL)==NO_ERROR && exact==INT32_MIN);calls++;
++ assert(calls==458817UL);printf("actual_calls=%lu; signed conversion, packed output frames, count aliases, ignored private-global aliases, readonly context and exact member storage passed\\n",calls);
++}}
++''');jobs.append((fn,d,unit,control))
++def task(job):
++ fn,d,unit,control=job;extra={src,unit,control,pathlib.Path(__file__),proof/'config/net_config.h',profile/'config/net_config.h',run/'run-inputs.json'};before=v.inputs(extra);v.write_json(d/'inputs-before.json',before)
++ try:
++  a=shlex.split(src.read_text());a=[x.replace(str(profile/'config'),str(proof/'config')) for x in a];a.remove('-fsyntax-only');a[-1]=str(control);a+=['../Common/os_port_none.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(d/'control')];v.command_run(a,d,'compile');v.command_run([str(d/'control')],d,'run')
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);assert before==after
++ text=(d/'run.log').read_text();assert 'actual_calls=458817;' in text;v.write_json(d/'result.json',{'actual_calls':458817});print(fn,text,flush=True)
++with concurrent.futures.ThreadPoolExecutor(2) as pool:list(pool.map(task,jobs))
++v.write_json(w/'result.json',{'actual_calls':917634,'scope':'Actual getter and private static default-context storage in original C amalgamation. Arithmetic signed-conversion oracle;65536 fullwidth patterns, eight boundaries, packed offsets0/1/3, ignored readonly/global/length aliases, source-count alias, readonly contexts, exact int32 storage, complete frames. Finite native evidence.'})

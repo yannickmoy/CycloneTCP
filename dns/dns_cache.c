@@ -174,10 +174,37 @@ DnsCacheEntry *dnsCreateEntry(NetContext *context)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+ requires entry!=\null ==> \valid(&entry->state);
+ requires entry!=\null ==> \initialized(&entry->state);
+ requires entry!=\null ==> \valid(&entry->refCount);
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS ==> \valid_read(&entry->port);
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS ==> \initialized(&entry->port);
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> \valid_read(&entry->interface);
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> \initialized(&entry->interface);
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> (entry->interface==\null || \object_pointer(entry->interface));
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \valid_read((entry->interface)));
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \initialized(&(entry->interface)->netContext));
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \valid_read((entry->interface)->netContext));
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> \initialized(&(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback));
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (entry->interface)->netContext->udpCallbackTable[k].callback != \null ==> \initialized(&(entry->interface)->netContext->udpCallbackTable[k].port)));
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (entry->interface)->netContext->udpCallbackTable[k].callback != \null && (entry->interface)->netContext->udpCallbackTable[k].port == (entry->port) ==> \initialized(&(entry->interface)->netContext->udpCallbackTable[k].interface)));
+ requires entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 ==> ((entry->interface) != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && ((entry->interface)->netContext->udpCallbackTable[k].callback != \null && (entry->interface)->netContext->udpCallbackTable[k].port == (entry->port) && (entry->interface)->netContext->udpCallbackTable[k].interface == (entry->interface)) ==> \valid(&(entry->interface)->netContext->udpCallbackTable[k].callback)));
+ terminates \true;
+ exits \false;
+ ensures entry!=\null ==> entry->state==DNS_STATE_NONE && entry->refCount==0;
+ ensures entry!=\null ==> \initialized(&entry->state) && \initialized(&entry->refCount);
+ behavior null_entry:
+  assumes entry==\null;
+  assigns \nothing;
+ behavior passive:
+  assumes entry!=\null && (entry->state!=DNS_STATE_IN_PROGRESS || entry->port==0 || entry->interface==\null);
+  assigns entry->state,entry->refCount \from indirect:entry;
+ behavior active:
+  assumes entry!=\null && entry->state==DNS_STATE_IN_PROGRESS && entry->port!=0 && entry->interface!=\null;
+  assigns entry->state,entry->refCount \from indirect:entry;
+  assigns { (entry->interface)->netContext->udpCallbackTable[k].callback | integer k; (entry->interface) != \null && 0 <= k < UDP_CALLBACK_TABLE_SIZE && ((entry->interface)->netContext->udpCallbackTable[k].callback != \null && (entry->interface)->netContext->udpCallbackTable[k].port == (entry->port) && (entry->interface)->netContext->udpCallbackTable[k].interface == (entry->interface)) } \from indirect:(entry->interface), indirect:(entry->interface)->netContext, indirect:(entry->port), indirect:(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].port, indirect:(entry->interface)->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].interface;
+ complete behaviors;
+ disjoint behaviors;
 */
 void dnsDeleteEntry(DnsCacheEntry *entry)
 {

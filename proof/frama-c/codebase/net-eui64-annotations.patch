@@ -1,0 +1,320 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -798,11 +798,29 @@
+ 
+ #if defined(_OS_PORT_NONE_H)
+ /*@
+-   requires interface == \null || \valid(interface);
+-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+-   requires eui64 == \null || (\valid_read(eui64) && \initialized(eui64));
+-   requires \separated(interface, eui64);
+-   assigns interface->eui64;
++   requires interface != \null && eui64 != \null ==> \valid_read(&interface->netContext);
++   requires interface != \null && eui64 != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && eui64 != \null ==> \valid_read(interface->netContext);
++   requires interface != \null && eui64 != \null ==> \valid(&interface->eui64);
++   requires interface != \null && eui64 != \null ==> \valid_read(eui64);
++   requires interface != \null && eui64 != \null ==> \initialized(eui64);
++   //Structure assignment permits exact self-copy or disjoint objects.
++   requires interface != \null && eui64 != \null ==> (eui64 == &interface->eui64 || \separated(eui64,&interface->eui64));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || eui64 == \null;
++      assigns \result \from indirect:interface,indirect:eui64;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior copy:
++      assumes interface != \null && eui64 != \null;
++      assigns interface->eui64 \from *eui64,indirect:interface,indirect:eui64,indirect:interface->netContext;
++      assigns \result \from indirect:interface,indirect:eui64;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&interface->eui64);
++      ensures \forall integer k;0<=k<8 ==> interface->eui64.b[k]==\old(eui64->b[k]);
++   complete behaviors;
++   disjoint behaviors;
+ */
+ #endif
+ error_t netSetEui64(NetInterface *interface, const Eui64 *eui64)
+--- a/core/net.h
++++ b/core/net.h
+@@ -654,6 +654,33 @@
+ */
+ error_t netGetMacAddr(NetInterface *interface, MacAddr *macAddr);
+ 
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && eui64 != \null ==> \valid_read(&interface->netContext);
++   requires interface != \null && eui64 != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && eui64 != \null ==> \valid_read(interface->netContext);
++   requires interface != \null && eui64 != \null ==> \valid(&interface->eui64);
++   requires interface != \null && eui64 != \null ==> \valid_read(eui64);
++   requires interface != \null && eui64 != \null ==> \initialized(eui64);
++   //Structure assignment permits exact self-copy or disjoint objects.
++   requires interface != \null && eui64 != \null ==> (eui64 == &interface->eui64 || \separated(eui64,&interface->eui64));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || eui64 == \null;
++      assigns \result \from indirect:interface,indirect:eui64;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior copy:
++      assumes interface != \null && eui64 != \null;
++      assigns interface->eui64 \from *eui64,indirect:interface,indirect:eui64,indirect:interface->netContext;
++      assigns \result \from indirect:interface,indirect:eui64;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&interface->eui64);
++      ensures \forall integer k;0<=k<8 ==> interface->eui64.b[k]==\old(eui64->b[k]);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetEui64(NetInterface *interface, const Eui64 *eui64);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3193,3 +3193,5 @@
+ EVA_CONTEXTS[('mibs/mib_common.c', 'mibEncodeObjectIdentifier')] = {'path': 'proof/frama-c/codebase/contexts/mib_object_id_mibEncodeObjectIdentifier.c', 'units': ['../CycloneCRYPTO/encoding/oid.c', 'proof/frama-c/codebase/strategies/mib_oid_decode.c', 'proof/frama-c/codebase/strategies/mib_string_decode.c'], 'lib_entry': False, 'coverage': 'Actual object-ID encoder/decoder and both OID helpers. Explicit/implied nodes, actual OR-combination result, zero/insufficient/exact capacities, raw tail copying, malformed tail before cursor/first-byte read, NULL unused input/output, readonly error cursor, uninitialized cursor initialized by aliased output-length store, and length/cursor alias semantics. Round-trip counterexample remains separate.', 'split_return': {'mibEncodeObjectIdentifier': 'full', 'oidEncodeSubIdentifier': 'full', 'oidDecodeSubIdentifier': 'full'}}
+ 
+ EVA_CONTEXTS[('mibs/mib_common.c', 'mibDecodeObjectIdentifier')] = {'path': 'proof/frama-c/codebase/contexts/mib_object_id_mibDecodeObjectIdentifier.c', 'units': ['../CycloneCRYPTO/encoding/oid.c', 'proof/frama-c/codebase/strategies/mib_oid_decode.c', 'proof/frama-c/codebase/strategies/mib_string_decode.c'], 'lib_entry': False, 'coverage': 'Actual object-ID encoder/decoder and both OID helpers. Explicit/implied nodes, actual OR-combination result, zero/insufficient/exact capacities, raw tail copying, malformed tail before cursor/first-byte read, NULL unused input/output, readonly error cursor, uninitialized cursor initialized by aliased output-length store, and length/cursor alias semantics. Round-trip counterexample remains separate.', 'split_return': {'mibDecodeObjectIdentifier': 'full', 'oidEncodeSubIdentifier': 'full', 'oidDecodeSubIdentifier': 'full'}}
++
++EVA_CONTEXTS[('core/net.c', 'netSetEui64')] = {'path': 'proof/frama-c/codebase/contexts/net_eui64_netSetEui64.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'No-RTOS EUI-64 setter: arbitrary eight source bytes, exact self-copy, destination/context frames, unread NULL-argument paths and one-past unused interface, fresh target fields, read-only context and unrelated unwritten metadata.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/net_eui64_netSetEui64.c
+@@ -0,0 +1,36 @@
++#include "core/net.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(Eui64)==8,"Reviewed EUI-64 layout");
++void proofEvaGeneratedEntry(void) {
++ NetContext context;NetInterface iface,unused,other;Eui64 source,unwritten;
++ error_t e=netSetEui64(NULL,&unwritten);
++ /*@ assert null_interface: e==ERROR_INVALID_PARAMETER && !\initialized(&unwritten.b[0]); */
++ e=netSetEui64(&unused,NULL);
++ /*@ assert null_source: e==ERROR_INVALID_PARAMETER && !\initialized(&unused.netContext); */
++ e=netSetEui64(&unused+1,NULL);
++ /*@ assert unused_one_past: e==ERROR_INVALID_PARAMETER; */
++ iface.netContext=&context;iface.id=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint32_t marker=iface.id;unsigned k;
++ /*@ loop invariant 0<=k<=8;
++     loop invariant \initialized(source.b+(0..k-1));
++     loop assigns k,source.b[0..7],Frama_C_entropy_source;
++     loop variant 8-k;
++ */
++ for(k=0;k<8;k++)source.b[k]=(uint8_t)Frama_C_interval(0,255);
++ e=netSetEui64(&iface,&source);
++ /*@ assert copy_status: e==NO_ERROR; */
++ /*@ assert copy_initialized: \initialized(&iface.eui64); */
++ /*@ assert copy_bytes: \forall integer k;0<=k<8 ==> iface.eui64.b[k]==source.b[k]; */
++ /*@ assert copy_frame: iface.id==marker && iface.netContext==&context && !\initialized(&context.mutex); */
++ e=netSetEui64(&iface,&iface.eui64);
++ /*@ assert self_status: e==NO_ERROR; */
++ /*@ assert self_bytes: \forall integer k;0<=k<8 ==> iface.eui64.b[k]==source.b[k]; */
++ /*@ assert self_frame: iface.id==marker && !\initialized(&context.mutex); */
++ static const NetContext readonly_context;
++ iface.netContext=(NetContext *)&readonly_context;other.eui64=source;
++ e=netSetEui64(&iface,&other.eui64);
++ /*@ assert readonly_context_status: e==NO_ERROR; */
++ /*@ assert readonly_context_bytes: \forall integer k;0<=k<8 ==> iface.eui64.b[k]==source.b[k]; */
++ /*@ assert other_metadata_unwritten: !\initialized(&other.netContext); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_eui64_context.py
+@@ -0,0 +1,85 @@
++"""Replay EUI-64 setter callers, retaining incomplete results for each target."""
++import argparse
++import collections
++import csv
++import json
++import pathlib
++import shlex
++import sys
++import subprocess
++
++root = pathlib.Path.cwd()
++base = root/'proof/frama-c/codebase'
++sys.path.insert(0, str(base))
++import verify_response_body as v
++
++p = argparse.ArgumentParser(description=__doc__)
++p.add_argument('--run', type=pathlib.Path, required=True)
++p.add_argument('--out', type=pathlib.Path, required=True)
++args = p.parse_args()
++run, work = args.run.resolve(), args.out.resolve()
++work.mkdir()
++failures = []
++for item in json.load((base/'net-eui64-targets.json').open()):
++    file, fn = item['file'], item['name']
++    out = work/fn
++    out.mkdir()
++    profile = run/file.replace('/', '__')
++    target = profile/fn
++    src = target/'eva'/fn/'command.txt'
++    wp = target/'command.txt'
++    generated_entry = target/'eva'/fn/'entry.c'
++    entry = base/'contexts'/('net_eui64_'+fn+'.c')
++    fingerprint = json.load((run/'run-inputs.json').open())['fingerprint']
++    assert all(v.digest(root/x) == fingerprint['sha256'][x] for x in [file, file[:-2]+'.h'])
++    extra = {pathlib.Path(__file__).resolve(), run/'run-inputs.json', src, wp, entry, generated_entry,
++             profile/'config/net_config.h', run/'why3.conf'} | set((target/'interfaces').glob('*.c'))
++    before = v.inputs(extra)
++    v.write_json(out/'inputs-before.json', before)
++    a = shlex.split(src.read_text())
++    a[a.index(str(generated_entry))] = str(entry)
++    precision = a.index('-eva-precision') + 2
++    a[precision:precision] = ['-eva-ilevel', '256']
++    a[a.index('-report-csv')+1] = str(out/'eva-properties.csv')
++    a[a.index('-save')+1] = str(out/'eva.sav')
++    a[a.index('-rte-select')+1] = fn+',netLock,netUnlock,osAcquireMutex,osReleaseMutex'
++    a[a.index('-rte-initialized')+1] = fn+',netLock,netUnlock,osAcquireMutex,osReleaseMutex'
++    i = a.index('-eva')
++    a[i:i] = ['-deps', '-show-indirect-deps', '-from-verify-assigns']
++    c = shlex.split(wp.read_text())
++    c = ['-no-eva']+c[c.index('-wp'):]
++    c.remove('-wp-rte')
++    c[c.index('-wp-fct')+1] = fn+',netLock,netUnlock,osAcquireMutex,osReleaseMutex,proofEvaGeneratedEntry'
++    c[c.index('-wp-prover')+1] = 'alt-ergo,z3,cvc5'
++    c[c.index('-wp-script')+1] = 'init'
++    strategy = c.index('-wp-strategy')
++    del c[strategy:strategy+2]
++    c[c.index('-wp-timeout')+1] = '2'
++    c[c.index('-wp-report-json')+1] = str(out/'report.json')
++    c[c.index('-wp-session')+1] = str(out/'session')
++    c += ['-then', '-report', '-report-csv', str(out/'properties.csv')]
++    status = {}
++    try:
++        v.command_run(a+['-then']+c, out)
++    except (RuntimeError, subprocess.TimeoutExpired) as exc:
++        status['error'] = str(exc)
++    after = v.inputs(extra)
++    status['inputs_unchanged'] = before == after
++    v.write_json(out/'inputs-after.json', after)
++    v.write_json(out/'status.json', status)
++    assert before == after
++    if status.get('error'):
++        failures.append(fn)
++        print(fn, status, flush=True)
++        continue
++    goals = json.load((out/'report.json').open())
++    checks = [x for x in csv.DictReader((out/'properties.csv').open(), delimiter='\t')
++              if x['function'] in [fn, 'netLock', 'netUnlock', 'osAcquireMutex', 'osReleaseMutex', 'proofEvaGeneratedEntry']]
++    v.write_json(out/'result.json', {'goals': goals, 'checks': checks})
++    counts = dict(collections.Counter(x['status'] for x in checks))
++    print(fn, len(goals), sum(x['passed'] for x in goals), counts, flush=True)
++    if not goals or not all(x['passed'] for x in goals) or not checks or not all(x['status'] == 'Valid' for x in checks):
++        failures.append(fn)
++v.write_json(work/'summary.json', {'unresolved': failures})
++if failures:
++    raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_eui64_helpers.py
+@@ -0,0 +1,5 @@
++import json,pathlib,shlex,sys,collections,argparse
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description='Verify actual netLock/netUnlock and pinned no-RTOS mutex bodies.');p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();base=run/'core__net.c/netSetEui64';out=args.out.resolve();out.mkdir();src=base/'command.txt';a=shlex.split(src.read_text());names=['netLock','netUnlock','osAcquireMutex','osReleaseMutex'];extra={pathlib.Path(__file__),src,run/'why3.conf',base.parent/'config/net_config.h'}|set((base/'interfaces').glob('*.c'));i=a.index('-then');units=[u for u in ['core/net.c',str(r.parent/'Common/os_port_none.c')] if not any(pathlib.Path(x).resolve()==(r/u).resolve() for x in a if x.endswith('.c'))];a[i:i]=units;before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=','.join(names)
++a[a.index('-wp-report-json')+1]=str(out/'report.json');a[a.index('-wp-session')+1]=str(out/'session');a+=['-then','-print','-ocode',str(out/'parsed.c')];v.command_run(a,out);g=json.load((out/'report.json').open());after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after});print(collections.Counter((x['function'],x['passed']) for x in g));assert before==after and g and all(x['passed'] for x in g)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_eui64_native.py
+@@ -0,0 +1,45 @@
++"""ASan/UBSan EUI-64 copy, self-copy and invalid-argument checks with full object frames."""
++import argparse,pathlib,json,sys,shlex
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c'
++control.write_text(r'''#include "core/net.c"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(sizeof(Eui64)==8,"Reviewed EUI-64 layout");
++static const NetContext readonly_context;
++int main(void){
++ NetContext ctx,oldctx;memset(&ctx,0x39,sizeof ctx);memcpy(&oldctx,&ctx,sizeof ctx);
++ NetInterface iface,want,other,oldother;Eui64 source,oldsource;unsigned long calls=0;
++ for(unsigned bits=0;bits<65536;bits++)for(unsigned mode=0;mode<4;mode++)for(unsigned ro=0;ro<2;ro++){
++  memset(&iface,0xa7,sizeof iface);memset(&other,0x65,sizeof other);
++  iface.netContext=ro?(NetContext *)&readonly_context:&ctx;
++  for(unsigned k=0;k<8;k++)source.b[k]=(uint8_t)((bits>>((k%2)*8))+k*37);
++  const Eui64 constant=source;const Eui64 *p=&source;
++  if(mode==1){iface.eui64=source;p=&iface.eui64;}
++  if(mode==2)p=&constant;
++  if(mode==3){other.eui64=source;p=&other.eui64;}
++  memcpy(&want,&iface,sizeof iface);memcpy(&want.eui64,p,8);memcpy(&oldsource,&source,8);memcpy(&oldother,&other,sizeof other);
++  assert(netSetEui64(&iface,p)==NO_ERROR);calls++;
++  assert(memcmp(&iface,&want,sizeof iface)==0 && memcmp(&ctx,&oldctx,sizeof ctx)==0 && memcmp(&source,&oldsource,8)==0 && memcmp(&other,&oldother,sizeof other)==0);
++ }
++ memcpy(&want,&iface,sizeof iface);memcpy(&oldsource,&source,8);
++ assert(netSetEui64(NULL,NULL)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetEui64(NULL,&source)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetEui64(NULL,&source+1)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetEui64(&iface,NULL)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetEui64(&iface+1,NULL)==ERROR_INVALID_PARAMETER);calls++;
++ assert(memcmp(&iface,&want,sizeof iface)==0 && memcmp(&source,&oldsource,8)==0 && memcmp(&ctx,&oldctx,sizeof ctx)==0);
++ NetInterface unused;Eui64 unwritten;
++ assert(netSetEui64(&unused,NULL)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetEui64(NULL,&unwritten)==ERROR_INVALID_PARAMETER);calls++;
++ assert(calls==524295);printf("actual_calls=%lu; eight-byte copies, exact self-copy, const source, embedded source, readonly context, complete object frames, NULL and one-past unused arguments\n",calls);
++}
++''')
++extra={src,control,pathlib.Path(__file__),profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['../Common/os_port_none.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run')
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
++text=(w/'run.log').read_text();assert 'actual_calls=524295;' in text;v.write_json(w/'result.json',{'actual_calls':524295,'inputs_unchanged':True});print(text,flush=True)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_eui64_native_contexts.py
+@@ -0,0 +1,10 @@
++"""Type-check EUI-64 setter functions controls with matching native builtin declarations."""
++import argparse,pathlib,json,sys,re,shlex
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();builtins=pathlib.Path('/opt/frama-c/share/frama-c/share/libc/__fc_builtin.h');s=builtins.read_text();assert re.search(r'extern int Frama_C_interval\(int min, int max\)',s);assert re.search(r'extern unsigned long long Frama_C_unsigned_long_long_interval\(\s*unsigned long long min, unsigned long long max\)',s);decl='extern int Frama_C_interval(int min, int max);\nextern unsigned long long Frama_C_unsigned_long_long_interval(unsigned long long min, unsigned long long max);';extra={builtins};views=[]
++for item in json.load((b/'net-eui64-contexts.json').open()):
++ file,fn=item['file'],item['fn'];profile=run/file.replace('/','__');entry=b/'contexts'/('net_eui64_'+fn+'.c');text=entry.read_text();assert text.count('#include <__fc_builtin.h>')==1;view=out/(fn+'.c');view.write_text(text.replace('#include <__fc_builtin.h>',decl));command=profile/'native-command.txt';extra|={entry,view,command,profile/'config/net_config.h'};views.append((fn,view,command))
++before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
++for fn,view,command in views:
++ a=shlex.split(command.read_text());a[-1]=str(view);a.insert(1,'-Werror=incompatible-pointer-types');a.insert(1,'-Werror=implicit-function-declaration');v.command_run(a,out,fn)
++after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after,'all_contexts_native_type_checked':True,'scope':'Only Frama-C builtin header replaced by matching native declarations; actual EUI-64 setter function signatures checked.'});assert before==after;print(len(views),'native EUI-64 setter functions context checks passed.')
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_eui64_partitioned.py
+@@ -0,0 +1,40 @@
++"""Replay separate EUI-64 setter callers with actual no-RTOS helpers; retain model qualification."""
++import argparse,pathlib,json,shlex,sys,csv,collections,re,concurrent.futures,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetEui64';profile=target.parent;src=target/'eva/netSetEui64/command.txt';wp=target/'command.txt';generated=target/'eva/netSetEui64/entry.c';original=b/'contexts/net_eui64_netSetEui64.c';old=w/'template'
++fingerprint=json.load((run/'run-inputs.json').open())['fingerprint'];assert all(v.digest(r/x)==fingerprint['sha256'][x] for x in ['core/net.c','core/net.h'])
++base=shlex.split(src.read_text());base[base.index(str(generated))]=str(original);base[base.index('-eva-precision')+2:base.index('-eva-precision')+2]=['-eva-ilevel','256'];base[base.index('-report-csv')+1]=str(old/'eva-properties.csv');base[base.index('-save')+1]=str(old/'eva.sav')
++selected='netSetEui64,netLock,netUnlock,osAcquireMutex,osReleaseMutex'
++for flag in ['-rte-select','-rte-initialized']:base[base.index(flag)+1]=selected
++index=base.index('-eva');base[index:index]=['-deps','-show-indirect-deps','-from-verify-assigns'];c=shlex.split(wp.read_text());c=['-no-eva']+c[c.index('-wp'):];c.remove('-wp-rte');c[c.index('-wp-fct')+1]=selected+',proofEvaGeneratedEntry';c[c.index('-wp-prover')+1]='alt-ergo,z3,cvc5';c[c.index('-wp-script')+1]='init';index=c.index('-wp-strategy');del c[index:index+2];c[c.index('-wp-timeout')+1]='2';c[c.index('-wp-report-json')+1]=str(old/'report.json');c[c.index('-wp-session')+1]=str(old/'session');c+=['-then','-report','-report-csv',str(old/'properties.csv')];base+=['-then']+c;jobs=[]
++for mode in ['invalid','copy','self','readonly']:
++ d=w/mode;d.mkdir();entry=d/'entry.c';lines=['#include "core/net.c"','#include <__fc_builtin.h>','#include <stdint.h>','_Static_assert(sizeof(Eui64)==8,"Reviewed EUI-64 layout");','void proofEvaGeneratedEntry(void) {',' NetContext context;NetInterface iface,unused,other;Eui64 source,unwritten;error_t e;']
++ if mode=='invalid':lines+=[' e=netSetEui64(NULL,&unwritten);',' /*@ assert null_interface: e==ERROR_INVALID_PARAMETER && !\\initialized(&unwritten.b[0]); */',' e=netSetEui64(&unused,NULL);',' /*@ assert null_source: e==ERROR_INVALID_PARAMETER && !\\initialized(&unused.netContext); */',' e=netSetEui64(&unused+1,NULL);',' /*@ assert unused_one_past: e==ERROR_INVALID_PARAMETER; */']
++ else:
++  lines+=[' iface.netContext=&context;iface.id=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);',' uint32_t marker=iface.id;unsigned k;',r''' /*@ loop invariant 0<=k<=8;
++     loop invariant \initialized(source.b+(0..k-1));
++     loop assigns k,source.b[0..7],Frama_C_entropy_source;
++     loop variant 8-k;
++ */''',' for(k=0;k<8;k++)source.b[k]=(uint8_t)Frama_C_interval(0,255);']
++  if mode=='self':lines+=[' iface.eui64=source;',' e=netSetEui64(&iface,&iface.eui64);']
++  elif mode=='readonly':lines+=[' static const NetContext readonly_context;',' iface.netContext=(NetContext *)&readonly_context;other.eui64=source;',' e=netSetEui64(&iface,&other.eui64);']
++  else:lines+=[' e=netSetEui64(&iface,&source);']
++  lines+=[' /*@ assert status: e==NO_ERROR; */',' /*@ assert initialized: \\initialized(&iface.eui64); */',' /*@ assert bytes: \\forall integer k;0<=k<8 ==> iface.eui64.b[k]==source.b[k]; */',' /*@ assert id_frame: iface.id==marker; */']
++  if mode=='readonly':lines+=[' /*@ assert context_frame: iface.netContext==&readonly_context; */',' /*@ assert other_unwritten: !\\initialized(&other.netContext); */']
++  else:lines+=[' /*@ assert context_frame: iface.netContext==&context; */',' /*@ assert mutex_unwritten: !\\initialized(&context.mutex); */']
++ lines+=['}'];entry.write_text('\n'.join(lines)+'\n');a=[x.replace(str(old),str(d)) for x in base];a[a.index(str(original))]=str(entry);jobs.append((mode,d,entry,a))
++def task(job):
++ mode,d,entry,a=job;extra={src,wp,generated,original,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h'}|set((target/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'report.json').exists():
++  g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((d/'properties.csv').open(),delimiter='\t') if x['function'] in ['netSetEui64','netLock','netUnlock','osAcquireMutex','osReleaseMutex','proofEvaGeneratedEntry']];v.write_json(d/'result.json',{'goals':g,'checks':rs});print(mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  return all(x['passed'] for x in g) and bool(rs) and all(x['status'] in ['Valid','Dead'] for x in rs)
++ else:print(mode,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++v.write_json(w/'summary.json',{'all_stated_context_checks_passed':all(passed),'accepted_independent':False,'qualification':'Typed union warnings and independent aggregate-initialization gap remain; these are finite constructed entry contexts.'})
++if not all(passed):raise SystemExit(1)

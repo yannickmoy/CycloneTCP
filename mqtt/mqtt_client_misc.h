@@ -169,10 +169,57 @@ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
    size_t *pos, uint16_t value);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
+         (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
+         (\forall integer k; 0<=k<stringLen &&
+         (const char *)string+k != (char *)buffer+*pos &&
+         (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
+         \initialized((const char *)string+k)));
+   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
+         buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
    terminates \true;
    exits \false;
-   assigns ((char *)buffer)[..], ((char *)pos)[..];
+   behavior insufficient:
+      assumes (size_t)(*pos+2+stringLen) > bufferLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+      ensures \result == ERROR_BUFFER_OVERFLOW;
+      ensures *pos == \old(*pos);
+   behavior success:
+      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
+      assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+      assigns buffer[*pos],buffer[(size_t)(*pos+1)],
+         buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
+         \from ((char *)string)[0 .. stringLen-1],*pos,stringLen,
+         indirect:buffer,indirect:pos,indirect:*pos,indirect:string,indirect:stringLen,indirect:bufferLen;
+      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+      ensures \result == NO_ERROR;
+      ensures *pos == (size_t)(\old(*pos)+2+stringLen);
+      ensures \initialized(pos);
+      ensures \initialized(buffer+\old(*pos));
+      ensures \initialized(buffer+(size_t)(\old(*pos)+1));
+      ensures \initialized(buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1));
+      ensures \separated(pos,buffer+\old(*pos)) &&
+         \separated(buffer+\old(*pos),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+         buffer[\old(*pos)] == ((stringLen>>8)&255);
+      ensures \separated(pos,buffer+(size_t)(\old(*pos)+1)) &&
+         \separated(buffer+(size_t)(\old(*pos)+1),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+         buffer[(size_t)(\old(*pos)+1)] == (stringLen&255);
+      ensures \separated(pos,buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+         (\forall integer k;0<=k<stringLen ==>
+          buffer[(size_t)(\old(*pos)+2)+k] ==
+          ((const char *)string+k == (char *)buffer+\old(*pos) ? ((stringLen>>8)&255) :
+           (const char *)string+k == (char *)buffer+(size_t)(\old(*pos)+1) ? (stringLen&255) :
+           \old(((const unsigned char *)string)[k])));
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
    size_t *pos, const void *string, size_t stringLen);

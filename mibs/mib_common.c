@@ -270,10 +270,20 @@ error_t mibDecodeUnsigned32(const uint8_t *oid, size_t oidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires valid_read_string(string);
+   requires \initialized(string+(0..strlen(string)));
+   requires (!implied || strlen(string)>0) ==> \valid_read(pos);
+   requires (!implied || strlen(string)>0) ==> \initialized(pos);
+   terminates strlen(string) <= UINT_MAX || (!implied &&
+      (size_t)(*pos+mibOidSubIdLength((uint32_t)(strlen(string)))) > maxOidLen);
+   exits \false;
+   assigns \result, pos[0..((!implied || strlen(string)>0) ? 0 : -1)],
+      oid[0..((!implied || strlen(string)>0) ? (integer)maxOidLen : 0)-1];
+   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW;
+   behavior empty_implied:
+      assumes implied && strlen(string)==0;
+      assigns \result \from indirect:string,indirect:string[0..strlen(string)],indirect:implied;
+      ensures \result==NO_ERROR;
 */
 error_t mibEncodeString(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const char_t *string, bool_t implied)
@@ -296,10 +306,12 @@ error_t mibEncodeString(uint8_t *oid, size_t maxOidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   terminates !implied || maxStringLen <= UINT_MAX || *pos >= oidLen;
+   exits \false;
+   assigns \result, *pos, string[0..(maxStringLen < UINT_MAX ? maxStringLen : UINT_MAX)];
+   ensures \result == NO_ERROR ==> \exists integer k; 0<=k<=maxStringLen && k<=UINT_MAX && string[k]==0;
 */
 error_t mibDecodeString(const uint8_t *oid, size_t oidLen, size_t *pos,
    char_t *string, size_t maxStringLen, bool_t implied)
@@ -335,10 +347,18 @@ error_t mibDecodeString(const uint8_t *oid, size_t oidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires (!implied || dataLen>0) ==> \valid_read(pos);
+   requires (!implied || dataLen>0) ==> \initialized(pos);
+   terminates dataLen <= UINT_MAX || (!implied &&
+      (size_t)(*pos+mibOidSubIdLength((uint32_t)(dataLen))) > maxOidLen);
+   exits \false;
+   assigns \result, pos[0..((!implied || dataLen>0) ? 0 : -1)],
+      oid[0..((!implied || dataLen>0) ? (integer)maxOidLen : 0)-1];
+   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW;
+   behavior empty_implied:
+      assumes implied && dataLen==0;
+      assigns \result \from indirect:dataLen,indirect:implied;
+      ensures \result==NO_ERROR;
 */
 error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const uint8_t *data, size_t dataLen, bool_t implied)
@@ -359,6 +379,12 @@ error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
    }
 
    //Encode the octet string
+   /*@
+      loop invariant 0<=i<=dataLen;
+      loop assigns i,error,pos[0..(dataLen>0 ? 0 : -1)],
+         oid[0..(dataLen>0 ? (integer)maxOidLen : 0)-1];
+      loop variant dataLen-i;
+   */
    for(i = 0; i < dataLen; i++)
    {
       //Encode the current byte
@@ -388,10 +414,13 @@ error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(pos);
+   requires \initialized(pos);
+   terminates !implied || maxDataLen <= UINT_MAX || *pos >= oidLen;
+   exits \false;
+   assigns \result, *pos, data[0..(maxDataLen < (integer)UINT_MAX+1 ? maxDataLen : (integer)UINT_MAX+1)-1], *dataLen;
+   ensures \result == NO_ERROR ==> \initialized(dataLen);
+   ensures \result == NO_ERROR ==> *dataLen <= maxDataLen && *dataLen <= UINT_MAX;
 */
 error_t mibDecodeOctetString(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint8_t *data, size_t maxDataLen, size_t *dataLen, bool_t implied)
@@ -414,6 +443,15 @@ error_t mibDecodeOctetString(const uint8_t *oid, size_t oidLen, size_t *pos,
    }
 
    //Decode the octet string
+   /*@
+      loop invariant implied && \at(*pos,Pre)>=oidLen ==> i==0 && *pos==\at(*pos,Pre);
+      loop invariant i <= maxDataLen;
+      loop invariant !implied ==> \initialized(&n);
+      loop invariant !implied ==> i <= n;
+      loop assigns i, error, value, *pos,
+         data[0..(maxDataLen < (integer)UINT_MAX+1 ? maxDataLen : (integer)UINT_MAX+1)-1];
+      loop variant (!implied ? (integer)n : (integer)maxDataLen)+1-i;
+   */
    for(i = 0; ; i++)
    {
       //Check whether the index is preceded by the IMPLIED keyword
@@ -478,10 +516,20 @@ error_t mibDecodeOctetString(const uint8_t *oid, size_t oidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires implied && objectIdLen>0 ==> \valid_read(objectId);
+   requires implied && objectIdLen>0 ==> \initialized(objectId);
+   requires (implied && objectIdLen>0 || !implied && objectIdLen<=1) ==> \valid_read(pos);
+   requires (implied && objectIdLen>0 || !implied && objectIdLen<=1) ==> \initialized(pos);
+   terminates \true;
+   exits \false;
+   assigns \result, pos[0..(!implied || objectIdLen>0 ? 0 : -1)],
+      oid[0..(!implied || objectIdLen>0 ? (integer)maxOidLen : 0)-1];
+   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW ||
+      \result==ERROR_INVALID_SYNTAX || \result==ERROR_INSTANCE_NOT_FOUND;
+   behavior empty_implied:
+      assumes implied && objectIdLen==0;
+      assigns \result \from indirect:implied,indirect:objectIdLen;
+      ensures \result==NO_ERROR;
 */
 error_t mibEncodeObjectIdentifier(uint8_t *oid, size_t maxOidLen, size_t *pos,
    const uint8_t *objectId, size_t objectIdLen, bool_t implied)
@@ -498,6 +546,12 @@ error_t mibEncodeObjectIdentifier(uint8_t *oid, size_t maxOidLen, size_t *pos,
       if(objectIdLen > 0)
       {
          //Calculate the number of sub-identifiers in the value
+         /*@
+            loop invariant 1<=objectIdPos<=objectIdLen;
+            loop invariant \initialized(&objectIdPos);
+            loop assigns n,objectIdPos,error,value;
+            loop variant objectIdLen-objectIdPos;
+         */
          for(n = 2, objectIdPos = 1; objectIdPos < objectIdLen; n++)
          {
             //Decode the current sub-identifier
@@ -574,10 +628,16 @@ error_t mibEncodeObjectIdentifier(uint8_t *oid, size_t maxOidLen, size_t *pos,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(objectIdLen);
+   requires \valid_read(pos);
+   //Cursor initialization can be supplied by the initial output-length store
+   //when pos aliases objectIdLen; complete reached-read requirements remain open.
+   terminates !implied || oidLen==0;
+   exits \false;
+   assigns \result, *pos, *objectIdLen, objectId[0..(integer)maxObjectIdLen-1];
+   ensures \initialized(objectIdLen);
+   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW ||
+      \result==ERROR_INVALID_SYNTAX || \result==ERROR_INSTANCE_NOT_FOUND;
 */
 error_t mibDecodeObjectIdentifier(const uint8_t *oid, size_t oidLen, size_t *pos,
    uint8_t *objectId, size_t maxObjectIdLen, size_t *objectIdLen, bool_t implied)
@@ -603,6 +663,15 @@ error_t mibDecodeObjectIdentifier(const uint8_t *oid, size_t oidLen, size_t *pos
    }
 
    //Decode object identifier
+   /*@
+      loop invariant !implied ==> \initialized(&n);
+      loop invariant !implied ==> i<=n;
+      loop invariant implied && oidLen==0 ==> i==0;
+      loop invariant \initialized(objectIdLen);
+      loop assigns i,error,value,*pos,*objectIdLen,
+         objectId[0..(integer)maxObjectIdLen-1];
+      loop variant (!implied ? (integer)n : 0)-i;
+   */
    for(i = 0; ; i++)
    {
       //Check whether the index is preceded by the IMPLIED keyword
@@ -1354,10 +1423,37 @@ int_t mibCompMacAddr(const MacAddr *macAddr1, const MacAddr *macAddr2)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   requires \valid_read(&ipAddr1->length);
+   requires \valid_read(&ipAddr2->length);
+   requires \initialized(&ipAddr1->length);
+   requires \initialized(&ipAddr2->length);
+   requires ipAddr1->length == ipAddr2->length && ipAddr1->length > 0 ==> \valid_read((const char *)ipAddr1 + (sizeof(size_t) .. sizeof(size_t) + (integer)ipAddr1->length - 1));
+   requires ipAddr1->length == ipAddr2->length && ipAddr1->length > 0 ==> \initialized((const char *)ipAddr1 + (sizeof(size_t) .. sizeof(size_t) + (integer)ipAddr1->length - 1));
+   requires ipAddr1->length == ipAddr2->length && ipAddr1->length > 0 ==> \valid_read((const char *)ipAddr2 + (sizeof(size_t) .. sizeof(size_t) + (integer)ipAddr1->length - 1));
+   requires ipAddr1->length == ipAddr2->length && ipAddr1->length > 0 ==> \initialized((const char *)ipAddr2 + (sizeof(size_t) .. sizeof(size_t) + (integer)ipAddr1->length - 1));
    terminates \true;
    exits \false;
-   assigns \nothing;
+   behavior less:
+      assumes ipAddr1->length < ipAddr2->length;
+      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
+      ensures \result == -1;
+   behavior greater:
+      assumes ipAddr1->length > ipAddr2->length;
+      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
+      ensures \result == 1;
+   behavior empty:
+      assumes ipAddr1->length == 0 && ipAddr2->length == 0;
+      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
+      ensures \result == 0;
+   behavior payload:
+      assumes ipAddr1->length == ipAddr2->length && ipAddr1->length > 0;
+      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length,
+         ((const char *)ipAddr1)[sizeof(size_t) .. sizeof(size_t) + (integer)ipAddr1->length - 1],
+         ((const char *)ipAddr2)[sizeof(size_t) .. sizeof(size_t) + (integer)ipAddr1->length - 1];
+      ensures (\result == 0) <==> (\forall integer k; 0<=k<ipAddr1->length ==>
+         ((const char *)ipAddr1)[sizeof(size_t)+k] == ((const char *)ipAddr2)[sizeof(size_t)+k]);
+   complete behaviors;
+   disjoint behaviors;
 */
 int_t mibCompIpAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
 {

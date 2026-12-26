@@ -1,0 +1,370 @@
+--- a/core/net.c
++++ b/core/net.c
+@@ -708,12 +708,45 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H) && (ETH_SUPPORT == ENABLED)
++/*@
++   requires interface != \null && macAddr != \null ==> \valid_read(&interface->netContext);
++   requires interface != \null && macAddr != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && macAddr != \null ==> \valid_read(interface->netContext);
++   requires interface != \null && macAddr != \null ==> \valid(&interface->macAddr);
++   requires interface != \null && macAddr != \null ==> \valid(&interface->eui64);
++   requires interface != \null && macAddr != \null ==> \valid_read(macAddr);
++   requires interface != \null && macAddr != \null ==> \initialized(macAddr);
++   requires interface != \null && macAddr != \null ==> \initialized(macAddr->b+(0..5));
++   //Only the structure assignment requires exact self-copy or disjoint objects.
++   requires interface != \null && macAddr != \null ==> (macAddr==&interface->macAddr || \separated(macAddr,&interface->macAddr));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface==\null || macAddr==\null;
++      assigns \result \from indirect:interface,indirect:macAddr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior copy:
++      assumes interface != \null && macAddr != \null;
++      assigns interface->macAddr \from *macAddr,indirect:interface,indirect:macAddr,indirect:interface->netContext;
++      assigns interface->eui64.b[0..7] \from macAddr->b[0..5],indirect:interface,indirect:macAddr,indirect:interface->netContext;
++      assigns \result \from indirect:interface,indirect:macAddr;
++      ensures \result==NO_ERROR;
++      ensures \initialized(&interface->macAddr);
++      ensures \initialized(interface->eui64.b+(0..7));
++      ensures \forall integer k;0<=k<6 ==> interface->macAddr.b[k]==\old(macAddr->b[k]);
++      ensures interface->eui64.b[0]==(\old(macAddr->b[0])^2);
++      ensures interface->eui64.b[3]==255 && interface->eui64.b[4]==254;
++      //When source and EUI output overlap, later reads observe earlier writes.
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[1]==\old(macAddr->b[1]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[2]==\old(macAddr->b[2]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[5]==\old(macAddr->b[3]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[6]==\old(macAddr->b[4]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[7]==\old(macAddr->b[5]);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetMacAddr(NetInterface *interface, const MacAddr *macAddr)
+ {
+ #if (ETH_SUPPORT == ENABLED)
+--- a/core/net.h
++++ b/core/net.h
+@@ -639,12 +639,45 @@
+ NetContext *netGetDefaultContext(void);
+ NetInterface *netGetDefaultInterface(NetContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++#if defined(_OS_PORT_NONE_H) && (ETH_SUPPORT == ENABLED)
++/*@
++   requires interface != \null && macAddr != \null ==> \valid_read(&interface->netContext);
++   requires interface != \null && macAddr != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && macAddr != \null ==> \valid_read(interface->netContext);
++   requires interface != \null && macAddr != \null ==> \valid(&interface->macAddr);
++   requires interface != \null && macAddr != \null ==> \valid(&interface->eui64);
++   requires interface != \null && macAddr != \null ==> \valid_read(macAddr);
++   requires interface != \null && macAddr != \null ==> \initialized(macAddr);
++   requires interface != \null && macAddr != \null ==> \initialized(macAddr->b+(0..5));
++   //Only the structure assignment requires exact self-copy or disjoint objects.
++   requires interface != \null && macAddr != \null ==> (macAddr==&interface->macAddr || \separated(macAddr,&interface->macAddr));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface==\null || macAddr==\null;
++      assigns \result \from indirect:interface,indirect:macAddr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior copy:
++      assumes interface != \null && macAddr != \null;
++      assigns interface->macAddr \from *macAddr,indirect:interface,indirect:macAddr,indirect:interface->netContext;
++      assigns interface->eui64.b[0..7] \from macAddr->b[0..5],indirect:interface,indirect:macAddr,indirect:interface->netContext;
++      assigns \result \from indirect:interface,indirect:macAddr;
++      ensures \result==NO_ERROR;
++      ensures \initialized(&interface->macAddr);
++      ensures \initialized(interface->eui64.b+(0..7));
++      ensures \forall integer k;0<=k<6 ==> interface->macAddr.b[k]==\old(macAddr->b[k]);
++      ensures interface->eui64.b[0]==(\old(macAddr->b[0])^2);
++      ensures interface->eui64.b[3]==255 && interface->eui64.b[4]==254;
++      //When source and EUI output overlap, later reads observe earlier writes.
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[1]==\old(macAddr->b[1]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[2]==\old(macAddr->b[2]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[5]==\old(macAddr->b[3]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[6]==\old(macAddr->b[4]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[7]==\old(macAddr->b[5]);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
+ error_t netSetMacAddr(NetInterface *interface, const MacAddr *macAddr);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/proof/frama-c/verify.py
++++ b/proof/frama-c/verify.py
+@@ -37,8 +37,10 @@
+     hook = (r'!defined\((?:ARP_CHANGE_STATE_HOOK|NDP_CHANGE_STATE_HOOK|'
+             r'IPV6_CHANGE_ADDR_STATE_HOOK)\)')
+     port = r'defined\(_OS_PORT_NONE_H\)'
++    ethernet = r'\(ETH_SUPPORT[ \t]*==[ \t]*ENABLED\)'
+     trace = r'TRACE_LEVEL[ \t]*<[ \t]*TRACE_LEVEL_(?:DEBUG|INFO|WARNING)'
+-    condition = r'(?:' + trace + '|' + hook + '|' + port + r'(?:[ \t]+&&[ \t]+' + hook + r')?)'
++    condition = (r'(?:' + trace + '|' + hook + '|' + port
++                 + r'(?:[ \t]+&&[ \t]+(?:' + hook + '|' + ethernet + r'))?)')
+     guard = (r'^[ \t]*#if[ \t]+' + condition + r'[ \t]*\r?\n'
+              r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
+              r'[ \t]*#endif[ \t]*(?=\r?$)')
+--- a/proof/frama-c/test_verify.py
++++ b/proof/frama-c/test_verify.py
+@@ -78,6 +78,18 @@
+                         guard.replace('ETH_LLC_SUPPORT', 'UNKNOWN_SUPPORT')]:
+             self.assertNotEqual(verify.tokens(changed), [])
+ 
++    def test_no_rtos_ethernet_guard_strips_only_its_annotation(self):
++        guard = ('#if defined(_OS_PORT_NONE_H) && (ETH_SUPPORT == ENABLED)\n'
++                 '/*@ requires x != 0; assigns *x; */\n#endif\n')
++        self.assertEqual(verify.tokens(guard + 'void f(int *x) { *x = 1; }'),
++                         verify.tokens('void f(int *x) { *x = 1; }'))
++        for changed in [guard.replace('#endif', '*x = 2;\n#endif'),
++                        guard.replace('/*@', 'int changed;\n/*@'),
++                        guard.replace('#endif', '#else\nint changed;\n#endif'),
++                        guard.replace('ETH_SUPPORT', 'UNKNOWN_SUPPORT')]:
++            with self.subTest(changed=changed):
++                self.assertNotEqual(verify.tokens(changed), [])
++
+ 
+ class RetryGate(unittest.TestCase):
+     def setUp(self):
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3199,3 +3199,5 @@
+ EVA_CONTEXTS[('mibs/mib_common.c', 'mibCompIpAddr')] = {'path': 'proof/frama-c/codebase/contexts/mib_ip_compare_mibCompIpAddr.c', 'units': [], 'lib_entry': False, 'coverage': 'Full size_t unequal lengths, zero and self comparisons with unwritten payload, arbitrary one-byte equal/different/self comparisons with unwritten suffix, readonly input and exact frames. Existing external memcmp specification remains an explicit dependency.'}
+ 
+ EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttSerializeString')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_string_encode_mqttSerializeString.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual modular capacity test, readonly/NULL no-access errors spanning size_t, arbitrary payload bytes, uninitialized header-as-source initialized by the two header writes, one-past zero-copy source and disjoint slices of one buffer. Existing memcpy model remains external.'}
++
++EVA_CONTEXTS[('core/net.c', 'netSetMacAddr')] = {'path': 'proof/frama-c/codebase/contexts/net_mac_netSetMacAddr.c', 'units': ['../Common/os_port_none.c', 'core/ethernet.c'], 'lib_entry': False, 'coverage': 'No-RTOS, Ethernet enabled: arbitrary six-byte ordinary and exact self-copy, unused NULL/error paths, actual MAC conversion and lock/mutex bodies. Separate body views investigate source/EUI overlap excluded by the existing helper contract.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -14430,5 +14430,21 @@
+       "proof/frama-c/codebase/strategies/mqtt_string_encode.c"
+     ],
+     "inline": []
++  },
++  {
++    "file": "core/net.c",
++    "name": "netSetMacAddr",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_mac_body.py
+@@ -0,0 +1,29 @@
++"""Prove the MAC setter using the actual conversion body without its disjoint-only contract."""
++import argparse,pathlib,sys,json,shlex,re,subprocess,hashlib,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';view.mkdir();target=run/'core__net.c/netSetEui64';profile=target.parent
++def remove_contract(s):
++ i=s.index('void macAddrToEui64(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;return s if s[end:i].strip() else s[:start]+s[end:]
++for file in ['net.c','net.h','ethernet.c','ethernet.h']:
++ original=(r/'core'/file).read_text();s=remove_contract(original) if file.startswith('ethernet.') else original;assert v.verify.tokens(original)==v.verify.tokens(s)
++ for h in ['net.h','ethernet.h']:s=s.replace('#include "core/'+h+'"',f'#include "{view/h}"')
++ (view/file).write_text(s)
++iface=view/'callee-contracts.c';s=remove_contract((target/'interfaces/callee-contracts.c').read_text())
++for h in ['net.h','ethernet.h']:s=s.replace('#include "core/'+h+'"',f'#include "{view/h}"')
++iface.write_text(s)
++native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P']
++for file in ['net.c','ethernet.c']:
++ native[-1]='core/'+file;orig=subprocess.check_output(native,cwd=r);native[-1]=str(view/file);new=subprocess.check_output(native,cwd=r);assert orig==new;v.write_json(w/(file+'.native.json'),{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++src=target/'command.txt';a=shlex.split(src.read_text());a[a.index('core/net.c')]=str(view/'net.c');a=[str(iface) if x.endswith('/interfaces/callee-contracts.c') else x for x in a];a[a.index('-then'):a.index('-then')]=[str(view/'ethernet.c'),'-inline-calls','macAddrToEui64']
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]='netSetMacAddr'
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'report.json');a[a.index('-wp-session')+1]=str(w/'session');a+=['-wp-print'];extra={src,pathlib.Path(__file__),target/'interfaces/callee-contracts.c',run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:v.command_run(a,w)
++except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
++if (w/'report.json').exists():
++ g=json.load((w/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/'command.log').read_text())==[str(len(g))];assert any('_assert_rte' in x['goal'] for x in g);v.write_json(w/'result.json',{'goals':g,'accepted_general':False,'all_wp_goals_passed':all(x['passed'] for x in g)});print('netSetMacAddr',sum(x['passed'] for x in g),len(g),flush=True)
++ for x in g:
++  if not x['passed']:print(x['goal'],flush=True)
++ if not all(x['passed'] for x in g):raise SystemExit(1)
++else:raise RuntimeError(status)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_mac_context.py
+@@ -0,0 +1,45 @@
++"""Validate MAC setter callers with actual conversion and no-RTOS bodies, retaining open properties."""
++import argparse,pathlib,json,shlex,sys,csv,collections,re,concurrent.futures,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetEui64';profile=target.parent;view=proof/'view';src=target/'eva/netSetEui64/command.txt';wp=proof/'command.json';jobs=[]
++for mode in ['invalid','ordinary','self','readonly','overlap']:
++ d=w/mode;d.mkdir();entry=d/'entry.c';lines=[f'#include "{view/"net.c"}"','#include <__fc_builtin.h>','#include <stdint.h>','#include <stdlib.h>','void proofEvaGeneratedEntry(void) {',' NetContext ctx;NetInterface iface,unused,other;MacAddr source,unwritten;error_t e;']
++ if mode=='invalid':lines+=[' e=netSetMacAddr(NULL,&unwritten);',' /*@ assert unused_source: e==ERROR_INVALID_PARAMETER && !\\initialized(&unwritten.b[0]); */',' e=netSetMacAddr(&unused,NULL);',' /*@ assert unused_interface: e==ERROR_INVALID_PARAMETER && !\\initialized(&unused.netContext); */',' e=netSetMacAddr(&unused+1,NULL);',' /*@ assert one_past: e==ERROR_INVALID_PARAMETER; */',' /*@ assert deliberately_false: e==NO_ERROR; */']
++ else:
++  lines+=[' unsigned k;',r''' /*@ loop invariant 0<=k<=6;
++     loop invariant \initialized(source.b+(0..k-1));
++     loop assigns k,source.b[0..5],Frama_C_entropy_source;
++     loop variant 6-k;
++ */''',' for(k=0;k<6;k++)source.b[k]=(uint8_t)Frama_C_interval(0,255);']
++  if mode=='overlap':lines+=[' NetInterface *heap=malloc(sizeof(NetInterface));if(heap==NULL)return;heap->netContext=&ctx;',' MacAddr *alias=(MacAddr *)&heap->eui64;*alias=source;',' e=netSetMacAddr(heap,alias);',' /*@ assert overlap_status: e==NO_ERROR; */',' /*@ assert copied_before_conversion: \\forall integer k;0<=k<6 ==> heap->macAddr.b[k]==source.b[k]; */',' /*@ assert overlap_values: heap->eui64.b[0]==(source.b[0]^2) && heap->eui64.b[3]==255 && heap->eui64.b[4]==254 && heap->eui64.b[5]==255 && heap->eui64.b[6]==254 && heap->eui64.b[7]==255; */',' /*@ assert context_frame: heap->netContext==&ctx && !\\initialized(&ctx.mutex); */',' free(heap);']
++  else:
++   lines+=[' iface.netContext=&ctx;iface.id=42;']
++   if mode=='self':lines+=[' iface.macAddr=source;e=netSetMacAddr(&iface,&iface.macAddr);']
++   elif mode=='readonly':lines+=[' static const NetContext readonly_context;iface.netContext=(NetContext *)&readonly_context;other.macAddr=source;e=netSetMacAddr(&iface,&other.macAddr);']
++   else:lines+=[' e=netSetMacAddr(&iface,&source);']
++   lines+=[' /*@ assert status: e==NO_ERROR; */',' /*@ assert copy: \\forall integer k;0<=k<6 ==> iface.macAddr.b[k]==source.b[k]; */',' /*@ assert conversion: iface.eui64.b[0]==(source.b[0]^2) && iface.eui64.b[1]==source.b[1] && iface.eui64.b[2]==source.b[2] && iface.eui64.b[3]==255 && iface.eui64.b[4]==254 && iface.eui64.b[5]==source.b[3] && iface.eui64.b[6]==source.b[4] && iface.eui64.b[7]==source.b[5]; */',' /*@ assert frame: iface.id==42; */']
++   if mode=='readonly':lines+=[' /*@ assert readonly_frame: iface.netContext==&readonly_context && !\\initialized(&other.netContext); */']
++   else:lines+=[' /*@ assert context_frame: iface.netContext==&ctx && !\\initialized(&ctx.mutex); */']
++  lines+=[' /*@ assert deliberately_false: e==ERROR_INVALID_PARAMETER; */']
++ lines+=['}'];entry.write_text('\n'.join(lines)+'\n');a=shlex.split(src.read_text());a=[str(entry) if x.endswith('/entry.c') else str(view/'callee-contracts.c') if x.endswith('/interfaces/callee-contracts.c') else x for x in a];i=a.index('-main');a[i:i]=[str(view/'ethernet.c'),'-inline-calls','macAddrToEui64','-ulevel','6'];selected='netSetMacAddr,netLock,netUnlock,osAcquireMutex,osReleaseMutex'
++ for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]=selected
++ a[a.index('-report-csv')+1]=str(d/'eva-properties.csv');a[a.index('-save')+1]=str(d/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];c=json.load(wp.open());c=['-no-eva']+c[c.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=selected+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(d/'report.json');c[c.index('-wp-session')+1]=str(d/'session');c+=['-then','-report','-report-csv',str(d/'properties.csv')];a+=['-then']+c;jobs.append((mode,d,entry,a,selected))
++def task(job):
++ mode,d,entry,a,selected=job;extra={src,wp,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'report.json').exists():
++  g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((d/'properties.csv').open(),delimiter='\t') if x['function'] in selected.split(',')+['proofEvaGeneratedEntry']];v.write_json(d/'result.json',{'goals':g,'checks':rs});print(mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  false_line=next(k for k,line in enumerate(entry.read_text().splitlines(),1) if 'deliberately_false:' in line)
++  controls=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion']
++  false_rows=[x for x in controls if int(x['line'])==false_line]
++  assert len(false_rows)==1 and false_rows[0]['status']=='Invalid or unreachable'
++  return all(x['passed'] for x in g) and bool(rs) and all(x['status'] in ['Valid','Dead'] or x in false_rows for x in rs)
++ else:print(mode,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++v.write_json(w/'summary.json',{'all_stated_context_checks_passed':all(passed),'accepted_general':False})
++if not all(passed):raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_mac_native.py
+@@ -0,0 +1,53 @@
++"""ASan/UBSan MAC setter checks with sequential conversion oracle and allocated source aliases."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c'
++control.write_text(r'''#include "core/net.c"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++#include <stdlib.h>
++_Static_assert(sizeof(MacAddr)==6 && sizeof(Eui64)==8,"Reviewed address layout");
++static const NetContext readonly_context;
++static unsigned long calls,overlaps,nonsnapshot;
++static void conversion(uint8_t *d,const uint8_t *s){
++ d[0]=s[0];d[1]=s[1];d[2]=s[2];d[3]=255;d[4]=254;d[5]=s[3];d[6]=s[4];d[7]=s[5];d[0]=(uint8_t)(d[0]^2);
++}
++static void check(unsigned bits,unsigned mode,int delta,unsigned ro){
++ NetContext ctx,oldctx;memset(&ctx,0x39,sizeof ctx);memcpy(&oldctx,&ctx,sizeof ctx);
++ NetInterface *iface=malloc(sizeof *iface),*want=malloc(sizeof *want),other,oldother;assert(iface && want);
++ memset(iface,0xa7,sizeof *iface);memset(&other,0x65,sizeof other);iface->netContext=ro?(NetContext *)&readonly_context:&ctx;
++ MacAddr source,oldsource;for(unsigned k=0;k<6;k++)source.b[k]=(uint8_t)((bits>>((k%2)*8))+k*37);const MacAddr constant=source;const MacAddr *p=&source;
++ if(mode==1){iface->macAddr=source;p=&iface->macAddr;}
++ if(mode==2)p=&constant;
++ if(mode==3){other.macAddr=source;p=&other.macAddr;}
++ if(mode==4){MacAddr *typed=(MacAddr *)((unsigned char *)&iface->eui64+delta);*typed=source;p=typed;}
++ memcpy(want,iface,sizeof *iface);memcpy(&oldsource,&source,6);memcpy(&oldother,&other,sizeof other);
++ const MacAddr *wp=mode==1?&want->macAddr:mode==4?(const MacAddr *)((unsigned char *)&want->eui64+delta):p;
++ if(wp!=&want->macAddr)memcpy(&want->macAddr,wp,6);
++ conversion(want->eui64.b,wp->b);
++ assert(netSetMacAddr(iface,p)==NO_ERROR);calls++;
++ assert(memcmp(iface,want,sizeof *iface)==0 && memcmp(&ctx,&oldctx,sizeof ctx)==0 && memcmp(&source,&oldsource,6)==0 && memcmp(&other,&oldother,sizeof other)==0);
++ if(mode==4){uint8_t snap[8];conversion(snap,source.b);overlaps++;if(memcmp(snap,iface->eui64.b,8))nonsnapshot++;}
++ free(iface);free(want);
++}
++int main(void){
++ for(unsigned bits=0;bits<65536;bits++)for(unsigned mode=0;mode<4;mode++)for(unsigned ro=0;ro<2;ro++)check(bits,mode,0,ro);
++ for(unsigned byte=0;byte<256;byte++)for(int delta=-5;delta<=7;delta++)for(unsigned ro=0;ro<2;ro++)check(byte*257,4,delta,ro);
++ NetInterface unused;MacAddr unwritten;
++ assert(netSetMacAddr(NULL,NULL)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetMacAddr(NULL,&unwritten)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetMacAddr(NULL,&unwritten+1)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetMacAddr(&unused,NULL)==ERROR_INVALID_PARAMETER);calls++;
++ assert(netSetMacAddr(&unused+1,NULL)==ERROR_INVALID_PARAMETER);calls++;
++ assert(calls==530949 && overlaps==6656 && nonsnapshot>0);
++ printf("actual_calls=%lu; overlap_calls=%lu; sequential_not_snapshot=%lu\n",calls,overlaps,nonsnapshot);
++}
++''')
++extra={src,control,pathlib.Path(__file__),profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['../Common/os_port_none.c','core/ethernet.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run')
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
++text=(w/'run.log').read_text();assert 'actual_calls=530949; overlap_calls=6656;' in text;v.write_json(w/'result.json',{'actual_calls':530949,'overlap_calls':6656,'nonsnapshot_cases':int(re.search('sequential_not_snapshot=(\\d+)',text)[1]),'scope':'Actual no-RTOS bodies; arbitrary byte pairs on ordinary/constant/embedded/self source cases; all 256 byte patterns at 13 overlapping source offsets in allocated storage initialized through MacAddr; readonly context and complete interface/context/source frames; unused NULL and one-past arguments. Finite native evidence.'});print(text,flush=True)
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/net_mac_netSetMacAddr.c
+@@ -0,0 +1,20 @@
++#include "core/net.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++#include <stdlib.h>
++void proofEvaGeneratedEntry(void) {
++ NetContext ctx;NetInterface iface,unused;MacAddr source,unwritten;error_t e;
++ e=netSetMacAddr(NULL,&unwritten);
++ /*@ assert unused_source: e==ERROR_INVALID_PARAMETER && !\initialized(&unwritten.b[0]); */
++ e=netSetMacAddr(&unused,NULL);
++ /*@ assert unused_interface: e==ERROR_INVALID_PARAMETER && !\initialized(&unused.netContext); */
++ for(unsigned k=0;k<6;k++)source.b[k]=(uint8_t)Frama_C_interval(0,255);
++ iface.netContext=&ctx;iface.id=42;
++ e=netSetMacAddr(&iface,&source);
++ /*@ assert ordinary_status: e==NO_ERROR; */
++ /*@ assert copy: \forall integer k;0<=k<6 ==> iface.macAddr.b[k]==source.b[k]; */
++ /*@ assert conversion: iface.eui64.b[0]==(source.b[0]^2) && iface.eui64.b[1]==source.b[1] && iface.eui64.b[2]==source.b[2] && iface.eui64.b[3]==255 && iface.eui64.b[4]==254 && iface.eui64.b[5]==source.b[3] && iface.eui64.b[6]==source.b[4] && iface.eui64.b[7]==source.b[5]; */
++ /*@ assert frame: iface.id==42 && !\initialized(&ctx.mutex); */
++ e=netSetMacAddr(&iface,&iface.macAddr);
++ /*@ assert self: e==NO_ERROR && iface.eui64.b[0]==(source.b[0]^2); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/net-mac-targets.json
+@@ -0,0 +1,18 @@
++[
++  {
++    "file": "core/net.c",
++    "name": "netSetMacAddr",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": false,
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "inline": [],
++    "model_headers": [
++      "proof/frama-c/models/common_helpers.h"
++    ]
++  }
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/net-mac-selection.json
+@@ -0,0 +1,3 @@
++[
++  "core/net.c:netSetMacAddr:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/net-mac-contexts.json
+@@ -0,0 +1,6 @@
++[
++  {
++    "file": "core/net.c",
++    "fn": "netSetMacAddr"
++  }
++]

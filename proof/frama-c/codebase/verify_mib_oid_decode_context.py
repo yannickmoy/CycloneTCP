@@ -57,6 +57,7 @@ for item in json.load((base/'mib-oid-decode-targets.json').open()):
         for flag in ['-rte-select', '-rte-initialized']:
             a[a.index(flag)+1] = fn+',oidDecodeSubIdentifier'
         c[c.index('-wp-fct')+1] = fn+',oidDecodeSubIdentifier,proofEvaGeneratedEntry'
+        c += ['-wp-strategy', 'DecodeArithSMT']
     c += ['-then', '-report', '-report-csv', str(out/'properties.csv')]
     status = {}
     try:

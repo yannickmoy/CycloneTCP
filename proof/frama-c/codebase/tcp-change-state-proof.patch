@@ -1,0 +1,297 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -2503,10 +2503,43 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->state);
++ requires newState==TCP_STATE_CLOSED ==> \initialized(&socket->state);
++ requires \valid(&socket->eventFlags);
++ requires (newState==TCP_STATE_CLOSED && (socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT)) ==> \valid(&socket->closedFlag);
++ requires (newState==TCP_STATE_CLOSED && !(socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT)) ==> \valid(&socket->resetFlag);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUser);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUser);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndNxt);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndNxt);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUna);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUna);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->txBufferSize);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->txBufferSize);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_FIN_WAIT_1 || newState==TCP_STATE_FIN_WAIT_2) ==> \valid_read(&socket->rcvUser);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_FIN_WAIT_1 || newState==TCP_STATE_FIN_WAIT_2) ==> \initialized(&socket->rcvUser);
++ requires newState==TCP_STATE_LISTEN ==> \valid_read(&socket->synQueue);
++ requires newState==TCP_STATE_LISTEN ==> \initialized(&socket->synQueue);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires newState==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ requires socket->eventMask==0;
++ terminates \true;
++ exits \false;
++ assigns socket->state,socket->eventFlags,socket[0 .. ((newState==TCP_STATE_CLOSED && (socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT))?0:-1)].closedFlag,socket[0 .. ((newState==TCP_STATE_CLOSED && !(socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT))?0:-1)].resetFlag \from socket->eventMask,socket->interface,socket->sndUser,socket->sndNxt,socket->sndUna,socket->txBufferSize,socket->rcvUser,socket->synQueue,socket->state,newState,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->sndUser,indirect:socket->sndNxt,indirect:socket->sndUna,indirect:socket->txBufferSize,indirect:socket->rcvUser,indirect:socket->synQueue,indirect:socket->state,indirect:newState,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket->state==newState;
++ ensures \initialized(&socket->state);
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
++ ensures newState==TCP_STATE_CLOSED && (\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> socket->closedFlag==TRUE;
++ ensures newState==TCP_STATE_CLOSED && (\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> \initialized(&socket->closedFlag);
++ ensures newState==TCP_STATE_CLOSED && !(\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> socket->resetFlag==TRUE;
++ ensures newState==TCP_STATE_CLOSED && !(\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> \initialized(&socket->resetFlag);
+ */
+ void tcpChangeState(Socket *socket, TcpState newState)
+ {
+@@ -2540,10 +2573,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->eventFlags);
++ requires \valid_read(&socket->state);
++ requires \initialized(&socket->state);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \valid_read(&socket->rcvUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \initialized(&socket->rcvUser);
++ requires socket->state==TCP_STATE_LISTEN ==> \valid_read(&socket->synQueue);
++ requires socket->state==TCP_STATE_LISTEN ==> \initialized(&socket->synQueue);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires socket->state==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ requires socket->eventMask==0;
++ terminates \true;
++ exits \false;
++ assigns socket->eventFlags \from socket->state,socket->eventMask,socket->interface,socket->sndUser,socket->sndNxt,socket->sndUna,socket->txBufferSize,socket->rcvUser,socket->synQueue,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket->state,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->sndUser,indirect:socket->sndNxt,indirect:socket->sndUna,indirect:socket->txBufferSize,indirect:socket->rcvUser,indirect:socket->synQueue,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
+ */
+ void tcpUpdateEvents(Socket *socket)
+ {
+@@ -2673,6 +2731,7 @@
+    //Any event to signal?
+    if(socket->eventFlags)
+    {
++      /*@ assert scope_no_signal: \false; */
+       //Unblock I/O operations currently in waiting state
+       osSetEvent(&socket->event);
+ 
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -313,18 +313,76 @@
+ error_t tcpNagleAlgo(Socket *socket, uint_t flags);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->state);
++ requires newState==TCP_STATE_CLOSED ==> \initialized(&socket->state);
++ requires \valid(&socket->eventFlags);
++ requires (newState==TCP_STATE_CLOSED && (socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT)) ==> \valid(&socket->closedFlag);
++ requires (newState==TCP_STATE_CLOSED && !(socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT)) ==> \valid(&socket->resetFlag);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUser);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUser);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndNxt);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndNxt);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUna);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUna);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->txBufferSize);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->txBufferSize);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_FIN_WAIT_1 || newState==TCP_STATE_FIN_WAIT_2) ==> \valid_read(&socket->rcvUser);
++ requires (newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_FIN_WAIT_1 || newState==TCP_STATE_FIN_WAIT_2) ==> \initialized(&socket->rcvUser);
++ requires newState==TCP_STATE_LISTEN ==> \valid_read(&socket->synQueue);
++ requires newState==TCP_STATE_LISTEN ==> \initialized(&socket->synQueue);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires newState==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ requires socket->eventMask==0;
++ terminates \true;
++ exits \false;
++ assigns socket->state,socket->eventFlags,socket[0 .. ((newState==TCP_STATE_CLOSED && (socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT))?0:-1)].closedFlag,socket[0 .. ((newState==TCP_STATE_CLOSED && !(socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT))?0:-1)].resetFlag \from socket->eventMask,socket->interface,socket->sndUser,socket->sndNxt,socket->sndUna,socket->txBufferSize,socket->rcvUser,socket->synQueue,socket->state,newState,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->sndUser,indirect:socket->sndNxt,indirect:socket->sndUna,indirect:socket->txBufferSize,indirect:socket->rcvUser,indirect:socket->synQueue,indirect:socket->state,indirect:newState,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket->state==newState;
++ ensures \initialized(&socket->state);
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
++ ensures newState==TCP_STATE_CLOSED && (\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> socket->closedFlag==TRUE;
++ ensures newState==TCP_STATE_CLOSED && (\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> \initialized(&socket->closedFlag);
++ ensures newState==TCP_STATE_CLOSED && !(\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> socket->resetFlag==TRUE;
++ ensures newState==TCP_STATE_CLOSED && !(\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> \initialized(&socket->resetFlag);
+ */
+ void tcpChangeState(Socket *socket, TcpState newState);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->eventFlags);
++ requires \valid_read(&socket->state);
++ requires \initialized(&socket->state);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \valid_read(&socket->rcvUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \initialized(&socket->rcvUser);
++ requires socket->state==TCP_STATE_LISTEN ==> \valid_read(&socket->synQueue);
++ requires socket->state==TCP_STATE_LISTEN ==> \initialized(&socket->synQueue);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires socket->state==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ requires socket->eventMask==0;
++ terminates \true;
++ exits \false;
++ assigns socket->eventFlags \from socket->state,socket->eventMask,socket->interface,socket->sndUser,socket->sndNxt,socket->sndUna,socket->txBufferSize,socket->rcvUser,socket->synQueue,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket->state,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->sndUser,indirect:socket->sndNxt,indirect:socket->sndUna,indirect:socket->txBufferSize,indirect:socket->rcvUser,indirect:socket->synQueue,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
+ */
+ void tcpUpdateEvents(Socket *socket);
+ /*@
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_change_state.py
+@@ -0,0 +1,73 @@
++"""Check TCP state transitions with the independently checked zero-mask event helper."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections,shutil
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--helper-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--scope',choices=['baseline','zero-mask'],required=True);args=p.parse_args();run=args.run.resolve();helper=args.helper_run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';view.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;fn='tcpChangeState';checked=args.scope=='zero-mask'
++closed='newState==TCP_STATE_CLOSED';orderly='(socket->state==TCP_STATE_LAST_ACK || socket->state==TCP_STATE_TIME_WAIT)';closedwrite='('+closed+' && '+orderly+')';resetwrite='('+closed+' && !'+orderly+')'
++lines=[r' requires \valid(&socket->state);',r' requires newState==TCP_STATE_CLOSED ==> \initialized(&socket->state);',r' requires \valid(&socket->eventFlags);',r' requires '+closedwrite+r' ==> \valid(&socket->closedFlag);',r' requires '+resetwrite+r' ==> \valid(&socket->resetFlag);']
++fields=[('eventMask',None),('interface',None),('sndUser','(newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT)'),('sndNxt','(newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT)'),('sndUna','(newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT)'),('txBufferSize','(newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_CLOSE_WAIT)'),('rcvUser','(newState==TCP_STATE_ESTABLISHED || newState==TCP_STATE_FIN_WAIT_1 || newState==TCP_STATE_FIN_WAIT_2)'),('synQueue','newState==TCP_STATE_LISTEN')]
++for field,guard in fields:
++ prefix=' requires '+(guard+' ==> ' if guard else '');lines+=[prefix+'\\valid_read(&socket->'+field+');',prefix+'\\initialized(&socket->'+field+');']
++lines += [r' requires socket->interface==\null || \object_pointer(socket->interface);',r' requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);',r' requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);',r' requires newState==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));',r' requires socket->eventMask==0;',r' terminates \true;',r' exits \false;']
++reads=['socket->'+field for field,_ in fields]+['socket->state','newState',r'socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState']
++lines+=[' assigns socket->state,socket->eventFlags,socket[0 .. ('+closedwrite+'?0:-1)].closedFlag,socket[0 .. ('+resetwrite+'?0:-1)].resetFlag \\from '+','.join(reads+['indirect:'+x for x in reads]+['indirect:socket'])+';',r' ensures socket->state==newState;',r' ensures \initialized(&socket->state);',r' ensures socket->eventFlags==0;',r' ensures \initialized(&socket->eventFlags);',r' ensures newState==TCP_STATE_CLOSED && (\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> socket->closedFlag==TRUE;',r' ensures newState==TCP_STATE_CLOSED && (\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> \initialized(&socket->closedFlag);',r' ensures newState==TCP_STATE_CLOSED && !(\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> socket->resetFlag==TRUE;',r' ensures newState==TCP_STATE_CLOSED && !(\old(socket->state)==TCP_STATE_LAST_ACK || \old(socket->state)==TCP_STATE_TIME_WAIT) ==> \initialized(&socket->resetFlag);']
++spec='/*@\n'+'\n'.join(lines)+'\n*/'
++for file in ['tcp_misc.c','tcp_misc.h']:
++ old=(r/'core'/file).read_text();s=(helper/'view'/file).read_text().replace(str(helper/'view/tcp_misc.h'),'core/tcp_misc.h') if checked else old
++ if checked:
++  i=s.index('void '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+spec+'\n'+s[i:]
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ if file.endswith('.c'):s=s.replace('#include "core/tcp_misc.h"',f'#include "{view/"tcp_misc.h"}"')
++ (view/file).write_text(s)
++native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P'];native[-1]='core/tcp_misc.c';old=subprocess.check_output(native,cwd=r);native[-1]=str(view/'tcp_misc.c');new=subprocess.check_output(native,cwd=r);assert old==new;v.write_json(w/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r'''Socket socket;NetInterface iface;
++ socket.state=(TcpState)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ TcpState old=socket.state;TcpState next=(TcpState)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ socket.closedFlag=Frama_C_interval(INT32_MIN,INT32_MAX);socket.resetFlag=Frama_C_interval(INT32_MIN,INT32_MAX);
++ bool_t oldClosed=socket.closedFlag,oldReset=socket.resetFlag;
++ socket.sndUser=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);socket.sndNxt=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);socket.sndUna=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);socket.txBufferSize=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);socket.rcvUser=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ socket.synQueue=NULL;socket.interface=&iface;iface.linkState=Frama_C_interval(INT32_MIN,INT32_MAX);socket.eventMask=0;
++ tcpChangeState(&socket,next);
++ /*@ assert changed_state: socket.state==next; */
++ /*@ assert no_event: socket.eventFlags==0; */
++ /*@ assert closed_flag: socket.closedFlag==((next==TCP_STATE_CLOSED && (old==TCP_STATE_LAST_ACK || old==TCP_STATE_TIME_WAIT))?TRUE:oldClosed); */
++ /*@ assert reset_flag: socket.resetFlag==((next==TCP_STATE_CLOSED && !(old==TCP_STATE_LAST_ACK || old==TCP_STATE_TIME_WAIT))?TRUE:oldReset); */
++ Socket fresh;fresh.interface=NULL;fresh.eventMask=0;
++ tcpChangeState(&fresh,TCP_STATE_SYN_SENT);
++ /*@ assert fresh_state: fresh.state==TCP_STATE_SYN_SENT; */
++ /*@ assert unused_closed: !\initialized(&fresh.closedFlag); */
++ /*@ assert unused_reset: !\initialized(&fresh.resetFlag); */
++ /*@ assert unused_event: !\initialized(&fresh.event); */
++ Socket proper;proper.state=TCP_STATE_LAST_ACK;proper.interface=NULL;proper.eventMask=0;
++ tcpChangeState(&proper,TCP_STATE_CLOSED);
++ /*@ assert proper_closed: proper.closedFlag==TRUE; */
++ /*@ assert proper_reset_unused: !\initialized(&proper.resetFlag); */
++ Socket listener;TcpSynQueueItem opaque;listener.interface=NULL;listener.eventMask=0;listener.synQueue=&opaque;
++ tcpChangeState(&listener,TCP_STATE_LISTEN);
++ /*@ assert opaque_queue: !\initialized(&opaque.next); */
++ /*@ assert deliberately_false: \false; */
++''';entry.write_text('#include "'+str(view/'tcp_misc.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'tcp_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5' if checked else 'qed';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-print','-wp-no-split-switch','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=fn+',tcpUpdateEvents,osSetEvent'
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all']
++extra={wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'))|set((helper/'view').glob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if checked:
++  fam=list(a)
++  for flag in ['-wp-fct','-rte-initialized']:fam[fam.index(flag)+1]=fn+',tcpUpdateEvents'
++  fam[fam.index('-wp-report-json')+1]=str(w/'family/report.json');fam[fam.index('-wp-session')+1]=str(w/'family/session');jobs.append(('family',fam))
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',tcpUpdateEvents,proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'tcpUpdateEvents','osSetEvent','proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_change_state_native.py
+@@ -0,0 +1,33 @@
++"""ASan/UBSan original TCP state changes and zero-mask event helper, without callee traps."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/tcp_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(sizeof(TcpState)==4 && sizeof(size_t)==8,"Reviewed profile");
++static Socket s,expected;static NetInterface iface,expected_iface;static TcpSynQueueItem opaque;static unsigned long calls;
++static void check(uint32_t bits,unsigned full,unsigned previous){
++ memset(&s,0x39,sizeof s);memset(&iface,0x75,sizeof iface);
++ TcpState next=(TcpState)(full?bits*65537U:bits);TcpState old=(TcpState)(previous==0?TCP_STATE_LAST_ACK:previous==1?TCP_STATE_TIME_WAIT:previous==2?TCP_STATE_CLOSED:previous==3?TCP_STATE_ESTABLISHED:previous==4?bits*65537U:UINT32_MAX);
++ s.state=old;s.eventMask=0;s.closedFlag=(int32_t)(bits*65537U);s.resetFlag=(int32_t)~(bits*65537U);
++ s.sndUser=full?0:bits*65537U;s.sndNxt=~(bits*65537U);s.sndUna=bits*65537U+1U;s.txBufferSize=full?SIZE_MAX:(size_t)bits*UINT64_C(0x100000001);s.rcvUser=full?UINT32_MAX:bits;s.synQueue=full?&opaque:NULL;s.interface=previous%2?&iface:NULL;iface.linkState=(int32_t)(bits*65537U);s.userEvent=(OsEvent *)&iface.linkState;
++ memcpy(&expected,&s,sizeof s);memcpy(&expected_iface,&iface,sizeof iface);expected.state=next;expected.eventFlags=0;
++ if(next==TCP_STATE_CLOSED){if(old==TCP_STATE_LAST_ACK || old==TCP_STATE_TIME_WAIT)expected.closedFlag=TRUE;else expected.resetFlag=TRUE;}
++ tcpChangeState(&s,next);assert(!memcmp(&s,&expected,sizeof s) && !memcmp(&iface,&expected_iface,sizeof iface));calls++;
++}
++int main(void){
++ for(uint32_t bits=0;bits<65536;bits++)for(unsigned full=0;full<2;full++)for(unsigned previous=0;previous<6;previous++)check(bits,full,previous);
++ Socket fresh;fresh.interface=NULL;fresh.eventMask=0;tcpChangeState(&fresh,TCP_STATE_SYN_SENT);assert(fresh.state==TCP_STATE_SYN_SENT && fresh.eventFlags==0);calls++;
++ Socket proper;proper.state=TCP_STATE_LAST_ACK;proper.interface=NULL;proper.eventMask=0;tcpChangeState(&proper,TCP_STATE_CLOSED);assert(proper.state==TCP_STATE_CLOSED && proper.closedFlag==TRUE && proper.eventFlags==0);calls++;
++ Socket reset;reset.state=(TcpState)UINT32_MAX;reset.interface=NULL;reset.eventMask=0;tcpChangeState(&reset,TCP_STATE_CLOSED);assert(reset.state==TCP_STATE_CLOSED && reset.resetFlag==TRUE && reset.eventFlags==0);calls++;
++ Socket listener;TcpSynQueueItem partial_queue;static const NetInterface readonly_iface={.linkState=-1};listener.interface=(NetInterface *)&readonly_iface;listener.eventMask=0;listener.synQueue=&partial_queue;listener.userEvent=(OsEvent *)&readonly_iface.linkState;tcpChangeState(&listener,TCP_STATE_LISTEN);assert(listener.state==TCP_STATE_LISTEN && listener.eventFlags==0 && readonly_iface.linkState==-1);calls++;
++ printf("actual_calls=%lu; fullwidth old/new states,conditional flags,zero mask,unused event alias,opaque queue,readonly and partial inputs,complete frames passed\n",calls);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/tcp_misc.c','../Common/os_port_none.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();m=re.search(r'actual_calls=(\d+);',text);assert m;v.write_json(w/'result.json',{'actual_calls':int(m[1]),'scope':'Actual state-change and event-update source, zero mask, original no-RTOS osSetEvent body linked but never called. Complete Socket/interface frames, no trapped or omitted functions.'});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

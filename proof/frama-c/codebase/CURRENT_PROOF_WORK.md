@@ -262,9 +262,99 @@ User objective: continue investigating unproved functions. This is a recovery in
 
 [CoAP header-setting wrappers](COAP_HEADER_WRAPPERS.md): 100/100 modular goals; actual setters remain19/23 or23/25. Code callers complete with model qualification; type postcondition remains open.21From instances and2,568,231native calls pass.
 
+[MIB string decoding](MIB_STRING_DECODE.md): general55/83and11/14; all conditional loop goals pass. Empty octet79/79and actual-body string99/99; general caller closure retains one OID postcondition each.14From instances and4,028,262native calls pass.
+
+[MIB string encoding](MIB_STRING_ENCODE.md): general47/61octet and22/22modularstring; helper closure open. Empty57/57with2From clauses.9,575,688native calls pass.
+
+[MIB object identifiers](MIB_OBJECT_IDENTIFIER.md): round-trip defect48→1,8→40,192/512mismatches; executable C unchanged. General104/138and74/108; empty219/219.18general/1emptyFrom instances,10,043,442behavior checks and1,024counterexample calls.
+
+[OID encoder closure](OID_ENCODE_CLOSURE.md): actual helper95/95including21RTE; three wrappers22/22each now independently reviewed.24From clauses and2,360,028native calls pass. Unfolded combined helper post remains Unknown, separately proved independently.
+
+[OID decoder closure](OID_DECODE_CLOSURE.md): actual helper136/136including30RTE; Index/Port scalar-return initialization and variable read-prefix dependencies remain open.6,488,910native calls pass.
+
+[MIB MAC/physical addresses](MIB_MAC_ADDRESS.md):351early-error WP goals, four no-write clauses and8,122,375native calls. General functions and Typed union qualification remain open; production contracts unchanged.
+
+[EUI-64 setter](NET_EUI64.md):29/30 independent goals,12/12 helpers,91/91 partitioned caller goals and524,295native calls. Whole-union initialization and Typed model qualification remain open.
+
+[MIB IP comparison](MIB_IP_COMPARE.md): 43/51 general goals, 28/28 length-only goals, four From clauses and 3,342,398 native calls. General payload-cast proof remains open.
+
+[MQTT string serialization](MQTT_STRING_ENCODE.md): 64/71 general goals, all 15 direct RTE checks, 41/41 rejection-path goals, six From locations and 6,421,512 native calls. Copy-model obligations remain open; two separate invalid-extent wrap probes fail under sanitizers.
+
+[MIB IPv4/IPv6 serialization](MIB_IP_ADDRESS.md): three complete specialized proofs; IPv4 encoding 92/95. All 92 combined caller goals and 12,419,083 native calls pass. General contracts remain unchanged and unproved.
+
+[MIB IP dispatch](MIB_IP_DISPATCH.md): 1,084 independent scoped goals, 45 caller goals, three From clauses and 15,554,575 native calls pass. Both general functions remain unproved.
+
+[MAC setter](NET_MAC.md): actual conversion body118/124, all47 RTE; caller221/223,13 From and530,949 native calls pass. Copy/byte-model gaps remain; no general acceptance.
+
+[Address getters](NET_ADDRESS_GETTERS.md): each zero-count scope86/87, all60 RTE combined;750 caller goals,18 From and623,114 native calls pass. Both general functions remain unproved.
+
+[MIB interface counts](MIB_IF_NUMBER.md): each11/11 under explicit private-state contracts;8 caller goals,4 From and917,634 native calls pass. Typed union warning prevents general acceptance.
+
+[Link-state setter](NET_LINK_STATE.md): general2/13;unchanged scope24/24including9RTE,7 caller goals and262,177 native calls. Checked unreachable-branch composition retained; actual event dispatch remains open.
+
+[Ping initialization](PING_INIT.md): baseline5/13,actual-body14/23 including3directRTE;6 caller goals,1From and2,305 native calls pass. Memset cast/frame/value obligations remain open; Region abort retained.
+
+[DNS deletion](DNS_DELETE.md): source36/36 including11RTE; actual UDP helper62/64. Eight From rows and524,772 native calls pass; caller quantifiers and combined wall timeouts remain open.
+
+[DHCPv6 server identifier](DHCPV6_SERVER_ID.md): general17/22 including9directRTE; mismatch22/22,actual swap2/2. Two scoped From rows and397,957 native calls pass. Memcmp and combined flexible-array obligations remain open.
+
+[MIB-II IPv4 counters](MIB2_IP_COUNTERS.md):16 getters,176 independent goals,64 caller goals,32 From clauses and7,079,440 native calls pass. Typed union warnings remain; Region diagnostics abort.
+
+[MIB-II ICMP counters](MIB2_ICMP_COUNTERS.md):26 getters,286 independent goals,104 caller goals,52 From clauses and11,930,074 native calls pass. Typed union warnings remain; Region diagnostics abort.
+
+[TCP RTT calculation](TCP_COMPUTE_RTO.md):78 source goals including53RTE,actual clock2/2; canonical24,mixed27 and partitioned68 caller goals pass.25 partitioned From rows and2,380,034 native calls pass. Registered in no-RTOS/low-trace profile; mixed return From remains Unknown.
+
+[TCP send window](TCP_SEND_WINDOW.md):105 independent goals including76RTE,clock2/2,target-only caller19/19,nine From and2,266,498 native calls pass. Full caller flexible-array/initialization translation remains open; no production contract change.
+
+[TCP receive window](TCP_RECEIVE_WINDOW.md):general39/41,no-send59/59including39RTE,22caller goals,oneFrom and2,102,108native calls pass. Checked unreachable-send composition retained; acknowledgment-send chain open.
+
+[FTP passive port](FTP_PASSIVE_PORT.md):135 independent goals including73RTE,actual bit helper121/121,52 mixed and141 partitioned caller goals,272643 native calls pass. Variable-bound From and standard-runner integration remain open. No production changes.
+
+[MIB established TCP counters](MIB_TCP_ESTABLISHED.md):106 independent goals including44RTE,30caller goals,12From and281092 native calls pass. Typed union warnings remain; Region aborts. Production sources unchanged; neither registered.
+
+[TCP SYN check](TCP_CHECK_SYN.md):general29/33,no-send44/44including29RTE,target-only caller3/3,51callerpreconditions,oneFrom and131838native calls pass. Full caller flexible-array translation and send chain remain open; production unchanged.
+
+[TCP reset sender](TCP_RESET_SEGMENT.md):general13/16,no-send21/21including13RTE,fullcaller4/4,16callerpreconditions,oneFrom and131068native calls pass. Transmission remains open; production unchanged.
+
+[TCP sequence check](TCP_CHECK_SEQ.md):general48/50includingall47RTE,no-send71/71,target-only3/3,50callerpreconditions,oneFrom and2101252native calls pass. Full caller flexible-array translation and transmission remain open; production unchanged.
+
+[TCP SACK update](TCP_SACK.md):general81/93,no-copy92/92,22 mixed and72 partitioned caller goals,2293765 native calls. Copy modeling and raw caller status qualifications remain; production unchanged.
+
+[TCP retransmission](TCP_RETRANSMIT.md):pre-allocation251/251including118RTE,38caller goals,oneFrom and327684native calls. Excluded-suffix union/flexible-array warnings retained; active transmission open. Production unchanged.
+
+[TCP fast recovery](TCP_RECOVERY.md): three wrappers close 117 independent goals; merged helper closure 368/368. Caller 7 full, 11/3 target-only, eight distinct dependencies, 2753541 native calls and five negative posts pass. Active transmission and two full caller translations remain open; production unchanged.
+
+[TCP events](TCP_EVENTS.md): zero-mask771/771 (191/191 without switch splitting),132 runtime properties,fullcaller8/8,524291native calls. General signaling exposes a concrete signed/unsigned alias counterexample to Typed WP, including false full163/163 proof; native/Eva agree on changed field. Production/model unchanged; general unreviewed.
+
+[TCP state transitions](TCP_CHANGE_STATE.md):49/49independent,mergedhelper240/240including139RTE,fullcaller20/20,fiveFrom,786436native calls,two negative controls. Zero-mask scope; general signaling remains open. Production unchanged.
+
+[TCP option insertion](TCP_ADD_OPTION.md):general44/50,rejection74/74including28RTE,two target-only2/2 callers,all16offset partitions49assertions,2968837native calls. Copy/layout and full caller translation remain open; production unchanged.
+
+[TCP Nagle](TCP_NAGLE.md):200/200independent including104RTE,fullcaller29/29,threeFrom,1359882native calls. Exact reused helper checked separately; merged391goal attempt wall-timeout/no report. Sending/signaling remain open; production unchanged.
+
+[TCP ACK early returns](TCP_CHECK_ACK.md):237/237including135RTE,three explicit target9/9 contexts,786435native calls. Broad85/85target report retains unvalidated caller statuses; fullcaller flexible-array abort. Actual keepalive enabled/reset checked; active processing open. Production unchanged.
+
+[Duplicate SYN lookup](TCP_DUPLICATE_SYN.md):single82/82including51RTE withTypedunionqualification,empty80/80/fullcaller9/9,scoped1638403native plus262144IPv6diagnostics. General traversal/IPv6 and fullsinglecallertranslation open; production unchanged.
+
+[SYN queue release](TCP_FLUSH_SYN.md):empty27/27/full8/8,single24/25,actualbody27/28/fullcaller11/11. Ownership model remains open; stack/interior negatives rejected.131074scoped+196608multi nativecalls/655361actualfrees. Production unchanged.
+
+[Empty retransmission queues](TCP_EMPTY_RETRANSMIT.md):flush34/update103/helper4=141/141including71RTE,fullcaller23/23,fourFrom,262146nativecalls. Actualfield-leveltimerhelperchecked;activequeuesopen. Productionunchanged.
+
+[TCP event waiting](TCP_WAIT_EVENTS.md):63/63zero-mask goals,25/25actualhelpers,eightFrom,2097153waitcalls+2097153helpercalls. Nonzero signaling/model remains open. Production unchanged.
+
+[Multipart buffer read/write](BUFFER_TRANSFER.md):120/120no-copy goalsincluding62RTE,mixedtarget20/20withcallerprefixpreconditionsopen,emptytarget16/16,1179652scoped+131072activenativecalls. FullcallerFAMabort,activecopyopen;productionunchanged.
+
+[Multipart copy](BUFFER_COPY.md):116/116invalid-destinationgoalsincluding70RTE,mixedtarget9/9withprefixpreopen,emptytarget7/7,1179650scoped+131072activenativecalls. FullcallerFAMabort,activecopyopen;productionunchanged.
+
+[TCP listening](TCP_LISTEN.md): 58/58 zero-mask goals, exact reuse of 240/240 state/event helper goals, full caller 12/12, nine From clauses, 786435 native calls. Merged family wall timeout retained; nonzero signaling open; production unchanged.
+
+[Borrowed buffer clearing](BUFFER_CLEAR.md): 149/149 goals including 73 RTE; three target-only contexts 17/17 each, nonempty address/length From clauses open, empty From clauses valid; 1179650 native calls. Full caller FAM abort; production unchanged.
+
+[UDP/raw event updates](DATAGRAM_EVENTS.md): 56/56 each including 35 RTE each; full caller 6/6, 14 assertions, 48 target preconditions, two From clauses; 524290 native calls. Zero-mask scope only, production unchanged.
+
 ## Active batch
 
-Next: MIB octet-string decoding and string termination, conditional output capacity and cursor advancement.
+Next: socketRegisterEvents, composing checked TCP/UDP/raw zero-mask event helpers and actual no-RTOS locks while preserving NULL sockets and unsupported socket types.
 
 ## Continuation rules
 

@@ -1,0 +1,249 @@
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -995,10 +995,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&dest->chunkCount);
++ requires \initialized(&dest->chunkCount);
++ requires length>0 ==> \valid_read(dest->chunk + (0 .. dest->chunkCount-1));
++ requires length>0 ==> (\forall integer k; 0<=k<dest->chunkCount ==> \initialized(&dest->chunk[k].length));
++ requires length>0 && dest->chunkCount>0 ==> (\forall integer k; 0<=k<=dest->chunkCount ==> netBufferLengthSum(&dest->chunk[0],k)<=destOffset);
++ terminates \true;
++ exits \false;
++ assigns \result \from dest->chunkCount,dest->chunk[0 .. (length>0?dest->chunkCount:0)-1].length,destOffset,length,indirect:dest,indirect:dest->chunkCount,indirect:dest->chunk[0 .. (length>0?dest->chunkCount:0)-1].length,indirect:destOffset,indirect:length;
++ ensures \result==0;
+ */
+ size_t netBufferWrite(NetBuffer *dest,
+    size_t destOffset, const void *src, size_t length)
+@@ -1012,11 +1017,21 @@
+    totalLength = 0;
+ 
+    //Loop through data chunks
++   /*@
++      loop invariant bounds: 0<=i<=dest->chunkCount;
++      loop invariant empty_result: totalLength==0;
++      loop invariant progress: length>0 ==> destOffset+netBufferLengthSum(&dest->chunk[0],i)==\at(destOffset,Pre);
++      loop assigns i,destOffset,totalLength,n,p,src;
++      loop variant dest->chunkCount-i;
++   */
+    for(i = 0; i < dest->chunkCount && totalLength < length; i++)
+    {
+       //Is there any data to copy in the current chunk?
++      /*@ assert prefix_step: netBufferLengthSum(&dest->chunk[0],i+1)==netBufferLengthSum(&dest->chunk[0],i)+dest->chunk[i].length; */
++      /*@ assert prefix_bound: netBufferLengthSum(&dest->chunk[0],i+1)<=\at(destOffset,Pre); */
+       if(destOffset < dest->chunk[i].length)
+       {
++         /*@ assert scope_no_copy: \false; */
+          //Point to the first byte to be written
+          p = (uint8_t *) dest->chunk[i].address + destOffset;
+          //Compute the number of bytes to copy at a time
+@@ -1054,10 +1069,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&src->chunkCount);
++ requires \initialized(&src->chunkCount);
++ requires length>0 ==> \valid_read(src->chunk + (0 .. src->chunkCount-1));
++ requires length>0 ==> (\forall integer k; 0<=k<src->chunkCount ==> \initialized(&src->chunk[k].length));
++ requires length>0 && src->chunkCount>0 ==> (\forall integer k; 0<=k<=src->chunkCount ==> netBufferLengthSum(&src->chunk[0],k)<=srcOffset);
++ terminates \true;
++ exits \false;
++ assigns \result \from src->chunkCount,src->chunk[0 .. (length>0?src->chunkCount:0)-1].length,srcOffset,length,indirect:src,indirect:src->chunkCount,indirect:src->chunk[0 .. (length>0?src->chunkCount:0)-1].length,indirect:srcOffset,indirect:length;
++ ensures \result==0;
+ */
+ size_t netBufferRead(void *dest, const NetBuffer *src,
+    size_t srcOffset, size_t length)
+@@ -1071,11 +1091,21 @@
+    totalLength = 0;
+ 
+    //Loop through data chunks
++   /*@
++      loop invariant bounds: 0<=i<=src->chunkCount;
++      loop invariant empty_result: totalLength==0;
++      loop invariant progress: length>0 ==> srcOffset+netBufferLengthSum(&src->chunk[0],i)==\at(srcOffset,Pre);
++      loop assigns i,srcOffset,totalLength,n,p,dest;
++      loop variant src->chunkCount-i;
++   */
+    for(i = 0; i < src->chunkCount && totalLength < length; i++)
+    {
+       //Is there any data to copy from the current chunk?
++      /*@ assert prefix_step: netBufferLengthSum(&src->chunk[0],i+1)==netBufferLengthSum(&src->chunk[0],i)+src->chunk[i].length; */
++      /*@ assert prefix_bound: netBufferLengthSum(&src->chunk[0],i+1)<=\at(srcOffset,Pre); */
+       if(srcOffset < src->chunk[i].length)
+       {
++         /*@ assert scope_no_copy: \false; */
+          //Point to the first byte to be read
+          p = (uint8_t *) src->chunk[i].address + srcOffset;
+          //Compute the number of bytes to copy at a time
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -343,19 +343,29 @@
+ error_t netBufferAppend(NetBuffer *dest, const void *src, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&dest->chunkCount);
++ requires \initialized(&dest->chunkCount);
++ requires length>0 ==> \valid_read(dest->chunk + (0 .. dest->chunkCount-1));
++ requires length>0 ==> (\forall integer k; 0<=k<dest->chunkCount ==> \initialized(&dest->chunk[k].length));
++ requires length>0 && dest->chunkCount>0 ==> (\forall integer k; 0<=k<=dest->chunkCount ==> netBufferLengthSum(&dest->chunk[0],k)<=destOffset);
++ terminates \true;
++ exits \false;
++ assigns \result \from dest->chunkCount,dest->chunk[0 .. (length>0?dest->chunkCount:0)-1].length,destOffset,length,indirect:dest,indirect:dest->chunkCount,indirect:dest->chunk[0 .. (length>0?dest->chunkCount:0)-1].length,indirect:destOffset,indirect:length;
++ ensures \result==0;
+ */
+ size_t netBufferWrite(NetBuffer *dest,
+    size_t destOffset, const void *src, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&src->chunkCount);
++ requires \initialized(&src->chunkCount);
++ requires length>0 ==> \valid_read(src->chunk + (0 .. src->chunkCount-1));
++ requires length>0 ==> (\forall integer k; 0<=k<src->chunkCount ==> \initialized(&src->chunk[k].length));
++ requires length>0 && src->chunkCount>0 ==> (\forall integer k; 0<=k<=src->chunkCount ==> netBufferLengthSum(&src->chunk[0],k)<=srcOffset);
++ terminates \true;
++ exits \false;
++ assigns \result \from src->chunkCount,src->chunk[0 .. (length>0?src->chunkCount:0)-1].length,srcOffset,length,indirect:src,indirect:src->chunkCount,indirect:src->chunk[0 .. (length>0?src->chunkCount:0)-1].length,indirect:srcOffset,indirect:length;
++ ensures \result==0;
+ */
+ size_t netBufferRead(void *dest, const NetBuffer *src,
+    size_t srcOffset, size_t length);
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_buffer_transfer.py
+@@ -0,0 +1,74 @@
++'''Investigate multipart read/write loops with exact no-copy prefix bounds.'''
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--scope',choices=['baseline','no-copy'],required=True);p.add_argument('--context',choices=['mixed','empty'],default='mixed');args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';view.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;functions=['netBufferWrite','netBufferRead'];checked=args.scope=='no-copy'
++def replace_spec(s,fn,spec):
++ i=s.index('size_t '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();return s[:start]+spec+'\n'+s[i:]
++specs={}
++for fn in functions:
++ obj='dest' if fn=='netBufferWrite' else 'src';off=obj+'Offset'
++ specs[fn]=r'/*@'+('\n'+r' requires \valid_read(&'+obj+'->chunkCount);')+('\n'+r' requires \initialized(&'+obj+'->chunkCount);')+('\n'+r' requires length>0 ==> \valid_read('+obj+'->chunk + (0 .. '+obj+'->chunkCount-1));')+('\n'+r' requires length>0 ==> (\forall integer k; 0<=k<'+obj+r'->chunkCount ==> \initialized(&'+obj+'->chunk[k].length));')+('\n'+r' requires length>0 && '+obj+r'->chunkCount>0 ==> (\forall integer k; 0<=k<='+obj+'->chunkCount ==> netBufferLengthSum(&'+obj+'->chunk[0],k)<='+off+');')+r'''
++ terminates \true;
++ exits \false;
++ assigns \result \from '''+obj+'->chunkCount,'+obj+'->chunk[0 .. (length>0?'+obj+'->chunkCount:0)-1].length,'+off+',length,indirect:'+obj+',indirect:'+obj+'->chunkCount,indirect:'+obj+'->chunk[0 .. (length>0?'+obj+'->chunkCount:0)-1].length,indirect:'+off+r''',indirect:length;
++ ensures \result==0;
++*/'''
++for file in ['net_mem.c','net_mem.h']:
++ old=(r/'core'/file).read_text();s=old
++ if checked:
++  for fn in functions:
++   s=replace_spec(s,fn,specs[fn])
++   if file.endswith('.c'):
++    obj='dest' if fn=='netBufferWrite' else 'src';off=obj+'Offset';i=s.index('size_t '+fn+'(');k=s.index('   for(i = 0;',i)
++    ann='   /*@\n      loop invariant bounds: 0<=i<='+obj+'->chunkCount;\n      loop invariant empty_result: totalLength==0;\n      loop invariant progress: length>0 ==> '+off+'+netBufferLengthSum(&'+obj+'->chunk[0],i)==\\at('+off+',Pre);\n      loop assigns i,'+off+',totalLength,n,p,'+('src' if obj=='dest' else 'dest')+';\n      loop variant '+obj+'->chunkCount-i;\n   */\n';s=s[:k]+ann+s[k:];k=s.index('      if('+off+' < ',i);hints='      /*@ assert prefix_step: netBufferLengthSum(&'+obj+'->chunk[0],i+1)==netBufferLengthSum(&'+obj+'->chunk[0],i)+'+obj+'->chunk[i].length; */\n      /*@ assert prefix_bound: netBufferLengthSum(&'+obj+'->chunk[0],i+1)<=\\at('+off+',Pre); */\n';s=s[:k]+hints+s[k:];k=s.index('{',s.index('      if('+off+' < ',i))+1;s=s[:k]+'\n'+r'         /*@ assert scope_no_copy: \false; */'+s[k:]
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ if file.endswith('.c'):s=s.replace('#include "core/net_mem.h"','#include "'+str(view/'net_mem.h')+'"')
++ (view/file).write_text(s)
++a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]='core/net_mem.c';old=subprocess.check_output(a);a[-1]=str(view/'net_mem.c');new=subprocess.check_output(a);assert old==new;v.write_json(w/'native-preprocessing.json',{'identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r'''NetBuffer empty;empty.chunkCount=0;size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX),offset=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ size_t n=netBufferWrite(&empty,offset,NULL,length);
++ /*@ assert empty_write: n==0; */
++ n=netBufferRead(NULL,&empty,offset,length);
++ /*@ assert empty_read: n==0; */
++ /*@ assert unused_capacity: !\initialized(&empty.maxChunkCount); */
++ NetBuffer partial;partial.chunkCount=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ n=netBufferWrite(&partial,offset,NULL,0);
++ /*@ assert zero_write: n==0; */
++ n=netBufferRead(NULL,&partial,offset,0);
++ /*@ assert zero_read: n==0; */
++ NetBuffer *buf=malloc(sizeof(NetBuffer)+4*sizeof(ChunkDesc));
++ if(buf!=NULL){
++ buf->chunkCount=4;
++ buf->chunk[0].length=(uint16_t)Frama_C_interval(0,65535);buf->chunk[1].length=(uint16_t)Frama_C_interval(0,65535);buf->chunk[2].length=(uint16_t)Frama_C_interval(0,65535);buf->chunk[3].length=(uint16_t)Frama_C_interval(0,65535);
++ size_t total=(size_t)buf->chunk[0].length+buf->chunk[1].length+buf->chunk[2].length+buf->chunk[3].length;
++ n=netBufferWrite(buf,SIZE_MAX,NULL,length);
++ /*@ assert past_write: n==0; */
++ n=netBufferRead(NULL,buf,SIZE_MAX,length);
++ /*@ assert past_read: n==0; */
++ /*@ assert count_preserved: buf->chunkCount==4; */
++ /*@ assert unused_payload: !\initialized(&buf->chunk[0].address); */
++ free(buf);
++ }
++ /*@ assert deliberately_false: \false; */
++''';body=body if args.context=='mixed' else body[:body.index(' NetBuffer *buf=')]+r' /*@ assert deliberately_false: \false; */';entry.write_text('#include "'+str(view/'net_mem.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\n#include <stdlib.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'net_mem.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')];selected=','.join(functions)
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=selected
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5' if checked else 'qed';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-print','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=selected
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all'];a=[x+' -include '+str(view/'net_mem.h') if x.startswith('-cpp-extra-args=') else x for x in a];ev=[x+' -include '+str(view/'net_mem.h') if x.startswith('-cpp-extra-args=') else x for x in ev];extra={pathlib.Path(__file__),entry,wp_src,eva_src,run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if checked:
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=selected+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c));c=list(c);c[c.index('-wp-fct')+1]=selected;c[c.index('-wp-report-json')+1]=str(w/'target-only/report.json');c[c.index('-wp-session')+1]=str(w/'target-only/session');c[c.index('-report-csv')+1]=str(w/'target-only/properties.csv');jobs.append(('target-only',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in functions+['proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['function'] for x in g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_buffer_transfer_native.py
+@@ -0,0 +1,43 @@
++"""Original multipart read/write tests for no-copy and separate active-copy diagnostics."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++static unsigned long scoped,active;static unsigned char payload[8][32],expected[8][32],data[256],rawexpected[256];
++static void nocopy(NetBuffer *buf,unsigned char *saved,size_t bytes,uint32_t seed,unsigned count){
++ memset(buf,(seed+11)&255,bytes);buf->chunkCount=count;size_t total=0;
++ for(unsigned i=0;i<count;i++){buf->chunk[i].length=(uint16_t)(seed*65537U+i*997U);total+=buf->chunk[i].length;}
++ memcpy(saved,buf,bytes);
++ const size_t offsets[3]={total,SIZE_MAX,total+1};const size_t lengths[3]={0,SIZE_MAX,seed*65537U};
++ for(unsigned k=0;k<3;k++)for(unsigned n=0;n<3;n++){
++ assert(netBufferWrite(buf,offsets[k],NULL,lengths[n])==0);assert(netBufferRead(NULL,buf,offsets[k],lengths[n])==0);scoped+=2;assert(!memcmp(saved,buf,bytes));
++ }
++}
++static void copying(NetBuffer *buf,unsigned char *saved,size_t bytes,uint32_t seed,unsigned count){
++ memset(buf,0,bytes);buf->chunkCount=count;size_t total=0;
++ for(unsigned i=0;i<count;i++){buf->chunk[i].address=payload[i];buf->chunk[i].length=(uint16_t)((seed+i*7)%33);total+=buf->chunk[i].length;}
++ memcpy(saved,buf,bytes);size_t offset=seed%270;size_t request=(seed&1)?SIZE_MAX:(seed*17U)%270;size_t n=offset<total?(request<total-offset?request:total-offset):0;
++ memset(payload,0x55,sizeof payload);memset(data,0x77,sizeof data);memcpy(expected,payload,sizeof payload);size_t pos=0,used=0;
++ for(unsigned i=0;i<count;i++)for(unsigned j=0;j<buf->chunk[i].length;j++,pos++)if(pos>=offset&&used<n)expected[i][j]=data[used++];
++ assert(netBufferWrite(buf,offset,data,request)==n);active++;assert(!memcmp(expected,payload,sizeof payload));assert(!memcmp(saved,buf,bytes));
++ for(unsigned i=0;i<8;i++)for(unsigned j=0;j<32;j++)payload[i][j]=(unsigned char)(seed+i*31+j);
++ memset(data,0xAA,sizeof data);memcpy(rawexpected,data,sizeof data);pos=0;used=0;
++ for(unsigned i=0;i<count;i++)for(unsigned j=0;j<buf->chunk[i].length;j++,pos++)if(pos>=offset&&used<n)rawexpected[used++]=payload[i][j];
++ assert(netBufferRead(data,buf,offset,request)==n);active++;assert(!memcmp(rawexpected,data,sizeof data));assert(!memcmp(saved,buf,bytes));
++}
++int main(void){
++ size_t bytes=sizeof(NetBuffer)+8*sizeof(ChunkDesc);NetBuffer *buf=malloc(bytes);unsigned char *saved=malloc(bytes);assert(buf&&saved);
++ for(uint32_t seed=0;seed<65536;seed++){nocopy(buf,saved,bytes,seed,seed%9);copying(buf,saved,bytes,seed,seed%9);}
++ NetBuffer partial;partial.chunkCount=UINT32_MAX;assert(netBufferWrite(&partial,SIZE_MAX,NULL,0)==0);assert(netBufferRead(NULL,&partial,SIZE_MAX,0)==0);scoped+=2;
++ partial.chunkCount=0;assert(netBufferWrite(&partial,SIZE_MAX,NULL,SIZE_MAX)==0);assert(netBufferRead(NULL,&partial,SIZE_MAX,SIZE_MAX)==0);scoped+=2;
++ free(buf);free(saved);printf("scoped_calls=%lu; active_diagnostic_calls=%lu; original bodies, full metadata frames, exact boundaries, zero chunks, full uint16 lengths and SIZE_MAX requests passed\n",scoped,active);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/net_mem.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(scoped_calls|active_diagnostic_calls)=(\d+);',text)};assert len(counts)==2;v.write_json(w/'result.json',{**counts,'original_sources':True,'omitted_definitions':[],'traps':[],'active_copy_not_proof_closure':True});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

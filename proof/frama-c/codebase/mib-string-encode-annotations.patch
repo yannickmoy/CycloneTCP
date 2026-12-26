@@ -1,0 +1,229 @@
+--- a/mibs/mib_common.c
++++ b/mibs/mib_common.c
+@@ -270,10 +270,20 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires valid_read_string(string);
++   requires \initialized(string+(0..strlen(string)));
++   requires (!implied || strlen(string)>0) ==> \valid_read(pos);
++   requires (!implied || strlen(string)>0) ==> \initialized(pos);
++   terminates strlen(string) <= UINT_MAX || (!implied &&
++      (size_t)(*pos+mibOidSubIdLength((uint32_t)(strlen(string)))) > maxOidLen);
++   exits \false;
++   assigns \result, pos[0..((!implied || strlen(string)>0) ? 0 : -1)],
++      oid[0..((!implied || strlen(string)>0) ? (integer)maxOidLen : 0)-1];
++   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW;
++   behavior empty_implied:
++      assumes implied && strlen(string)==0;
++      assigns \result \from indirect:string,indirect:string[0..strlen(string)],indirect:implied;
++      ensures \result==NO_ERROR;
+ */
+ error_t mibEncodeString(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    const char_t *string, bool_t implied)
+@@ -337,10 +347,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires (!implied || dataLen>0) ==> \valid_read(pos);
++   requires (!implied || dataLen>0) ==> \initialized(pos);
++   terminates dataLen <= UINT_MAX || (!implied &&
++      (size_t)(*pos+mibOidSubIdLength((uint32_t)(dataLen))) > maxOidLen);
++   exits \false;
++   assigns \result, pos[0..((!implied || dataLen>0) ? 0 : -1)],
++      oid[0..((!implied || dataLen>0) ? (integer)maxOidLen : 0)-1];
++   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW;
++   behavior empty_implied:
++      assumes implied && dataLen==0;
++      assigns \result \from indirect:dataLen,indirect:implied;
++      ensures \result==NO_ERROR;
+ */
+ error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    const uint8_t *data, size_t dataLen, bool_t implied)
+@@ -361,6 +379,12 @@
+    }
+ 
+    //Encode the octet string
++   /*@
++      loop invariant 0<=i<=dataLen;
++      loop assigns i,error,pos[0..(dataLen>0 ? 0 : -1)],
++         oid[0..(dataLen>0 ? (integer)maxOidLen : 0)-1];
++      loop variant dataLen-i;
++   */
+    for(i = 0; i < dataLen; i++)
+    {
+       //Encode the current byte
+--- a/mibs/mib_common.h
++++ b/mibs/mib_common.h
+@@ -479,10 +479,20 @@
+    uint32_t *value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires valid_read_string(string);
++   requires \initialized(string+(0..strlen(string)));
++   requires (!implied || strlen(string)>0) ==> \valid_read(pos);
++   requires (!implied || strlen(string)>0) ==> \initialized(pos);
++   terminates strlen(string) <= UINT_MAX || (!implied &&
++      (size_t)(*pos+mibOidSubIdLength((uint32_t)(strlen(string)))) > maxOidLen);
++   exits \false;
++   assigns \result, pos[0..((!implied || strlen(string)>0) ? 0 : -1)],
++      oid[0..((!implied || strlen(string)>0) ? (integer)maxOidLen : 0)-1];
++   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW;
++   behavior empty_implied:
++      assumes implied && strlen(string)==0;
++      assigns \result \from indirect:string,indirect:string[0..strlen(string)],indirect:implied;
++      ensures \result==NO_ERROR;
+ */
+ error_t mibEncodeString(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    const char_t *string, bool_t implied);
+@@ -499,10 +509,18 @@
+    char_t *string, size_t maxStringLen, bool_t implied);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++   requires (!implied || dataLen>0) ==> \valid_read(pos);
++   requires (!implied || dataLen>0) ==> \initialized(pos);
++   terminates dataLen <= UINT_MAX || (!implied &&
++      (size_t)(*pos+mibOidSubIdLength((uint32_t)(dataLen))) > maxOidLen);
++   exits \false;
++   assigns \result, pos[0..((!implied || dataLen>0) ? 0 : -1)],
++      oid[0..((!implied || dataLen>0) ? (integer)maxOidLen : 0)-1];
++   ensures \result==NO_ERROR || \result==ERROR_BUFFER_OVERFLOW;
++   behavior empty_implied:
++      assumes implied && dataLen==0;
++      assigns \result \from indirect:dataLen,indirect:implied;
++      ensures \result==NO_ERROR;
+ */
+ error_t mibEncodeOctetString(uint8_t *oid, size_t maxOidLen, size_t *pos,
+    const uint8_t *data, size_t dataLen, bool_t implied);
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_string_encode_mibEncodeString.c
+@@ -0,0 +1,55 @@
++#include "mibs/mib_common.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(uint_t)==4 && sizeof(size_t)==8,"Reviewed integer profile");
++void proofEvaGeneratedEntry(void) {
++ uint8_t x=(uint8_t)Frama_C_interval(1,127),y=(uint8_t)Frama_C_interval(128,255);
++ { char_t data[]={0,77,88};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,0,&pos,(const char_t *)data,1);
++ /*@ assert status_0: e==NO_ERROR; */
++ /*@ assert cursor_0: pos<=0; */
++ /*@ assert tail_0: out[5]==96; */
++ }
++ { char_t data[]={0,77,88};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,0,&pos,(const char_t *)data,0);
++ /*@ assert status_1: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_1: pos<=0; */
++ /*@ assert tail_1: out[5]==96; */
++ }
++ { char_t data[]={0,77,88};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,1,&pos,(const char_t *)data,0);
++ /*@ assert status_2: e==NO_ERROR; */
++ /*@ assert cursor_2: pos<=1; */
++ /*@ assert tail_2: out[5]==96; */
++ }
++ { char_t data[]={x,0,88};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,0,&pos,(const char_t *)data,1);
++ /*@ assert status_3: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_3: pos<=0; */
++ /*@ assert tail_3: out[5]==96; */
++ }
++ { char_t data[]={x,0,88};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,1,&pos,(const char_t *)data,1);
++ /*@ assert status_4: e==NO_ERROR; */
++ /*@ assert cursor_4: pos<=1; */
++ /*@ assert tail_4: out[5]==96; */
++ }
++ { char_t data[]={x,y,0};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,2,&pos,(const char_t *)data,1);
++ /*@ assert status_5: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_5: pos<=2; */
++ /*@ assert tail_5: out[5]==96; */
++ }
++ { char_t data[]={x,y,0};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,3,&pos,(const char_t *)data,1);
++ /*@ assert status_6: e==NO_ERROR; */
++ /*@ assert cursor_6: pos<=3; */
++ /*@ assert tail_6: out[5]==96; */
++ }
++ { char_t data[]={x,y,0};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,3,&pos,(const char_t *)data,0);
++ /*@ assert status_7: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_7: pos<=3; */
++ /*@ assert tail_7: out[5]==96; */
++ }
++ { char_t data[]={x,y,0};uint8_t out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeString(out,4,&pos,(const char_t *)data,0);
++ /*@ assert status_8: e==NO_ERROR; */
++ /*@ assert cursor_8: pos<=4; */
++ /*@ assert tail_8: out[5]==96; */
++ }
++ { char_t empty[]={0};error_t e=mibEncodeString(NULL,SIZE_MAX,NULL,empty,-1); /*@ assert empty: e==NO_ERROR; */ }
++ { static const char_t data[]={65,0};static const size_t pos=0;error_t e=mibEncodeString(NULL,0,(size_t *)&pos,data,0); /*@ assert readonly_error: e==ERROR_BUFFER_OVERFLOW && pos==0; */ }
++ { uint8_t out[5];size_t pos=1;static const char_t data[]={65,0};error_t e=mibEncodeString(out,4,&pos,data,0); /*@ assert fresh_success: e==NO_ERROR && pos==3 && out[1]==1 && out[2]==65; */ /*@ assert unused_prefix: !\initialized(out+0); */ /*@ assert unused_suffix: !\initialized(out+4); */ }
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mib_string_encode_mibEncodeOctetString.c
+@@ -0,0 +1,55 @@
++#include "mibs/mib_common.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(uint_t)==4 && sizeof(size_t)==8,"Reviewed integer profile");
++void proofEvaGeneratedEntry(void) {
++ uint8_t x=(uint8_t)Frama_C_interval(1,127),y=(uint8_t)Frama_C_interval(128,255);
++ { uint8_t data[]={0,77,88},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,0,&pos,data,0,1);
++ /*@ assert status_0: e==NO_ERROR; */
++ /*@ assert cursor_0: pos<=0; */
++ /*@ assert tail_0: out[5]==96; */
++ }
++ { uint8_t data[]={0,77,88},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,0,&pos,data,0,0);
++ /*@ assert status_1: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_1: pos<=0; */
++ /*@ assert tail_1: out[5]==96; */
++ }
++ { uint8_t data[]={0,77,88},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,1,&pos,data,0,0);
++ /*@ assert status_2: e==NO_ERROR; */
++ /*@ assert cursor_2: pos<=1; */
++ /*@ assert tail_2: out[5]==96; */
++ }
++ { uint8_t data[]={x,0,88},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,0,&pos,data,1,1);
++ /*@ assert status_3: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_3: pos<=0; */
++ /*@ assert tail_3: out[5]==96; */
++ }
++ { uint8_t data[]={x,0,88},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,1,&pos,data,1,1);
++ /*@ assert status_4: e==NO_ERROR; */
++ /*@ assert cursor_4: pos<=1; */
++ /*@ assert tail_4: out[5]==96; */
++ }
++ { uint8_t data[]={x,y,0},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,2,&pos,data,2,1);
++ /*@ assert status_5: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_5: pos<=2; */
++ /*@ assert tail_5: out[5]==96; */
++ }
++ { uint8_t data[]={x,y,0},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,3,&pos,data,2,1);
++ /*@ assert status_6: e==NO_ERROR; */
++ /*@ assert cursor_6: pos<=3; */
++ /*@ assert tail_6: out[5]==96; */
++ }
++ { uint8_t data[]={x,y,0},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,3,&pos,data,2,0);
++ /*@ assert status_7: e==ERROR_BUFFER_OVERFLOW; */
++ /*@ assert cursor_7: pos<=3; */
++ /*@ assert tail_7: out[5]==96; */
++ }
++ { uint8_t data[]={x,y,0},out[6]={91,92,93,94,95,96};size_t pos=0;error_t e=mibEncodeOctetString(out,4,&pos,data,2,0);
++ /*@ assert status_8: e==NO_ERROR; */
++ /*@ assert cursor_8: pos<=4; */
++ /*@ assert tail_8: out[5]==96; */
++ }
++ { error_t e=mibEncodeOctetString(NULL,SIZE_MAX,NULL,NULL,0,-1); /*@ assert empty: e==NO_ERROR; */ }
++ { static const size_t pos=0;error_t e=mibEncodeOctetString(NULL,0,(size_t *)&pos,NULL,SIZE_MAX,0); /*@ assert unused_input_error: e==ERROR_BUFFER_OVERFLOW && pos==0; */ }
++ { uint8_t out[5];size_t pos=1;static const char_t data[]={65,0};error_t e=mibEncodeOctetString(out,4,&pos,(const uint8_t *)data,1,0); /*@ assert fresh_success: e==NO_ERROR && pos==3 && out[1]==1 && out[2]==65; */ /*@ assert unused_prefix: !\initialized(out+0); */ /*@ assert unused_suffix: !\initialized(out+4); */ }
++}

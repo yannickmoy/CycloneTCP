@@ -1,0 +1,185 @@
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_address_getters_context.py
+@@ -0,0 +1,42 @@
++"""Replay zero-count getter callers with actual helper bodies and exact false-control auditing."""
++import argparse,pathlib,json,shlex,sys,csv,collections,re,concurrent.futures,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;view=proof/'view';src=target/'eva/netSetMacAddr/command.txt';jobs=[]
++for fn in ['netGetMacAddr','netGetEui64']:
++ field='macAddr' if 'Mac' in fn else 'eui64';typ='MacAddr' if 'Mac' in fn else 'Eui64';width=6 if 'Mac' in fn else 8;glob='MAC_UNSPECIFIED_ADDR' if 'Mac' in fn else 'EUI64_UNSPECIFIED_ADDR'
++ for mode in ['invalid','ordinary','self','readonly','context_output']:
++  d=w/fn/mode;d.mkdir(parents=True);entry=d/'entry.c';lines=[f'#include "{view/"net.c"}"','#include <__fc_builtin.h>','#include <stdint.h>','#include <stdlib.h>','void proofEvaGeneratedEntry(void) {',f' NetContext ctx;NetInterface iface,unused;{typ} source,output,unwritten;error_t e;']
++  if mode=='invalid':lines += [f' e={fn}(NULL,&unwritten);',' /*@ assert unused_output: e==ERROR_INVALID_PARAMETER && !\\initialized(&unwritten.b[0]); */',f' e={fn}(&unused,NULL);',' /*@ assert unused_input: e==ERROR_INVALID_PARAMETER && !\\initialized(&unused.netContext); */',f' e={fn}(&unused+1,NULL);',' /*@ assert one_past: e==ERROR_INVALID_PARAMETER; */',f' e={fn}(NULL,({typ} *)&{glob});',' /*@ assert readonly_global: e==ERROR_INVALID_PARAMETER; */',' /*@ assert deliberately_false: e==NO_ERROR; */']
++  else:
++   lines += [' unsigned k;',f''' /*@ loop invariant 0<=k<={width};
++       loop invariant \\initialized(source.b+(0..k-1));
++       loop assigns k,source.b[0..{width-1}],Frama_C_entropy_source;
++       loop variant {width}-k;
++   */''',f' for(k=0;k<{width};k++)source.b[k]=(uint8_t)Frama_C_interval(0,255);',f' iface.{field}=source;iface.id=42;']
++   if mode=='context_output':lines += [' NetContext *heap=malloc(sizeof(NetContext));if(heap==NULL)return;heap->numInterfaces=0;iface.netContext=heap;',f' {typ} *alias=({typ} *)&heap->numInterfaces;e={fn}(&iface,alias);',' /*@ assert status: e==NO_ERROR; */',f' /*@ assert output: \\forall integer k;0<=k<{width} ==> alias->b[k]==source.b[k]; */',' /*@ assert frame: iface.id==42 && iface.netContext==heap; */',' /*@ assert untouched: !\\initialized(&heap->mutex) && !\\initialized(&iface.parent); */',' free(heap);']
++   else:
++    if mode=='readonly':lines += [' static const NetContext readonly_context;iface.netContext=(NetContext *)&readonly_context;']
++    else:lines += [' ctx.numInterfaces=0;iface.netContext=&ctx;']
++    dest='&iface.'+field if mode=='self' else '&output';value='iface.'+field if mode=='self' else 'output';lines += [f' e={fn}(&iface,{dest});',' /*@ assert status: e==NO_ERROR; */',f' /*@ assert output: \\forall integer k;0<=k<{width} ==> {value}.b[k]==source.b[k]; */',' /*@ assert frame: iface.id==42; */',' /*@ assert untouched_parent: !\\initialized(&iface.parent); */']
++    if mode=='readonly':lines += [' /*@ assert readonly_frame: iface.netContext==&readonly_context; */']
++    else:lines += [' /*@ assert context_frame: iface.netContext==&ctx && ctx.numInterfaces==0 && !\\initialized(&ctx.mutex); */']
++   lines += [' /*@ assert deliberately_false: e==ERROR_INVALID_PARAMETER; */']
++  lines += ['}'];entry.write_text('\n'.join(lines)+'\n');a=shlex.split(src.read_text());a=[str(entry) if x.endswith('.c') and ('contexts/net_mac_' in x or x.endswith('/entry.c')) else str(view/'callee-contracts.c') if x.endswith('/interfaces/callee-contracts.c') else x for x in a];i=a.index('-main');a[i:i]=[str(view/'nic.c'),'-inline-calls','nicGetLogicalInterface','-ulevel',str(width)];selected=fn+',netLock,netUnlock,osAcquireMutex,osReleaseMutex'
++  for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]=selected
++  a[a.index('-report-csv')+1]=str(d/'eva-properties.csv');a[a.index('-save')+1]=str(d/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];wp=proof/fn/'command.json';c=json.load(wp.open());c=['-no-eva']+c[c.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=selected+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(d/'report.json');c[c.index('-wp-session')+1]=str(d/'session');c+=['-then','-report','-report-csv',str(d/'properties.csv')];a+=['-then']+c;jobs.append((fn,mode,d,entry,a,selected,wp))
++def task(job):
++ fn,mode,d,entry,a,selected,wp=job;extra={src,wp,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'report.json').exists():
++  g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((d/'properties.csv').open(),delimiter='\t') if x['function'] in selected.split(',')+['proofEvaGeneratedEntry']];v.write_json(d/'result.json',{'goals':g,'checks':rs});print(fn,mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  false_line=next(k for k,line in enumerate(entry.read_text().splitlines(),1) if 'deliberately_false:' in line);cs=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];false_rows=[x for x in cs if int(x['line'])==false_line];assert len(false_rows)==1 and false_rows[0]['status']=='Invalid or unreachable'
++  return all(x['passed'] for x in g) and bool(rs) and all(x['status'] in ['Valid','Dead'] or x in false_rows for x in rs)
++ print(fn,mode,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++v.write_json(w/'summary.json',{'all_stated_context_checks_passed':all(passed),'accepted_general':False})
++if not all(passed):raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_address_getters_native.py
+@@ -0,0 +1,56 @@
++"""ASan/UBSan address getters against bounded parent traversal and full-frame copy oracles."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c'
++control.write_text(r'''#include "core/net.c"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++_Static_assert(sizeof(MacAddr)==6 && sizeof(Eui64)==8,"Reviewed address sizes");
++static unsigned long count[2];
++static const NetContext readonly_context;
++static unsigned logical(NetInterface *nodes,unsigned root,unsigned bound){
++ unsigned current=root;for(unsigned i=0;i<bound;i++){unsigned nonzero=0;for(unsigned k=0;k<6;k++)nonzero|=nodes[current].macAddr.b[k];if(nonzero || !nodes[current].parent)break;current=(unsigned)(nodes[current].parent-nodes);}return current;
++}
++static void check(unsigned mode,unsigned graph,unsigned flags,unsigned bound,unsigned root,unsigned pattern,unsigned alias){
++ NetContext ctx,oldctx;memset(&ctx,0x39,sizeof ctx);ctx.numInterfaces=bound;memcpy(&oldctx,&ctx,sizeof ctx);
++ NetInterface nodes[3],want[3];memset(nodes,0xa7,sizeof nodes);unsigned links=graph;
++ for(unsigned i=0;i<3;i++){nodes[i].netContext=&ctx;unsigned parent=links%4;links/=4;nodes[i].parent=parent==3?NULL:&nodes[parent];for(unsigned k=0;k<6;k++)nodes[i].macAddr.b[k]=0;if(flags&(1u<<i))nodes[i].macAddr.b[0]=(uint8_t)(1+(pattern+i)%255);for(unsigned k=0;k<8;k++)nodes[i].eui64.b[k]=(uint8_t)(pattern*17+i*31+k);}
++ unsigned selected=logical(nodes,root,bound);size_t width=mode?8:6;union {MacAddr mac;Eui64 eui;unsigned char raw[8];} result;unsigned char expected[8];memset(&result,0x57,8);memset(expected,0x57,8);const void *source=mode?(const void *)&nodes[selected].eui64:(const void *)&nodes[selected].macAddr;memcpy(expected,source,width);memcpy(want,nodes,sizeof nodes);
++ void *output=mode?(void *)&result.eui:(void *)&result.mac;if(alias){output=mode?(void *)&nodes[root].eui64:(void *)&nodes[root].macAddr;void *dest=mode?(void *)&want[root].eui64:(void *)&want[root].macAddr;memcpy(dest,expected,width);}
++ error_t e=mode?netGetEui64(&nodes[root],output):netGetMacAddr(&nodes[root],output);count[mode]++;assert(e==NO_ERROR && !memcmp(nodes,want,sizeof nodes) && !memcmp(&ctx,&oldctx,sizeof ctx));if(!alias)assert(!memcmp(&result,expected,8));
++}
++int main(void){
++ for(unsigned mode=0;mode<2;mode++)for(unsigned graph=0;graph<64;graph++)for(unsigned flags=0;flags<8;flags++)for(unsigned bound=0;bound<5;bound++)for(unsigned root=0;root<3;root++)for(unsigned pattern=0;pattern<16;pattern++)for(unsigned alias=0;alias<2;alias++)check(mode,graph,flags,bound,root,pattern,alias);
++ for(unsigned mode=0;mode<2;mode++){
++  NetInterface iface;size_t width=mode?8:6;union {MacAddr mac;Eui64 eui;unsigned char raw[8];} result;iface.netContext=(NetContext *)&readonly_context;
++  for(unsigned bits=0;bits<65536;bits++){
++   unsigned char *source=mode?iface.eui64.b:iface.macAddr.b;for(unsigned k=0;k<width;k++)source[k]=(uint8_t)((bits>>((k%2)*8))+k*37);memset(&result,0x5b,8);error_t e=mode?netGetEui64(&iface,&result.eui):netGetMacAddr(&iface,&result.mac);count[mode]++;assert(e==NO_ERROR && !memcmp(&result,source,width));for(unsigned k=width;k<8;k++)assert(result.raw[k]==0x5b);
++  }
++  NetContext *ctx=malloc(sizeof *ctx),*want=malloc(sizeof *want);assert(ctx && want);iface.netContext=ctx;
++  for(unsigned byte=0;byte<256;byte++){
++   memset(ctx,0x29,sizeof *ctx);ctx->numInterfaces=0;unsigned char *source=mode?iface.eui64.b:iface.macAddr.b;for(unsigned k=0;k<width;k++)source[k]=(uint8_t)(byte+k);memcpy(want,ctx,sizeof *ctx);memcpy(&want->numInterfaces,source,width);void *output=&ctx->numInterfaces;error_t e=mode?netGetEui64(&iface,output):netGetMacAddr(&iface,output);count[mode]++;assert(e==NO_ERROR && !memcmp(ctx,want,sizeof *ctx));
++  }free(ctx);free(want);
++ }
++ NetInterface unused;MacAddr mac;Eui64 eui;
++ assert(netGetMacAddr(NULL,NULL)==ERROR_INVALID_PARAMETER);count[0]++;
++ assert(netGetMacAddr(NULL,&mac+1)==ERROR_INVALID_PARAMETER);count[0]++;
++ assert(netGetMacAddr(&unused,NULL)==ERROR_INVALID_PARAMETER);count[0]++;
++ assert(netGetMacAddr(&unused+1,NULL)==ERROR_INVALID_PARAMETER);count[0]++;
++ assert(netGetMacAddr(NULL,(MacAddr *)&MAC_UNSPECIFIED_ADDR)==ERROR_INVALID_PARAMETER);count[0]++;
++ assert(netGetEui64(NULL,NULL)==ERROR_INVALID_PARAMETER);count[1]++;
++ assert(netGetEui64(NULL,&eui+1)==ERROR_INVALID_PARAMETER);count[1]++;
++ assert(netGetEui64(&unused,NULL)==ERROR_INVALID_PARAMETER);count[1]++;
++ assert(netGetEui64(&unused+1,NULL)==ERROR_INVALID_PARAMETER);count[1]++;
++ assert(netGetEui64(NULL,(Eui64 *)&EUI64_UNSPECIFIED_ADDR)==ERROR_INVALID_PARAMETER);count[1]++;
++ for(unsigned mode=0;mode<2;mode++){assert(count[mode]==311557);printf("mode=%u actual_calls=%lu\n",mode,count[mode]);}
++}
++''')
++extra={src,control,pathlib.Path(__file__),profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['../Common/os_port_none.c','core/nic.c','core/ethernet.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run')
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
++text=(w/'run.log').read_text();assert 'mode=0 actual_calls=311557' in text and 'mode=1 actual_calls=311557' in text;v.write_json(w/'result.json',{'actual_calls':623114,'per_function':{'netGetMacAddr':311557,'netGetEui64':311557},'scope':'Actual helpers, all64 three-node parent graphs including cycles, eight zero/nonzero masks, five bounds, three roots and16 byte patterns; disjoint and root-field output, all65536 source byte pairs with readonly zero-count context,256 output/context-count aliases per getter, complete frames and unused NULL/one-past/readonly-global arguments. Finite native evidence.'});print(text,flush=True)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_address_getters_zero.py
+@@ -0,0 +1,78 @@
++"""Check invalid arguments and zero-count address copies with actual logical-interface and no-RTOS bodies."""
++import argparse,pathlib,sys,json,shlex,re,subprocess,hashlib,concurrent.futures
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';view.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;names=['netGetMacAddr','netGetEui64'];specs={}
++for fn in names:
++ out='macAddr' if 'Mac' in fn else 'eui64';width=6 if 'Mac' in fn else 8;active=f'interface!=\\null && {out}!=\\null'
++ specs[fn]=f'''/*@
++ requires {active} ==> \\valid_read(&interface->netContext);
++ requires {active} ==> \\initialized(&interface->netContext);
++ requires {active} ==> \\valid_read(interface->netContext);
++ requires {active} ==> \\initialized(&interface->netContext->numInterfaces);
++ requires {active} ==> interface->netContext->numInterfaces==0;
++ requires {active} ==> \\valid_read(&interface->{out});
++ requires {active} ==> \\initialized(&interface->{out});
++ requires {active} ==> \\initialized(interface->{out}.b+(0..{width-1}));
++ requires {active} ==> \\valid({out});
++ requires {active} ==> ({out}==&interface->{out} || \\separated({out},&interface->{out}));
++ requires {active} ==> \\separated({out},&interface->netContext);
++ terminates \\true;
++ exits \\false;
++ behavior invalid:
++  assumes interface==\\null || {out}==\\null;
++  assigns \\result \\from indirect:interface,indirect:{out};
++  ensures \\result==ERROR_INVALID_PARAMETER;
++ behavior copy:
++  assumes {active};
++  assigns *{out} \\from interface->{out},indirect:interface,indirect:{out},indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
++  assigns \\result \\from indirect:interface,indirect:{out};
++  ensures \\result==NO_ERROR;
++  ensures \\initialized({out});
++  ensures \\forall integer k;0<=k<{width} ==> {out}->b[k]==\\old(interface->{out}.b[k]);
++ complete behaviors;
++ disjoint behaviors;
++*/'''
++def replace(s,fn,prefix,spec):
++ i=s.index(prefix+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();return s[:start]+spec+'\n'+s[i:]
++for file in ['net.c','net.h','nic.c','nic.h']:
++ original=(r/'core'/file).read_text();s=original
++ if file.startswith('net.'):
++  for fn in names:s=replace(s,fn,'error_t ',specs[fn])
++ else:
++  s=replace(s,'nicGetLogicalInterface','NetInterface *','')
++  if file=='nic.c':
++   i=s.index('NetInterface *nicGetLogicalInterface(');end=s.index('\n}',i)+2;body=s[i:end];body=re.sub(r'/\*@.*?\*/',lambda m:'\n'*m.group().count('\n'),body,flags=re.S);needle='   NetContext *context;';assert needle in body;body=body.replace(needle,needle+'\n   /*@ ghost NetInterface *start=interface; */');needle='   for(i = 0; i < context->numInterfaces; i++)';assert needle in body;body=body.replace(needle,r'''   /*@ loop invariant i==0;
++       loop invariant context->numInterfaces==0;
++       loop invariant interface==start;
++       loop assigns i,interface;
++       loop variant 0;
++   */
++'''+needle);s=s[:i]+body+s[end:]
++ assert v.verify.tokens(original)==v.verify.tokens(s)
++ for h in ['net.h','nic.h']:s=s.replace('#include "core/'+h+'"',f'#include "{view/h}"')
++ (view/file).write_text(s)
++iface=view/'callee-contracts.c';s=(target/'interfaces/callee-contracts.c').read_text()
++for h in ['net.h','nic.h']:s=s.replace('#include "core/'+h+'"',f'#include "{view/h}"')
++iface.write_text(s)
++native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P']
++for file in ['net.c','nic.c']:
++ native[-1]='core/'+file;orig=subprocess.check_output(native,cwd=r);native[-1]=str(view/file);new=subprocess.check_output(native,cwd=r);assert orig==new;v.write_json(w/(file+'.native.json'),{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++jobs=[]
++for fn in names:
++ d=w/fn;d.mkdir();src=target/'command.txt';a=shlex.split(src.read_text());a[a.index('core/net.c')]=str(view/'net.c');a=[str(iface) if x.endswith('/interfaces/callee-contracts.c') else x for x in a];a[a.index('-then'):a.index('-then')]=[str(view/'nic.c'),'core/ethernet.c','-inline-calls','nicGetLogicalInterface']
++ for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++ a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(d/'report.json');a[a.index('-wp-session')+1]=str(d/'session');a+=['-wp-alias-vars','MAC_UNSPECIFIED_ADDR','-wp-print'];jobs.append((fn,d,src,a))
++def task(job):
++ fn,d,src,a=job;extra={src,pathlib.Path(__file__),target/'interfaces/callee-contracts.c',run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'report.json').exists():
++  g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];assert any('_assert_rte' in x['goal'] for x in g);v.write_json(d/'result.json',{'goals':g,'accepted_general':False,'all_wp_goals_passed':all(x['passed'] for x in g)});print(fn,sum(x['passed'] for x in g),len(g),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  return all(x['passed'] for x in g)
++ print(fn,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++if not all(passed):raise SystemExit(1)

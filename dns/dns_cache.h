@@ -133,12 +133,8 @@ void dnsFlushCache(NetInterface *interface);
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 DnsCacheEntry *dnsCreateEntry(NetContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Detailed contract: dns/dns_cache.c. Imported after complete structure
+ * definitions by --contract-interfaces. */
 void dnsDeleteEntry(DnsCacheEntry *entry);
 
 /*@

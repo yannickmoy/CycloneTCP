@@ -1,0 +1,208 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -1007,10 +1007,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&segment->flags);
++ requires \initialized(&segment->flags);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \valid_read(&segment->ackNum);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \initialized(&segment->ackNum);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \valid_read(&socket->sndUna);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \initialized(&socket->sndUna);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \valid_read(&socket->keepAliveEnabled);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \initialized(&socket->keepAliveEnabled);
++ requires (((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0) ==> \valid(&socket->keepAliveProbeCount);
++ requires (((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0) ==> \separated(&socket->keepAliveProbeCount,&segment->ackNum);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> (int32_t)(uint32_t)(segment->ackNum-socket->sndUna)<0;
++ terminates \true;
++ exits \false;
++ assigns \result,socket[0 .. ((((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0)?0:-1)].keepAliveProbeCount \from segment->flags,segment->ackNum,socket->sndUna,socket->keepAliveEnabled,indirect:segment,indirect:socket,indirect:segment->flags,indirect:segment->ackNum,indirect:socket->sndUna,indirect:socket->keepAliveEnabled;
++ ensures \result==(\old(((segment->flags&TCP_FLAG_ACK)!=0))?NO_ERROR:ERROR_FAILURE);
++ ensures \old((((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0)) ==> socket->keepAliveProbeCount==0;
++ ensures \old((((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0)) ==> \initialized(&socket->keepAliveProbeCount);
+ */
+ error_t tcpCheckAck(Socket *socket, const TcpHeader *segment, size_t length)
+ {
+@@ -1046,6 +1059,7 @@
+    //Test the case where SEG.ACK > SND.NXT
+    else if(TCP_CMP_SEQ(segment->ackNum, socket->sndNxt) > 0)
+    {
++   /*@ assert scope_no_ack_send: \false; */
+       //Send an ACK segment indicating the current send sequence number
+       //and the acknowledgment number expected to be received
+       tcpSendSegment(socket, TCP_FLAG_ACK, socket->sndNxt, socket->rcvNxt, 0,
+@@ -1055,6 +1069,7 @@
+       return ERROR_FAILURE;
+    }
+ 
++   /*@ assert scope_no_ack_update: \false; */
+    //Zero window probes have been sent?
+    if(socket->sndWnd == 0 && socket->wndProbeCount > 0)
+    {
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -120,10 +120,23 @@
+ */
+ error_t tcpCheckSyn(Socket *socket, const TcpHeader *segment, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&segment->flags);
++ requires \initialized(&segment->flags);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \valid_read(&segment->ackNum);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \initialized(&segment->ackNum);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \valid_read(&socket->sndUna);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \initialized(&socket->sndUna);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \valid_read(&socket->keepAliveEnabled);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> \initialized(&socket->keepAliveEnabled);
++ requires (((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0) ==> \valid(&socket->keepAliveProbeCount);
++ requires (((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0) ==> \separated(&socket->keepAliveProbeCount,&segment->ackNum);
++ requires ((segment->flags&TCP_FLAG_ACK)!=0) ==> (int32_t)(uint32_t)(segment->ackNum-socket->sndUna)<0;
++ terminates \true;
++ exits \false;
++ assigns \result,socket[0 .. ((((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0)?0:-1)].keepAliveProbeCount \from segment->flags,segment->ackNum,socket->sndUna,socket->keepAliveEnabled,indirect:segment,indirect:socket,indirect:segment->flags,indirect:segment->ackNum,indirect:socket->sndUna,indirect:socket->keepAliveEnabled;
++ ensures \result==(\old(((segment->flags&TCP_FLAG_ACK)!=0))?NO_ERROR:ERROR_FAILURE);
++ ensures \old((((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0)) ==> socket->keepAliveProbeCount==0;
++ ensures \old((((segment->flags&TCP_FLAG_ACK)!=0) && socket->keepAliveEnabled!=0)) ==> \initialized(&socket->keepAliveProbeCount);
+ */
+ error_t tcpCheckAck(Socket *socket, const TcpHeader *segment, size_t length);
+ 
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_check_ack.py
+@@ -0,0 +1,59 @@
++"""Check TCP missing-ACK and old-ACK early returns in the keepalive-enabled profile."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections,shutil
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--scope',choices=['baseline','early'],required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;fn='tcpCheckAck';view=w/'view';view.mkdir()
++ack='((segment->flags&TCP_FLAG_ACK)!=0)'
++lines=[r' requires \valid_read(&segment->flags);',r' requires \initialized(&segment->flags);']
++for field in ['segment->ackNum','socket->sndUna']:lines+=[' requires '+ack+' ==> \\valid_read(&'+field+');',' requires '+ack+' ==> \\initialized(&'+field+');']
++active='('+ack+' && socket->keepAliveEnabled!=0)'
++lines+=[' requires '+ack+r' ==> \valid_read(&socket->keepAliveEnabled);',' requires '+ack+r' ==> \initialized(&socket->keepAliveEnabled);',' requires '+active+r' ==> \valid(&socket->keepAliveProbeCount);',' requires '+active+r' ==> \separated(&socket->keepAliveProbeCount,&segment->ackNum);',' requires '+ack+' ==> (int32_t)(uint32_t)(segment->ackNum-socket->sndUna)<0;',r' terminates \true;',r' exits \false;',' assigns \\result,socket[0 .. ('+active+'?0:-1)].keepAliveProbeCount \\from segment->flags,segment->ackNum,socket->sndUna,socket->keepAliveEnabled,indirect:segment,indirect:socket,indirect:segment->flags,indirect:segment->ackNum,indirect:socket->sndUna,indirect:socket->keepAliveEnabled;',' ensures \\result==(\\old('+ack+')?NO_ERROR:ERROR_FAILURE);',' ensures \\old('+active+') ==> socket->keepAliveProbeCount==0;',' ensures \\old('+active+r') ==> \initialized(&socket->keepAliveProbeCount);'];spec='/*@\n'+'\n'.join(lines)+'\n*/'
++for file in ['tcp_misc.c','tcp_misc.h']:
++ old=(r/'core'/file).read_text();s=old
++ if args.scope!='baseline':
++  i=s.index('error_t '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+spec+'\n'+s[i:]
++  if file.endswith('.c'):
++   i=s.index('error_t '+fn+'(')
++   for marker,label in [('      //Send an ACK segment indicating the current send sequence number','scope_no_ack_send'),('   //Zero window probes have been sent?','scope_no_ack_update')]:
++    k=s.index(marker,i);s=s[:k]+'   /*@ assert '+label+r': \false; */'+'\n'+s[k:]
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ if file.endswith('.c'):s=s.replace('#include "core/tcp_misc.h"',f'#include "{view/"tcp_misc.h"}"')
++ (view/file).write_text(s)
++native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P'];native[-1]='core/tcp_misc.c';old=subprocess.check_output(native,cwd=r);native[-1]=str(view/'tcp_misc.c');new=subprocess.check_output(native,cwd=r);assert old==new;v.write_json(w/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r"""TcpHeader missing;error_t e;missing.flags=TCP_FLAG_SYN|TCP_FLAG_FIN|TCP_FLAG_RST|TCP_FLAG_PSH|TCP_FLAG_URG;
++ size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);e=tcpCheckAck(NULL,&missing,length);
++ /*@ assert missing_ack: e==ERROR_FAILURE; */
++ /*@ assert unused_ack: !\initialized(&missing.ackNum); */
++ Socket socket;TcpHeader old;old.flags=TCP_FLAG_ACK;socket.keepAliveEnabled=Frama_C_interval(INT32_MIN,INT32_MAX);socket.sndUna=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ uint32_t difference=(uint32_t)Frama_C_unsigned_long_long_interval(0x80000000U,UINT32_MAX);old.ackNum=socket.sndUna+difference;
++ e=tcpCheckAck(&socket,&old,length);
++ /*@ assert old_ack: e==NO_ERROR; */
++ /*@ assert unused_next: !\initialized(&socket.sndNxt); */
++ /*@ assert unused_event: !\initialized(&socket.eventMask); */
++ /*@ assert keepalive_reset: socket.keepAliveEnabled!=0 ==> socket.keepAliveProbeCount==0; */
++ /*@ assert keepalive_unused: socket.keepAliveEnabled==0 ==> !\initialized(&socket.keepAliveProbeCount); */
++ /*@ assert deliberately_false: \false; */
++""";entry.write_text('#include "'+str(view/'tcp_misc.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\n#if TCP_KEEP_ALIVE_SUPPORT != ENABLED\n#error This proof profile requires enabled TCP keepalive\n#endif\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'tcp_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='qed' if args.scope=='baseline' else 'alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-print','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=fn
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all']
++extra={wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if args.scope!='baseline':
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if mode=='eva' and (w/'eva/properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/'eva/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(w/'eva/result.json',{'checks':rs});print('Eva',collections.Counter(x['status'] for x in rs),flush=True)
++ if (w/'independent/report.json').exists():
++  g=json.load((w/'independent/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/'independent/command.log').read_text())==[str(len(g))];assert any('_assert_rte' in x['goal'] for x in g);v.write_json(w/'independent/result.json',{'goals':g,'accepted_general':False});print(args.scope,sum(x['passed'] for x in g),len(g),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++ if (w/'combined/report.json').exists():
++  g=json.load((w/'combined/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/'combined/command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((w/'combined/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(w/'combined/result.json',{'goals':g,'checks':rs});print('Combined',sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_check_ack_context.py
+@@ -0,0 +1,16 @@
++"""Target-only ACK caller replay and keepalive partitions at an explicit zero SND.UNA anchor."""
++import argparse,pathlib,json,sys,re,csv,collections,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();fn='tcpCheckAck'
++for mode in ['target-only','disabled','negative','positive']:
++ d=w/mode;d.mkdir();(d/'eva').mkdir();(d/'combined').mkdir();entry=d/'entry.c';s=(proof/'entry.c').read_text()
++ if mode!='target-only':
++  old='socket.keepAliveEnabled=Frama_C_interval(INT32_MIN,INT32_MAX);socket.sndUna=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);';new='socket.keepAliveEnabled='+('0' if mode=='disabled' else 'Frama_C_interval(INT32_MIN,-1)' if mode=='negative' else 'Frama_C_interval(1,INT32_MAX)')+';socket.sndUna=0;';assert old in s;s=s.replace(old,new)
++ entry.write_text(s);src=proof/'combined/command.json';a=json.load(src.open());a=[str(entry) if x==str(proof/'entry.c') else x.replace(str(proof/'eva'),str(d/'eva')).replace(str(proof/'combined'),str(d/'combined')) for x in a];a[a.index('-wp-fct')+1]=fn;extra={pathlib.Path(__file__),entry,src,proof/'entry.c'}|set((proof/'view').glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:
++  try:v.command_run(a,d)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status['failure']=str(e)
++  if (d/'combined/report.json').exists():
++   g=json.load((d/'combined/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((d/'combined/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(d/'result.json',{'goals':g,'checks':rs});print(mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_check_ack_native.py
+@@ -0,0 +1,48 @@
++"""ASan/UBSan original missing/old-ACK returns, actual keepalive stores and excluded-path traps."""
++import argparse,pathlib,json,sys,shlex,re,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v;import inventory
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';original=(r/'core/tcp_misc.c').read_text();names=['tcpSendSegment','tcpIsDuplicateAck','tcpUpdateSendWindow','tcpComputeRto','tcpUpdateRetransmitQueue','tcpFastRetransmit','tcpFastRecovery','tcpFastLossRecovery','tcpUpdateEvents'];defs=[x for x in inventory.definitions(original) if x['name'] in names];assert len(defs)==len(names);native_text=original
++for f in sorted(defs,key=lambda x:x['start'],reverse=True):native_text=native_text[:f['start']]+f['signature']+';'+native_text[f['end']:]
++native_unit=w/'tcp_misc.c';native_unit.write_text(native_text);traps='\n'.join(f['signature']+' { trap("'+f['name']+'"); }' for f in defs)
++control.write_text(r'''#include "core/net.h"
++#include "core/tcp_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++_Static_assert(sizeof(size_t)==8 && sizeof(TcpHeader)==20 && TCP_KEEP_ALIVE_SUPPORT==ENABLED && TCP_TRACE_LEVEL==0,"Reviewed profile");
++_Noreturn static void trap(const char *name){fprintf(stderr,"excluded callee: %s\n",name);abort();}
++/*TRAPS*/
++static Socket socket_state,socket_expected;
++struct __attribute__((packed)) Plus1 {uint8_t lead[1];TcpHeader header;};
++struct __attribute__((packed)) Plus3 {uint8_t lead[3];TcpHeader header;};
++static struct {TcpHeader zero;struct Plus1 one;struct Plus3 three;uint8_t guard[4];} packets,expected_packets;
++static unsigned long calls,missing,old_calls,reset_calls;
++static void check(uint32_t bits,unsigned variant,unsigned align){
++ memset(&socket_state,0x39,sizeof socket_state);memset(&packets,0x75,sizeof packets);TcpHeader *h=align==0?&packets.zero:align==1?&packets.one.header:&packets.three.header;uint32_t x=bits*65537U;
++ h->flags=(bits&63U);if(variant<2)h->flags&=~TCP_FLAG_ACK;else h->flags|=TCP_FLAG_ACK;
++ socket_state.keepAliveEnabled=(bits&3)==0?0:(bits&3)==1?1:(bits&3)==2?-1:(int32_t)x;socket_state.sndUna=x;socket_state.keepAliveProbeCount=~x;
++ h->ackNum=x+(variant&1?UINT32_MAX:(UINT32_C(0x80000000)|((bits*32769U)&UINT32_C(0x7fffffff))));
++ memcpy(&socket_expected,&socket_state,sizeof socket_state);memcpy(&expected_packets,&packets,sizeof packets);bool_t ack=(h->flags&TCP_FLAG_ACK)!=0;
++ if(ack && socket_state.keepAliveEnabled){socket_expected.keepAliveProbeCount=0;reset_calls++;}
++ Socket *input=variant==0?NULL:&socket_state;size_t length=variant&1?SIZE_MAX:((uint64_t)x<<32)|~x;error_t e=tcpCheckAck(input,h,length);assert(e==(ack?NO_ERROR:ERROR_FAILURE));assert(!memcmp(&socket_state,&socket_expected,sizeof socket_state) && !memcmp(&packets,&expected_packets,sizeof packets));calls++;if(ack)old_calls++;else missing++;
++}
++int main(int argc,char **argv){
++ if(argc==2){memset(&socket_state,0,sizeof socket_state);memset(&packets,0,sizeof packets);socket_state.keepAliveEnabled=1;socket_state.keepAliveProbeCount=42;socket_state.sndWnd=1;packets.zero.flags=TCP_FLAG_ACK;packets.zero.ackNum=!strcmp(argv[1],"send")?1:0;tcpCheckAck(&socket_state,&packets.zero,0);return 77;}
++ for(uint32_t bits=0;bits<65536;bits++)for(unsigned variant=0;variant<4;variant++)for(unsigned align=0;align<3;align++)check(bits,variant,align);
++ TcpHeader partial;partial.flags=0;assert(tcpCheckAck(NULL,&partial,SIZE_MAX)==ERROR_FAILURE);calls++;missing++;
++ Socket enabled;enabled.keepAliveEnabled=-1;enabled.sndUna=1;partial.flags=TCP_FLAG_ACK;partial.ackNum=0;assert(tcpCheckAck(&enabled,&partial,0)==NO_ERROR && enabled.keepAliveProbeCount==0);calls++;old_calls++;reset_calls++;
++ static const Socket readonly={.keepAliveEnabled=0,.sndUna=UINT32_MAX};static const TcpHeader readonly_header={.flags=TCP_FLAG_ACK,.ackNum=UINT32_MAX-1};assert(tcpCheckAck((Socket *)&readonly,&readonly_header,SIZE_MAX)==NO_ERROR);calls++;old_calls++;
++ printf("actual_calls=%lu; missing_ack_calls=%lu; old_ack_calls=%lu; keepalive_reset_calls=%lu; fullwidth seq/length/keepalive flags,all6bit header flags,packed offsets0/1/3,partial/readonly/NULL inputs and complete frames passed\n",calls,missing,old_calls,reset_calls);
++}
++'''.replace('/*TRAPS*/',traps))
++a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]='core/tcp_misc.c';old=subprocess.check_output(a,cwd=r).decode();a[-1]=str(native_unit);new=subprocess.check_output(a,cwd=r).decode();f=next(x for x in inventory.definitions(old) if x['name']=='tcpCheckAck');g=next(x for x in inventory.definitions(new) if x['name']=='tcpCheckAck');assert v.verify.tokens(old[f['start']:f['end']])==v.verify.tokens(new[g['start']:g['end']]);v.write_json(w/'native-view.json',{'selected_function_preprocessed_tokens_identical':['tcpCheckAck'],'omitted_definitions':names,'typed_traps':names,'reason':'All nine callees occur beyond the early-return scope; keepalive stores remain actual source.'})
++extra={src,control,native_unit,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=[str(native_unit),'-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(actual_calls|missing_ack_calls|old_ack_calls|keepalive_reset_calls)=(\d+);',text)};assert counts['actual_calls']==counts['missing_ack_calls']+counts['old_ack_calls'];controls={}
++ for mode,fn in [('send','tcpSendSegment'),('update','tcpIsDuplicateAck')]:
++  a=[str(w/'control'),mode];v.write_json(w/(mode+'-control.json'),a);(w/(mode+'-control.txt')).write_text(shlex.join(a)+'\n');test=subprocess.run(a,cwd=r,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=30);(w/(mode+'-control.log')).write_text(test.stdout);assert test.returncode==-6 and 'excluded callee: '+fn in test.stdout;controls[mode]=test.returncode
++ v.write_json(w/'result.json',{**counts,'trap_controls':controls,'scope':'Original TCP ACK-check body, enabled keepalive. Missing ACK or signed-old ACK, narrow nonoverlap of counter write and input ACK. Nine excluded callees omitted/trapped; no active-chain claim.'});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

@@ -1,0 +1,241 @@
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_ip_address_combined.py
+@@ -0,0 +1,28 @@
++"""Replay actual inlined IP-address error callers with Eva/WP and reject false success assertions."""
++import argparse,pathlib,sys,shlex,json,csv,collections,subprocess,concurrent.futures,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=args.proof_run.resolve()/'view';mc=view/'mib_common.c';oc=view/'oid.c';jobs=[]
++for fn in ['mibEncodeIpv4Addr','mibDecodeIpv4Addr','mibEncodeIpv6Addr','mibDecodeIpv6Addr']:
++ d=w/fn;d.mkdir();entry=d/'entry.c';enc='Encode' in fn;v4='Ipv4' in fn;typ='Ipv4Addr' if v4 else 'Ipv6Addr';expected='ERROR_BUFFER_OVERFLOW' if enc else 'ERROR_INSTANCE_NOT_FOUND';lines=[f'#include "{mc}"','#include <__fc_builtin.h>','#include <stdint.h>','void proofEvaGeneratedEntry(void) {',' error_t e;']
++ if enc:
++  if v4:lines+=[' Ipv4Addr value=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);const size_t p=0;',' e=mibEncodeIpv4Addr(NULL,0,(size_t *)&p,value);',' /*@ assert genuine: e==ERROR_BUFFER_OVERFLOW && p==0; */',' const size_t high=SIZE_MAX-2;',' e=mibEncodeIpv4Addr(NULL,SIZE_MAX-2,(size_t *)&high,value);',' /*@ assert high_position: e==ERROR_BUFFER_OVERFLOW && high==SIZE_MAX-2; */',' const size_t middle=(size_t)UINT32_MAX+1;',' e=mibEncodeIpv4Addr(NULL,(size_t)UINT32_MAX+1,(size_t *)&middle,value);',' /*@ assert beyond_uint32: e==ERROR_BUFFER_OVERFLOW && middle==(size_t)UINT32_MAX+1; */']
++  else:lines+=[' Ipv6Addr partial;partial.b[0]=(uint8_t)Frama_C_interval(0,255);const size_t p=0;',' e=mibEncodeIpv6Addr(NULL,0,(size_t *)&p,&partial);',' /*@ assert genuine: e==ERROR_BUFFER_OVERFLOW && p==0 && !\\initialized(&partial.b[1]); */',' partial.b[0]=255;',' e=mibEncodeIpv6Addr(NULL,1,(size_t *)&p,&partial);',' /*@ assert two_byte_rejection: e==ERROR_BUFFER_OVERFLOW && p==0; */',' const size_t wrapped=SIZE_MAX;',' e=mibEncodeIpv6Addr(NULL,0,(size_t *)&wrapped,&partial);',' /*@ assert rejecting_wrap: e==ERROR_BUFFER_OVERFLOW && wrapped==SIZE_MAX; */']
++ else:
++  field='&fresh' if v4 else '&fresh.b[0]';lines+=[' const size_t p=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);',f' e={fn}(NULL,0,(size_t *)&p,NULL);',f' /*@ assert genuine: e=={expected}; */',f' {typ} fresh;',f' e={fn}(NULL,0,(size_t *)&p,&fresh);',f' /*@ assert fresh_untouched: e=={expected} && !\\initialized({field}); */',' const size_t high=SIZE_MAX;',f' e={fn}(NULL,SIZE_MAX,(size_t *)&high,NULL);',f' /*@ assert maximum: e=={expected} && high==SIZE_MAX; */']
++ lines+=[' /*@ assert deliberately_false: e==NO_ERROR; */','}'];entry.write_text('\n'.join(lines)+'\n')
++ src=run/'mibs__mib_common.c/mibDecodeIndex/eva/mibDecodeIndex/command.txt';a=shlex.split(src.read_text());a=[str(entry) if x.endswith('/entry.c') else str(oc) if x=='../CycloneCRYPTO/encoding/oid.c' else x for x in a];helper='oidEncodeSubIdentifier' if enc else 'oidDecodeSubIdentifier'
++ for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]=fn+','+helper
++ strategy=args.proof_run.resolve()/'strategy.c';i=a.index('-then');a[i:i]=[str(strategy),'-inline-calls',helper];
++ for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]=fn
++ a[a.index('-save')+1]=str(d/'eva.sav');a[a.index('-report-csv')+1]=str(d/'eva-properties.csv');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-split-return-function',fn+':full','-eva-split-return-function',helper+':full'];wp=args.proof_run.resolve()/fn/'command.json';c=json.load(wp.open());c=['-no-eva']+c[c.index('-wp'):];c.remove('-wp-rte');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(d/'report.json');c[c.index('-wp-session')+1]=str(d/'session');c+=['-then','-report','-report-csv',str(d/'properties.csv')];a+=['-then']+c;jobs.append((fn,d,src,entry,a,wp,strategy))
++def task(job):
++ fn,d,src,entry,a,wp,strategy=job;extra={src,entry,wp,strategy,run/'why3.conf',run/'run-inputs.json',run/'mibs__mib_common.c/config/net_config.h',pathlib.Path(__file__)}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'properties.csv').exists():
++  g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];print(fn,'WP',sum(x['passed'] for x in g),len(g),flush=True);v.write_json(d/'wp-result.json',{'goals':g})
++  rs=list(csv.DictReader((d/'properties.csv').open(),delimiter='\t'));cs=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];fr=[x for x in rs if x['function']==fn and x['property kind']=='from clause'];pre=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and 'precondition' in x['property kind']];assigns=[x for x in rs if x['function']==fn and x['property kind']=='assigns clause' and x['property']==r'assigns \nothing;'];assert len(assigns)==1 and assigns[0]['status']=='Valid';assert cs and sum(x['status']=='Invalid or unreachable' for x in cs)==1;assert all(x['status'] in ['Valid','Invalid or unreachable'] for x in cs);assert pre and all(x['status']=='Valid' for x in pre);assert all(x['status'] in ['Valid','Dead','Invalid or unreachable'] for x in rs if x['function'] in [fn,'proofEvaGeneratedEntry']);assert all(x['passed'] for x in g);v.write_json(d/'result.json',{'controls':cs,'from':fr,'assigns_nothing':assigns,'preconditions':pre,'checks':rs});print(fn,collections.Counter(x['status'] for x in cs),flush=True)
++ else:raise RuntimeError((fn,status))
++with concurrent.futures.ThreadPoolExecutor(2) as pool:list(pool.map(task,jobs))
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_ip_address_early.py
+@@ -0,0 +1,98 @@
++"""Investigate first-byte rejection / empty-input IP serializers with actual OID helper bodies."""
++import argparse,pathlib,sys,shlex,json,re,subprocess,concurrent.futures,hashlib
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';view.mkdir();names=['mibEncodeIpv4Addr','mibDecodeIpv4Addr','mibEncodeIpv6Addr','mibDecodeIpv6Addr']
++def replace_contract(s,fn,new):
++ i=s.index('error_t '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();return s[:start]+new+'\n'+s[i:]
++specs={}
++for fn in names:
++ enc='Encode' in fn;v4='Ipv4' in fn
++ s=r'''/*@
++ requires \valid_read(pos);
++ requires \initialized(pos);
++'''
++ if enc:
++  if v4:s+=' requires *pos <= SIZE_MAX-2;\n requires maxOidLen == *pos;\n'
++  else:s+=r''' requires \valid_read(&ipAddr->b[0]);
++ requires \initialized(&ipAddr->b[0]);
++ requires (size_t)(*pos+(ipAddr->b[0]<128 ? 1 : 2)) > maxOidLen;
++'''
++ else:s+=' requires *pos >= oidLen;\n'
++ s+=r''' terminates \true;
++ exits \false;
++ assigns \nothing;
++ ensures \result == '''+('ERROR_BUFFER_OVERFLOW' if enc else 'ERROR_INSTANCE_NOT_FOUND')+';\n*/';specs[fn]=s
++mh=view/'mib_common.h';mc=view/'mib_common.c';oh=view/'oid.h';oc=view/'oid.c'
++for src,dst in [(r/'mibs/mib_common.c',mc),(r/'mibs/mib_common.h',mh)]:
++ original=src.read_text();s=original
++ for fn,spec in specs.items():s=replace_contract(s,fn,spec)
++ if src.suffix=='.c':
++  for fn in names:
++   v4='Ipv4' in fn;enc='Encode' in fn;typ='Ipv4Addr' if v4 else 'Ipv6Addr';width=4 if v4 else 16;i=s.index('error_t '+fn+'(');end=s.index('\n}',i)+2;body=s[i:end];needle='   for(i = 0; i < sizeof('+typ+'); i++)';assert needle in body
++   inv=r'''   /*@ loop invariant i==0;
++       loop invariant *pos==\at(*pos,Pre);
++       loop invariant \initialized(pos);
++'''
++   if enc and not v4:inv+=r'''       loop invariant ipAddr->b[0]==\at(ipAddr->b[0],Pre);
++       loop invariant \initialized(&ipAddr->b[0]);
++'''
++   if enc and v4:inv+=r'''       loop invariant \initialized(&ipAddr);
++'''
++   inv+='       loop assigns i,error'+('' if enc else ',value')+';\n       loop variant '+str(width)+'-i;\n   */\n';s=s[:i]+body.replace(needle,inv+needle)+s[end:]
++ assert v.verify.tokens(original)==v.verify.tokens(s)
++ if src.suffix=='.c':s=s.replace('#include "mibs/mib_common.h"',f'#include "{mh}"').replace('#include "encoding/oid.h"',f'#include "{oh}"')
++ dst.write_text(s)
++for src,dst in [(r.parent/'CycloneCRYPTO/encoding/oid.c',oc),(r.parent/'CycloneCRYPTO/encoding/oid.h',oh)]:
++ original=src.read_text();s=original
++ for fn in ['oidEncodeSubIdentifier','oidDecodeSubIdentifier']:
++  s=replace_contract(s,fn,'')
++  if src.suffix=='.c':
++   i=s.index('error_t '+fn+'(');end=s.index('\n}',i)+2;body=s[i:end];body=re.sub(r'/\*@.*?\*/',lambda m:'\n'*m.group().count('\n'),body,flags=re.S);s=s[:i]+body+s[end:]
++ if src.suffix=='.c':
++  s=s.replace('   temp[0] = value & OID_VALUE_MASK;', '   /*@ ghost uint32_t captured = value; */\n   temp[0] = value & OID_VALUE_MASK;',1)
++  needle='   for(n = 1; value != 0; n++)';assert needle in s
++  inv=r'''   /*@ loop invariant 1<=n<=2;
++      loop invariant 0<=value<=1;
++      loop invariant 0<=captured<=255;
++      loop invariant n==1 ==> value==(captured>>7);
++      loop invariant ip_byte_clear: n==2 ==> value==0;
++      loop invariant ip_byte_count: (value==0) <==> (n==(captured<128 ? 1 : 2));
++      loop assigns n,value,temp[1..4];
++      loop variant 2-n;
++   */
++''';s=s.replace(needle,inv+needle)
++ assert v.verify.tokens(original)==v.verify.tokens(s)
++ if src.suffix=='.c':s=s.replace('#include "encoding/oid.h"',f'#include "{oh}"')
++ dst.write_text(s)
++basefile=run/'mibs__mib_common.c/mibDecodeIndex/command.txt';base=shlex.split(basefile.read_text());nativefile=basefile.parent.parent/'native-command.txt';native=shlex.split(nativefile.read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P'];orig=subprocess.check_output(native,cwd=r);native[-1]=str(mc);new=subprocess.check_output(native,cwd=r);assert orig==new;v.write_json(w/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++native[-1]='../CycloneCRYPTO/encoding/oid.c';orig=subprocess.check_output(native,cwd=r);native[-1]=str(oc);new=subprocess.check_output(native,cwd=r);assert orig==new;v.write_json(w/'helper-native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++strategy=w/'strategy.c';strategy.write_text(r'''/*@ \wp::strategy IpByteRangeSMT: \prover("alt-ergo","z3","cvc5",1);
++ \wp::strategy IpByteClear:
++  \tactic("Wp.range",\ingoal((4294967168 & x)==0),\select(x),\param("inf",0),\param("sup",1),\children(IpByteRangeSMT)),IpByteRangeSMT;
++ \wp::proof IpByteClear: ip_byte_clear;
++ \wp::proof DecodeByteRange: ip_byte_count;
++*/''');jobs=[]
++for fn in names:
++ d=w/fn;d.mkdir();a=list(base);a.insert(a.index('-then'),str(strategy));a[a.index('mibs/mib_common.c')]=str(mc);a[a.index('../CycloneCRYPTO/encoding/oid.c')]=str(oc)
++ for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++ for flag,path in [('-wp-report-json',d/'report.json'),('-wp-session',d/'session')]:a[a.index(flag)+1]=str(path)
++ a[a.index('-wp-strategy')+1]='DecodeArithSMT';a[a.index('-wp-script')+1]='init';i=a.index('-then');a[i:i]=['-inline-calls','oidEncodeSubIdentifier' if 'Encode' in fn else 'oidDecodeSubIdentifier'];jobs.append((fn,d,a))
++def task(job):
++ fn,d,a=job;extra={basefile,nativefile,run/'why3.conf',run/'run-inputs.json',basefile.parent.parent/'config/net_config.h',pathlib.Path(__file__),mc,mh,oc,oh,strategy};before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'report.json').exists():
++  g=json.load((d/'report.json').open());assert g;assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);print(fn,sum(x['passed'] for x in g),len(g),flush=True)
++  assert all(x['function']==fn for x in g)
++  assert any('_assert_rte' in x['goal'] for x in g)
++  assert 'Statement specifications not yet supported' not in (d/'command.log').read_text()
++  v.write_json(d/'result.json',{'goals':g,'all_wp_goals_passed':all(x['passed'] for x in g),'scope':'Early-error specialization only; actual helper body, no executable changes. Typed union warning retained; not a general function certificate.'})
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  return all(x['passed'] for x in g)
++ else:print(fn,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++v.write_json(w/'result.json',{'functions':names,'all_wp_goals_passed':all(passed),'accepted_general':False})
++if not all(passed):raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_ip_address_early_context.py
+@@ -0,0 +1,25 @@
++"""Validate specialized IP-address error callers and reject false success assertions."""
++import argparse,pathlib,sys,shlex,json,csv,collections,subprocess,concurrent.futures
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=args.proof_run.resolve()/'view';mc=view/'mib_common.c';oc=view/'oid.c';jobs=[]
++for fn in ['mibEncodeIpv4Addr','mibDecodeIpv4Addr','mibEncodeIpv6Addr','mibDecodeIpv6Addr']:
++ d=w/fn;d.mkdir();entry=d/'entry.c';enc='Encode' in fn;v4='Ipv4' in fn;typ='Ipv4Addr' if v4 else 'Ipv6Addr';expected='ERROR_BUFFER_OVERFLOW' if enc else 'ERROR_INSTANCE_NOT_FOUND';lines=[f'#include "{mc}"','#include <__fc_builtin.h>','#include <stdint.h>','void proofEvaGeneratedEntry(void) {',' error_t e;']
++ if enc:
++  if v4:lines+=[' Ipv4Addr value=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);const size_t p=0;',' e=mibEncodeIpv4Addr(NULL,0,(size_t *)&p,value);',' /*@ assert genuine: e==ERROR_BUFFER_OVERFLOW && p==0; */',' const size_t high=SIZE_MAX-2;',' e=mibEncodeIpv4Addr(NULL,SIZE_MAX-2,(size_t *)&high,value);',' /*@ assert high_position: e==ERROR_BUFFER_OVERFLOW && high==SIZE_MAX-2; */',' const size_t middle=(size_t)UINT32_MAX+1;',' e=mibEncodeIpv4Addr(NULL,(size_t)UINT32_MAX+1,(size_t *)&middle,value);',' /*@ assert beyond_uint32: e==ERROR_BUFFER_OVERFLOW && middle==(size_t)UINT32_MAX+1; */']
++  else:lines+=[' Ipv6Addr partial;partial.b[0]=(uint8_t)Frama_C_interval(0,255);const size_t p=0;',' e=mibEncodeIpv6Addr(NULL,0,(size_t *)&p,&partial);',' /*@ assert genuine: e==ERROR_BUFFER_OVERFLOW && p==0 && !\\initialized(&partial.b[1]); */',' partial.b[0]=255;',' e=mibEncodeIpv6Addr(NULL,1,(size_t *)&p,&partial);',' /*@ assert two_byte_rejection: e==ERROR_BUFFER_OVERFLOW && p==0; */',' const size_t wrapped=SIZE_MAX;',' e=mibEncodeIpv6Addr(NULL,0,(size_t *)&wrapped,&partial);',' /*@ assert rejecting_wrap: e==ERROR_BUFFER_OVERFLOW && wrapped==SIZE_MAX; */']
++ else:
++  field='&fresh' if v4 else '&fresh.b[0]';lines+=[' const size_t p=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);',f' e={fn}(NULL,0,(size_t *)&p,NULL);',f' /*@ assert genuine: e=={expected}; */',f' {typ} fresh;',f' e={fn}(NULL,0,(size_t *)&p,&fresh);',f' /*@ assert fresh_untouched: e=={expected} && !\\initialized({field}); */',' const size_t high=SIZE_MAX;',f' e={fn}(NULL,SIZE_MAX,(size_t *)&high,NULL);',f' /*@ assert maximum: e=={expected} && high==SIZE_MAX; */']
++ lines+=[' /*@ assert deliberately_false: e==NO_ERROR; */','}'];entry.write_text('\n'.join(lines)+'\n')
++ src=run/'mibs__mib_common.c/mibDecodeIndex/eva/mibDecodeIndex/command.txt';a=shlex.split(src.read_text());a=[str(entry) if x.endswith('/entry.c') else str(oc) if x=='../CycloneCRYPTO/encoding/oid.c' else x for x in a];helper='oidEncodeSubIdentifier' if enc else 'oidDecodeSubIdentifier'
++ for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]=fn+','+helper
++ a[a.index('-save')+1]=str(d/'eva.sav');a[a.index('-report-csv')+1]=str(d/'properties.csv');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-split-return-function',fn+':full','-eva-split-return-function',helper+':full'];jobs.append((fn,d,src,entry,a))
++def task(job):
++ fn,d,src,entry,a=job;extra={src,entry,run/'why3.conf',run/'run-inputs.json',run/'mibs__mib_common.c/config/net_config.h',pathlib.Path(__file__)}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'properties.csv').exists():
++  rs=list(csv.DictReader((d/'properties.csv').open(),delimiter='\t'));cs=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];fr=[x for x in rs if x['function']==fn and x['property kind']=='from clause'];pre=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and 'precondition' in x['property kind']];assigns=[x for x in rs if x['function']==fn and x['property kind']=='assigns clause'];assert len(assigns)==1 and assigns[0]['status']=='Valid';assert cs and sum(x['status']=='Invalid or unreachable' for x in cs)==1;assert all(x['status'] in ['Valid','Invalid or unreachable'] for x in cs);assert pre and all(x['status']=='Valid' for x in pre);v.write_json(d/'result.json',{'controls':cs,'from':fr,'assigns_nothing':assigns,'preconditions':pre,'checks':rs});print(fn,collections.Counter(x['status'] for x in cs),flush=True)
++ else:raise RuntimeError((fn,status))
++with concurrent.futures.ThreadPoolExecutor(2) as pool:list(pool.map(task,jobs))
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_ip_address_native.py
+@@ -0,0 +1,78 @@
++"""ASan/UBSan IP serialization checks with current-byte aliases and arithmetic OID oracles."""
++import argparse,pathlib,json,sys,shlex
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'mibs__mib_common.c';src=profile/'native-command.txt';control=w/'control.c'
++control.write_text(r'''#include "mibs/mib_common.c"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++#include <stdlib.h>
++_Static_assert(sizeof(Ipv4Addr)==4 && sizeof(Ipv6Addr)==16 && sizeof(size_t)==8 && __BYTE_ORDER__==__ORDER_LITTLE_ENDIAN__,"Reviewed layout");
++static unsigned long count[4];
++static error_t enc(uint8_t *o,size_t cap,size_t *p,uint8_t v){
++ size_t n=v<128?1:2;if(*p+n>cap)return ERROR_BUFFER_OVERFLOW;
++ if(n==1)o[*p]=v;else{o[*p]=(uint8_t)(128+v/128);o[*p+1]=(uint8_t)(v%128);}*p+=n;return NO_ERROR;
++}
++static error_t dec(const uint8_t *o,size_t n,size_t *p,uint32_t *v){
++ *v=0;if(*p>=n)return ERROR_INSTANCE_NOT_FOUND;if(o[*p]==128)return ERROR_INVALID_SYNTAX;
++ for(size_t k=*p;k<n;k++){if(*v>UINT32_MAX/128)return ERROR_INVALID_SYNTAX;*v=*v*128+o[k]%128;if(o[k]<128){*p=k+1;return NO_ERROR;}}return ERROR_INVALID_SYNTAX;
++}
++static error_t oracle(unsigned mode,uint8_t *o,size_t cap,size_t *p,uint8_t *ip){
++ unsigned width=mode<2?4:16;uint8_t snapshot[4];if(mode==0){for(unsigned k=0;k<4;k++)snapshot[k]=ip[k];ip=snapshot;}
++ for(unsigned k=0;k<width;k++){error_t e;uint32_t value;
++  if(mode%2==0)e=enc(o,cap,p,ip[k]);else{e=dec(o,cap,p,&value);if(!e){if(value>255)return ERROR_INSTANCE_NOT_FOUND;ip[k]=(uint8_t)value;}}if(e)return e;
++ }return NO_ERROR;
++}
++static error_t actual(unsigned mode,uint8_t *o,size_t cap,size_t *p,uint8_t *ip){
++ if(mode==0){Ipv4Addr value;memcpy(&value,ip,4);return mibEncodeIpv4Addr(o,cap,p,value);}
++ if(mode==1)return mibDecodeIpv4Addr(o,cap,p,(Ipv4Addr *)ip);
++ if(mode==2)return mibEncodeIpv6Addr(o,cap,p,(Ipv6Addr *)ip);
++ return mibDecodeIpv6Addr(o,cap,p,(Ipv6Addr *)ip);
++}
++static void check(unsigned mode,unsigned pair,size_t cap,size_t start,unsigned offset,unsigned pattern){
++ unsigned width=mode<2?4:16;uint8_t a[64],want[64];for(unsigned k=0;k<64;k++)a[k]=(uint8_t)(pair*17+k*31);uint8_t *o=a+8,*ip=a+offset;
++ if(mode%2==0){ip[0]=(uint8_t)(pair/256);ip[1]=(uint8_t)pair;for(unsigned k=2;k<width;k++)ip[k]=(uint8_t)(pair/(k+1)+k*17);}
++ else{for(unsigned k=0;k<2*width;k++)o[k]=(uint8_t)(pair/(k+1)+k*17);o[start]=(uint8_t)(pair/256);o[start+1]=(uint8_t)pair;
++  if(pattern){unsigned p=(unsigned)start;for(unsigned k=0;k<width;k++){unsigned byte=(pair/(k+1)+k*17)&255;if(pattern==1)byte%=128;if(byte>=128)o[p++]=129;o[p++]=(uint8_t)(byte%128);}}
++ }
++ memcpy(want,a,64);size_t pos=start,wp=start;error_t expected=oracle(mode,want+8,cap,&wp,want+offset);error_t got=actual(mode,o,cap,&pos,ip);count[mode]++;assert(got==expected && pos==wp && memcmp(a,want,64)==0);
++}
++int main(void){
++ for(unsigned mode=0;mode<4;mode++){
++  unsigned width=mode<2?4:16;
++  for(unsigned pair=0;pair<65536;pair++)for(size_t n=0;n<2*width+2;n++)for(size_t start=0;start<2;start++)check(mode,pair,n,start,40,0);
++  for(unsigned pair=0;pair<65536;pair++)for(unsigned pattern=1;pattern<=2;pattern++)check(mode,pair,2*width+1,1,40,pattern);
++  const unsigned offsets[]={8,12,16,24,40};
++  for(unsigned pair=0;pair<256;pair++)for(unsigned slot=0;slot<5;slot++)for(size_t cap=0;cap<2*width+2;cap++)for(unsigned pattern=0;pattern<=2;pattern++)check(mode,pair*257,cap,0,offsets[slot],pattern);
++  uint8_t *arena=malloc(96),*want=malloc(96);assert(arena && want);
++  for(unsigned pattern=0;pattern<256;pattern++)for(size_t cap=0;cap<2*width+2;cap++){
++   memset(arena,pattern,96);for(unsigned k=0;k<32;k++)arena[k]=(uint8_t)((pattern+k)%128);size_t *pos=(size_t *)(arena+64);*pos=cap%2;memcpy(want,arena,96);size_t *wp=(size_t *)(want+64);
++   error_t expected=oracle(mode,want,cap,wp,want+64),got=actual(mode,arena,cap,pos,arena+64);count[mode]++;assert(got==expected && *pos==*wp && memcmp(arena,want,96)==0);
++  }free(arena);free(want);
++ }
++ Ipv6Addr v6={{0}};const size_t ro=0;
++ assert(mibEncodeIpv4Addr(NULL,0,(size_t *)&ro,0)==ERROR_BUFFER_OVERFLOW);count[0]++;
++ assert(mibEncodeIpv6Addr(NULL,0,(size_t *)&ro,&v6)==ERROR_BUFFER_OVERFLOW);count[2]++;
++ assert(mibDecodeIpv4Addr(NULL,0,(size_t *)&ro,NULL)==ERROR_INSTANCE_NOT_FOUND);count[1]++;
++ assert(mibDecodeIpv6Addr(NULL,0,(size_t *)&ro,NULL)==ERROR_INSTANCE_NOT_FOUND);count[3]++;
++ uint8_t large[]={130,0},malformed[]={128};size_t p=0;
++ assert(mibDecodeIpv4Addr(large,2,&p,NULL)==ERROR_INSTANCE_NOT_FOUND && p==2);count[1]++;p=0;
++ assert(mibDecodeIpv6Addr(large,2,&p,NULL)==ERROR_INSTANCE_NOT_FOUND && p==2);count[3]++;
++ assert(mibDecodeIpv4Addr(malformed,1,(size_t *)&ro,NULL)==ERROR_INVALID_SYNTAX);count[1]++;
++ assert(mibDecodeIpv6Addr(malformed,1,(size_t *)&ro,NULL)==ERROR_INVALID_SYNTAX);count[3]++;
++ Ipv6Addr partial;partial.b[0]=255;assert(mibEncodeIpv6Addr(NULL,1,(size_t *)&ro,&partial)==ERROR_BUFFER_OVERFLOW);count[2]++;
++ const size_t wrap=SIZE_MAX;
++ assert(mibEncodeIpv4Addr(NULL,0,(size_t *)&wrap,255)==ERROR_BUFFER_OVERFLOW);count[0]++;
++ assert(mibEncodeIpv6Addr(NULL,0,(size_t *)&wrap,&partial)==ERROR_BUFFER_OVERFLOW);count[2]++;
++ for(unsigned mode=0;mode<4;mode++)printf("mode=%u actual_calls=%lu\n",mode,count[mode]);
++}
++''')
++extra={src,control,pathlib.Path(__file__),profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['../CycloneCRYPTO/encoding/oid.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run')
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
++text=(w/'run.log').read_text();expected=[1482754,1482755,4726787,4726787]
++for k,count in enumerate(expected):assert f'mode={k} actual_calls={count}' in text
++v.write_json(w/'result.json',{'actual_calls':sum(expected),'per_function':dict(zip(['mibEncodeIpv4Addr','mibDecodeIpv4Addr','mibEncodeIpv6Addr','mibDecodeIpv6Addr'],expected)),'scope':'Arithmetic OID oracle; IPv4 by-value snapshot and current-byte IPv6/decoder aliases; complete64/96byte frames; output/input and cursor/address overlaps, readonly and unused NULL errors, partial IPv6 input and rejecting wrap. Native evidence, not a general contract proof.'});print(text,flush=True)

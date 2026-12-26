@@ -1,0 +1,419 @@
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -498,10 +498,57 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)buffer)[..], ((char *)pos)[..];
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
++         (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
++         (\forall integer k; 0<=k<stringLen &&
++         (const char *)string+k != (char *)buffer+*pos &&
++         (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
++         \initialized((const char *)string+k)));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
++         buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
++   terminates \true;
++   exits \false;
++   behavior insufficient:
++      assumes (size_t)(*pos+2+stringLen) > bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++      ensures *pos == \old(*pos);
++   behavior success:
++      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
++      assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
++      assigns buffer[*pos],buffer[(size_t)(*pos+1)],
++         buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
++         \from ((char *)string)[0 .. stringLen-1],*pos,stringLen,
++         indirect:buffer,indirect:pos,indirect:*pos,indirect:string,indirect:stringLen,indirect:bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
++      ensures \result == NO_ERROR;
++      ensures *pos == (size_t)(\old(*pos)+2+stringLen);
++      ensures \initialized(pos);
++      ensures \initialized(buffer+\old(*pos));
++      ensures \initialized(buffer+(size_t)(\old(*pos)+1));
++      ensures \initialized(buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1));
++      ensures \separated(pos,buffer+\old(*pos)) &&
++         \separated(buffer+\old(*pos),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
++         buffer[\old(*pos)] == ((stringLen>>8)&255);
++      ensures \separated(pos,buffer+(size_t)(\old(*pos)+1)) &&
++         \separated(buffer+(size_t)(\old(*pos)+1),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
++         buffer[(size_t)(\old(*pos)+1)] == (stringLen&255);
++      ensures \separated(pos,buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
++         (\forall integer k;0<=k<stringLen ==>
++          buffer[(size_t)(\old(*pos)+2)+k] ==
++          ((const char *)string+k == (char *)buffer+\old(*pos) ? ((stringLen>>8)&255) :
++           (const char *)string+k == (char *)buffer+(size_t)(\old(*pos)+1) ? (stringLen&255) :
++           \old(((const unsigned char *)string)[k])));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, const void *string, size_t stringLen)
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -169,10 +169,57 @@
+    size_t *pos, uint16_t value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)buffer)[..], ((char *)pos)[..];
++   requires \valid_read(pos);
++   requires \initialized(pos);
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
++         (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
++         (\forall integer k; 0<=k<stringLen &&
++         (const char *)string+k != (char *)buffer+*pos &&
++         (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
++         \initialized((const char *)string+k)));
++   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
++         buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
++   terminates \true;
++   exits \false;
++   behavior insufficient:
++      assumes (size_t)(*pos+2+stringLen) > bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
++      ensures \result == ERROR_BUFFER_OVERFLOW;
++      ensures *pos == \old(*pos);
++   behavior success:
++      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
++      assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
++      assigns buffer[*pos],buffer[(size_t)(*pos+1)],
++         buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
++         \from ((char *)string)[0 .. stringLen-1],*pos,stringLen,
++         indirect:buffer,indirect:pos,indirect:*pos,indirect:string,indirect:stringLen,indirect:bufferLen;
++      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
++      ensures \result == NO_ERROR;
++      ensures *pos == (size_t)(\old(*pos)+2+stringLen);
++      ensures \initialized(pos);
++      ensures \initialized(buffer+\old(*pos));
++      ensures \initialized(buffer+(size_t)(\old(*pos)+1));
++      ensures \initialized(buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1));
++      ensures \separated(pos,buffer+\old(*pos)) &&
++         \separated(buffer+\old(*pos),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
++         buffer[\old(*pos)] == ((stringLen>>8)&255);
++      ensures \separated(pos,buffer+(size_t)(\old(*pos)+1)) &&
++         \separated(buffer+(size_t)(\old(*pos)+1),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
++         buffer[(size_t)(\old(*pos)+1)] == (stringLen&255);
++      ensures \separated(pos,buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
++         (\forall integer k;0<=k<stringLen ==>
++          buffer[(size_t)(\old(*pos)+2)+k] ==
++          ((const char *)string+k == (char *)buffer+\old(*pos) ? ((stringLen>>8)&255) :
++           (const char *)string+k == (char *)buffer+(size_t)(\old(*pos)+1) ? (stringLen&255) :
++           \old(((const unsigned char *)string)[k])));
++   complete behaviors;
++   disjoint behaviors;
+ */
+ error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, const void *string, size_t stringLen);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3197,3 +3197,5 @@
+ EVA_CONTEXTS[('core/net.c', 'netSetEui64')] = {'path': 'proof/frama-c/codebase/contexts/net_eui64_netSetEui64.c', 'units': ['../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'No-RTOS EUI-64 setter: arbitrary eight source bytes, exact self-copy, destination/context frames, unread NULL-argument paths and one-past unused interface, fresh target fields, read-only context and unrelated unwritten metadata.'}
+ 
+ EVA_CONTEXTS[('mibs/mib_common.c', 'mibCompIpAddr')] = {'path': 'proof/frama-c/codebase/contexts/mib_ip_compare_mibCompIpAddr.c', 'units': [], 'lib_entry': False, 'coverage': 'Full size_t unequal lengths, zero and self comparisons with unwritten payload, arbitrary one-byte equal/different/self comparisons with unwritten suffix, readonly input and exact frames. Existing external memcmp specification remains an explicit dependency.'}
++
++EVA_CONTEXTS[('mqtt/mqtt_client_misc.c', 'mqttSerializeString')] = {'path': 'proof/frama-c/codebase/contexts/mqtt_string_encode_mqttSerializeString.c', 'units': [], 'lib_entry': False, 'coverage': 'Actual modular capacity test, readonly/NULL no-access errors spanning size_t, arbitrary payload bytes, uninitialized header-as-source initialized by the two header writes, one-past zero-copy source and disjoint slices of one buffer. Existing memcpy model remains external.'}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/mqtt_string_encode_mqttSerializeString.c
+@@ -0,0 +1,34 @@
++#include "mqtt/mqtt_client_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++_Static_assert(sizeof(size_t)==8 && sizeof(uint8_t)==1,"Reviewed size_t and octet domains");
++void proofEvaGeneratedEntry(void) {
++ const size_t readonly=0;error_t e=mqttSerializeString(NULL,0,(size_t *)&readonly,NULL,0);
++ /*@ assert readonly_error: e==ERROR_BUFFER_OVERFLOW && readonly==0; */
++ size_t pos=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX-2),old=pos;
++ e=mqttSerializeString(NULL,0,&pos,NULL,0);
++ /*@ assert full_position_error: e==ERROR_BUFFER_OVERFLOW && pos==old; */
++ pos=0;size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX-2);
++ e=mqttSerializeString(NULL,0,&pos,NULL,length);
++ /*@ assert full_length_error: e==ERROR_BUFFER_OVERFLOW && pos==0; */
++ pos=SIZE_MAX;e=mqttSerializeString(NULL,0,&pos,NULL,0);
++ /*@ assert wrapped_position_error: e==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX; */
++ pos=0;e=mqttSerializeString(NULL,0,&pos,NULL,SIZE_MAX);
++ /*@ assert wrapped_length_error: e==ERROR_BUFFER_OVERFLOW && pos==0; */
++ uint8_t out[16],source[8];pos=1;
++ source[0]=(uint8_t)Frama_C_interval(0,255);source[1]=(uint8_t)Frama_C_interval(0,255);
++ e=mqttSerializeString(out,16,&pos,source,2);
++ /*@ assert copy_status: e==NO_ERROR && pos==5; */
++ /*@ assert copy_header: out[1]==0 && out[2]==2; */
++ /*@ assert copy_bytes: out[3]==source[0] && out[4]==source[1]; */
++ /*@ assert untouched: !\initialized(&out[0]) && !\initialized(&out[5]); */
++ uint8_t header_source[4];pos=0;
++ e=mqttSerializeString(header_source,4,&pos,header_source,2);
++ /*@ assert header_source_status: e==NO_ERROR && pos==4; */
++ /*@ assert header_source_bytes: header_source[0]==0 && header_source[1]==2 && header_source[2]==0 && header_source[3]==2; */
++ pos=6;e=mqttSerializeString(out,16,&pos,source+8,0);
++ /*@ assert zero_length: e==NO_ERROR && pos==8 && out[6]==0 && out[7]==0; */
++ pos=8;e=mqttSerializeString(out,SIZE_MAX,&pos,out+1,4);
++ /*@ assert disjoint_slices: e==NO_ERROR && pos==14; */
++ /*@ assert copied_slice: out[10]==0 && out[11]==2 && out[12]==source[0] && out[13]==source[1]; */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/strategies/mqtt_string_encode.c
+@@ -0,0 +1 @@
++/*@ \wp::strategy StringEncodeSMT: \prover("alt-ergo","z3","cvc5",1); */
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mqtt_string_encode_context.py
+@@ -0,0 +1,77 @@
++"""Replay MQTT string serialization callers, retaining incomplete results for each target."""
++import argparse
++import collections
++import csv
++import json
++import pathlib
++import shlex
++import sys
++import subprocess
++
++root = pathlib.Path.cwd()
++base = root/'proof/frama-c/codebase'
++sys.path.insert(0, str(base))
++import verify_response_body as v
++
++p = argparse.ArgumentParser(description=__doc__)
++p.add_argument('--run', type=pathlib.Path, required=True)
++p.add_argument('--out', type=pathlib.Path, required=True)
++args = p.parse_args()
++run, work = args.run.resolve(), args.out.resolve()
++work.mkdir()
++failures = []
++for item in json.load((base/'mqtt-string-encode-targets.json').open()):
++    file, fn = item['file'], item['name']
++    out = work/fn
++    out.mkdir()
++    profile = run/file.replace('/', '__')
++    target = profile/fn
++    src = target/'eva'/fn/'command.txt'
++    wp = target/'command.txt'
++    entry = target/'eva'/fn/'entry.c'
++    fingerprint = json.load((run/'run-inputs.json').open())['fingerprint']
++    assert all(v.digest(root/x) == fingerprint['sha256'][x] for x in [file, file[:-2]+'.h'])
++    extra = {pathlib.Path(__file__).resolve(), run/'run-inputs.json', src, wp, entry,
++             profile/'config/net_config.h', run/'why3.conf'} | set((target/'interfaces').glob('*.c'))
++    before = v.inputs(extra)
++    v.write_json(out/'inputs-before.json', before)
++    a = shlex.split(src.read_text())
++    a[a.index('-report-csv')+1] = str(out/'eva-properties.csv')
++    a[a.index('-save')+1] = str(out/'eva.sav')
++    i = a.index('-eva')
++    a[i:i] = ['-deps', '-show-indirect-deps', '-from-verify-assigns']
++    c = shlex.split(wp.read_text())
++    c = ['-no-eva']+c[c.index('-wp'):]
++    c.remove('-wp-rte')
++    c[c.index('-wp-fct')+1] = fn+',proofEvaGeneratedEntry'
++    c[c.index('-wp-prover')+1] = 'tip,alt-ergo,z3,cvc5'
++    c[c.index('-wp-script')+1] = 'init'
++    c[c.index('-wp-strategy')+1] = item.get('strategy', 'Memory')
++    c[c.index('-wp-report-json')+1] = str(out/'report.json')
++    c[c.index('-wp-session')+1] = str(out/'session')
++    c += ['-then', '-report', '-report-csv', str(out/'properties.csv')]
++    status = {}
++    try:
++        v.command_run(a+['-then']+c, out)
++    except (RuntimeError, subprocess.TimeoutExpired) as exc:
++        status['error'] = str(exc)
++    after = v.inputs(extra)
++    status['inputs_unchanged'] = before == after
++    v.write_json(out/'inputs-after.json', after)
++    v.write_json(out/'status.json', status)
++    assert before == after
++    if status.get('error'):
++        failures.append(fn)
++        print(fn, status, flush=True)
++        continue
++    goals = json.load((out/'report.json').open())
++    checks = [x for x in csv.DictReader((out/'properties.csv').open(), delimiter='\t')
++              if x['function'] in [fn, 'proofEvaGeneratedEntry']]
++    v.write_json(out/'result.json', {'goals': goals, 'checks': checks})
++    counts = dict(collections.Counter(x['status'] for x in checks))
++    print(fn, len(goals), sum(x['passed'] for x in goals), counts, flush=True)
++    if not goals or not all(x['passed'] for x in goals) or not checks or not all(x['status'] == 'Valid' for x in checks):
++        failures.append(fn)
++v.write_json(work/'summary.json', {'unresolved': failures})
++if failures:
++    raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mqtt_string_encode_errors.py
+@@ -0,0 +1,69 @@
++"""Prove all rejecting modular-capacity paths of the MQTT string serializer."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,csv,collections,hashlib
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();fn='mqttSerializeString';target=run/'mqtt__mqtt_client_misc.c'/fn;src=target/'command.txt';evafile=target/'eva'/fn/'command.txt';nativefile=target.parent/'native-command.txt'
++spec=r'''/*@
++ requires \valid_read(pos);
++ requires \initialized(pos);
++ requires (size_t)(*pos+2+stringLen) > bufferLen;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
++ ensures \result == ERROR_BUFFER_OVERFLOW;
++ ensures *pos == \old(*pos);
++*/'''
++def replace(s,new):
++ i=s.index('error_t '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();return s[:start]+new+'\n'+s[i:]
++views={};extra={src,evafile,nativefile,pathlib.Path(__file__),run/'why3.conf',target.parent/'config/net_config.h'}
++for mode in ['positive','false-post']:
++ d=w/mode;d.mkdir();mc=d/'mqtt_client_misc.c';mh=d/'mqtt_client_misc.h';sp=spec if mode=='positive' else spec.replace('ensures \\result == ERROR_BUFFER_OVERFLOW;','ensures \\result == NO_ERROR;').replace(' ensures *pos == \\old(*pos);\n','')
++ for old,new in [(r/'mqtt/mqtt_client_misc.c',mc),(r/'mqtt/mqtt_client_misc.h',mh)]:
++  original=old.read_text();s=replace(original,sp);assert v.verify.tokens(original)==v.verify.tokens(s)
++  if old.suffix=='.c':s=s.replace('#include "mqtt/mqtt_client_misc.h"',f'#include "{mh}"')
++  new.write_text(s);extra.add(new)
++ views[mode]=(d,mc,mh)
++a=shlex.split(nativefile.read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];old=subprocess.check_output(a,cwd=r)
++for mode,(d,mc,mh) in views.items():
++ c=list(a);c[-1]=str(mc);new=subprocess.check_output(c,cwd=r);assert old==new;v.write_json(d/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++def checked(a,d):
++ before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ return status
++results={}
++for mode,(d,mc,mh) in views.items():
++ a=shlex.split(src.read_text());a[a.index('mqtt/mqtt_client_misc.c')]=str(mc);a[a.index('-wp-report-json')+1]=str(d/'report.json');a[a.index('-wp-session')+1]=str(d/'session')
++ if mode=='false-post':a+=['-wp-prop','@ensures']
++ checked(a,d);g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))]
++ if mode=='positive':assert all(x['passed'] for x in g) and any('_assert_rte' in x['goal'] for x in g)
++ else:assert len(g)==1 and not g[0]['passed']
++ results[mode]=g;print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++d=w/'context';d.mkdir();entry=d/'entry.c';entry.write_text('#include "'+str(views['positive'][1])+'"\n'+r'''#include <__fc_builtin.h>
++#include <stdint.h>
++void proofEvaGeneratedEntry(void) {
++ size_t pos=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX-2),old=pos;
++ error_t e=mqttSerializeString(NULL,0,&pos,NULL,0);
++ /*@ assert full_position: e==ERROR_BUFFER_OVERFLOW && pos==old; */
++ size_t n=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX-2);pos=0;
++ e=mqttSerializeString(NULL,0,&pos,NULL,n);
++ /*@ assert full_length: e==ERROR_BUFFER_OVERFLOW && pos==0; */
++ pos=SIZE_MAX;e=mqttSerializeString(NULL,0,&pos,NULL,0);
++ /*@ assert wrapped_position: e==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX; */
++ pos=0;e=mqttSerializeString(NULL,0,&pos,NULL,SIZE_MAX);
++ /*@ assert wrapped_length: e==ERROR_BUFFER_OVERFLOW && pos==0; */
++ pos=SIZE_MAX-1;e=mqttSerializeString(NULL,0,&pos,NULL,1);
++ /*@ assert double_wrap: e==ERROR_BUFFER_OVERFLOW && pos==SIZE_MAX-1; */
++ uint8_t data[1];static const size_t readonly=1;
++ e=mqttSerializeString(NULL,1,(size_t *)&readonly,data,0);
++ /*@ assert readonly_error: e==ERROR_BUFFER_OVERFLOW && readonly==1; */
++ /*@ assert source_unwritten: !\initialized(&data[0]); */
++ /*@ assert deliberately_false: e==NO_ERROR; */
++}
++''');extra.add(entry);a=shlex.split(evafile.read_text());a[a.index(str(target/'eva'/fn/'entry.c'))]=str(entry);a[a.index('-report-csv')+1]=str(d/'properties.csv');a[a.index('-save')+1]=str(d/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];a[a.index('-report-csv')+1]=str(d/'eva-properties.csv')
++c=shlex.split(src.read_text());c=['-no-eva']+c[c.index('-wp'):];c.remove('-wp-rte');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-script')+1]='init';c[c.index('-wp-report-json')+1]=str(d/'report.json');c[c.index('-wp-session')+1]=str(d/'session');c+=['-then','-report','-report-csv',str(d/'properties.csv')];checked(a+['-then']+c,d)
++g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];assert all(x['passed'] for x in g if 'deliberately_false' not in x['goal']);results['context_goals']=g
++
++rows=list(csv.DictReader((d/'properties.csv').open(),delimiter='\t'));cs=[x for x in rows if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];ps=[x for x in rows if x['function']=='proofEvaGeneratedEntry' and 'precondition' in x['property kind']];deps=[x for x in rows if x['function']==fn and x['property kind']=='from clause'];assert collections.Counter(x['status'] for x in cs)=={'Valid':7,'Invalid or unreachable':1};assert ps and all(x['status']=='Valid' for x in ps);assert len(deps)==1 and deps[0]['status']=='Valid';results['context']={'controls':cs,'preconditions':ps,'from':deps};print('Seven genuine assertions and From clause pass; false assertion rejected.',flush=True)
++nativeentry=d/'native-entry.c';s=entry.read_text().replace('#include <__fc_builtin.h>','extern unsigned long long Frama_C_unsigned_long_long_interval(unsigned long long min,unsigned long long max);');nativeentry.write_text(s);extra.add(nativeentry);a=shlex.split(nativefile.read_text());a[-1]=str(nativeentry);a[1:1]=['-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration'];before=v.inputs(extra);v.write_json(d/'native-inputs-before.json',before);v.command_run(a,d,'native-types');after=v.inputs(extra);v.write_json(d/'native-inputs-after.json',after);assert before==after;v.write_json(w/'result.json',results)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mqtt_string_encode_native.py
+@@ -0,0 +1,74 @@
++"""Check string serialization with header-before-source semantics and complete byte/cursor frames."""
++import argparse,pathlib,json,sys,shlex,re,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'mqtt__mqtt_client_misc.c';src=profile/'native-command.txt';control=w/'control.c'
++control.write_text(r'''#include "mqtt/mqtt_client_misc.c"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++_Static_assert(sizeof(size_t)==8 && __BYTE_ORDER__==__ORDER_LITTLE_ENDIAN__,"Reviewed layout");
++static unsigned long calls;
++static void cursor_bytes(uint8_t *p,size_t n){for(unsigned k=0;k<8;k++)p[k]=(uint8_t)(n>>(8*k));}
++static void bytes(uint8_t *out,size_t n,const uint8_t *src,size_t length){
++ out[n]=(uint8_t)((length/256)%256);out[n+1]=(uint8_t)(length%256);
++ for(size_t k=0;k<length;k++)out[n+2+k]=src[k];
++}
++int main(int argc,char **argv){
++ if(argc>1){uint8_t *out=malloc(16),*source=malloc(16);assert(out && source);memset(out,0,16);memset(source,0x71,16);size_t pos=argv[1][4]=='1'?SIZE_MAX-1:0;size_t len=argv[1][4]=='1'?0:SIZE_MAX-1;
++  error_t e=mqttSerializeString(out,0,&pos,source,len);printf("unexpected=%d\n",e);free(source);free(out);return 0;}
++ uint8_t out[80],want[80],source[96],oldsource[96];
++ for(unsigned seed=0;seed<65536;seed++)for(unsigned pi=0;pi<3;pi++)for(unsigned li=0;li<5;li++)for(unsigned ci=0;ci<6;ci++){
++  const size_t positions[]={0,3,16},lengths[]={0,1,2,8,32};size_t n=positions[pi],len=lengths[li],sum=n+2+len;size_t caps[]={0,n,sum-1,sum,sum+1,SIZE_MAX},cap=caps[ci],pos=n;
++  memset(out,seed%256,sizeof out);memcpy(want,out,sizeof out);for(unsigned k=0;k<96;k++)source[k]=(uint8_t)((k&1)?(seed>>8)+k/2:seed+k/2);memcpy(oldsource,source,96);
++  const uint8_t *s=len==0 && (seed&1)?source+96:source;unsigned ok=sum<=cap;if(ok)bytes(want+8,n,s,len);
++  assert(mqttSerializeString(out+8,cap,&pos,s,len)==(ok?NO_ERROR:ERROR_BUFFER_OVERFLOW));calls++;assert(pos==(ok?sum:n) && memcmp(out,want,80)==0 && memcmp(source,oldsource,96)==0);
++ }
++ for(unsigned part=0;part<3;part++)for(uint64_t seed=0;seed<65536;seed++){
++  size_t value=part==0?(size_t)seed:part==1?(size_t)(seed*UINT64_C(0x0001000100010001)):SIZE_MAX-(size_t)seed;
++  if((size_t)(value+2)>0){size_t pos=value;assert(mqttSerializeString(NULL,0,&pos,NULL,0)==ERROR_BUFFER_OVERFLOW && pos==value);calls++;pos=0;assert(mqttSerializeString(NULL,0,&pos,NULL,value)==ERROR_BUFFER_OVERFLOW && pos==0);calls++;}
++ }
++ uint8_t *arena=malloc(160),expected[160];assert(arena);
++ for(unsigned pattern=0;pattern<256;pattern++)for(unsigned pi=0;pi<4;pi++)for(unsigned li=0;li<6;li++)for(unsigned ci=0;ci<3;ci++){
++  size_t positions[]={0,30,31,32},lengths[]={0,1,8,16,32,64};size_t n=positions[pi],len=lengths[li],sum=n+2+len,cap=ci==0?0:ci==1?sum:SIZE_MAX;
++  memset(arena,pattern,160);for(unsigned k=0;k<96;k++)source[k]=(uint8_t)(pattern+k);size_t *pos=(size_t *)(arena+32);*pos=n;memcpy(expected,arena,160);unsigned ok=sum<=cap;
++  if(ok){bytes(expected,n,source,len);cursor_bytes(expected+32,sum);}
++  assert(mqttSerializeString(arena,cap,pos,source,len)==(ok?NO_ERROR:ERROR_BUFFER_OVERFLOW));calls++;assert(*pos==(ok?sum:n) && memcmp(arena,expected,160)==0);
++ }free(arena);
++ for(unsigned pattern=0;pattern<256;pattern++)for(size_t n=0;n<=8;n++)for(size_t len=0;len<=8;len++)for(unsigned mode=0;mode<2;mode++){
++  size_t pos=n,sum=n+2+len,cap=mode?sum:sum-1;uint8_t oldpos[8];cursor_bytes(oldpos,n);memset(out,pattern,80);memcpy(want,out,80);if(mode)bytes(want+8,n,oldpos,len);
++  assert(mqttSerializeString(out+8,cap,&pos,&pos,len)==(mode?NO_ERROR:ERROR_BUFFER_OVERFLOW));calls++;assert(pos==(mode?sum:n) && memcmp(out,want,80)==0);
++ }
++ for(unsigned pattern=0;pattern<256;pattern++)for(unsigned pi=0;pi<3;pi++)for(unsigned mode=0;mode<3;mode++)for(unsigned ok=0;ok<2;ok++){
++  size_t positions[]={0,1,7};size_t n=positions[pi],len=mode==2?2:1,offset=n+(mode==1),sum=n+2+len,pos=n;
++  memset(out,pattern,80);memcpy(want,out,80);if(ok)bytes(want+8,n,want+8+offset,len);
++  assert(mqttSerializeString(out+8,ok?sum:sum-1,&pos,out+8+offset,len)==(ok?NO_ERROR:ERROR_BUFFER_OVERFLOW));calls++;assert(pos==(ok?sum:n) && memcmp(out,want,80)==0);
++ }
++ for(unsigned seed=0;seed<65536;seed++){
++  for(unsigned k=0;k<80;k++)out[k]=(uint8_t)(seed/(k+1)+k*17);memcpy(want,out,80);bytes(want+8,32,want+8,16);size_t pos=32;
++  assert(mqttSerializeString(out+8,64,&pos,out+8,16)==NO_ERROR && pos==50);calls++;assert(memcmp(out,want,80)==0);
++ }
++ uint8_t *large=malloc(70000),*largesrc=malloc(70000),*largeold=malloc(70000);assert(large && largesrc && largeold);
++ for(size_t len=65535;len<=65537;len++)for(size_t n=0;n<=1;n++){
++  for(size_t k=0;k<70000;k++)largesrc[k]=(uint8_t)(k*17);memset(large,0x91,70000);memcpy(largeold,large,70000);bytes(largeold,n,largesrc,len);size_t pos=n;
++  assert(mqttSerializeString(large,70000,&pos,largesrc,len)==NO_ERROR && pos==n+2+len);calls++;assert(memcmp(large,largeold,70000)==0);
++ }free(large);free(largesrc);free(largeold);
++ uint8_t fresh[4];size_t pos=0;assert(mqttSerializeString(fresh,4,&pos,fresh,2)==NO_ERROR && pos==4 && fresh[0]==0 && fresh[1]==2 && fresh[2]==0 && fresh[3]==2);calls++;
++ uint8_t fresh2[3];pos=0;assert(mqttSerializeString(fresh2,3,&pos,fresh2+1,1)==NO_ERROR && pos==3 && fresh2[0]==0 && fresh2[1]==1 && fresh2[2]==1);calls++;
++ static const size_t ro=SIZE_MAX;assert(mqttSerializeString(NULL,0,(size_t *)&ro,NULL,0)==ERROR_BUFFER_OVERFLOW && ro==SIZE_MAX);calls++;
++ pos=62;assert(mqttSerializeString(out+8,64,&pos,source+96,0)==NO_ERROR && pos==64);calls++;
++ printf("actual_calls=%lu; header-before-source and cursor-overlay oracle, byte frames, full-width errors, aliases and lengths crossing65535\n",calls);
++}
++''')
++extra={src,control,pathlib.Path(__file__),profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');negative=[]
++ for mode in ['wrap1','wrap2']:
++  a=[str(w/'control'),mode];v.write_json(w/(mode+'.json'),a)
++  with (w/(mode+'.log')).open('w') as stream:status=subprocess.run(a,cwd=r,stdout=stream,stderr=subprocess.STDOUT,timeout=30)
++  log=(w/(mode+'.log')).read_text();assert status.returncode!=0 and (('AddressSanitizer' in log and ('buffer-overflow' in log or 'negative-size-param' in log)) or ('runtime error:' in log and ('offset' in log or 'pointer' in log)));negative.append({'mode':mode,'returncode':status.returncode,'scope':'Outside destination/source validity requirements; modular capacity addition admits invalid access. No reachability claim.'})
++ v.write_json(w/'negative-controls.json',negative)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
++text=(w/'run.log').read_text();count=65536*3*5*6+(3*65536*2-2)+256*4*6*3+256*9*9*2+256*3*3*2+65536+6+4;assert f'actual_calls={count};' in text;v.write_json(w/'result.json',{'actual_calls':count,'inputs_unchanged':True,'negative_calls_outside_contract':2});print(text,flush=True)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mqtt_string_encode_native_contexts.py
+@@ -0,0 +1,10 @@
++"""Type-check MQTT string encoder controls with matching native builtin declarations."""
++import argparse,pathlib,json,sys,re,shlex
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();builtins=pathlib.Path('/opt/frama-c/share/frama-c/share/libc/__fc_builtin.h');s=builtins.read_text();assert re.search(r'extern int Frama_C_interval\(int min, int max\)',s);assert re.search(r'extern unsigned long long Frama_C_unsigned_long_long_interval\(\s*unsigned long long min, unsigned long long max\)',s);decl='extern int Frama_C_interval(int min, int max);\nextern unsigned long long Frama_C_unsigned_long_long_interval(unsigned long long min, unsigned long long max);';extra={builtins};views=[]
++for item in json.load((b/'mqtt-string-encode-contexts.json').open()):
++ file,fn=item['file'],item['fn'];profile=run/file.replace('/','__');entry=b/'contexts'/('mqtt_string_encode_'+fn+'.c');text=entry.read_text();assert text.count('#include <__fc_builtin.h>')==1;view=out/(fn+'.c');view.write_text(text.replace('#include <__fc_builtin.h>',decl));command=profile/'native-command.txt';extra|={entry,view,command,profile/'config/net_config.h'};views.append((fn,view,command))
++before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
++for fn,view,command in views:
++ a=shlex.split(command.read_text());a[-1]=str(view);a.insert(1,'-Werror=incompatible-pointer-types');a.insert(1,'-Werror=implicit-function-declaration');v.command_run(a,out,fn)
++after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after,'all_contexts_native_type_checked':True,'scope':'Only Frama-C builtin header replaced by matching native declarations; actual MQTT string encoder function signatures checked.'});assert before==after;print(len(views),'native MQTT string encoder context checks passed.')

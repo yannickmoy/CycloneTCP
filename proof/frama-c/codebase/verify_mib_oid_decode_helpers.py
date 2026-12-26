@@ -5,7 +5,7 @@ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathl
 for t in json.load((b/'mib-oid-decode-contexts.json').open()):
  profile=run/t['file'].replace('/','__');target=profile/t['fn'];src=target/'command.txt';a=shlex.split(src.read_text());extra|={src,profile/'config/net_config.h'}|set((target/'interfaces').glob('*.c'))
  for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]='oidDecodeSubIdentifier'
- a[a.index('-wp-report-json')+1]=str(d/'report.json');a[a.index('-wp-session')+1]=str(d/'session');a[a.index('-wp-prover')+1]='tip,alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-timeout')+1]='1';commands.append({'function':t['fn'],'source':str(src),'sha256':v.digest(src),'command':a})
+ a[a.index('-wp-report-json')+1]=str(d/'report.json');a[a.index('-wp-session')+1]=str(d/'session');a[a.index('-wp-prover')+1]='tip,alt-ergo,z3,cvc5';a[a.index('-wp-strategy')+1]='DecodeArithSMT';a[a.index('-wp-script')+1]='init';a[a.index('-wp-timeout')+1]='1';commands.append({'function':t['fn'],'source':str(src),'sha256':v.digest(src),'command':a})
 assert all(x['command']==commands[0]['command'] for x in commands),'Shared helper profiles differ; require separate replay'
 v.write_json(w/'coverage.json',commands);before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
 try:v.command_run(commands[0]['command'],d)

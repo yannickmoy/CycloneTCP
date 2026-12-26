@@ -708,12 +708,45 @@ NetInterface *netGetDefaultInterface(NetContext *context)
  * @return Error code
  **/
 
+#if defined(_OS_PORT_NONE_H) && (ETH_SUPPORT == ENABLED)
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires interface != \null && macAddr != \null ==> \valid_read(&interface->netContext);
+   requires interface != \null && macAddr != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && macAddr != \null ==> \valid_read(interface->netContext);
+   requires interface != \null && macAddr != \null ==> \valid(&interface->macAddr);
+   requires interface != \null && macAddr != \null ==> \valid(&interface->eui64);
+   requires interface != \null && macAddr != \null ==> \valid_read(macAddr);
+   requires interface != \null && macAddr != \null ==> \initialized(macAddr);
+   requires interface != \null && macAddr != \null ==> \initialized(macAddr->b+(0..5));
+   //Only the structure assignment requires exact self-copy or disjoint objects.
+   requires interface != \null && macAddr != \null ==> (macAddr==&interface->macAddr || \separated(macAddr,&interface->macAddr));
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface==\null || macAddr==\null;
+      assigns \result \from indirect:interface,indirect:macAddr;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior copy:
+      assumes interface != \null && macAddr != \null;
+      assigns interface->macAddr \from *macAddr,indirect:interface,indirect:macAddr,indirect:interface->netContext;
+      assigns interface->eui64.b[0..7] \from macAddr->b[0..5],indirect:interface,indirect:macAddr,indirect:interface->netContext;
+      assigns \result \from indirect:interface,indirect:macAddr;
+      ensures \result==NO_ERROR;
+      ensures \initialized(&interface->macAddr);
+      ensures \initialized(interface->eui64.b+(0..7));
+      ensures \forall integer k;0<=k<6 ==> interface->macAddr.b[k]==\old(macAddr->b[k]);
+      ensures interface->eui64.b[0]==(\old(macAddr->b[0])^2);
+      ensures interface->eui64.b[3]==255 && interface->eui64.b[4]==254;
+      //When source and EUI output overlap, later reads observe earlier writes.
+      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[1]==\old(macAddr->b[1]);
+      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[2]==\old(macAddr->b[2]);
+      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[5]==\old(macAddr->b[3]);
+      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[6]==\old(macAddr->b[4]);
+      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[7]==\old(macAddr->b[5]);
+   complete behaviors;
+   disjoint behaviors;
 */
+#endif
 error_t netSetMacAddr(NetInterface *interface, const MacAddr *macAddr)
 {
 #if (ETH_SUPPORT == ENABLED)
@@ -798,11 +831,29 @@ error_t netGetMacAddr(NetInterface *interface, MacAddr *macAddr)
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   requires eui64 == \null || (\valid_read(eui64) && \initialized(eui64));
-   requires \separated(interface, eui64);
-   assigns interface->eui64;
+   requires interface != \null && eui64 != \null ==> \valid_read(&interface->netContext);
+   requires interface != \null && eui64 != \null ==> \initialized(&interface->netContext);
+   requires interface != \null && eui64 != \null ==> \valid_read(interface->netContext);
+   requires interface != \null && eui64 != \null ==> \valid(&interface->eui64);
+   requires interface != \null && eui64 != \null ==> \valid_read(eui64);
+   requires interface != \null && eui64 != \null ==> \initialized(eui64);
+   //Structure assignment permits exact self-copy or disjoint objects.
+   requires interface != \null && eui64 != \null ==> (eui64 == &interface->eui64 || \separated(eui64,&interface->eui64));
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || eui64 == \null;
+      assigns \result \from indirect:interface,indirect:eui64;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior copy:
+      assumes interface != \null && eui64 != \null;
+      assigns interface->eui64 \from *eui64,indirect:interface,indirect:eui64,indirect:interface->netContext;
+      assigns \result \from indirect:interface,indirect:eui64;
+      ensures \result == NO_ERROR;
+      ensures \initialized(&interface->eui64);
+      ensures \forall integer k;0<=k<8 ==> interface->eui64.b[k]==\old(eui64->b[k]);
+   complete behaviors;
+   disjoint behaviors;
 */
 #endif
 error_t netSetEui64(NetInterface *interface, const Eui64 *eui64)

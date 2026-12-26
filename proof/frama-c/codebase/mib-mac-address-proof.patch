@@ -1,0 +1,211 @@
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_mac_address_early.py
+@@ -0,0 +1,105 @@
++"""Prove only first-write rejection / empty-input branches using actual inlined helper bodies."""
++import argparse,pathlib,sys,shlex,json,re,subprocess,concurrent.futures,hashlib
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';view.mkdir();names=['mibEncodeMacAddr','mibDecodeMacAddr','mibEncodePhysAddr','mibDecodePhysAddr']
++def replace_contract(s,fn,new):
++ i=s.index('error_t '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();return s[:start]+new+'\n'+s[i:]
++specs={}
++for fn in names:
++ enc='Encode' in fn;phys='Phys' in fn
++ s=r'''/*@
++ requires \valid_read(pos);
++ requires \initialized(pos);
++'''
++ if enc:
++  if not phys:s+=r''' requires \valid_read(&macAddr->b[0]);
++ requires \initialized(&macAddr->b[0]);
++ requires (size_t)(*pos + (macAddr->b[0]<128 ? 1 : 2)) > maxOidLen;
++'''
++  else:s+=r' requires (size_t)(*pos+1) > maxOidLen;'+'\n'
++ else:s+=' requires *pos >= oidLen;\n'
++ s+=r''' terminates \true;
++ exits \false;
++ assigns \nothing;
++ ensures \result == '''+('ERROR_BUFFER_OVERFLOW' if enc else 'ERROR_INSTANCE_NOT_FOUND')+';\n*/';specs[fn]=s
++mh=view/'mib_common.h';mc=view/'mib_common.c';oh=view/'oid.h';oc=view/'oid.c'
++for src,dst in [(r/'mibs/mib_common.c',mc),(r/'mibs/mib_common.h',mh)]:
++ original=src.read_text();s=original
++ for fn,spec in specs.items():s=replace_contract(s,fn,spec)
++ if src.suffix=='.c':
++  i=s.index('error_t mibDecodeMacAddr(');end=s.index('error_t mibEncodePhysAddr(',i);body=s[i:end];needle='   for(i = 0; i < sizeof(MacAddr); i++)';assert needle in body
++  inv=r'''   /*@ loop invariant i==0;
++       loop invariant *pos==\at(*pos,Pre);
++       loop invariant \initialized(pos);
++       loop assigns i,error,value;
++       loop variant 6-i;
++   */
++''';s=s[:i]+body.replace(needle,inv+needle)+s[end:]
++ if src.suffix=='.c':
++  i=s.index('error_t mibEncodeMacAddr(');end=s.index('error_t mibDecodeMacAddr(',i);body=s[i:end];needle='   for(i = 0; i < sizeof(MacAddr); i++)';assert needle in body
++  inv=r'''   /*@ loop invariant i==0;
++       loop invariant *pos==\at(*pos,Pre);
++       loop invariant \initialized(pos);
++       loop invariant macAddr->b[0]==\at(macAddr->b[0],Pre);
++       loop invariant \initialized(&macAddr->b[0]);
++       loop assigns i,error;
++       loop variant 6-i;
++   */
++''';s=s[:i]+body.replace(needle,inv+needle)+s[end:]
++ assert v.verify.tokens(original)==v.verify.tokens(s)
++ if src.suffix=='.c':s=s.replace('#include "mibs/mib_common.h"',f'#include "{mh}"').replace('#include "encoding/oid.h"',f'#include "{oh}"')
++ dst.write_text(s)
++for src,dst in [(r.parent/'CycloneCRYPTO/encoding/oid.c',oc),(r.parent/'CycloneCRYPTO/encoding/oid.h',oh)]:
++ original=src.read_text();s=original
++ for fn in ['oidEncodeSubIdentifier','oidDecodeSubIdentifier']:
++  s=replace_contract(s,fn,'')
++  if src.suffix=='.c':
++   i=s.index('error_t '+fn+'(');end=s.index('\n}',i)+2;body=s[i:end];body=re.sub(r'/\*@.*?\*/',lambda m:'\n'*m.group().count('\n'),body,flags=re.S);s=s[:i]+body+s[end:]
++ if src.suffix=='.c':
++  s=s.replace('   temp[0] = value & OID_VALUE_MASK;', '   /*@ ghost uint32_t captured = value; */\n   temp[0] = value & OID_VALUE_MASK;',1)
++  needle='   for(n = 1; value != 0; n++)';assert needle in s
++  inv=r'''   /*@ loop invariant 1<=n<=2;
++      loop invariant 0<=value<=1;
++      loop invariant 0<=captured<=255;
++      loop invariant n==1 ==> value==(captured>>7);
++      loop invariant mac_clear: n==2 ==> value==0;
++      loop invariant mac_count: (value==0) <==> (n==(captured<128 ? 1 : 2));
++      loop assigns n,value,temp[1..4];
++      loop variant 2-n;
++   */
++''';s=s.replace(needle,inv+needle)
++ assert v.verify.tokens(original)==v.verify.tokens(s)
++ if src.suffix=='.c':s=s.replace('#include "encoding/oid.h"',f'#include "{oh}"')
++ dst.write_text(s)
++basefile=run/'mibs__mib_common.c/mibDecodeIndex/command.txt';base=shlex.split(basefile.read_text());nativefile=basefile.parent.parent/'native-command.txt';native=shlex.split(nativefile.read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P'];orig=subprocess.check_output(native,cwd=r);native[-1]=str(mc);new=subprocess.check_output(native,cwd=r);assert orig==new;v.write_json(w/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++native[-1]='../CycloneCRYPTO/encoding/oid.c';orig=subprocess.check_output(native,cwd=r);native[-1]=str(oc);new=subprocess.check_output(native,cwd=r);assert orig==new;v.write_json(w/'helper-native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++strategy=w/'strategy.c';strategy.write_text(r'''/*@ \wp::strategy MacRangeSMT: \prover("alt-ergo","z3","cvc5",1);
++ \wp::strategy MacClear:
++  \tactic("Wp.range",\ingoal((4294967168 & x)==0),\select(x),\param("inf",0),\param("sup",1),\children(MacRangeSMT)),MacRangeSMT;
++ \wp::proof MacClear: mac_clear;
++ \wp::proof DecodeByteRange: mac_count;
++*/''');jobs=[]
++for fn in names:
++ d=w/fn;d.mkdir();a=list(base);a.insert(a.index('-then'),str(strategy));a[a.index('mibs/mib_common.c')]=str(mc);a[a.index('../CycloneCRYPTO/encoding/oid.c')]=str(oc)
++ for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++ for flag,path in [('-wp-report-json',d/'report.json'),('-wp-session',d/'session')]:a[a.index(flag)+1]=str(path)
++ a[a.index('-wp-strategy')+1]='DecodeArithSMT';a[a.index('-wp-script')+1]='init';i=a.index('-then');a[i:i]=['-inline-calls','oidEncodeSubIdentifier' if 'Encode' in fn else 'oidDecodeSubIdentifier'];jobs.append((fn,d,a))
++def task(job):
++ fn,d,a=job;extra={basefile,nativefile,pathlib.Path(__file__),mc,mh,oc,oh,strategy};before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'report.json').exists():
++  g=json.load((d/'report.json').open());assert g;assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);print(fn,sum(x['passed'] for x in g),len(g),flush=True)
++  assert all(x['function']==fn for x in g)
++  assert any('_assert_rte' in x['goal'] for x in g)
++  assert 'Statement specifications not yet supported' not in (d/'command.log').read_text()
++  v.write_json(d/'result.json',{'goals':g,'all_wp_goals_passed':all(x['passed'] for x in g),'scope':'Early-error specialization only; actual helper body, no executable changes. Typed union warning retained; not a general function certificate.'})
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++  return all(x['passed'] for x in g)
++ else:print(fn,status,flush=True);return False
++with concurrent.futures.ThreadPoolExecutor(2) as pool:passed=list(pool.map(task,jobs))
++v.write_json(w/'result.json',{'functions':names,'all_wp_goals_passed':all(passed),'accepted_general':False})
++if not all(passed):raise SystemExit(1)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_mac_address_early_context.py
+@@ -0,0 +1,25 @@
++"""Validate specialized early-error callers and reject false success assertions."""
++import argparse,pathlib,sys,shlex,json,csv,collections,subprocess,concurrent.futures
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=args.proof_run.resolve()/'view';mc=view/'mib_common.c';oc=view/'oid.c';jobs=[]
++for fn in ['mibEncodeMacAddr','mibDecodeMacAddr','mibEncodePhysAddr','mibDecodePhysAddr']:
++ d=w/fn;d.mkdir();entry=d/'entry.c';enc='Encode' in fn;phys='Phys' in fn;expected='ERROR_BUFFER_OVERFLOW' if enc else 'ERROR_INSTANCE_NOT_FOUND';lines=[f'#include "{mc}"','#include <__fc_builtin.h>','#include <stdint.h>','void proofEvaGeneratedEntry(void) {',' error_t e;']
++ if enc:
++  if phys:lines+=[' const size_t p=0;',' e=mibEncodePhysAddr(NULL,0,(size_t *)&p,NULL);',' /*@ assert genuine: e==ERROR_BUFFER_OVERFLOW && p==0; */']
++  else:lines+=[' MacAddr partial;partial.b[0]=(uint8_t)Frama_C_interval(0,255);const size_t p=0;',' e=mibEncodeMacAddr(NULL,0,(size_t *)&p,&partial);',' /*@ assert genuine: e==ERROR_BUFFER_OVERFLOW && p==0 && !\\initialized(&partial.b[1]); */',' partial.b[0]=255;',' e=mibEncodeMacAddr(NULL,1,(size_t *)&p,&partial);',' /*@ assert two_byte_rejection: e==ERROR_BUFFER_OVERFLOW && p==0; */',' const size_t wrapped=SIZE_MAX;',' e=mibEncodeMacAddr(NULL,0,(size_t *)&wrapped,&partial);',' /*@ assert rejecting_wrap: e==ERROR_BUFFER_OVERFLOW && wrapped==SIZE_MAX; */']
++ else:
++  lines+=[' const size_t p=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);',f' e={fn}(NULL,0,(size_t *)&p,NULL);',f' /*@ assert genuine: e=={expected}; */',' MacAddr fresh;',f' e={fn}(NULL,0,(size_t *)&p,&fresh);',f' /*@ assert fresh_untouched: e=={expected} && !\\initialized(&fresh.b[0]); */',' const size_t high=SIZE_MAX;',f' e={fn}(NULL,SIZE_MAX,(size_t *)&high,NULL);',f' /*@ assert maximum: e=={expected} && high==SIZE_MAX; */']
++ lines+=[' /*@ assert deliberately_false: e==NO_ERROR; */','}'];entry.write_text('\n'.join(lines)+'\n')
++ src=run/'mibs__mib_common.c/mibDecodeIndex/eva/mibDecodeIndex/command.txt';a=shlex.split(src.read_text());a=[str(entry) if x.endswith('/entry.c') else str(oc) if x=='../CycloneCRYPTO/encoding/oid.c' else x for x in a];helper='oidEncodeSubIdentifier' if enc else 'oidDecodeSubIdentifier'
++ for flag in ['-rte-select','-rte-initialized']:a[a.index(flag)+1]=fn+','+helper
++ a[a.index('-save')+1]=str(d/'eva.sav');a[a.index('-report-csv')+1]=str(d/'properties.csv');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-split-return-function',fn+':full','-eva-split-return-function',helper+':full'];jobs.append((fn,d,src,entry,a))
++def task(job):
++ fn,d,src,entry,a=job;extra={src,entry,pathlib.Path(__file__)}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'properties.csv').exists():
++  rs=list(csv.DictReader((d/'properties.csv').open(),delimiter='\t'));cs=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];fr=[x for x in rs if x['function']==fn and x['property kind']=='from clause'];pre=[x for x in rs if x['function']=='proofEvaGeneratedEntry' and 'precondition' in x['property kind']];assigns=[x for x in rs if x['function']==fn and x['property kind']=='assigns clause'];assert len(assigns)==1 and assigns[0]['status']=='Valid';assert cs and sum(x['status']=='Invalid or unreachable' for x in cs)==1;assert all(x['status'] in ['Valid','Invalid or unreachable'] for x in cs);assert pre and all(x['status']=='Valid' for x in pre);v.write_json(d/'result.json',{'controls':cs,'from':fr,'assigns_nothing':assigns,'preconditions':pre,'checks':rs});print(fn,collections.Counter(x['status'] for x in cs),'From',collections.Counter(x['status'] for x in fr),flush=True)
++ else:raise RuntimeError((fn,status))
++with concurrent.futures.ThreadPoolExecutor(2) as pool:list(pool.map(task,jobs))
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_mib_mac_address_native.py
+@@ -0,0 +1,72 @@
++"""ASan/UBSan MAC/physical-address checks including current-byte aliases and partial/error effects."""
++import argparse,pathlib,json,sys,shlex
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'mibs__mib_common.c';src=profile/'native-command.txt';control=w/'control.c'
++control.write_text(r'''#include "mibs/mib_common.c"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++#include <stdlib.h>
++_Static_assert(sizeof(MacAddr)==6 && sizeof(size_t)==8,"Reviewed machine profile");
++static unsigned long count[4];
++static error_t enc(uint8_t *o,size_t cap,size_t *p,uint8_t v){
++ size_t n=v<128?1:2;if(*p+n>cap)return ERROR_BUFFER_OVERFLOW;
++ if(n==1)o[*p]=v;else{o[*p]=(uint8_t)(128+v/128);o[*p+1]=(uint8_t)(v%128);}*p+=n;return NO_ERROR;
++}
++static error_t dec(const uint8_t *o,size_t n,size_t *p,uint32_t *v){
++ *v=0;if(*p>=n)return ERROR_INSTANCE_NOT_FOUND;if(o[*p]==128)return ERROR_INVALID_SYNTAX;
++ for(size_t k=*p;k<n;k++){if(*v>UINT32_MAX/128)return ERROR_INVALID_SYNTAX;*v=*v*128+o[k]%128;if(o[k]<128){*p=k+1;return NO_ERROR;}}return ERROR_INVALID_SYNTAX;
++}
++static error_t oracle(unsigned mode,uint8_t *o,size_t cap,size_t *p,uint8_t *mac){
++ error_t e;uint32_t v;
++ if(mode>=2){e=(mode==2)?enc(o,cap,p,6):dec(o,cap,p,&v);if(e)return e;if(mode==3 && v!=6)return ERROR_INSTANCE_NOT_FOUND;}
++ for(unsigned k=0;k<6;k++){
++  if(mode%2==0)e=enc(o,cap,p,mac[k]);else{e=dec(o,cap,p,&v);if(!e){if(v>255)return ERROR_INSTANCE_NOT_FOUND;mac[k]=(uint8_t)v;}}
++  if(e)return e;
++ }return NO_ERROR;
++}
++static error_t actual(unsigned mode,uint8_t *o,size_t cap,size_t *p,MacAddr *m){
++ if(mode==0)return mibEncodeMacAddr(o,cap,p,m);
++ if(mode==1)return mibDecodeMacAddr(o,cap,p,m);
++ if(mode==2)return mibEncodePhysAddr(o,cap,p,m);
++ return mibDecodePhysAddr(o,cap,p,m);
++}
++static void check(unsigned mode,unsigned pair,size_t cap,size_t start,unsigned offset,unsigned pattern){
++ uint8_t a[64],want[64];for(unsigned k=0;k<64;k++)a[k]=(uint8_t)(pair*17+k*31);
++ uint8_t *o=a+8,*m=a+offset;
++ if(mode%2==0){m[0]=(uint8_t)(pair/256);m[1]=(uint8_t)pair;for(unsigned k=2;k<6;k++)m[k]=(uint8_t)(pair/(k+1)+k*17);}
++ else {for(unsigned k=0;k<16;k++)o[k]=(uint8_t)(pair/(k+1)+k*17);o[start]=(uint8_t)(pair/256);o[start+1]=(uint8_t)pair;
++  if(pattern){unsigned p=(unsigned)start;if(mode==3)o[p++]=6;for(unsigned k=0;k<6;k++){unsigned byte=(pair/(k+1)+k*17)&255;if(pattern==1)byte%=128;if(byte>=128)o[p++]=129;o[p++]=(uint8_t)(byte%128);}}
++ }
++ memcpy(want,a,sizeof a);size_t pos=start,wp=start;error_t expected=oracle(mode,want+8,cap,&wp,want+offset);error_t got=actual(mode,o,cap,&pos,(MacAddr *)m);count[mode]++;
++ assert(got==expected && pos==wp && memcmp(a,want,sizeof a)==0);
++}
++int main(void){
++ for(unsigned mode=0;mode<4;mode++){
++  for(unsigned pair=0;pair<65536;pair++)for(size_t n=0;n<14;n++)for(size_t start=0;start<2;start++)check(mode,pair,n,start,40,0);
++  for(unsigned pair=0;pair<65536;pair++)for(unsigned pattern=1;pattern<=2;pattern++)check(mode,pair,16,1,40,pattern);
++  const unsigned offsets[]={8,9,10,12,16,20};
++  for(unsigned pair=0;pair<256;pair++)for(unsigned offset=0;offset<6;offset++)for(size_t cap=0;cap<14;cap++)for(unsigned pattern=0;pattern<=2;pattern++)check(mode,pair*257,cap,0,offsets[offset],pattern);
++ }
++ MacAddr m={{0}};const size_t ro=0;
++ assert(mibEncodeMacAddr(NULL,0,(size_t *)&ro,&m)==ERROR_BUFFER_OVERFLOW);count[0]++;
++ assert(mibEncodePhysAddr(NULL,0,(size_t *)&ro,NULL)==ERROR_BUFFER_OVERFLOW);count[2]++;
++ assert(mibDecodeMacAddr(NULL,0,(size_t *)&ro,NULL)==ERROR_INSTANCE_NOT_FOUND);count[1]++;
++ assert(mibDecodePhysAddr(NULL,0,(size_t *)&ro,NULL)==ERROR_INSTANCE_NOT_FOUND);count[3]++;
++ uint8_t large[]={130,0};size_t p=0;assert(mibDecodeMacAddr(large,2,&p,NULL)==ERROR_INSTANCE_NOT_FOUND && p==2);count[1]++;
++ uint8_t wrong[]={5};p=0;assert(mibDecodePhysAddr(wrong,1,&p,NULL)==ERROR_INSTANCE_NOT_FOUND && p==1);count[3]++;
++ // A short initialized source prefix suffices when encoding rejects that first byte.
++ MacAddr partial;partial.b[0]=255;assert(mibEncodeMacAddr(NULL,1,(size_t *)&ro,&partial)==ERROR_BUFFER_OVERFLOW);count[0]++;
++ for(unsigned k=0;k<4;k++)printf("mode=%u actual_calls=%lu\n",k,count[k]);
++}
++''')
++extra={src,control,pathlib.Path(__file__),profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['../CycloneCRYPTO/encoding/oid.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run')
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
++text=(w/'run.log').read_text();expected=[2030594,2030594,2030593,2030594]
++for k,count in enumerate(expected):assert f'mode={k} actual_calls={count}' in text
++v.write_json(w/'result.json',{'actual_calls':sum(expected),'per_function':dict(zip(['mibEncodeMacAddr','mibDecodeMacAddr','mibEncodePhysAddr','mibDecodePhysAddr'],expected)),'scope':'Arithmetic oracle, full byte frames, exhaustive first two bytes and capacities, valid encodings and deliberate byte-buffer overlap, read-only empty/error cursors and unused NULL outputs. This is native evidence, not a proof of the general contracts.'})
++print(text,flush=True)

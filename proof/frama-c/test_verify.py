@@ -78,6 +78,18 @@ class ReportGate(unittest.TestCase):
                         guard.replace('ETH_LLC_SUPPORT', 'UNKNOWN_SUPPORT')]:
             self.assertNotEqual(verify.tokens(changed), [])
 
+    def test_no_rtos_ethernet_guard_strips_only_its_annotation(self):
+        guard = ('#if defined(_OS_PORT_NONE_H) && (ETH_SUPPORT == ENABLED)\n'
+                 '/*@ requires x != 0; assigns *x; */\n#endif\n')
+        self.assertEqual(verify.tokens(guard + 'void f(int *x) { *x = 1; }'),
+                         verify.tokens('void f(int *x) { *x = 1; }'))
+        for changed in [guard.replace('#endif', '*x = 2;\n#endif'),
+                        guard.replace('/*@', 'int changed;\n/*@'),
+                        guard.replace('#endif', '#else\nint changed;\n#endif'),
+                        guard.replace('ETH_SUPPORT', 'UNKNOWN_SUPPORT')]:
+            with self.subTest(changed=changed):
+                self.assertNotEqual(verify.tokens(changed), [])
+
 
 class RetryGate(unittest.TestCase):
     def setUp(self):

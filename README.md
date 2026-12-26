@@ -1,4 +1,4 @@
-Latest investigation: [CoAP header-setting wrappers](proof/frama-c/codebase/COAP_HEADER_WRAPPERS.md).
+Latest investigation: [UDP and raw-socket event updates](proof/frama-c/codebase/DATAGRAM_EVENTS.md).
 Proof-model limitations: installed Bytes [aggregate-copy](proof/frama-c/codebase/COPY_MODEL_REVIEW.md) and [128-bit codec](proof/frama-c/codebase/BYTES_CODEC_REVIEW.md) discrepancies.
 
 # CycloneTCP

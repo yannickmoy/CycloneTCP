@@ -57,6 +57,8 @@ for item in json.load((base/'mib-oid-encode-targets.json').open()):
         for flag in ['-rte-select', '-rte-initialized']:
             a[a.index(flag)+1] = fn+',oidEncodeSubIdentifier'
         c[c.index('-wp-fct')+1] = fn+',oidEncodeSubIdentifier,proofEvaGeneratedEntry'
+        c[c.index('-wp-prover')+1] = 'tip,alt-ergo,z3,cvc5'
+        c += ['-wp-strategy', 'OidArithmeticSMT', '-wp-no-simplify-land-mask']
     c += ['-then', '-report', '-report-csv', str(out/'properties.csv')]
     status = {}
     try:

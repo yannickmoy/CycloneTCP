@@ -1,0 +1,389 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -2084,10 +2084,40 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32) && defined(TCP_TRACE_LEVEL) && (TCP_TRACE_LEVEL < 5)
++ requires \valid_read(&socket->rttBusy);
++ requires \initialized(&socket->rttBusy);
++ requires socket->rttBusy!=0 ==> \valid_read(&socket->sndUna) && \valid_read(&socket->rttSeqNum);
++ requires socket->rttBusy!=0 ==> \initialized(&socket->sndUna) && \initialized(&socket->rttSeqNum);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid_read(&socket->rttStartTime);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->rttStartTime);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid(&socket->srtt) && \valid(&socket->rttvar) && \valid(&socket->rto) && \valid(&socket->rttBusy);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->srtt) && \initialized(&socket->rttvar);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ ensures \result==(\old((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0)) ? TRUE : FALSE);
++ assigns \result \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->rttBusy)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->rto)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ behavior inactive:
++  assumes !(socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
++ behavior update:
++  assumes (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
++  ensures socket->rttBusy==FALSE;
++  ensures \initialized(&socket->srtt) && \initialized(&socket->rttvar) && \initialized(&socket->rto) && \initialized(&socket->rttBusy);
++  ensures TCP_MIN_RTO<=socket->rto<=TCP_MAX_RTO;
++  ensures \old(socket->srtt)==0 && \old(socket->rttvar)==0 ==> socket->rttvar==socket->srtt/2;
++  ensures \old(socket->srtt)!=0 || \old(socket->rttvar)!=0 ==> socket->srtt<=UINT32_MAX/8 && socket->rttvar<=UINT32_MAX/4;
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Other clock backends and DEBUG tracing remain unproved.
++#endif
+ */
+ bool_t tcpComputeRto(Socket *socket)
+ {
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -261,10 +261,40 @@
+ void tcpStartPersistTimer(Socket *socket);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if defined(_OS_PORT_NONE_H) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32) && defined(TCP_TRACE_LEVEL) && (TCP_TRACE_LEVEL < 5)
++ requires \valid_read(&socket->rttBusy);
++ requires \initialized(&socket->rttBusy);
++ requires socket->rttBusy!=0 ==> \valid_read(&socket->sndUna) && \valid_read(&socket->rttSeqNum);
++ requires socket->rttBusy!=0 ==> \initialized(&socket->sndUna) && \initialized(&socket->rttSeqNum);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid_read(&socket->rttStartTime);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->rttStartTime);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid(&socket->srtt) && \valid(&socket->rttvar) && \valid(&socket->rto) && \valid(&socket->rttBusy);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->srtt) && \initialized(&socket->rttvar);
++ requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ ensures \result==(\old((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0)) ? TRUE : FALSE);
++ assigns \result \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->rttBusy)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ assigns (&socket->rto)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
++ behavior inactive:
++  assumes !(socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
++ behavior update:
++  assumes (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
++  ensures socket->rttBusy==FALSE;
++  ensures \initialized(&socket->srtt) && \initialized(&socket->rttvar) && \initialized(&socket->rto) && \initialized(&socket->rttBusy);
++  ensures TCP_MIN_RTO<=socket->rto<=TCP_MAX_RTO;
++  ensures \old(socket->srtt)==0 && \old(socket->rttvar)==0 ==> socket->rttvar==socket->srtt/2;
++  ensures \old(socket->srtt)!=0 || \old(socket->rttvar)!=0 ==> socket->srtt<=UINT32_MAX/8 && socket->rttvar<=UINT32_MAX/4;
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Other clock backends and DEBUG tracing remain unproved.
++#endif
+ */
+ bool_t tcpComputeRto(Socket *socket);
+ /*@
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3203,3 +3203,5 @@
+ EVA_CONTEXTS[('core/net.c', 'netSetMacAddr')] = {'path': 'proof/frama-c/codebase/contexts/net_mac_netSetMacAddr.c', 'units': ['../Common/os_port_none.c', 'core/ethernet.c'], 'lib_entry': False, 'coverage': 'No-RTOS, Ethernet enabled: arbitrary six-byte ordinary and exact self-copy, unused NULL/error paths, actual MAC conversion and lock/mutex bodies. Separate body views investigate source/EUI overlap excluded by the existing helper contract.'}
+ 
+ EVA_CONTEXTS[('dns/dns_cache.c', 'dnsDeleteEntry')] = {'path': 'proof/frama-c/codebase/contexts/dns_delete_dnsDeleteEntry.c', 'units': ['core/udp.c'], 'lib_entry': False, 'coverage': 'NULL, inactive arbitrary states, unread short-circuit fields, pending zero-port/null-interface cases, empty/duplicate-match tables, embedded DNS entry and readonly empty context. Actual UDP removal body; no callback invocation. Separate companion carries a negative assertion; helper pointer-model closure remains open.'}
++
++EVA_CONTEXTS[('core/tcp_misc.c', 'tcpComputeRto')] = {'path': 'proof/frama-c/codebase/contexts/tcp_compute_rto_tcpComputeRto.c', 'units': [], 'lib_entry': False, 'coverage': 'Idle and pending partially initialized/read-only sockets; equal and half-range sequence boundaries; wrapping active first estimate; full signed busy flag and uint32 sequence/time/estimator fields. Actual no-RTOS clock body inlined, trace below DEBUG. Separate sign-partitioned companion validates all dependency clauses; mixed-caller return dependency remains Unknown.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -14462,5 +14462,23 @@
+     "model_headers": [
+       "proof/frama-c/models/common_helpers.h"
+     ]
++  },
++  {
++    "file": "core/tcp_misc.c",
++    "name": "tcpComputeRto",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [
++      "osGetSystemTime"
++    ],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_compute_rto.py
+@@ -0,0 +1,112 @@
++"""Investigate TCP RTT estimation with guarded fields and the actual no-RTOS clock body."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v;import inventory
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--baseline',action='store_true');p.add_argument('--baseline-tree',type=pathlib.Path);p.add_argument('--modular',action='store_true');args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;fn='tcpComputeRto';view=w/'view';view.mkdir();active='(socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0)'
++spec=r'''/*@
++ requires \valid_read(&socket->rttBusy);
++ requires \initialized(&socket->rttBusy);
++ requires socket->rttBusy!=0 ==> \valid_read(&socket->sndUna) && \valid_read(&socket->rttSeqNum);
++ requires socket->rttBusy!=0 ==> \initialized(&socket->sndUna) && \initialized(&socket->rttSeqNum);
++ requires ACTIVE ==> \valid_read(&socket->rttStartTime);
++ requires ACTIVE ==> \initialized(&socket->rttStartTime);
++ requires ACTIVE ==> \valid(&socket->srtt) && \valid(&socket->rttvar) && \valid(&socket->rto) && \valid(&socket->rttBusy);
++ requires ACTIVE ==> \initialized(&socket->srtt) && \initialized(&socket->rttvar);
++ requires ACTIVE ==> \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ ensures \result==(\old(ACTIVE) ? TRUE : FALSE);
++ behavior inactive:
++  assumes !ACTIVE;
++  assigns \result \from socket->rttBusy,(&socket->sndUna)[0 .. (socket->rttBusy!=0 ? 0 : -1)],(&socket->rttSeqNum)[0 .. (socket->rttBusy!=0 ? 0 : -1)],indirect:socket;
++ behavior update:
++  assumes ACTIVE;
++  assigns \result,socket->rttBusy \from \nothing;
++  assigns socket->srtt,socket->rttvar,socket->rto \from socket->srtt,socket->rttvar,socket->rttStartTime,systemTicks,indirect:socket;
++  ensures socket->rttBusy==FALSE;
++  ensures \initialized(&socket->srtt) && \initialized(&socket->rttvar) && \initialized(&socket->rto) && \initialized(&socket->rttBusy);
++  ensures TCP_MIN_RTO<=socket->rto<=TCP_MAX_RTO;
++  ensures \old(socket->srtt)==0 && \old(socket->rttvar)==0 ==> socket->rttvar==socket->srtt/2;
++  ensures \old(socket->srtt)!=0 || \old(socket->rttvar)!=0 ==> socket->srtt<=UINT32_MAX/8 && socket->rttvar<=UINT32_MAX/4;
++ complete behaviors;
++ disjoint behaviors;
++*/'''.replace('ACTIVE',active)
++# Common conditional frames describe the same inactive/update write sets and
++# include the control dependencies computed by From across both behaviors.
++spec='\n'.join(line for line in spec.splitlines() if not line.lstrip().startswith('assigns '))
++entry_active=r'\at('+active+',Pre)'
++seq_sources_list=['(&socket->'+field+')[0 .. (\\at(socket->rttBusy,Pre)!=0 ? 0 : -1)]' for field in ['sndUna','rttSeqNum']]
++control=','.join(['indirect:socket','indirect:socket->rttBusy']+['indirect:'+source for source in seq_sources_list])
++frames=' assigns \\result \\from '+control+';\n'
++frames+=' assigns (&socket->rttBusy)[0 .. ('+entry_active+' ? 0 : -1)] \\from '+control+';\n'
++inputs_list=['(&socket->'+field+')[0 .. ('+entry_active+' ? 0 : -1)]' for field in ['srtt','rttvar','rttStartTime']]+['(&systemTicks)[0 .. ('+entry_active+' ? 0 : -1)]']
++inputs=','.join(inputs_list)
++for field in ['srtt','rttvar','rto']:
++ frames+=' assigns (&socket->'+field+')[0 .. ('+entry_active+' ? 0 : -1)] \\from '+inputs+','+','.join('indirect:'+source for source in inputs_list)+','+control+';\n'
++spec=spec.replace(' behavior inactive:',frames+' behavior inactive:')
++for file in ['core/tcp_misc.c','core/tcp_misc.h']:
++ old=((args.baseline_tree.resolve() if args.baseline and args.baseline_tree else r)/file).read_text();s=old
++ if not args.baseline:
++  i=s.index('bool_t '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+spec+'\n'+s[i:]
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ if file.endswith('.c'):s=s.replace('#include "core/tcp_misc.h"',f'#include "{view/"tcp_misc.h"}"')
++ (view/pathlib.Path(file).name).write_text(s)
++clock=r/'proof/frama-c/models/snmp_boot_clock.h';clockview=view/'clock.h';s=clock.read_text();i=s.index('systime_t osGetSystemTime(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();stripped=s[:start]+s[end:];assert v.verify.tokens(s)==v.verify.tokens(stripped);clockview.write_text(s if args.modular else stripped)
++native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P'];native[-1]='core/tcp_misc.c';old=subprocess.check_output(native,cwd=r);native[-1]=str(view/'tcp_misc.c');new=subprocess.check_output(native,cwd=r);assert old==new;assert any(x['name']==fn for x in inventory.definitions(new.decode()));v.write_json(w/'native.json',{'preprocessing_identical':True,'enabled_body_present':True,'sha256':hashlib.sha256(new).hexdigest()});a=list(native);a.remove('-P');a.insert(1,'-dM');macros=subprocess.check_output(a,cwd=r).decode();(w/'native-macros.txt').write_text(macros);assert '#define TCP_SUPPORT ENABLED' in macros and '#define TCP_TRACE_LEVEL 0' in macros and '#define TCP_MIN_RTO 1000' in macros and '#define TCP_MAX_RTO 60000' in macros
++entry=w/'entry.c';entry.write_text(f'''#include "{view/'tcp_misc.c'}"
++#include <__fc_builtin.h>
++#include <stdint.h>
++void proofEvaGeneratedEntry(void) {{
++ Socket s;bool_t result;s.rttBusy=0;
++ result={fn}(&s);
++ /*@ assert idle: result==FALSE && !\\initialized(&s.sndUna) && !\\initialized(&s.rto); */
++ static const Socket readonly_idle={{.rttBusy=0}};
++ result={fn}((Socket *)&readonly_idle);
++ /*@ assert readonly: result==FALSE; */
++ s.rttBusy=-17;s.sndUna=0;s.rttSeqNum=0;
++ result={fn}(&s);
++ /*@ assert pending: result==FALSE && !\\initialized(&s.rttStartTime) && !\\initialized(&s.rto); */
++ s.sndUna=2147483648u;
++ result={fn}(&s);
++ /*@ assert half_distance: result==FALSE && !\\initialized(&s.rttStartTime) && !\\initialized(&s.srtt); */
++ static const Socket readonly_pending={{.rttBusy=-17,.sndUna=0,.rttSeqNum=0}};
++ result={fn}((Socket *)&readonly_pending);
++ /*@ assert readonly_pending: result==FALSE; */
++ s.rttBusy=-1;s.sndUna=0;s.rttSeqNum=UINT32_MAX;s.rttStartTime=UINT32_MAX;s.srtt=0;s.rttvar=0;systemTicks=0;
++ result={fn}(&s);
++ /*@ assert first: result==TRUE && s.rttBusy==FALSE && s.rttvar==s.srtt/2 && TCP_MIN_RTO<=s.rto<=TCP_MAX_RTO; */
++ s.rttBusy=Frama_C_interval(INT32_MIN,INT32_MAX);s.sndUna=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.rttSeqNum=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ s.rttStartTime=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.srtt=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.rttvar=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.rto=17;systemTicks=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ result={fn}(&s);
++ /*@ assert general: result==FALSE || (s.rttBusy==FALSE && TCP_MIN_RTO<=s.rto<=TCP_MAX_RTO); */
++ /*@ assert deliberately_false: result==17; */
++}}
++''')
++src=target/'command.txt';a=shlex.split(src.read_text());a[a.index('core/net.c')]=str(view/'tcp_misc.c');a=[x+' -include '+str(clockview) if x.startswith('-cpp-extra-args=') else x for x in a];a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++if not args.modular:a[a.index('-then'):a.index('-then')]=['-inline-calls','osGetSystemTime']
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-alias-vars','systemTicks','-wp-print']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x+' -include '+str(clockview) if x.startswith('-cpp-extra-args=') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c']
++if not args.modular:ev[ev.index('-main'):ev.index('-main')]=['-inline-calls','osGetSystemTime']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=fn
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];extra={src,eva_src,entry,pathlib.Path(__file__),clock,run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));
++if args.baseline and args.baseline_tree:extra|={args.baseline_tree.resolve()/file for file in ['core/tcp_misc.c','core/tcp_misc.h']}
++before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if not args.baseline:
++  helper=[x.replace(str(clockview),str(clock)) if x.startswith('-cpp-extra-args=') else x for x in a]
++  if '-inline-calls' in helper:i=helper.index('-inline-calls');del helper[i:i+2]
++  for flag in ['-wp-fct','-rte-initialized']:helper[helper.index(flag)+1]='osGetSystemTime'
++  helper[helper.index('-wp-report-json')+1]=str(w/'helper/report.json');helper[helper.index('-wp-session')+1]=str(w/'helper/session');jobs.append(('helper',helper))
++  c=['-no-eva']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'osGetSystemTime','proofEvaGeneratedEntry']];v.write_json(w/mode/'result.json',{'checks':rs});print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_compute_rto_context.py
+@@ -0,0 +1,29 @@
++"""Partitioned caller diagnostics for TCP RTT dependency clauses, preserving the source contract."""
++import argparse,pathlib,json,sys,subprocess,csv,collections,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();fn='tcpComputeRto';profile=run/'core__net.c'
++for mode in ['idle','pending','update','busy_positive','busy_negative']:
++ d=w/mode;d.mkdir();(d/'eva').mkdir();(d/'combined').mkdir();entry=d/'entry.c';body='Socket s;bool_t result;\n'
++ if mode=='idle':body+='s.rttBusy=0;\n'
++ elif mode=='pending':body+='s.rttBusy=-17;s.sndUna=0;s.rttSeqNum=0;\n'
++ else:
++  body+='s.rttBusy=1;s.sndUna=1;s.rttSeqNum=0;\n'
++  if mode.startswith('busy_'):body+='s.sndUna=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.rttSeqNum=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);\n'
++  if mode=='busy_positive':body+='s.rttBusy=Frama_C_interval(1,INT32_MAX);\n'
++  if mode=='busy_negative':body+='s.rttBusy=Frama_C_interval(INT32_MIN,-1);\n'
++  for field in ['rttStartTime','srtt','rttvar']:body+=f's.{field}=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);\n'
++  body+='systemTicks=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);\n'
++ body+='result=tcpComputeRto(&s);\n'
++ if mode in ['idle','pending']:body+=r'/*@ assert inactive: result==FALSE && !\initialized(&s.rto); */'+'\n'
++ elif mode=='update':body+=r'/*@ assert active: result==TRUE && s.rttBusy==FALSE && TCP_MIN_RTO<=s.rto<=TCP_MAX_RTO; */'+'\n'
++ else:body+=r'/*@ assert guarded: result==FALSE || (s.rttBusy==FALSE && TCP_MIN_RTO<=s.rto<=TCP_MAX_RTO); */'+'\n'
++ body+=r'/*@ assert deliberately_false: result==17; */'+'\n';entry.write_text(f'#include "{proof/"view/tcp_misc.c"}"\n#include <__fc_builtin.h>\n#include <stdint.h>\nvoid proofEvaGeneratedEntry(void) {{\n'+body+'}\n')
++ src=proof/'combined/command.json';a=json.load(src.open());a=[str(entry) if x==str(proof/'entry.c') else x for x in a];a=[x.replace(str(proof/'eva'),str(d/'eva')).replace(str(proof/'combined'),str(d/'combined')) for x in a];extra={src,proof/'entry.c',entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h'}|set((proof/'view').glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'combined/report.json').exists():
++  g=json.load((d/'combined/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((d/'combined/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(d/'result.json',{'goals':g,'checks':rs});print(mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++  for x in rs:
++   if x['property kind']=='from clause':print(x['status'],x['property'][:55],flush=True)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_compute_rto_native.py
+@@ -0,0 +1,43 @@
++"""ASan/UBSan checks of TCP RTT arithmetic, branch guards and complete Socket frames."""
++import argparse,pathlib,json,sys,shlex
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/tcp_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(sizeof(systime_t)==4 && sizeof(bool_t)==4 && TCP_MIN_RTO==1000 && TCP_MAX_RTO==60000 && TCP_TRACE_LEVEL==0,"Reviewed profile");
++_Static_assert(OS_SYSTICKS_TO_MS(UINT32_MAX)==UINT32_MAX,"Identity no-RTOS conversion");
++static Socket state,expected;
++static unsigned long calls;
++static uint32_t wrap(uint64_t n){return (uint32_t)(n % UINT64_C(4294967296));}
++static void check(int32_t busy,uint32_t ack,uint32_t seq,uint32_t start,uint32_t ticks,uint32_t smoothed,uint32_t variance,uint32_t timeout){
++ memset(&state,0x39,sizeof state);state.rttBusy=busy;state.sndUna=ack;state.rttSeqNum=seq;state.rttStartTime=start;state.srtt=smoothed;state.rttvar=variance;state.rto=timeout;memcpy(&expected,&state,sizeof state);
++ uint32_t distance=wrap(UINT64_C(4294967296)+ack-seq);bool_t active=busy!=0 && distance!=0 && distance<UINT32_C(2147483648);
++ if(active){
++  uint32_t measured=wrap(UINT64_C(4294967296)+ticks-start);
++  if(smoothed==0 && variance==0){expected.srtt=measured;expected.rttvar=measured/2;}
++  else{uint32_t delta=measured>=smoothed?measured-smoothed:smoothed-measured;expected.rttvar=wrap((uint64_t)variance*3+delta)/4;expected.srtt=wrap((uint64_t)smoothed*7+measured)/8;}
++  uint32_t value=wrap((uint64_t)expected.srtt+(uint64_t)expected.rttvar*4);expected.rto=value<1000?1000:value>60000?60000:value;expected.rttBusy=0;
++ }
++ systemTicks=ticks;bool_t result=tcpComputeRto(&state);calls++;
++ assert(result==active && !memcmp(&state,&expected,sizeof state) && systemTicks==ticks);
++}
++int main(void){
++ const uint32_t distances[]={0,1,UINT32_C(2147483647),UINT32_C(2147483648),UINT32_C(2147483649),UINT32_MAX};
++ const int32_t busy[]={0,INT32_MIN,INT32_MAX};
++ for(uint32_t bits=0;bits<65536;bits++)for(unsigned d=0;d<6;d++)for(unsigned k=0;k<3;k++)for(unsigned first=0;first<2;first++){
++  uint32_t pattern=bits*65537U;check(busy[k],pattern+distances[d],pattern,~pattern,pattern,first?0:pattern,first?0:~pattern,17);
++ }
++ const uint32_t edges[]={0,1,999,1000,1001,59999,60000,60001,UINT32_C(2147483647),UINT32_C(2147483648),UINT32_MAX-1,UINT32_MAX};
++ for(unsigned a=0;a<12;a++)for(unsigned s=0;s<12;s++)for(unsigned v=0;v<12;v++)for(unsigned t=0;t<12;t++)check(-17,0,UINT32_MAX,edges[a],edges[t],edges[s],edges[v],UINT32_MAX);
++ static const Socket readonly_idle={.rttBusy=0};assert(tcpComputeRto((Socket *)&readonly_idle)==FALSE);calls++;
++ static const Socket readonly_pending={.rttBusy=-17,.sndUna=0,.rttSeqNum=0};assert(tcpComputeRto((Socket *)&readonly_pending)==FALSE);calls++;
++ assert(calls==2380034UL);printf("actual_calls=%lu; wrap-aware sequence and clock arithmetic, fullwidth estimator patterns, boundary combinations, read-only inactive inputs and complete frames passed\n",calls);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/tcp_misc.c','../Common/os_port_none.c','-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');assert 'actual_calls=2380034;' in (w/'run.log').read_text();v.write_json(w/'result.json',{'actual_calls':2380034,'scope':'Original TCP body and actual no-RTOS clock with identity tick conversion; modulo arithmetic oracle,65536 patterns,6 modular sequence distances,3 full signed busy states,first/subsequent estimates,12^4 clock/estimator boundaries,readonly inactive cases and full Socket byte frames. Single-thread stable tick input; no asynchronous-clock claim.'});print((w/'run.log').read_text(),flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/tcp_compute_rto_tcpComputeRto.c
+@@ -0,0 +1,27 @@
++#include "core/tcp_misc.c"
++#include <__fc_builtin.h>
++#include <stdint.h>
++void proofEvaGeneratedEntry(void) {
++ Socket s;bool_t result;s.rttBusy=0;
++ result=tcpComputeRto(&s);
++ /*@ assert idle: result==FALSE && !\initialized(&s.sndUna) && !\initialized(&s.rto); */
++ static const Socket readonly_idle={.rttBusy=0};
++ result=tcpComputeRto((Socket *)&readonly_idle);
++ /*@ assert readonly: result==FALSE; */
++ s.rttBusy=-17;s.sndUna=0;s.rttSeqNum=0;
++ result=tcpComputeRto(&s);
++ /*@ assert pending: result==FALSE && !\initialized(&s.rttStartTime) && !\initialized(&s.rto); */
++ s.sndUna=2147483648u;
++ result=tcpComputeRto(&s);
++ /*@ assert half_distance: result==FALSE && !\initialized(&s.rttStartTime) && !\initialized(&s.srtt); */
++ static const Socket readonly_pending={.rttBusy=-17,.sndUna=0,.rttSeqNum=0};
++ result=tcpComputeRto((Socket *)&readonly_pending);
++ /*@ assert readonly_pending: result==FALSE; */
++ s.rttBusy=-1;s.sndUna=0;s.rttSeqNum=UINT32_MAX;s.rttStartTime=UINT32_MAX;s.srtt=0;s.rttvar=0;systemTicks=0;
++ result=tcpComputeRto(&s);
++ /*@ assert first: result==TRUE && s.rttBusy==FALSE && s.rttvar==s.srtt/2 && TCP_MIN_RTO<=s.rto<=TCP_MAX_RTO; */
++ s.rttBusy=Frama_C_interval(INT32_MIN,INT32_MAX);s.sndUna=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.rttSeqNum=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ s.rttStartTime=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.srtt=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.rttvar=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);s.rto=17;systemTicks=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ result=tcpComputeRto(&s);
++ /*@ assert general: result==FALSE || (s.rttBusy==FALSE && TCP_MIN_RTO<=s.rto<=TCP_MAX_RTO); */
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/tcp-compute-rto-selection.json
+@@ -0,0 +1,3 @@
++[
++  "core/tcp_misc.c:tcpComputeRto:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/tcp-compute-rto-targets.json
+@@ -0,0 +1,20 @@
++[
++  {
++    "file": "core/tcp_misc.c",
++    "name": "tcpComputeRto",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "inline": [
++      "osGetSystemTime"
++    ],
++    "units": [
++      "../Common/os_port_none.c"
++    ],
++    "alias_vars": [
++      "systemTicks"
++    ]
++  }
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/tcp-compute-rto-contexts.json
+@@ -0,0 +1,6 @@
++[
++  {
++    "file": "core/tcp_misc.c",
++    "fn": "tcpComputeRto"
++  }
++]

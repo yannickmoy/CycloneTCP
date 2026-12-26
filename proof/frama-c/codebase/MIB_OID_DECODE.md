@@ -1,5 +1,7 @@
 # MIB OID integer decoders
 
+**Later result:** [OID decoder closure](OID_DECODE_CLOSURE.md) proves the actual helper136/136. Wrapper initialization and variable read-prefix dependencies remain open. The following preserves the earlier checkpoint.
+
 [Evidence](mib-oid-decode-results.json), [annotation patch](mib-oid-decode-annotations.patch).
 
 The three decoders remain **unproved overall**. Independent modular WP gives Index44/45, Unsigned32 40/40 and Port64/65. The Index and Port failures concern initialization of the local scalar error returned by the helper: printed goals retain an unconstrained Init_error despite complete status postconditions. No extra input assumption was introduced. The pure-forwarding Unsigned32 wrapper has an explicit no-direct-RTE exception; its actual helper is checked separately.

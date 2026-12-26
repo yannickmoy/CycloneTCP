@@ -1,0 +1,239 @@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -426,12 +426,7 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++
+ error_t tcpSendResetSegment(Socket *socket, uint32_t seqNum)
+ {
+    error_t error;
+@@ -447,6 +442,7 @@
+       socket->state == TCP_STATE_FIN_WAIT_2 ||
+       socket->state == TCP_STATE_CLOSE_WAIT)
+    {
++      /*@ assert scope_no_send: \false; */
+       //Send a reset segment
+       error = tcpSendSegment(socket, TCP_FLAG_RST, seqNum, 0, 0, FALSE);
+    }
+@@ -967,10 +963,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&segment->flags);
++ requires \initialized(&segment->flags);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \valid_read(&segment->ackNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \initialized(&segment->ackNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \valid_read(&socket->state);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \initialized(&socket->state);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && !((segment->flags & TCP_FLAG_ACK)!=0) ==> \valid_read(&segment->seqNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && !((segment->flags & TCP_FLAG_ACK)!=0) ==> \initialized(&segment->seqNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) ==> ((segment->flags & TCP_FLAG_ACK)!=0) && !(socket->state==TCP_STATE_SYN_SENT || socket->state==TCP_STATE_SYN_RECEIVED || socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2 || socket->state==TCP_STATE_CLOSE_WAIT);
++ terminates \true;
++ exits \false;
++ ensures \result==(\old(((segment->flags & TCP_FLAG_SYN)!=0))?ERROR_FAILURE:NO_ERROR);
++ assigns \result \from segment->flags,(&segment->ackNum)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],(&socket->state)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],indirect:segment->flags,indirect:(&segment->ackNum)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],indirect:(&socket->state)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],indirect:segment,indirect:socket,indirect:length;
+ */
+ error_t tcpCheckSyn(Socket *socket, const TcpHeader *segment, size_t length)
+ {
+@@ -985,6 +990,7 @@
+       }
+       else
+       {
++      /*@ assert scope_no_send: \false; */
+          tcpSendSegment(socket, TCP_FLAG_RST | TCP_FLAG_ACK, 0,
+             segment->seqNum + length + 1, 0, FALSE);
+       }
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -49,12 +49,7 @@
+ error_t tcpSendSegment(Socket *socket, uint8_t flags, uint32_t seqNum,
+    uint32_t ackNum, size_t length, bool_t addToQueue);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++
+ error_t tcpSendResetSegment(Socket *socket, uint32_t seqNum);
+ 
+ /*@
+@@ -113,10 +108,19 @@
+ */
+ error_t tcpCheckSeqNum(Socket *socket, const TcpHeader *segment, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&segment->flags);
++ requires \initialized(&segment->flags);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \valid_read(&segment->ackNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \initialized(&segment->ackNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \valid_read(&socket->state);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0) ==> \initialized(&socket->state);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && !((segment->flags & TCP_FLAG_ACK)!=0) ==> \valid_read(&segment->seqNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) && !((segment->flags & TCP_FLAG_ACK)!=0) ==> \initialized(&segment->seqNum);
++ requires ((segment->flags & TCP_FLAG_SYN)!=0) ==> ((segment->flags & TCP_FLAG_ACK)!=0) && !(socket->state==TCP_STATE_SYN_SENT || socket->state==TCP_STATE_SYN_RECEIVED || socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2 || socket->state==TCP_STATE_CLOSE_WAIT);
++ terminates \true;
++ exits \false;
++ ensures \result==(\old(((segment->flags & TCP_FLAG_SYN)!=0))?ERROR_FAILURE:NO_ERROR);
++ assigns \result \from segment->flags,(&segment->ackNum)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],(&socket->state)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],indirect:segment->flags,indirect:(&segment->ackNum)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],indirect:(&socket->state)[0 .. (\at(((segment->flags & TCP_FLAG_SYN)!=0) && ((segment->flags & TCP_FLAG_ACK)!=0),Pre)?0:-1)],indirect:segment,indirect:socket,indirect:length;
+ */
+ error_t tcpCheckSyn(Socket *socket, const TcpHeader *segment, size_t length);
+ /*@
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_check_syn.py
+@@ -0,0 +1,61 @@
++"""Investigate TCP SYN checks with the actual reset helper and explicit no-send scope."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections,shutil
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--scope',choices=['baseline','general','no-send'],required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();target=run/'core__net.c/netSetMacAddr';profile=target.parent;fn='tcpCheckSyn';view=w/'view';view.mkdir()
++syn='((segment->flags & TCP_FLAG_SYN)!=0)';ack='((segment->flags & TCP_FLAG_ACK)!=0)';active='('+ ' || '.join('socket->state==TCP_STATE_'+x for x in ['SYN_SENT','SYN_RECEIVED','ESTABLISHED','FIN_WAIT_1','FIN_WAIT_2','CLOSE_WAIT'])+')'
++lines=[r' requires \valid_read(&segment->flags);',r' requires \initialized(&segment->flags);']
++for field,guard in [('segment->ackNum',syn+' && '+ack),('socket->state',syn+' && '+ack),('segment->seqNum',syn+' && !'+ack)]:
++ lines+=[' requires '+guard+' ==> \\valid_read(&'+field+');',' requires '+guard+' ==> \\initialized(&'+field+');']
++if args.scope=='no-send':lines+=[' requires '+syn+' ==> '+ack+' && !'+active+';']
++lines+=[' terminates \\true;',' exits \\false;',' ensures \\result==(\\old('+syn+')?ERROR_FAILURE:NO_ERROR);']
++if args.scope=='no-send':
++ reads=['segment->flags']+['(&'+field+')[0 .. (\\at('+guard+',Pre)?0:-1)]' for field,guard in [('segment->ackNum',syn+' && '+ack),('socket->state',syn+' && '+ack)]]
++ lines+=[' assigns \\result \\from '+','.join(reads+['indirect:'+x for x in reads]+['indirect:segment','indirect:socket','indirect:length'])+';']
++spec='/*@\n'+'\n'.join(lines)+'\n*/'
++for file in ['tcp_misc.c','tcp_misc.h']:
++ original=(r/'core'/file).read_text();s=original
++ if args.scope!='baseline':
++  i=s.index('error_t '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+spec+'\n'+s[i:]
++ i=s.index('error_t tcpSendResetSegment(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+s[end:]
++ if args.scope=='no-send' and file=='tcp_misc.c':
++  for function,mark in [('tcpSendResetSegment','      //Send a reset segment\n'),('tcpCheckSyn','         tcpSendSegment(socket, TCP_FLAG_RST | TCP_FLAG_ACK, 0,')]:
++   k=s.index(mark,s.index('error_t '+function+'('));s=s[:k]+r'      /*@ assert scope_no_send: \false; */'+'\n'+s[k:]
++ assert v.verify.tokens(original)==v.verify.tokens(s)
++ if file.endswith('.c'):s=s.replace('#include "core/tcp_misc.h"',f'#include "{view/"tcp_misc.h"}"')
++ (view/file).write_text(s)
++native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P'];native[-1]='core/tcp_misc.c';old=subprocess.check_output(native,cwd=r);native[-1]=str(view/'tcp_misc.c');new=subprocess.check_output(native,cwd=r);assert old==new;v.write_json(w/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r"""TcpHeader segment;error_t e;
++ segment.flags=(uint8_t)Frama_C_interval(0,UINT8_MAX);size_t length=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);
++ if((segment.flags&TCP_FLAG_SYN)==0){e=tcpCheckSyn(NULL,&segment,length);/*@ assert no_syn: e==NO_ERROR; */}
++ segment.flags=TCP_FLAG_SYN|TCP_FLAG_ACK;segment.ackNum=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ Socket socket;socket.state=(TcpState)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ if(socket.state!=TCP_STATE_SYN_SENT && socket.state!=TCP_STATE_SYN_RECEIVED && socket.state!=TCP_STATE_ESTABLISHED && socket.state!=TCP_STATE_FIN_WAIT_1 && socket.state!=TCP_STATE_FIN_WAIT_2 && socket.state!=TCP_STATE_CLOSE_WAIT){e=tcpCheckSyn(&socket,&segment,length);/*@ assert inactive_reset: e==ERROR_FAILURE; */}
++ static const TcpHeader readonly_segment={.flags=TCP_FLAG_ACK};e=tcpCheckSyn(NULL,&readonly_segment,SIZE_MAX);/*@ assert readonly_no_syn: e==NO_ERROR; */
++"""
++if args.scope!='no-send':body+=' socket.state=TCP_STATE_ESTABLISHED;segment.flags=TCP_FLAG_SYN|TCP_FLAG_ACK;segment.ackNum=0;e=tcpCheckSyn(&socket,&segment,0);\n'
++body+=r'/*@ assert deliberately_false: \false; */';entry.write_text('#include "'+str(view/'tcp_misc.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'tcp_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a[a.index('-then'):a.index('-then')]=['-inline-calls','tcpSendResetSegment'];a+=['-wp-print','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c']
++ev[ev.index('-main'):ev.index('-main')]=['-inline-calls','tcpSendResetSegment']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=fn
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all']
++extra={wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.glob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if args.scope=='no-send':
++  c=['-no-eva']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if mode=='eva' and (w/'eva/properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/'eva/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'tcpSendResetSegment','tcpSendSegment','proofEvaGeneratedEntry']];v.write_json(w/'eva/result.json',{'checks':rs});print('Eva',collections.Counter(x['status'] for x in rs),flush=True)
++ if (w/'independent/report.json').exists():
++  g=json.load((w/'independent/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/'independent/command.log').read_text())==[str(len(g))];assert any('_assert_rte' in x['goal'] for x in g);v.write_json(w/'independent/result.json',{'goals':g,'accepted_general':False});print(args.scope,sum(x['passed'] for x in g),len(g),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++ if args.scope=='no-send' and (w/'combined/report.json').exists():
++  g=json.load((w/'combined/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/'combined/command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((w/'combined/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'tcpSendResetSegment','tcpSendSegment','proofEvaGeneratedEntry']];v.write_json(w/'combined/result.json',{'goals':g,'checks':rs});print('Combined',sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_check_syn_context.py
+@@ -0,0 +1,25 @@
++"""Supplemental local and global-header callers for the checked TCP no-send scope."""
++import argparse,pathlib,json,sys,subprocess,re,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();fn='tcpCheckSyn'
++for mode in ['partitioned_target_only']:
++ d=w/mode;d.mkdir();(d/'eva').mkdir();(d/'combined').mkdir();entry=d/'entry.c';s=(proof/'entry.c').read_text()
++ if mode=='global_header':s=s.replace('void proofEvaGeneratedEntry(void) {','static TcpHeader segment;\nvoid proofEvaGeneratedEntry(void) {').replace('TcpHeader segment;error_t e;','error_t e;')
++ if mode=='partitioned_target_only':
++  first=s.index(' Socket socket;');last=s.index(' static const TcpHeader readonly_segment',first)
++  body=' Socket socket;\n'
++  for k,(lo,hi) in enumerate([('0','TCP_STATE_LISTEN'),('TCP_STATE_LAST_ACK','TCP_STATE_LAST_ACK'),('TCP_STATE_CLOSING','UINT32_MAX')]):
++   body+='socket.state=(TcpState)Frama_C_unsigned_long_long_interval('+lo+','+hi+');e=tcpCheckSyn(&socket,&segment,length);/*@ assert inactive_'+str(k)+': e==ERROR_FAILURE; */\n'
++  s=s[:first]+body+s[last:]
++ entry.write_text(s);src=proof/'combined/command.json';a=json.load(src.open());a=[str(entry) if x==str(proof/'entry.c') else x.replace(str(proof/'eva'),str(d/'eva')).replace(str(proof/'combined'),str(d/'combined')) for x in a]
++ if mode.endswith('target_only'):a[a.index('-wp-fct')+1]=fn
++ extra={src,proof/'entry.c',entry,pathlib.Path(__file__),run/'why3.conf',run/'run-inputs.json',run/'core__net.c/config/net_config.h'}|set((proof/'view').glob('*.[ch]'));before=v.inputs(extra);v.write_json(d/'inputs-before.json',before);status={}
++ try:v.command_run(a,d)
++ except (RuntimeError,subprocess.TimeoutExpired) as e:status['error']=str(e)
++ finally:
++  after=v.inputs(extra);v.write_json(d/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(d/'status.json',status);assert before==after
++ if (d/'combined/report.json').exists():
++  g=json.load((d/'combined/report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];rs=[x for x in csv.DictReader((d/'combined/properties.csv').open(),delimiter='\t') if x['function'] in [fn,'tcpSendResetSegment','tcpSendSegment','proofEvaGeneratedEntry']];v.write_json(d/'result.json',{'goals':g,'checks':rs});print(mode,sum(x['passed'] for x in g),len(g),collections.Counter(x['status'] for x in rs),flush=True)
++  for x in g:
++   if not x['passed']:print(x['goal'],flush=True)
++ else:print(mode,status,flush=True)
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tcp_check_syn_native.py
+@@ -0,0 +1,48 @@
++"""ASan/UBSan original SYN check and reset helper in the independently checked no-send scope."""
++import argparse,pathlib,json,sys,shlex,subprocess,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v;import inventory
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/tcp_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++_Static_assert(sizeof(size_t)==8 && sizeof(TcpState)==4 && TCP_TRACE_LEVEL==0,"Reviewed profile");
++static Socket socket_state,socket_expected;
++static unsigned long calls,excluded;
++error_t __wrap_tcpSendSegment(Socket *socket,uint8_t flags,uint32_t seq,uint32_t ack,size_t length,bool_t add){(void)socket;(void)flags;(void)seq;(void)ack;(void)length;(void)add;fputs("forbidden send reached\n",stderr);abort();}
++static int active(uint32_t s){switch(s){case TCP_STATE_SYN_SENT:case TCP_STATE_SYN_RECEIVED:case TCP_STATE_ESTABLISHED:case TCP_STATE_FIN_WAIT_1:case TCP_STATE_FIN_WAIT_2:case TCP_STATE_CLOSE_WAIT:return 1;default:return 0;}}
++int main(int argc,char **argv){
++ TcpHeader segment,expected;
++ if(argc==2){socket_state.state=TCP_STATE_ESTABLISHED;segment.flags=TCP_FLAG_SYN;segment.seqNum=UINT32_MAX;segment.ackNum=UINT32_MAX;if(!strcmp(argv[1],"reset-control"))segment.flags|=TCP_FLAG_ACK;tcpCheckSyn(&socket_state,&segment,SIZE_MAX);return 77;}
++ const size_t sizes[]={0,1,UINT32_MAX,UINT64_C(4294967296),SIZE_MAX-1,SIZE_MAX};
++ for(unsigned flags=0;flags<=UINT8_MAX;flags++)if(!(flags&TCP_FLAG_SYN))for(unsigned k=0;k<6;k++){
++  memset(&segment,0xa5,sizeof segment);segment.flags=(uint8_t)flags;memcpy(&expected,&segment,sizeof segment);assert(tcpCheckSyn(NULL,&segment,sizes[k])==NO_ERROR && !memcmp(&segment,&expected,sizeof segment));calls++;
++ }
++ memset(&socket_state,0x39,sizeof socket_state);
++ for(uint32_t bits=0;bits<65536;bits++)for(unsigned full=0;full<2;full++){
++  uint32_t state=full?bits*65537U:bits;if(active(state)){excluded++;continue;}
++  memset(&segment,0xa5,sizeof segment);segment.flags=(uint8_t)((bits&255)|TCP_FLAG_SYN|TCP_FLAG_ACK);segment.ackNum=bits*65537U;socket_state.state=(TcpState)state;memcpy(&expected,&segment,sizeof segment);memcpy(&socket_expected,&socket_state,sizeof socket_state);
++  assert(tcpCheckSyn(&socket_state,&segment,sizes[bits%6])==ERROR_FAILURE && !memcmp(&segment,&expected,sizeof segment) && !memcmp(&socket_state,&socket_expected,sizeof socket_state));calls++;
++ }
++ static const TcpHeader readonly_no_syn={.flags=TCP_FLAG_ACK},readonly_syn={.flags=TCP_FLAG_SYN|TCP_FLAG_ACK,.ackNum=UINT32_MAX};static const Socket readonly_socket={.state=TCP_STATE_CLOSED};
++ assert(tcpCheckSyn(NULL,&readonly_no_syn,SIZE_MAX)==NO_ERROR);calls++;
++ assert(tcpCheckSyn((Socket *)&readonly_socket,&readonly_syn,SIZE_MAX)==ERROR_FAILURE);calls++;
++ TcpHeader partial;partial.flags=0;assert(tcpCheckSyn(NULL,&partial,SIZE_MAX)==NO_ERROR);calls++;
++ Socket partial_socket;partial_socket.state=TCP_STATE_CLOSED;partial.flags=TCP_FLAG_SYN|TCP_FLAG_ACK;partial.ackNum=UINT32_MAX;assert(tcpCheckSyn(&partial_socket,&partial,SIZE_MAX)==ERROR_FAILURE);calls++;
++ assert(calls==131838UL && excluded==6);printf("actual_calls=%lu; excluded_active_states=%lu; all no-SYN flag combinations, fullwidth length/state/ACK patterns, readonly and partial inputs, NULL unused sockets and complete frames passed\n",calls,excluded);
++}
++''');native_unit=w/'tcp_misc.c';original=(r/'core/tcp_misc.c').read_text();f=next(x for x in inventory.definitions(original) if x['name']=='tcpSendSegment');native_unit.write_text(original[:f['start']]+f['signature']+';'+original[f['end']:])
++a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]='core/tcp_misc.c';old=subprocess.check_output(a,cwd=r).decode();a[-1]=str(native_unit);new=subprocess.check_output(a,cwd=r).decode()
++for fn in ['tcpCheckSyn','tcpSendResetSegment']:
++ f=next(x for x in inventory.definitions(old) if x['name']==fn);g=next(x for x in inventory.definitions(new) if x['name']==fn);assert v.verify.tokens(old[f['start']:f['end']])==v.verify.tokens(new[g['start']:g['end']])
++v.write_json(w/'native-view.json',{'selected_function_preprocessed_tokens_identical':['tcpCheckSyn','tcpSendResetSegment'],'omitted_definition':'tcpSendSegment','reason':'The independently excluded callee is intercepted by an aborting native test trap; all other source definitions are retained.'})
++extra={src,control,native_unit,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=[str(native_unit),'-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Wl,--gc-sections','-Wl,--wrap=tcpSendSegment','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();m=re.search(r'actual_calls=(\d+); excluded_active_states=(\d+);',text);assert m;controls={}
++ for mode in ['send-control','reset-control']:
++  a=[str(w/'control'),mode];v.write_json(w/(mode+'.json'),a);(w/(mode+'.txt')).write_text(shlex.join(a)+'\n');test=subprocess.run(a,cwd=r,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=30);(w/(mode+'.log')).write_text(test.stdout);assert test.returncode==-6 and 'forbidden send reached' in test.stdout;controls[mode]=test.returncode
++ v.write_json(w/'result.json',{'actual_calls':int(m[1]),'excluded_active_states':int(m[2]),'send_trap_negative_controls':controls,'scope':'Original TCP SYN check and actual reset helper, no-send domain only. Send implementation omitted and its declaration wrapped by aborting trap; two send-triggering controls reach it. No proof of the actual send chain.'});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
